@@ -3,7 +3,7 @@ import mem from './mem_trace.py?raw';
 import algo from './algo_trace.py?raw';
 import runner from './runner.py?raw';
 
-import { packagesIn } from './packages';
+import { modulesIn, packagesIn } from './packages';
 
 export type Job =
   | { kind: 'grade'; code: string; spec: string }
@@ -30,8 +30,13 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; base: string; job: 
   const { id, base, job } = data;
   try {
     const py = await boot(base);
-    const need = packagesIn(JSON.stringify(job).replace(/\\\\n/g, '\n').replace(/\\n/g, '\n'));
-    if (need.length) await py.loadPackage(need, { messageCallback: () => {}, checkIntegrity: true });
+    const text0 = JSON.stringify(job).replace(/\\\\n/g, '\n').replace(/\\n/g, '\n'), need = packagesIn(text0);
+    if (need.length) {
+      await py.loadPackage(need, { messageCallback: () => {}, checkIntegrity: true });
+      // Import scikit-learn lần đầu mất vài giây. Làm trước khi bấm giờ, để người học không bị trừ oan
+      py.globals.set('_can_nap', py.toPy(modulesIn(text0)));
+      py.runPython('import importlib, contextlib\nfor _m in _can_nap:\n    with contextlib.suppress(ImportError):\n        importlib.import_module(_m)');
+    }
     postMessage({ id, type: 'start' });
     const call = (name: string, ...args: unknown[]) => py.globals.get(name)(...args) as string;
     const text =

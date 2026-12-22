@@ -1,7 +1,9 @@
+import { packagesIn } from './packages';
 import type { Job } from './py.worker';
 
 /** Python chạy trong một luồng riêng. Vòng lặp vô hạn thì tắt luồng đó, trang không bị treo. */
-export const TIME_LIMIT = 5000;
+/** Tính cho từng test. Code mẫu của bài có dùng NumPy, scikit-learn thì được lâu hơn, vì điện thoại chạy chậm */
+export const TIME_LIMIT = 5000, SAMPLE_LIMIT = 40_000;
 export type Status = 'loading' | 'running';
 export class TimeoutError extends Error { constructor(public test: string) { super('timeout'); } }
 
@@ -22,13 +24,14 @@ function run<T>(job: Job, onStatus: (s: Status) => void): Promise<T> {
   onStatus('loading');
   return new Promise<T>((resolve, reject) => {
     let timer: ReturnType<typeof setTimeout> | undefined, test = '';
+    const limit = job.kind === 'run' && packagesIn(job.code).length ? SAMPLE_LIMIT : TIME_LIMIT, wind = () => { clearTimeout(timer); timer = setTimeout(() => { stop(); kill(); reject(new TimeoutError(test)); }, limit); };
     const stop = () => { clearTimeout(timer); w.removeEventListener('message', onMessage); w.removeEventListener('error', onError); };
     const kill = () => { w.terminate(); if (worker === w) worker = null; };
     const onError = (e: Event) => { stop(); kill(); reject(new Error((e as ErrorEvent).message || 'Không tải được Python')); };
     const onMessage = ({ data }: MessageEvent) => {
       if (data.id !== id) return;
-      if (data.type === 'start') { onStatus('running'); timer = setTimeout(() => { stop(); kill(); reject(new TimeoutError(test)); }, TIME_LIMIT); }
-      else if (data.type === 'test') test = data.name;
+      if (data.type === 'start') { onStatus('running'); wind(); }
+      else if (data.type === 'test') { test = data.name; wind(); }
       else if (data.type === 'done') { stop(); resolve(data.value as T); }
       else { stop(); kill(); reject(new Error(data.message)); }
     };

@@ -15,7 +15,7 @@ videos:
   - "4jRBRDbJemM | ROC and AUC, Clearly Explained! | StatQuest with Josh Starmer | Cả video | Từng ngưỡng cho một điểm trên đường ROC. | AUC = 0,5 nghĩa là gì?"
 sources:
   - "scikit-learn, Classification metrics | https://scikit-learn.org/stable/modules/model_evaluation.html | Định nghĩa, cách lấy trung bình macro và micro"
-  - "The Precision-Recall Plot Is More Informative than the ROC Plot | https://doi.org/10.1371/journal.pone.0118432 | Vì sao lớp hiếm nên dùng đường precision-recall"
+  - "The Precision-Recall Plot Is More Informative than the ROC Plot | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432 | Vì sao lớp hiếm nên dùng đường precision-recall"
 ---
 
 # 1. Đúng 99,9%

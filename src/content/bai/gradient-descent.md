@@ -11,7 +11,7 @@ lab:
   title: Đi xuống đáy một thung lũng
   text: Đường đi của gradient descent với từng learning rate.
 videos:
-  - "IHZwWFHWa-w | Gradient descent, how neural networks learn - Chapter 2, Deep learning | 3Blue1Brown | Từ đầu tới khi nói về mạng nhận chữ số | Gradient descent trong không gian 13 000 chiều vẫn là câu chuyện viên bi lăn xuống. | Vì sao phải lấy trung bình loss trên nhiều mẫu?"
+  - "IHZwWFHWa-w | Gradient descent, how neural networks learn - Deep Learning Chapter 2 | 3Blue1Brown | Từ đầu tới khi nói về mạng nhận chữ số | Gradient descent trong không gian 13 000 chiều vẫn là câu chuyện viên bi lăn xuống. | Vì sao phải lấy trung bình loss trên nhiều mẫu?"
   - "sDv4f4s2SB8 | Gradient Descent, Step-by-Step | StatQuest with Josh Starmer | Cả video, khoảng 24 phút | Tính tay từng bước trên một ví dụ có hai tham số. | Bước đi tự nhỏ lại khi gần tới đáy, vì sao?"
 sources:
   - "Convergence of gradient descent, CS229 notes | https://cs229.stanford.edu/main_notes.pdf | Chương 1, thuật toán LMS và cách chọn learning rate"

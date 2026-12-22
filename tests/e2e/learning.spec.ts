@@ -285,3 +285,13 @@ test('asyncio chạy thật trong trang', async ({ page }) => {
   await page.goto('bai/asyncio/5/'); await write(page, file('goi-cung-luc')); await submit(page);
   await expect(page.getByText('Qua hết 4 test')).toBeVisible({ timeout: 40_000 });
 });
+
+test('bài dùng scikit-learn: tải thư viện, chấm đủ mọi test', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto('bai/decision-tree/5/');
+  await page.locator('.cm-content').click(); await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText(readFileSync('src/solutions/cay-quyet-dinh.py', 'utf8'));
+  await page.getByRole('button', { name: 'Nộp bài' }).click();
+  await expect(page.locator('.tests')).not.toContainText('chưa chạy', { timeout: 120_000 });
+  await expect(page.locator('.tests .no')).toHaveCount(0);
+});

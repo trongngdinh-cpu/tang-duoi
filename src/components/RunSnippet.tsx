@@ -11,7 +11,7 @@ export default function RunSnippet({ code: initial, title }: { code: string; tit
   const run = async () => {
     setMessage('');
     try { setRes(await runPython({ kind: 'run', code, stdin: '[]' }, (s) => setBusy(s === 'loading' ? 'Đang tải Python, lần đầu hơi lâu' : 'Đang chạy'))); }
-    catch (e) { setMessage(e instanceof TimeoutError ? 'Chạy quá 5 giây nên đã dừng.' : 'Không tải được Python. Kiểm tra mạng rồi thử lại.'); }
+    catch (e) { setMessage(e instanceof TimeoutError ? 'Chạy quá lâu nên đã dừng.' : 'Không tải được Python. Kiểm tra mạng rồi thử lại.'); }
     setBusy('');
   };
   return (

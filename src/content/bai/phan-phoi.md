@@ -115,11 +115,11 @@ Con số 20 ở cuối làm độ lệch chuẩn tăng vọt. Trung bình và ph
 import numpy as np
 
 r = np.random.default_rng(0)
-x = r.normal(size=(1000, 512))
-for ten, do_lech in (("0.01", 0.01), ("1", 1.0), ("1/√512", 1 / 512 ** 0.5)):
+x = r.normal(size=(200, 256))
+for ten, do_lech in (("0.01", 0.01), ("1", 1.0), ("1/√256", 1 / 256 ** 0.5)):
     h, dong = x, []
     for lop in range(8):
-        h = h @ r.normal(0, do_lech, (512, 512))     # mỗi đầu ra cộng 512 số, phương sai gấp 512 * do_lech²
+        h = h @ r.normal(0, do_lech, (256, 256))     # mỗi đầu ra cộng 256 số, phương sai gấp 256 * do_lech²
         dong.append(f"{h.std():.0e}")
     print(f"độ lệch {ten:7}:", " ".join(dong))
 :::

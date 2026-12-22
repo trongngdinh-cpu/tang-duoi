@@ -8,13 +8,13 @@ const kindOf = (v: any, k: number) => (has(v.off, k) ? 'off' : has(v.hot, k) ? '
 function Row({ v, bars }: { v: any; bars: boolean }) {
   const n = v.a.length, tags = (k: number) => v.p.filter(([, i]: [string, number]) => i === k).map(([s]: [string]) => s);
   if (!n) return <Empty>rỗng</Empty>;
-  const nums = v.a.map(Number), top = Math.max(1, ...nums.map(Math.abs)), out = v.p.filter(([, i]: [string, number]) => i < 0 || i >= n);
+  const nums = v.a.map(Number), top = Math.max(1, ...nums.map(Math.abs)), low = bars ? Math.max(0, ...nums.map((x: number) => -x)) / top * 60 : 0, high = low ? 60 : 96, out = v.p.filter(([, i]: [string, number]) => i < 0 || i >= n);
   return (
     <>
       <div className={`cells ${bars ? 'bars' : ''} ${n > 16 ? 'many' : ''}`} style={{ '--n': n } as CSSProperties}>
         {v.a.map((x: V, k: number) => { const kind = kindOf(v, k), t = tags(k); return (
           <div className="cell" key={k}>
-            <span className={`cell-box ${kind}`} data-state={kind} style={bars ? { height: 24 + (Math.abs(nums[k]) / top) * 96 } : undefined}>{x}</span>
+            <span className={`cell-box ${kind}`} data-state={kind} style={bars ? { height: 24 + (Math.abs(nums[k]) / top) * high, ...(low && { marginBottom: nums[k] < 0 ? low - (Math.abs(nums[k]) / top) * high : low + 24 }) } : undefined}>{x}</span>
             <span className="cell-i">{k}</span><span className="cell-tag">{t.join(' ')}</span>
           </div>); })}
       </div>
@@ -100,7 +100,7 @@ const PAL = ['var(--zone)', 'var(--hot)', '#fff', '#b9a7ff'];
 const ticks = (lo: number, hi: number) => [lo, (lo + hi) / 2, hi].map((t) => Number(t.toPrecision(3)));
 function Plot({ v, points }: { v: any; points: boolean }) {
   const X: number[] = [], Y: number[] = [];
-  const nums = (a: V[]) => a.map(Number);
+  const nums = (a: V[]) => a.map(Number), key = (items: [string, number, string][]) => items.length > 0 && <p className="plot-key">{items.map(([t, i, m]) => <span key={t} style={{ color: PAL[i % 4] }}>{m} {t}</span>)}</p>;
   if (points) { for (const [x, y] of v.pts) { X.push(Number(x)); Y.push(Number(y)); } for (const [x, y] of v.c) { X.push(Number(x)); Y.push(Number(y)); } }
   else for (const [, ys] of v.s as [string, V[]][]) { nums(ys).forEach((y, i) => { X.push(v.x.length ? Number(v.x[i]) : i); if (Number.isFinite(y)) Y.push(y); }); }
   if (!X.length) return <Empty>chưa có điểm nào</Empty>;
@@ -109,7 +109,8 @@ function Plot({ v, points }: { v: any; points: boolean }) {
   if (points && !v.box) { const px = (x1 - x0) * 0.07, py = (y1 - y0) * 0.09; x0 -= px; x1 += px; y0 -= py; y1 += py; } else if (!points && y0 > 0 && y0 < y1 * 0.5) y0 = 0;
   const sx = (x: number) => 44 + ((x - x0) / (x1 - x0)) * 440, sy = (y: number) => 206 - ((Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0)) * 190, cls = [...new Set(v.pts?.map((p: V[]) => p[2]).filter((c: V) => c !== undefined))] as V[];
   const line = (a: number, b: number) => { const f = (x: number) => a * x + b; let l = x0, r = x1; if (a) { const p = (y0 - b) / a, q = (y1 - b) / a; l = Math.max(x0, Math.min(p, q)); r = Math.min(x1, Math.max(p, q)); } return l < r ? `M${sx(l)} ${sy(f(l))}L${sx(r)} ${sy(f(r))}` : ''; };
-  return (
+ return (<>
+    {points ? key(cls.length > 1 ? cls.map((c, i) => [String(c), i, ['●', '■', '▲'][i % 3]]) : []) : key((v.s as [string, V[]][]).map(([name, ys], k) => { const z = nums(ys).filter(Number.isFinite).at(-1); return [`${name}${z === undefined ? '' : `: ${Number(z.toPrecision(3))}`}`, k, k ? '- -' : '—']; }))}
     <svg className="plot" viewBox="0 0 520 236" role="img" aria-label="Biểu đồ của bước này">
       <path d="M44 12V206H488" className="axis" />
       {ticks(y0, y1).map((t) => <text key={'y' + t} x="38" y={sy(t) + 4} textAnchor="end">{t}</text>)}{ticks(x0, x1).map((t) => <text key={'x' + t} x={sx(t)} y="224" textAnchor="middle">{t}</text>)}
@@ -118,9 +119,8 @@ function Plot({ v, points }: { v: any; points: boolean }) {
         {v.lines.map(([a, b]: number[], i: number) => <path key={i} d={line(Number(a), Number(b))} className={`fit ${i ? 'dash' : ''}`} />)}
         {v.pts.map((p: V[], i: number) => { const x = sx(Number(p[0])), y = sy(Number(p[1])), k = Math.max(0, cls.indexOf(p[2])), hot = has(v.hot, i), st = { fill: hot ? '#fff' : PAL[k % 4], stroke: hot ? 'var(--hot)' : 'var(--s-bg)' }; return k % 3 === 0 ? <circle key={i} cx={x} cy={y} r={hot ? 8 : 5.5} style={st} strokeWidth={hot ? 4 : 1} /> : k % 3 === 1 ? <rect key={i} x={x - 5} y={y - 5} width={hot ? 14 : 10} height={hot ? 14 : 10} style={st} strokeWidth={hot ? 4 : 1} /> : <path key={i} d={`M${x} ${y - 7}L${x + 7} ${y + 5}H${x - 7}Z`} style={st} strokeWidth={hot ? 4 : 1} />; })}
         {v.c.map(([x, y]: number[], i: number) => <path key={i} d={`M${sx(x) - 9} ${sy(y)}H${sx(x) + 9}M${sx(x)} ${sy(y) - 9}V${sy(y) + 9}`} style={{ stroke: PAL[i % 4] }} className="cross" />)}
-        {cls.length > 1 && <g>{cls.map((c, i) => <text key={i} x={484} y={24 + i * 18} textAnchor="end" style={{ fill: PAL[i % 4] }}>{['●', '■', '▲'][i % 3]} {c}</text>)}</g>}
-      </> : (v.s as [string, V[]][]).map(([name, ys], k) => { const ps = nums(ys).map((y, i) => [v.x.length ? Number(v.x[i]) : i, y]).filter((p) => Number.isFinite(p[1])); return <g key={name}><path d={ps.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('')} className="curve" style={{ stroke: PAL[k % 4], strokeDasharray: k ? `${8 - k * 2} 5` : undefined }} />{ps.length === 1 && <circle cx={sx(ps[0][0])} cy={sy(ps[0][1])} r="4" style={{ fill: PAL[k % 4] }} />}<text x="484" y={24 + k * 18} textAnchor="end" style={{ fill: PAL[k % 4] }}>{k ? '- -' : '—'} {name}{ps.length ? `: ${Number(ps.at(-1)![1].toPrecision(3))}` : ''}</text></g>; })}
-    </svg>
+      </> : (v.s as [string, V[]][]).map(([name, ys], k) => { const ps = nums(ys).map((y, i) => [v.x.length ? Number(v.x[i]) : i, y]).filter((p) => Number.isFinite(p[1])); return <g key={name}><path d={ps.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('')} className="curve" style={{ stroke: PAL[k % 4], strokeDasharray: k ? `${8 - k * 2} 5` : undefined }} />{ps.length === 1 && <circle cx={sx(ps[0][0])} cy={sy(ps[0][1])} r="4" style={{ fill: PAL[k % 4] }} />}</g>; })}
+    </svg></>
   );
 }
 

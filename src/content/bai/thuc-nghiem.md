@@ -68,7 +68,7 @@ mau: Không trùng việc | trung=0
 mau: Chỉ một thứ có ích | cong={"chuẩn hóa": 0, "thêm đặc trưng": 12, "augment": 0, "ensemble": 0, "ảnh to": 0}
 kiem: 2 <= len(cong) <= 6 and all(0 <= v <= 20 for v in cong.values()) and 0 <= trung <= 10 :: 2 tới 6 phần, mỗi phần 0 tới 20 điểm.
 ve: tu bang | sang=phan | ten=Điểm khi tháo từng phần
-ve: day dang_dung | ten=Các phần đang bật
+ve: hang dang_dung | ten=Các phần đang bật
 bien: du, tut
 ---
 #%%
