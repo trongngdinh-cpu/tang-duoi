@@ -128,6 +128,21 @@ def grade_script(code, tests, notify):
     return results
 
 
+def same(a, b):
+    """So kết quả với đáp án. Số thực cho phép lệch rất nhỏ, mảng NumPy đổi về list"""
+    if hasattr(a, "tolist") and not isinstance(a, (list, tuple)):
+        a = a.tolist()
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and (isinstance(a, float) or isinstance(b, float)):
+        return a == b or abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b)) or (a != a and b != b)
+    if isinstance(a, (list, tuple)) and type(a) is type(b):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(v, b[k]) for k, v in a.items())
+    return a == b
+
+
 def grade_function(code, entry, tests, notify):
     ns, out = {"__name__": "bai"}, io.StringIO()
     notify("Đọc file")
@@ -148,14 +163,14 @@ def grade_function(code, entry, tests, notify):
         try:
             with redirect_stdout(out):
                 if "check" in t:
-                    env = {"fn": fn, "ns": ns}
+                    env = {"fn": fn, "ns": ns, "same": same}
                     exec(t["check"], env)
                     ok, got = True, "đúng"
                 else:
                     raw = t["args"]
                     args = ast.literal_eval(f"({raw},)") if isinstance(raw, str) and raw.strip() else [ast.literal_eval(a) for a in raw]
                     value, want = fn(*args), ast.literal_eval(t["expect"])
-                    ok, got = value == want and isinstance(value, bool) == isinstance(want, bool), repr(value)
+                    ok, got = same(value, want), repr(value)
             results.append({"name": t["name"], "ok": bool(ok), "got": got, "error": None})
         except AssertionError as exc:
             results.append({"name": t["name"], "ok": False, "got": str(exc) or "sai", "error": None})

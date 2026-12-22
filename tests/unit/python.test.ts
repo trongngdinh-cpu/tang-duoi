@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { loadPyodide } from 'pyodide';
 import { choicesOf, parseSteps, type Block } from '../../src/lib/lessonFile';
+import { packagesIn } from '../../src/lib/py/packages';
 import { TASKS } from '../../src/lib/tasks';
 import traces from '../../src/data/traces.json';
 import type { TaskSpec, TestResult } from '../../src/lib/types';
@@ -9,7 +10,9 @@ import { pretty } from '../../src/lib/algoTypes';
 
 const file = (p: string) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
 let py: any;
-beforeAll(async () => { py = await loadPyodide(); py.runPython(file('lib/py/vm_trace.py')); py.runPython(file('lib/py/runner.py')); }, 60000);
+beforeAll(async () => { py = await loadPyodide({ packageCacheDir: new URL('../../vendor/pyodide/', import.meta.url).pathname });
+  const all = packagesIn(Object.values(TASKS).map((t) => file(`solutions/${t.id}.py`)).join('\n') + lessons.map((l) => JSON.stringify(l.steps).replace(/\\n/g, '\n')).join('\n')); if (all.length) await py.loadPackage(all, { messageCallback: () => {} });
+  py.runPython(file('lib/py/vm_trace.py')); py.runPython(file('lib/py/runner.py')); }, 120000);
 const lessons = readdirSync(new URL('../../src/content/bai/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => ({ id: f.slice(0, -3), steps: parseSteps(file(`content/bai/${f}`).replace(/^---\n[\s\S]*?\n---\n/, '')) }));
 const blocks = <K extends Block['type']>(type: K) => lessons.flatMap((l) => l.steps.flatMap((s) => s.blocks).filter((b): b is Extract<Block, { type: K }> => b.type === type).map((b, i) => ({ name: `${l.id} ${'id' in b ? b.id : 'title' in b ? b.title : i}`, b })));
 const grade = (t: TaskSpec, code: string): TestResult[] => JSON.parse(py.globals.get('grade_json')(code, JSON.stringify(t), () => {})).results;

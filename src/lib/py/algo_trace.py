@@ -404,6 +404,8 @@ def run(spec, values, frames_on=True):
             for cname, expr in (note or {}).get("count", []):
                 counts[cname] += 1 if expr is None else int(eval(expr, env_of(frame)))
         elif event == "line":
+            if frame in pending and pending[frame][0] == frame.f_lineno and frame.f_lineno not in body:
+                return tracer  # comprehension chạy ngay trong dòng nên Python báo dòng đó nhiều lần
             finish(frame, frame.f_lineno)
             if frame.f_lineno in notes:
                 pending[frame] = (frame.f_lineno, dict(frame.f_locals))

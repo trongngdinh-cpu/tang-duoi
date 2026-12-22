@@ -1,0 +1,4 @@
+/** Các gói phải tải thêm, dò theo dòng import. Gói nằm ở vendor/pyodide, lấy từ bản phát hành chính thức của Pyodide 314.0.8 */
+const SIZE: Record<string, [string, number]> = { numpy: ['numpy', 3], pandas: ['pandas', 8], sklearn: ['scikit-learn', 22], scipy: ['scipy', 17], pydantic: ['pydantic', 2] };
+export const packagesIn = (text: string) => Object.keys(SIZE).filter((m) => new RegExp(`\\b(?:import|from)\\s+${m}\\b`).test(text)).map((m) => SIZE[m][0]);
+export const megabytes = (text: string) => Math.max(0, ...Object.keys(SIZE).filter((m) => packagesIn(text).includes(SIZE[m][0])).map((m) => SIZE[m][1]));

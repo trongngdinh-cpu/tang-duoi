@@ -3,6 +3,8 @@ import mem from './mem_trace.py?raw';
 import algo from './algo_trace.py?raw';
 import runner from './runner.py?raw';
 
+import { packagesIn } from './packages';
+
 export type Job =
   | { kind: 'grade'; code: string; spec: string }
   | { kind: 'run'; code: string; stdin: string }
@@ -28,6 +30,8 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; base: string; job: 
   const { id, base, job } = data;
   try {
     const py = await boot(base);
+    const need = packagesIn(JSON.stringify(job).replace(/\\\\n/g, '\n').replace(/\\n/g, '\n'));
+    if (need.length) await py.loadPackage(need, { messageCallback: () => {}, checkIntegrity: true });
     postMessage({ id, type: 'start' });
     const call = (name: string, ...args: unknown[]) => py.globals.get(name)(...args) as string;
     const text =
