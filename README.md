@@ -2,7 +2,7 @@
 
 Web tự học AI Engineering bằng tiếng Việt. Mỗi bài đi theo 10 bước: đoán, hiểu, nhìn cơ chế chạy, tự code, tự giải thích.
 
-**Đã có trên web:** Phase 1 Python (24 bài và project cuối phase), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), Phase 5 Machine Learning (19), trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy. Các phase sau đang được viết tiếp.
+**Đã có trên web:** Phase 1 Python (24 bài và project cuối phase), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), Phase 5 Machine Learning (19), Phase 6 Deep Learning (13, kèm 4 notebook PyTorch), trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy. Các phase sau đang được viết tiếp.
 
 ## Chạy trên máy
 
@@ -57,8 +57,9 @@ Bốn quyết định đáng nhớ:
 
 1. Tạo `src/content/bai/<id>.md`, theo mẫu bài có sẵn. Các khối `:::` được mô tả ở đầu `src/lib/lessonFile.ts`.
 2. Tạo `src/tasks/<id>.ts` với một bài chính và ba bài tập, lời giải ở `src/solutions/<id bài tập>.py`.
-3. Có khối `:::lab` thì chạy `npm run gen:traces`.
-4. Chạy `npm test`. Test sẽ chạy mọi code mẫu, mọi lời giải, và so đáp án đúng của các câu "In ra gì" với Python thật.
+3. Có khối `:::lab` hoặc `:::thuat` thì chạy `npm run gen:traces`.
+4. Bài cần PyTorch: viết `notebooks/<tên>.py` (ô ngăn bằng `# %%`), chạy `python scripts/notebooks.py <tên>` để có `.ipynb` kèm kết quả, rồi đặt `:::notebook <tên>` vào bài.
+5. Chạy `npm test`. Test sẽ chạy mọi code mẫu, mọi lời giải, và so đáp án đúng của các câu "In ra gì" với Python thật.
 
 Đổi `vm_trace.py`, `mem_trace.py`, `programs.json` hoặc nâng phiên bản Pyodide thì cũng chạy `npm run gen:traces`.
 

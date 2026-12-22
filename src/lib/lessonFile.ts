@@ -8,6 +8,7 @@
  *   :::chay <tên file>              code mẫu chạy được
  *   :::giaithich <id>               tự giải thích rồi tự chấm
  *   :::khung <Tên>                  component viết riêng
+ *   :::notebook <tên>               notebook PyTorch trong notebooks/, mở bằng Colab hoặc trên máy
  *   :::thuat [khoa=<bài tập>]       minh họa thuật toán, chạy code thật. `khoa` chỉ khóa chương trình đầu tiên.
  *                                   Dòng "#%%" trong code: phần phía trên vẫn chạy nhưng không hiện ra Cách viết chú thích: src/lib/py/algo_trace.py
  */
@@ -19,7 +20,7 @@ export interface Program { name: string; source: string; asks: Ask[] }
 export type Block =
   | { type: 'md'; text: string } | Choice
   | { type: 'lab'; programs: Program[] } | { type: 'code'; task: string } | { type: 'baitap'; ids: string[] }
-  | { type: 'chay'; title: string; code: string } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string } | { type: 'thuat'; lock?: string; programs: AlgoSpec[] };
+  | { type: 'chay'; title: string; code: string } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string } | { type: 'notebook'; ten: string } | { type: 'thuat'; lock?: string; programs: AlgoSpec[] };
 export interface Step { step: number; title: string; lead: string; blocks: Block[] }
 
 const fail = (line: number, msg: string): never => { throw new Error(`dòng ${line}: ${msg}`); };
@@ -107,6 +108,7 @@ export function parseSteps(text: string): Step[] {
     else if (open[1] === 'chay') push({ type: 'chay', title: arg, code: body.join('\n').trim() });
     else if (open[1] === 'giaithich') push({ type: 'giaithich', id: arg, q: body.filter((x) => !x.startsWith('- ')).join(' ').trim(), points: body.filter((x) => x.startsWith('- ')).map((x) => x.slice(2)) });
     else if (open[1] === 'thuat') push({ type: 'thuat', ...(arg.startsWith('khoa=') && { lock: arg.slice(5) }), programs: algos(body, start) });
+    else if (open[1] === 'notebook') push({ type: 'notebook', ten: arg });
     else if (open[1] === 'khung') push({ type: 'khung', name: arg });
     else fail(start, `không có khối :::${open[1]}`);
   }

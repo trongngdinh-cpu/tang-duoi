@@ -1,0 +1,20 @@
+---
+// Bài cần PyTorch: notebook chạy trên Colab hoặc trên máy. Tên hiển thị lấy từ dòng tiêu đề đầu tiên của file .py
+import fs from 'node:fs';
+interface Props { ten: string }
+const { ten } = Astro.props, file = `notebooks/${ten}.py`;
+if (!fs.existsSync(file) || !fs.existsSync(`notebooks/${ten}.ipynb`)) throw new Error(`Thiếu notebook ${ten}. Chạy python scripts/notebooks.py ${ten}`);
+const title = fs.readFileSync(file, 'utf8').match(/^# # (.+)$/m)?.[1] ?? ten, repo = 'trongngdinh-cpu/tang-duoi';
+---
+<aside class="notebook" aria-label={`Notebook ${title}`}>
+  <p><b>{title}</b><br /><span>Notebook PyTorch, đã chạy sẵn kết quả. Mở bằng Colab thì không phải cài gì.</span></p>
+  <p class="notebook-nut">
+    <a class="btn-main" href={`https://colab.research.google.com/github/${repo}/blob/main/notebooks/${ten}.ipynb`} target="_blank" rel="noopener">Mở bằng Colab</a>
+    <a class="btn-quiet" href={`https://github.com/${repo}/blob/main/notebooks/${ten}.ipynb`} target="_blank" rel="noopener">Chỉ xem</a>
+  </p>
+  <details><summary>Chạy trên máy của bạn</summary><pre tabindex="0"><code>git clone https://github.com/{repo}
+cd tang-duoi
+python -m venv .venv
+.venv/bin/pip install -r notebooks/requirements.txt jupyterlab
+.venv/bin/jupyter lab notebooks/{ten}.ipynb</code></pre><p>Trên Windows, thay <code>.venv/bin/</code> bằng <code>.venv\Scripts\</code>.</p></details>
+</aside>

@@ -111,7 +111,7 @@ function Plot({ v, points }: { v: any; points: boolean }) {
   const line = (a: number, b: number) => { const f = (x: number) => a * x + b; let l = x0, r = x1; if (a) { const p = (y0 - b) / a, q = (y1 - b) / a; l = Math.max(x0, Math.min(p, q)); r = Math.min(x1, Math.max(p, q)); } return l < r ? `M${sx(l)} ${sy(f(l))}L${sx(r)} ${sy(f(r))}` : ''; };
  return (<>
     {points ? key(cls.length > 1 ? cls.map((c, i) => [String(c), i, ['●', '■', '▲'][i % 3]]) : []) : key((v.s as [string, V[]][]).map(([name, ys], k) => { const z = nums(ys).filter(Number.isFinite).at(-1); return [`${name}${z === undefined ? '' : `: ${Number(z.toPrecision(3))}`}`, k, k ? '- -' : '—']; }))}
-    <svg className="plot" viewBox="0 0 520 236" role="img" aria-label="Biểu đồ của bước này">
+    <svg className="plot" viewBox="-12 0 520 236" role="img" aria-label="Biểu đồ của bước này">
       <path d="M44 12V206H488" className="axis" />
       {ticks(y0, y1).map((t) => <text key={'y' + t} x="38" y={sy(t) + 4} textAnchor="end">{t}</text>)}{ticks(x0, x1).map((t) => <text key={'x' + t} x={sx(t)} y="224" textAnchor="middle">{t}</text>)}
       {points ? <>

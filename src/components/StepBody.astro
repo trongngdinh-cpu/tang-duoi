@@ -13,7 +13,9 @@ import AlgoLab from './AlgoLab.tsx';
 import AsyncLab from './AsyncLab.tsx';
 import MatLoss from './MatLoss.tsx';
 import MaTran3D from './MaTran3D.tsx';
+import TensorLop from './TensorLop.tsx';
 import MemoryLab from './MemoryLab.tsx';
+import Notebook from './Notebook.astro';
 import Paths from './Paths.astro';
 import RunSnippet from './RunSnippet.tsx';
 interface Props { lesson: string; step: Step; labOffset: number; algoOffset: number }
@@ -31,12 +33,14 @@ let lab = labOffset, algo = algoOffset;
   if (b.type === 'baitap') return <ExerciseSet client:load lesson={lesson} ids={b.ids} />;
   if (b.type === 'chay') return <RunSnippet client:visible title={b.title} code={b.code} />;
   if (b.type === 'giaithich') return <Explain client:load lesson={lesson} id={b.id} q={b.q} points={b.points} finishes={step.step} />;
+  if (b.type === 'notebook') return <Notebook ten={b.ten} />;
   if (b.name === 'BytecodeLab') return <BytecodeLab client:load />;
   if (b.name === 'BinarySearchLab') return <BinarySearchLab client:load />;
   if (b.name === 'AsyncLab') return <AsyncLab client:load />;
   if (b.name === 'GuessGame') return <GuessGame client:load />;
   if (b.name === 'MatLoss' || b.name === 'MatLossCachDi') return <MatLoss client:visible methods={b.name !== 'MatLoss'} />;
   if (b.name === 'MaTran3D') return <MaTran3D client:visible />;
+  if (b.name === 'TensorMLP' || b.name === 'TensorCNN' || b.name === 'TensorGPT') return <TensorLop client:visible mang={b.name.slice(6).toLowerCase() as 'mlp' | 'cnn' | 'gpt'} />;
   if (b.name === 'Paths') return <Paths />;
   throw new Error(`Không có khung ${b.name}`);
 })}
