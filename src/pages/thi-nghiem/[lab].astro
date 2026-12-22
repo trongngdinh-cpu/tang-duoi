@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AlgoLab from '../../components/AlgoLab.tsx';
 import AsyncLab from '../../components/AsyncLab.tsx';
 import BinarySearchLab from '../../components/BinarySearchLab.tsx';
 import BytecodeLab from '../../components/BytecodeLab.tsx';
@@ -9,6 +10,7 @@ export async function getStaticPaths() {
   return (await allLessons()).flatMap((l) => (l.data.lab ? [{ params: { lab: l.data.lab.id }, props: { l, lab: l.data.lab } }] : []));
 }
 const { l, lab } = Astro.props;
+const own = ['binary-search', 'may-ao-python', 'event-loop'].includes(lab.id), algo = l.steps.flatMap((s) => s.blocks).find((b) => b.type === 'thuat');
 ---
 <Base title={lab.title} section="lab">
   <main id="noi-dung" class="plain wide">
@@ -17,5 +19,6 @@ const { l, lab } = Astro.props;
     {lab.id === 'binary-search' && <BinarySearchLab client:load />}
     {lab.id === 'may-ao-python' && <BytecodeLab client:load />}
     {lab.id === 'event-loop' && <AsyncLab client:load />}
+    {!own && algo && <AlgoLab client:load lesson={l.id} names={algo.programs.map((p) => p.name)} lock={algo.lock} />}
   </main>
 </Base>

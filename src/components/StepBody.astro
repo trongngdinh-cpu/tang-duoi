@@ -9,20 +9,22 @@ import CodeLab from './CodeLab.tsx';
 import ExerciseSet from './ExerciseSet.tsx';
 import Explain from './Explain.tsx';
 import GuessGame from './GuessGame.tsx';
+import AlgoLab from './AlgoLab.tsx';
 import AsyncLab from './AsyncLab.tsx';
 import MemoryLab from './MemoryLab.tsx';
 import Paths from './Paths.astro';
 import RunSnippet from './RunSnippet.tsx';
-interface Props { lesson: string; step: Step; labOffset: number }
-const { lesson, step, labOffset } = Astro.props;
+interface Props { lesson: string; step: Step; labOffset: number; algoOffset: number }
+const { lesson, step, labOffset, algoOffset } = Astro.props;
 // Bước đoán và bước lỗi hay gặp chỉ xong khi trả lời đủ các câu
 const needs = choicesOf([step]).map((c) => c.id), finishes = needs.length && (step.step === 1 || step.step === 7) ? step.step : undefined;
-let lab = labOffset;
+let lab = labOffset, algo = algoOffset;
 ---
 {step.blocks.map((b) => {
   if (b.type === 'md') return <Fragment set:html={html(b.text)} />;
   if (b.type === 'hoi') return <Choice client:load lesson={lesson} id={b.id} q={b.q} code={b.code} options={b.options} after={b.after} finishes={finishes} needs={needs} />;
   if (b.type === 'lab') return <MemoryLab client:load lesson={lesson} index={lab++} count={b.programs.length} />;
+  if (b.type === 'thuat') return <AlgoLab client:load lesson={lesson} index={algo++} names={b.programs.map((p) => p.name)} lock={b.lock} />;
   if (b.type === 'code') return <CodeLab client:load task={b.task} finishes={step.step} />;
   if (b.type === 'baitap') return <ExerciseSet client:load lesson={lesson} ids={b.ids} />;
   if (b.type === 'chay') return <RunSnippet client:visible title={b.title} code={b.code} />;

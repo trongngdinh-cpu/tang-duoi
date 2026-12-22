@@ -1,11 +1,13 @@
 import vm from './vm_trace.py?raw';
 import mem from './mem_trace.py?raw';
+import algo from './algo_trace.py?raw';
 import runner from './runner.py?raw';
 
 export type Job =
   | { kind: 'grade'; code: string; spec: string }
   | { kind: 'run'; code: string; stdin: string }
   | { kind: 'mem'; code: string }
+  | { kind: 'algo'; spec: string; texts: string }
   | { kind: 'trace'; code: string };
 
 let ready: Promise<any> | null = null;
@@ -17,6 +19,8 @@ const boot = (base: string) => (ready ??= (async () => {
   // Có hàm trùng tên với vm_trace nên để trong không gian tên riêng
   py.globals.set('mem_ns', py.runPython('{}'));
   py.runPython(mem, { globals: py.globals.get('mem_ns') });
+  py.globals.set('algo_ns', py.runPython('{}'));
+  py.runPython(algo, { globals: py.globals.get('algo_ns') });
   return py;
 })());
 
@@ -30,6 +34,7 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; base: string; job: 
       job.kind === 'grade' ? call('grade_json', job.code, job.spec, (name: string) => postMessage({ id, type: 'test', name }))
       : job.kind === 'run' ? call('run_json', job.code, job.stdin)
       : job.kind === 'mem' ? (py.globals.get('mem_ns').get('mem_json')(job.code) as string)
+      : job.kind === 'algo' ? (py.globals.get('algo_ns').get('algo_json')(job.spec, job.texts) as string)
       : call('trace_json', job.code);
     postMessage({ id, type: 'done', value: JSON.parse(text) });
   } catch (e) {

@@ -8,7 +8,9 @@
  *   :::chay <tên file>              code mẫu chạy được
  *   :::giaithich <id>               tự giải thích rồi tự chấm
  *   :::khung <Tên>                  component viết riêng
+ *   :::thuat [khoa=<bài tập>]       minh họa thuật toán, chạy code thật. Cách viết chú thích: src/lib/py/algo_trace.py
  */
+import type { AlgoSpec } from './algoTypes';
 export interface Option { t: string; ok?: boolean; why: string }
 export interface Choice { type: 'hoi'; id: string; q: string; code?: string; options: Option[]; after?: string; tay?: boolean }
 export interface Ask { line: number; nth?: number; name?: string; next?: boolean; q?: string; wrong: string[] }
@@ -16,7 +18,7 @@ export interface Program { name: string; source: string; asks: Ask[] }
 export type Block =
   | { type: 'md'; text: string } | Choice
   | { type: 'lab'; programs: Program[] } | { type: 'code'; task: string } | { type: 'baitap'; ids: string[] }
-  | { type: 'chay'; title: string; code: string } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string };
+  | { type: 'chay'; title: string; code: string } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string } | { type: 'thuat'; lock?: string; programs: AlgoSpec[] };
 export interface Step { step: number; title: string; lead: string; blocks: Block[] }
 
 const fail = (line: number, msg: string): never => { throw new Error(`dòng ${line}: ${msg}`); };
@@ -54,6 +56,31 @@ function programs(body: string[], at: number): Program[] {
   return out.map((p) => ({ ...p, source: p.source.replace(/^\n+|\s+$/g, '') }));
 }
 
+/** Phần đầu là các dòng "tên: giá trị", tới dòng "---" thì sang code Python */
+function algos(body: string[], at: number): AlgoSpec[] {
+  const out: AlgoSpec[] = []; let code = false;
+  for (const l of body) {
+    if (l.startsWith('## ')) { out.push({ name: l.slice(3).trim(), source: '', call: '', inputs: {}, labels: {}, views: [], vars: [], presets: [{ name: 'Mặc định', set: {} }], check: [] }); code = false; continue; }
+    const s = out.at(-1) ?? fail(at, 'khối thuat phải bắt đầu bằng "## Tên"');
+    if (code) { s.source += l + '\n'; continue; }
+    if (l.trim() === '---') { code = true; continue; }
+    if (!l.trim()) continue;
+    const m = l.match(/^(\w+): ?(.*)$/) ?? fail(at, `dòng khai báo sai: ${l}`), v = m[2].trim(), pair = (x: string) => { const e = x.indexOf('='); if (e < 0) fail(at, `thiếu dấu = ở: ${x}`); return [x.slice(0, e).trim(), x.slice(e + 1).trim()] as [string, string]; };
+    if (m[1] === 'goi') s.call = v;
+    else if (m[1] === 'nhap') { const [a, label] = v.split(' :: '), [k, x] = pair(a); s.inputs[k] = x; s.labels[k] = label ?? k; }
+    else if (m[1] === 'mau') { const [name, ...sets] = v.split(' | '); s.presets.push({ name, set: Object.fromEntries(sets.map(pair)) }); }
+    else if (m[1] === 'kiem') { const [a, b] = v.split(' :: '); s.check.push([a, b ?? 'Dữ liệu này chưa hợp lệ.']); }
+    else if (m[1] === 've') { const [head, ...o] = v.split(' | '), k = head.indexOf(' '), opt = Object.fromEntries(o.map(pair)), title = opt.ten ?? ''; delete opt.ten; s.views.push({ kind: k < 0 ? head : head.slice(0, k), expr: k < 0 ? '' : head.slice(k + 1).trim(), title, opt }); }
+    else if (m[1] === 'bien') s.vars = v.split(/,\s*(?![^[(]*[\])])/);
+    else if (m[1] === 'nhan') s.label = v;
+    else if (m[1] === 'chi') s.only = v;
+    else if (m[1] === 'do') { const [setup, ns] = v.split(' | '); s.measure = { setup, ns: (ns ?? '1,2,4,8,16,32,64').split(',').map(Number) }; }
+    else fail(at, `không có khai báo ${m[1]}`);
+  }
+  for (const s of out) { s.source = s.source.replace(/^\n+|\s+$/g, ''); if (!s.call || !s.source || !s.views.length) fail(at, `${s.name}: thiếu goi, ve hoặc code`); for (const p of s.presets) for (const k of Object.keys(p.set)) if (!(k in s.inputs)) fail(at, `${s.name}, mẫu ${p.name}: không có dữ liệu tên ${k}`); }
+  return out;
+}
+
 export function parseSteps(text: string): Step[] {
   const steps: Step[] = [], lines = text.replace(/\r/g, '').split('\n');
   let md: string[] = [], fence = false;
@@ -78,6 +105,7 @@ export function parseSteps(text: string): Step[] {
     else if (open[1] === 'baitap') push({ type: 'baitap', ids: arg.split(/\s+/) });
     else if (open[1] === 'chay') push({ type: 'chay', title: arg, code: body.join('\n').trim() });
     else if (open[1] === 'giaithich') push({ type: 'giaithich', id: arg, q: body.filter((x) => !x.startsWith('- ')).join(' ').trim(), points: body.filter((x) => x.startsWith('- ')).map((x) => x.slice(2)) });
+    else if (open[1] === 'thuat') push({ type: 'thuat', ...(arg.startsWith('khoa=') && { lock: arg.slice(5) }), programs: algos(body, start) });
     else if (open[1] === 'khung') push({ type: 'khung', name: arg });
     else fail(start, `không có khối :::${open[1]}`);
   }

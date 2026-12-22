@@ -11,7 +11,7 @@ export async function getStaticPaths() {
   return list.flatMap((l, i) => l.steps.map((s) => ({ params: { lesson: l.id, step: String(s.step) }, props: { l, s, after: list[i + 1] && { id: list[i + 1].id, title: list[i + 1].data.title } } })));
 }
 const { l, s, after } = Astro.props, d = l.data;
-const labOffset = l.steps.filter((x) => x.step < s.step).flatMap((x) => x.blocks).filter((b) => b.type === 'lab').length;
+const before = l.steps.filter((x) => x.step < s.step).flatMap((x) => x.blocks), count = (t: string) => before.filter((b) => b.type === t).length;
 const work = s.blocks.some((b) => ['code', 'baitap', 'giaithich'].includes(b.type)) || ((s.step === 1 || s.step === 7) && s.blocks.some((b) => b.type === 'hoi'));
 const day = (x: string) => x.split('-').reverse().join('/');
 ---
@@ -21,7 +21,7 @@ const day = (x: string) => x.split('-').reverse().join('/');
     <main id="noi-dung" class={`step step-${s.step}`}>
       <h1>{s.title}</h1>
       {s.lead && <p class="lead">{s.lead}</p>}
-      <div class="prose"><StepBody lesson={l.id} step={s} labOffset={labOffset} /></div>
+      <div class="prose"><StepBody lesson={l.id} step={s} labOffset={count('lab')} algoOffset={count('thuat')} /></div>
       {s.step === 10 && (
         <div class="more">
           {d.videos.length > 0 && <h2>Video</h2>}

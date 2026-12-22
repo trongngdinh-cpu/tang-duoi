@@ -5,6 +5,7 @@ import { choicesOf, parseSteps, type Block } from '../../src/lib/lessonFile';
 import { TASKS } from '../../src/lib/tasks';
 import traces from '../../src/data/traces.json';
 import type { TaskSpec, TestResult } from '../../src/lib/types';
+import { pretty } from '../../src/lib/algoTypes';
 
 const file = (p: string) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
 let py: any;
@@ -125,6 +126,26 @@ describe('Minh họa bộ nhớ', () => {
   });
   test('code lạ bị từ chối nhẹ nhàng', () => {
     for (const bad of ['x = = 1', 'input()', 'while True:\n    pass', '\n'.repeat(60) + 'x = 1']) { const t = mem(bad); expect(t.error || t.frames.at(-1).say).toBeTruthy(); }
+  });
+});
+
+describe('Minh họa thuật toán', () => {
+  const all = lessons.flatMap((l) => { const mine = l.steps.flatMap((s) => s.blocks).filter((b) => b.type === 'thuat'); return mine.length ? [{ id: l.id, mine, data: JSON.parse(file(`data/algo/${l.id}.json`)) as any[][] }] : []; });
+  test('dữ liệu sinh sẵn còn khớp với bài đang viết', () => { for (const { id, mine, data } of all) expect(data.map((x) => x.map((p) => p.spec)), id).toEqual(mine.map((b) => b.programs)); });
+  test('mỗi câu đoán có đúng một đáp án đúng, mỗi bước có lời kể, bước cuối nằm trong code', () => {
+    for (const { id, data } of all) for (const p of data.flat()) for (const r of p.runs) {
+      expect(r.frames.length, `${id} ${p.spec.name}`).toBeGreaterThan(0);
+      for (const f of r.frames) { expect(f.say, id).toMatch(/\S/); expect(f.say, `${id} ${p.spec.name}`).not.toMatch(/[{}]\w*\(|undefined/); expect(f.line).toBeLessThanOrEqual(p.code.length); if (f.ask) { expect(f.ask.options.filter((o: any) => o.ok), id).toHaveLength(1); expect(f.ask.options.length).toBeGreaterThan(1); } }
+      // Mỗi hình phải vẽ được ít nhất một lần
+      p.spec.views.forEach((v: any, i: number) => { if (r === p.runs[0]) expect(r.frames.some((f: any) => f.views[i]), `${id} ${p.spec.name}: ${v.kind} ${v.expr} không bao giờ vẽ được`).toBe(true); });
+    }
+  });
+  test('chạy lại bằng dữ liệu người học gõ vào ra đúng như bản sinh sẵn', () => {
+    const ns = py.runPython('{}'); py.runPython(file('lib/py/algo_trace.py'), { globals: ns });
+    for (const { id, data } of all) for (const p of data.flat()) {
+      const texts = Object.fromEntries(Object.entries(p.spec.inputs as Record<string, string>).map(([k, v]) => [k, pretty(v)])), r = JSON.parse(ns.get('algo_json')(JSON.stringify(p.spec), JSON.stringify(texts)));
+      expect(r.error, `${id} ${p.spec.name}`).toBeNull(); expect(r.frames.length, `${id} ${p.spec.name}`).toBe(p.runs[0].frames.length);
+    }
   });
 });
 
