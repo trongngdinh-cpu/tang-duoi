@@ -1,0 +1,16 @@
+import { big, fn, lesson, rnd } from './_make';
+const chu = (m: number) => `"".join(r.choice("abc") for _ in range(r.randrange(${m})))`;
+export default lesson('dp-2d', [
+  fn('khoang-cach-sua', 'Khoảng cách sửa', undefined, 'khoang_cach(a, b)', ['Số thao tác ít nhất để biến chuỗi `a` thành `b`. Mỗi thao tác là thêm, xóa, hoặc đổi một ký tự.'],
+    [['Như mẫu', '"horse", "ros"', '3'], ['Giống nhau', '"ai", "ai"', '0'], ['Một bên rỗng', '"", "abc"', '3'], ['Cả hai rỗng', '"", ""', '0'], rnd(`(${chu(5)}, ${chu(5)})`, '(lambda f: f(f, *x))(lambda f, a, b: len(a) + len(b) if not a or not b else min(f(f, a[1:], b[1:]) + (a[0] != b[0]), f(f, a[1:], b) + 1, f(f, a, b[1:]) + 1))', 200), big('Hai chuỗi 1 000 ký tự', 'đệ quy không ghi nhớ sẽ không xong', 'got, want = fn("ab" * 500, "ba" * 500), 2')],
+    ['f(i, j) là số bước để biến i ký tự đầu của a thành j ký tự đầu của b. Hai ký tự cuối giống nhau thì sao?', 'Khác nhau thì có ba cách, mỗi cách dẫn tới một ô bên cạnh.', 'Hàng đầu là 0, 1, 2, ... Cột đầu cũng vậy. Tạo bảng bằng list comprehension, đừng nhân list.']),
+  fn('duong-tren-luoi', 'Đường đi ít tốn nhất', 'Dễ', 'it_ton(luoi)', ['Đi từ góc trên trái tới góc dưới phải, chỉ sang phải hoặc xuống. Trả về tổng nhỏ nhất của các ô đi qua.'],
+    [['Như mẫu', '[[1, 3, 1], [1, 5, 1], [4, 2, 1]]', '7'], ['Một ô', '[[5]]', '5'], ['Một hàng', '[[1, 2, 3]]', '6'], ['Một cột', '[[1], [2]]', '3'], big('Lưới 300 × 300', 'toàn số 1', 'got, want = fn([[1] * 300] * 300), 599')],
+    ['Bước cuối cùng tới ô (i, j) đi từ đâu?', 'Chỉ có thể từ trên xuống hoặc từ trái sang. Chọn bên rẻ hơn.', 'Hàng đầu và cột đầu chỉ có một đường. Đừng sửa thẳng vào lưới gốc.']),
+  fn('day-con-chung', 'Dãy con chung dài nhất', 'Vừa', 'chung(a, b)', ['Dãy con lấy được bằng cách bỏ bớt ký tự, giữ nguyên thứ tự. Trả về **độ dài** dãy con dài nhất có trong cả hai chuỗi.'],
+    [['Như mẫu', '"abcde", "ace"', '3'], ['Không có gì chung', '"abc", "xyz"', '0'], ['Giống hệt', '"ai", "ai"', '2'], ['Rỗng', '"", "a"', '0'], rnd(`(${chu(6)}, ${chu(6)})`, 'max(len(t) for m in range(1 << len(x[0])) for t in ["".join(c for i, c in enumerate(x[0]) if m >> i & 1)] if (lambda it: all(c in it for c in t))(iter(x[1])))', 200)],
+    ['f(i, j) là đáp án cho i ký tự đầu của a và j ký tự đầu của b.', 'Hai ký tự cuối giống nhau thì lấy cả hai, cộng 1 vào ô chéo.', 'Khác nhau thì bỏ một trong hai: lấy số lớn hơn giữa ô trên và ô trái.']),
+  fn('chia-deu-hai-ben', 'Chia đều hai bên', 'Khó', 'chia_duoc(ds)', ['`ds` gồm các số nguyên dương. Trả về `True` nếu chia được thành hai nhóm có tổng bằng nhau. Mỗi số thuộc đúng một nhóm.'],
+    [['Được', '[1, 5, 11, 5]', 'True'], ['Không được', '[1, 2, 3, 5]', 'False'], ['Tổng lẻ', '[1, 2]', 'False'], ['Rỗng', '[]', 'True'], rnd('([r.randrange(1, 8) for _ in range(r.randrange(8))],)', 'any(2 * sum(v for i, v in enumerate(x[0]) if m >> i & 1) == sum(x[0]) for m in range(1 << len(x[0])))'), big('200 số', 'thử hết 2^200 cách là không thể', 'got, want = fn([100] * 199 + [50, 50]), True')],
+    ['Tổng lẻ thì trả lời được ngay. Tổng chẵn thì đổi thành câu hỏi về một nhóm thôi.', 'Có chọn được vài số có tổng đúng bằng một nửa không? Đây là bài ba lô.', 'Giữ tập các tổng có thể đạt được. Mỗi số mới tạo thêm các tổng mới từ tập cũ.']),
+]);

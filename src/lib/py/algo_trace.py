@@ -322,7 +322,7 @@ def run(spec, values, frames_on=True):
     views = Views(spec.get("views", []))
     calls = {"stack": [], "tree": []}
     pending, asked, budget = {}, {}, [MAX_LINES]
-    ns = {"__name__": "thuat_toan", "INF": math.inf, "math": math}
+    ns = {"__name__": "thuat_toan", "INF": math.inf, "math": math, "show": show}
     label = spec.get("label")
 
     def env_of(frame, extra=None):
