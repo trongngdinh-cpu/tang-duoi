@@ -75,7 +75,7 @@ test('nộp bài: vòng lặp vô hạn bị dừng, sửa đúng thì qua, tả
   await expect(page.locator('.cm-content')).toContainText('lo = mid + 1');
   await page.goto('');
   await expect(page.locator('.phase-list li', { hasText: 'Binary Search' }).locator('.level')).toHaveText('Practicing');
-  await expect(page.getByRole('link', { name: 'Học tiếp' })).toHaveAttribute('href', /binary-search\/5\/$/);
+  await expect(page.getByRole('link', { name: 'Học tiếp', exact: true })).toHaveAttribute('href', /binary-search\/5\/$/);
 });
 
 test('bài đầu tiên: chạy thử, báo lỗi dễ hiểu, qua test', async ({ page }) => {
@@ -133,7 +133,7 @@ test('xuất tiến độ ở máy này, nhập ở máy khác', async ({ page, 
   await other.locator('input[type=file]').setInputFiles(await dl.path());
   await expect(level).toHaveText('Learning');
   await other.goto(new URL('../', page.url()).href);
-  await expect(other.getByRole('link', { name: 'Học tiếp' })).toHaveAttribute('href', /python-chay-code\/4\/$/);
+  await expect(other.getByRole('link', { name: 'Học tiếp', exact: true })).toHaveAttribute('href', /python-chay-code\/4\/$/);
 });
 
 test('video chỉ tải khi bấm, tìm kiếm không cần dấu', async ({ page }) => {
@@ -187,7 +187,7 @@ test('trả lời câu hỏi trong bài thì thành thẻ ôn, trang Tiến đ�
   await expect(page.locator('.rail li a.done')).toHaveCount(1);
   await page.evaluate((p) => localStorage.setItem('tang-duoi:progress', p), history());
   await page.goto('tien-do/');
-  const todo = page.locator('.todo');
+  const todo = page.locator('.todo').first();
   await expect(todo).toContainText('Ôn 2 thẻ'); await expect(todo).toContainText('nộp 5 lần chưa qua'); await expect(todo).toContainText('đã xem lời giải'); await expect(todo).toContainText('hay quên khi ôn');
   await expect(page.locator('.heat [data-n]:not([data-n="0"])')).toHaveCount(2);
   await expect(page.locator('.levels tr', { hasText: 'Biến là nhãn dán' })).toContainText('Practicing');
