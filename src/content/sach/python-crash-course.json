@@ -1,0 +1,29 @@
+{
+ "title": "Python Crash Course",
+ "author": "Eric Matthes",
+ "edition": "Bản 3, 2023",
+ "url": "https://nostarch.com/python-crash-course-3rd-edition",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  1
+ ],
+ "who": "Người mới học Python, thích làm theo từng bước nhỏ.",
+ "before": "Không cần gì.",
+ "good": [
+  "Bài tập nhiều, ngắn, đúng ngay sau phần vừa học.",
+  "Đi từ cú pháp tới class, file và test trong nửa đầu sách."
+ ],
+ "bad": [
+  "Không giải thích bên trong Python chạy thế nào.",
+  "Nửa sau là ba project (game, vẽ biểu đồ, web) không liên quan nhiều tới AI."
+ ],
+ "skip": "Đã viết Python được vài tháng.",
+ "read": [
+  {
+   "phase": 1,
+   "part": "Chương 1 tới 11. Bỏ phần project game, đọc chương 17 về API khi học bài HTTP."
+  }
+ ],
+ "instead": "Automate the Boring Stuff, nếu bạn thích học qua việc văn phòng hơn là bài tập ngắn.",
+ "checked": "2026-12-23"
+}

@@ -1,0 +1,29 @@
+{
+ "title": "Grokking Algorithms",
+ "author": "Aditya Bhargava",
+ "edition": "Bản 2, 2024",
+ "url": "https://www.manning.com/books/grokking-algorithms-second-edition",
+ "verdict": "đọc hết",
+ "main": [
+  3
+ ],
+ "who": "Người cần trực giác trước khi vào chứng minh.",
+ "before": "Biết một chút Python.",
+ "good": [
+  "Hình vẽ tay ở gần như mọi trang.",
+  "Mỏng, đọc xong trong một tuần."
+ ],
+ "bad": [
+  "Dừng ở mức nhập môn, thiếu heap, trie, union-find.",
+  "Bài tập ít và dễ."
+ ],
+ "skip": "Bạn đã vững DSA ở trường và chỉ cần luyện đề.",
+ "read": [
+  {
+   "phase": 3,
+   "part": "Đọc hết, theo thứ tự các bài trong Phase 3. Bản 2 có thêm phần cây."
+  }
+ ],
+ "instead": "The Algorithm Design Manual, khi cuốn này bắt đầu quá dễ.",
+ "checked": "2026-12-23"
+}

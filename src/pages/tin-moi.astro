@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import News from '../components/News.tsx';
+import { lessonList } from '../lib/content';
+import fallback from '../data/tin.json';
+import type { NewsFile } from '../lib/news';
+const phases = Object.fromEntries((await lessonList()).map((l) => [l.id, l.phase]));
+const src = import.meta.env.PUBLIC_NEWS_URL ?? 'https://raw.githubusercontent.com/trongngdinh-cpu/tang-duoi/tin/tin.json';
+---
+<Base title="Tin mới" section="news"><main id="noi-dung" class="plain"><h1>Tin mới</h1><p class="lead">Nhiều nhất 5 tin mỗi ngày. Đọc trong 5 phút rồi quay lại học.</p><News client:load fallback={fallback as NewsFile} src={src} phases={phases} /></main></Base>

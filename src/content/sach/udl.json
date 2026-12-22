@@ -1,0 +1,37 @@
+{
+ "title": "Understanding Deep Learning",
+ "author": "Simon Prince",
+ "edition": "2023, cập nhật online",
+ "url": "https://udlbook.github.io/udlbook/",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  6
+ ],
+ "who": "Người muốn hiểu kỹ deep learning hiện đại.",
+ "before": "Phase 4.",
+ "good": [
+  "Hình vẽ giải thích rất tốt, mỗi ý một hình.",
+  "Miễn phí, có notebook Python kèm theo."
+ ],
+ "bad": [
+  "Cần toán chắc hơn các cuốn khác trong danh sách.",
+  "Ít code trong sách, phải mở notebook."
+ ],
+ "skip": "Bạn cần làm ra sản phẩm ngay tuần này.",
+ "read": [
+  {
+   "phase": 6,
+   "part": "Chương 3 tới 9: mạng nông, mạng sâu, loss, tối ưu, gradient, regularization."
+  },
+  {
+   "phase": 7,
+   "part": "Chương 12 (transformer)."
+  }
+ ],
+ "instead": "Dive into Deep Learning nếu bạn thích code cạnh công thức.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://udlbook.github.io/udlbook/",
+  "text": "Tác giả đăng bản PDF miễn phí."
+ }
+}

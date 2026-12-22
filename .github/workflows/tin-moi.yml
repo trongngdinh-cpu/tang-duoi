@@ -1,0 +1,23 @@
+name: Tin mới mỗi ngày
+# 5 giờ 17 sáng giờ Việt Nam. Ghi vào nhánh "tin", trang web đọc thẳng từ đó nên không phải dựng lại web.
+on:
+  schedule: [{ cron: '17 22 * * *' }]
+  push: { branches: [main], paths: ['scripts/fetch-news.mjs', 'src/lib/news.ts', '.github/workflows/tin-moi.yml'] }
+  workflow_dispatch:
+permissions: { contents: write, models: read }
+concurrency: { group: tin-moi }
+jobs:
+  tin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: git fetch --depth 1 origin tin && git show FETCH_HEAD:tin.json > /tmp/cu.json || echo null > /tmp/cu.json
+      - run: node scripts/fetch-news.mjs /tmp/tin.json /tmp/cu.json
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan tin-moi-nhat && git rm -rfq . && cp /tmp/tin.json tin.json && git add tin.json
+          git commit -qm "Tin ngày $(TZ=Asia/Ho_Chi_Minh date +%F)" && git push -f origin tin-moi-nhat:tin

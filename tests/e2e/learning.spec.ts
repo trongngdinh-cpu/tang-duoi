@@ -252,6 +252,20 @@ test('project: đánh dấu việc đã xong, tải lại vẫn còn, hiện ở
   await page.goto(''); await expect(page.getByRole('link', { name: 'Vào học' })).toHaveAttribute('href', /python-chay-code\/1\/$/);
 });
 
+test('kho sách: mỗi phase một sách chính', async ({ page }) => {
+  await page.goto('sach/');
+  for (let i = 1; i <= 12; i++) { await page.locator('.phase-tabs button').nth(i - 1).click(); await expect(page.locator('.main-book')).toHaveCount(1); await expect(page.locator('.shelf article').first().locator('.tag')).toBeVisible(); }
+  await page.goto('sach/#phase-7'); await page.reload(); await expect(page.locator('.shelf-h')).toHaveText('Phase 7: NLP và LLM');
+});
+
+test('tin mới: gắn với phase đang học, mất mạng thì vẫn hiện bản cũ', async ({ page }) => {
+  const item = (phase: number, title: string) => ({ title, url: 'https://a.vn/' + phase, time: 1, source: 'X', kind: 'lab', phase, what: 'Một câu.', vi: true });
+  await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { updated: new Date().toISOString().slice(0, 10), days: [{ date: '2026-12-23', items: [item(1, 'Python mới'), item(9, 'Agent mới')] }] } }));
+  await page.goto('tin-moi/'); await expect(page.locator('.news-day li').nth(0)).toContainText('Nên xem'); await expect(page.locator('.news-day li').nth(1)).toContainText('Chưa cần');
+  await page.unroute('https://raw.githubusercontent.com/**'); await page.route('https://raw.githubusercontent.com/**', (r) => r.abort());
+  await page.goto('tin-moi/'); await expect(page.getByRole('status')).toContainText('Không tải được tin mới nhất');
+});
+
 test('asyncio chạy thật trong trang', async ({ page }) => {
   await page.goto('bai/asyncio/6/'); await page.getByRole('button', { name: 'Chạy', exact: true }).click();
   await expect(page.locator('.trial .out')).toContainText('xong cả 6 câu', { timeout: 40_000 });

@@ -1,0 +1,31 @@
+{
+ "title": "Hands-On Large Language Models",
+ "author": "Jay Alammar, Maarten Grootendorst",
+ "edition": "2024",
+ "url": "https://www.oreilly.com/library/view/hands-on-large-language/9781098150952/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người học bằng hình và muốn dùng model có sẵn.",
+ "before": "Python.",
+ "good": [
+  "Gần 300 hình vẽ, dễ hiểu nhất trong các sách LLM.",
+  "Có phần embedding và tìm kiếm ngữ nghĩa rất rõ."
+ ],
+ "bad": [
+  "Phần prompt và công cụ cũ đi nhanh.",
+  "Ít nói về đánh giá và vận hành."
+ ],
+ "skip": "Bạn đã đọc xong Build a Large Language Model và AI Engineering.",
+ "read": [
+  {
+   "phase": 7,
+   "part": "Chương 2 (token và embedding) và chương 3 (bên trong transformer)."
+  },
+  {
+   "phase": 10,
+   "part": "Chương 8 (semantic search và RAG)."
+  }
+ ],
+ "instead": "AI Engineering cho phần làm sản phẩm.",
+ "checked": "2026-12-23"
+}

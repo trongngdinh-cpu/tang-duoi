@@ -7,7 +7,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/global.css';
 import { url } from '../lib/lessons';
-interface Props { title: string; description?: string; section?: 'map' | 'lab' | 'review' | 'progress' }
+interface Props { title: string; description?: string; section?: 'map' | 'lab' | 'review' | 'progress' | 'books' | 'news' }
 const { title, description = 'Web tự học AI Engineering bằng tiếng Việt: nhìn thuật toán chạy, tự code, tự kiểm tra.', section } = Astro.props;
 ---
 <!doctype html>
@@ -33,6 +33,8 @@ const { title, description = 'Web tự học AI Engineering bằng tiếng Việ
         <a href={url('thi-nghiem/')} aria-current={section === 'lab' ? 'true' : undefined}>Thí nghiệm</a>
         <a href={url('on-tap/')} aria-current={section === 'review' ? 'true' : undefined}>Ôn tập</a>
         <a href={url('tien-do/')} aria-current={section === 'progress' ? 'true' : undefined}>Tiến độ</a>
+        <a href={url('sach/')} aria-current={section === 'books' ? 'true' : undefined}>Sách</a>
+        <a href={url('tin-moi/')} aria-current={section === 'news' ? 'true' : undefined}>Tin mới</a>
       </nav>
       <button type="button" id="theme" class="btn-quiet">Đổi sáng tối</button>
     </header>

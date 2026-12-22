@@ -1,0 +1,27 @@
+{
+ "title": "The Algorithm Design Manual",
+ "author": "Steven Skiena",
+ "edition": "Bản 3, 2020",
+ "url": "https://www.algorist.com/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người luyện phỏng vấn và muốn học cách nghĩ ra thuật toán.",
+ "before": "Đã học DSA một lần.",
+ "good": [
+  "Dạy cách nhận dạng bài toán, có nhiều chuyện thật từ công việc.",
+  "Nửa sau là danh mục bài toán để tra cứu."
+ ],
+ "bad": [
+  "Code bằng C, hơi khó đọc.",
+  "Lời giải bài tập không nằm trong sách."
+ ],
+ "skip": "Mới học thuật toán lần đầu.",
+ "read": [
+  {
+   "phase": 3,
+   "part": "Phần I, các chương về graph và dynamic programming, sau khi làm xong bài tương ứng."
+  }
+ ],
+ "instead": "Grokking Algorithms nếu thấy quá nặng.",
+ "checked": "2026-12-23"
+}

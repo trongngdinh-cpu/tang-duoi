@@ -1,0 +1,27 @@
+{
+ "title": "Grokking Deep Learning",
+ "author": "Andrew Trask",
+ "edition": "2019",
+ "url": "https://www.manning.com/books/grokking-deep-learning",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người muốn tự viết mạng neural bằng NumPy.",
+ "before": "Python và phép nhân ma trận.",
+ "good": [
+  "Mọi thứ viết từ số 0, không dùng framework.",
+  "Giọng văn như đang nói chuyện."
+ ],
+ "bad": [
+  "Từ năm 2019, trước khi transformer phổ biến.",
+  "Một số ví dụ code khó theo dõi."
+ ],
+ "skip": "Bạn đã làm xong các bài tự viết backpropagation ở Phase 6.",
+ "read": [
+  {
+   "phase": 6,
+   "part": "Chương 3 tới 6, khi thấy forward và backpropagation khó hiểu."
+  }
+ ],
+ "instead": "Understanding Deep Learning, mới hơn và có hình đẹp.",
+ "checked": "2026-12-23"
+}

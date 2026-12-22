@@ -1,0 +1,29 @@
+{
+ "title": "Build a Large Language Model (From Scratch)",
+ "author": "Sebastian Raschka",
+ "edition": "2024",
+ "url": "https://www.manning.com/books/build-a-large-language-model-from-scratch",
+ "verdict": "đọc hết",
+ "main": [
+  7
+ ],
+ "who": "Người muốn tự viết GPT bằng PyTorch.",
+ "before": "PyTorch cơ bản, có phụ lục ôn lại.",
+ "good": [
+  "Đi từng khối: tokenizer, attention, GPT, pretrain, fine-tune.",
+  "Code chạy được trên laptop, có sẵn trên GitHub."
+ ],
+ "bad": [
+  "Ít nói về các cải tiến sau GPT-2.",
+  "Không dạy cách làm ứng dụng."
+ ],
+ "skip": "Bạn chỉ muốn dùng LLM qua API.",
+ "read": [
+  {
+   "phase": 7,
+   "part": "Đọc hết, mỗi chương sau khi học xong bài tương ứng. Phụ lục E về LoRA."
+  }
+ ],
+ "instead": "Hands-On Large Language Models nếu bạn muốn dùng hơn là tự viết.",
+ "checked": "2026-12-23"
+}

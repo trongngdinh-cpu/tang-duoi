@@ -4,6 +4,7 @@ import { checkPuzzle, type Op } from '../../src/lib/algos/stackPuzzle';
 import { afterEach, vi } from 'vitest';
 import { loopFrames, totalTime } from '../../src/lib/algos/eventLoop';
 import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
+import { addDay, choose, parseFeed, parseNews, phaseOf, type Raw } from '../../src/lib/news';
 import { layout } from '../../src/lib/roadmap';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
@@ -194,6 +195,27 @@ describe('Sơ đồ bản đồ học', () => {
     for (let r = 0; r < m.rows; r++) { const xs = m.nodes.filter((x) => x.row === r).map((x) => x.x); expect(xs.length).toBeGreaterThan(0); expect(xs.length).toBeLessThanOrEqual(3); expect(new Set(xs).size).toBe(xs.length); }
   });
   test('cần một bài đứng sau thì báo lỗi', () => expect(() => layout([n('a', 'b'), n('b')])).toThrow('đứng sau'));
+});
+
+describe('Tin mới', () => {
+  const now = Date.UTC(2026, 11, 23), raw = (o: Partial<Raw>): Raw => ({ title: 'New LLM', url: 'https://a.vn/' + Math.random(), time: now - 3600_000, text: '', source: 'x', kind: 'lab', ...o });
+  test('đọc được RSS và Atom, bỏ mục thiếu link, giải mã ký tự', () => {
+    const rss = '<rss><item><title><![CDATA[A &amp; B]]></title><link>https://a.vn/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Xin &#39;chào&#39;&lt;/p&gt;</description></item><item><title>thiếu link</title></item></rss>';
+    expect(parseFeed(rss, 's', 'lab')).toEqual([{ title: 'A & B', url: 'https://a.vn/1', time: Date.UTC(2026, 11, 22, 10), text: "Xin 'chào'", source: 's', kind: 'lab' }]);
+    expect(parseFeed('<feed><entry><title type="html">v2</title><link rel="alternate" href="https://b.vn"/><updated>2026-12-22T00:00:00Z</updated></entry></feed>', 's', 'release')[0]).toMatchObject({ title: 'v2', url: 'https://b.vn' });
+  });
+  test('nhiều nhất 5 tin, không lặp, bỏ tin cũ, bản thử và tin không liên quan', () => {
+    const many = Array.from({ length: 30 }, (_, i) => raw({ title: `LLM số ${i}`, kind: (['lab', 'paper', 'video', 'release'] as const)[i % 4] }));
+    const c = choose(many, now, new Set()); expect(c).toHaveLength(5); expect(c.filter((x) => x.kind === 'video').length).toBeLessThanOrEqual(1);
+    const seen = raw({}); expect(choose([seen, raw({ time: now - 20 * 86_400_000 }), raw({ title: 'Python 3.16.0a3' }), raw({ title: 'Quarterly results' })], now, new Set([seen.url]))).toEqual([]);
+  });
+  test.each([['Agentic coding with LLMs', 9], ['A better RAG benchmark', 10], ['Python 3.15.2 is released', 1], ['Attention is all you need', 7], ['Weather today', 0]])('%s thuộc phase %i', (title, n) => expect(phaseOf({ title, text: '' })).toBe(n));
+  test('chạy lại trong ngày thì thay, ngày không có tin thì giữ tin cũ', () => {
+    const it = { title: 'a', url: 'https://a.vn', time: 1, source: 's', kind: 'lab' as const, phase: 7, what: '', vi: false };
+    let f = addDay(null, '2026-12-22', [it]); f = addDay(f, '2026-12-23', []); expect(f).toMatchObject({ updated: '2026-12-23', days: [{ date: '2026-12-22' }] });
+    f = addDay(addDay(f, '2026-12-23', [it]), '2026-12-23', [it, it]); expect(f.days.map((d) => d.items.length)).toEqual([2, 1]);
+    expect(parseNews(JSON.parse(JSON.stringify(f)))).toEqual(f); for (const bad of [null, {}, { updated: 'x', days: [{ date: 'y', items: [{ title: 'a', url: 'javascript:alert(1)' }] }] }]) expect(parseNews(bad)).toBeNull();
+  });
 });
 
 describe('File project', () => {

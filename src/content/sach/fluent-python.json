@@ -1,0 +1,27 @@
+{
+ "title": "Fluent Python",
+ "author": "Luciano Ramalho",
+ "edition": "Bản 2, 2022",
+ "url": "https://www.fluentpython.com/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người đã viết Python được và muốn hiểu vì sao nó như vậy.",
+ "before": "Hết Phase 1.",
+ "good": [
+  "Giải thích sâu data model, closure, generator, descriptor.",
+  "Mỗi chương có phần đọc thêm rất kỹ."
+ ],
+ "bad": [
+  "Dày hơn 1000 trang, không đọc một mạch được.",
+  "Quá sức nếu chưa viết vài nghìn dòng Python."
+ ],
+ "skip": "Đang học Phase 1 lần đầu. Đọc lúc này dễ nản.",
+ "read": [
+  {
+   "phase": 1,
+   "part": "Đọc lại sau Phase 1: chương 1 (data model), 6 (tham chiếu), 9 (decorator và closure), 17 (iterator và generator)."
+  }
+ ],
+ "instead": "Python Crash Course trước, cuốn này sau.",
+ "checked": "2026-12-23"
+}

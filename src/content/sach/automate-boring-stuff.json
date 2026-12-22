@@ -1,0 +1,31 @@
+{
+ "title": "Automate the Boring Stuff with Python",
+ "author": "Al Sweigart",
+ "edition": "Bản 3, 2025",
+ "url": "https://automatetheboringstuff.com/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người muốn thấy Python làm được việc thật ngay tuần đầu.",
+ "before": "Không cần gì.",
+ "good": [
+  "Đọc miễn phí toàn bộ trên web của tác giả.",
+  "Các việc rất đời thường: đổi tên hàng loạt file, đọc Excel, lấy dữ liệu từ web."
+ ],
+ "bad": [
+  "Đi chậm nếu bạn đã biết lập trình bằng C++.",
+  "Ít nói về cách tổ chức một project lớn."
+ ],
+ "skip": "Bạn đã theo Python Crash Course hoặc các bài trong web này.",
+ "read": [
+  {
+   "phase": 1,
+   "part": "Đọc lướt phần đầu. Chọn vài chương tự động hóa bạn cần, ví dụ regex, file, và web."
+  }
+ ],
+ "instead": "Python Crash Course, nếu bạn cần nhiều bài tập cú pháp.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://automatetheboringstuff.com/",
+  "text": "Tác giả cho đọc miễn phí theo giấy phép Creative Commons."
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "title": "The Hundred-Page Machine Learning Book",
+ "author": "Andriy Burkov",
+ "edition": "2019",
+ "url": "https://themlbook.com/",
+ "verdict": "bỏ qua",
+ "main": [],
+ "who": "Người ôn lại trước phỏng vấn.",
+ "before": "Đã học ML một lần.",
+ "good": [
+  "Ngắn, bao quát được nhiều thuật toán."
+ ],
+ "bad": [
+  "Cô đọng tới mức người mới khó hiểu.",
+  "Không có bài tập và ít code."
+ ],
+ "skip": "Bạn đang học lần đầu. Các bài Phase 5 và Hands-On Machine Learning đã phủ hết nội dung này.",
+ "read": [
+  {
+   "phase": 5,
+   "part": "Không cần đọc để theo lộ trình."
+  }
+ ],
+ "instead": "Hands-On Machine Learning.",
+ "checked": "2026-12-23"
+}

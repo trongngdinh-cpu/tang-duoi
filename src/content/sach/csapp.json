@@ -1,0 +1,27 @@
+{
+ "title": "Computer Systems: A Programmer's Perspective",
+ "author": "Randal Bryant, David O'Hallaron",
+ "edition": "Bản 3, 2015",
+ "url": "https://csapp.cs.cmu.edu/",
+ "verdict": "tra cứu",
+ "main": [],
+ "who": "Người muốn biết code C chạy trên phần cứng ra sao.",
+ "before": "C, và chịu được bài dài.",
+ "good": [
+  "Rất rõ về biểu diễn số, cache và bộ nhớ ảo.",
+  "Bộ bài lab nổi tiếng, tải được ở trang của sách."
+ ],
+ "bad": [
+  "Hơn 1000 trang, nhiều assembly x86.",
+  "Không nói gì về GPU."
+ ],
+ "skip": "Mục tiêu của bạn là làm ứng dụng LLM, không phải tối ưu hệ thống.",
+ "read": [
+  {
+   "phase": 2,
+   "part": "Chương 2 (biểu diễn số) và chương 6 (memory hierarchy), đọc khi học bài về bộ nhớ và CPU."
+  }
+ ],
+ "instead": "Operating Systems: Three Easy Pieces, dễ vào hơn và miễn phí.",
+ "checked": "2026-12-23"
+}

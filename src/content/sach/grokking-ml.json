@@ -1,0 +1,27 @@
+{
+ "title": "Grokking Machine Learning",
+ "author": "Luis Serrano",
+ "edition": "2021",
+ "url": "https://www.manning.com/books/grokking-machine-learning",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người sợ công thức và muốn hiểu ý trước.",
+ "before": "Python cơ bản.",
+ "good": [
+  "Giải thích bằng hình và ví dụ nhỏ.",
+  "Tự code thuật toán trước khi gọi thư viện."
+ ],
+ "bad": [
+  "Đi chậm, ít toán, chưa đủ để đọc paper.",
+  "Phần mạng neural chỉ có một chương."
+ ],
+ "skip": "Bạn thấy các bài Phase 5 đã dễ hiểu.",
+ "read": [
+  {
+   "phase": 5,
+   "part": "Chương 3 (hồi quy tuyến tính), 4 (overfitting), 7 (đo phân loại), khi thấy bài tương ứng khó."
+  }
+ ],
+ "instead": "An Introduction to Statistical Learning nếu bạn muốn chặt chẽ hơn.",
+ "checked": "2026-12-23"
+}

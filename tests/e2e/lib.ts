@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 export const LESSONS = readdirSync(new URL('../../src/content/bai/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 export const steps = (l: string) => Array.from({ length: 10 }, (_, i) => `bai/${l}/${i + 1}/`);
 export const PROJECTS = readdirSync(new URL('../../src/content/du-an/', import.meta.url)).map((f) => `du-an/${f.slice(0, -3)}/`);
-export const OTHERS = ['', ...PROJECTS, 'thi-nghiem/', 'thi-nghiem/bo-nho/', 'thi-nghiem/binary-search/', 'thi-nghiem/may-ao-python/', 'thi-nghiem/event-loop/', 'on-tap/', 'tien-do/'];
+export const OTHERS = ['', ...PROJECTS, 'thi-nghiem/', 'thi-nghiem/bo-nho/', 'thi-nghiem/binary-search/', 'thi-nghiem/may-ao-python/', 'thi-nghiem/event-loop/', 'on-tap/', 'tien-do/', 'sach/', 'tin-moi/'];
 /** Tiến độ giả của một người đã học được một thời gian */
 export function history(days = 6) {
   const now = Date.now(), DAY = 86_400_000, t = now - days * DAY;

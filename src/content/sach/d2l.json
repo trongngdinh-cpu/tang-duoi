@@ -1,0 +1,31 @@
+{
+ "title": "Dive into Deep Learning",
+ "author": "Zhang, Lipton, Li, Smola",
+ "edition": "Bản online",
+ "url": "https://d2l.ai/",
+ "verdict": "tra cứu",
+ "main": [],
+ "who": "Người học bằng cách chạy code từng đoạn.",
+ "before": "PyTorch cơ bản.",
+ "good": [
+  "Mỗi mục là một notebook chạy được.",
+  "Phủ rộng: CNN, RNN, attention, tối ưu, tính toán song song."
+ ],
+ "bad": [
+  "Rất rộng, dễ lạc nếu đọc từ đầu tới cuối.",
+  "Dùng thư viện phụ của sách nên code hơi lạ."
+ ],
+ "skip": "Bạn cần một lộ trình ngắn.",
+ "read": [
+  {
+   "phase": 6,
+   "part": "Mở mục tương ứng khi muốn thấy bản PyTorch đầy đủ của bài vừa học."
+  }
+ ],
+ "instead": "Understanding Deep Learning làm sách chính.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://d2l.ai/",
+  "text": "Toàn bộ sách đọc miễn phí trên web."
+ }
+}

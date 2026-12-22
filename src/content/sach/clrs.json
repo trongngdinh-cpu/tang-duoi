@@ -1,0 +1,27 @@
+{
+ "title": "Introduction to Algorithms",
+ "author": "Cormen, Leiserson, Rivest, Stein",
+ "edition": "Bản 4, 2022",
+ "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+ "verdict": "tra cứu",
+ "main": [],
+ "who": "Người cần chứng minh chặt chẽ, hoặc đang học môn này ở trường.",
+ "before": "Toán rời rạc.",
+ "good": [
+  "Đầy đủ và chính xác, là nguồn tham khảo chuẩn.",
+  "Bản 4 có thêm phần về machine learning."
+ ],
+ "bad": [
+  "Dày hơn 1200 trang, viết cho lớp đại học.",
+  "Mã giả, không có Python."
+ ],
+ "skip": "Bạn chỉ cần giải được bài và đi phỏng vấn.",
+ "read": [
+  {
+   "phase": 3,
+   "part": "Mở ra khi muốn xem chứng minh, ví dụ vì sao Dijkstra đúng."
+  }
+ ],
+ "instead": "The Algorithm Design Manual cho việc tự học.",
+ "checked": "2026-12-23"
+}

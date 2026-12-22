@@ -1,0 +1,31 @@
+{
+ "title": "Designing Data-Intensive Applications",
+ "author": "Martin Kleppmann, Chris Riccomini",
+ "edition": "Bản 2, 2026",
+ "url": "https://dataintensive.net/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người sắp làm backend có database, hàng đợi và nhiều máy.",
+ "before": "SQL cơ bản và một lần từng làm app có database.",
+ "good": [
+  "Giải thích đánh đổi, không quảng cáo công cụ nào.",
+  "Bản 2 cập nhật theo hệ thống dữ liệu trên cloud."
+ ],
+ "bad": [
+  "Nặng ý tưởng, gần như không có code để gõ theo.",
+  "Đọc quá sớm thì thấy trừu tượng."
+ ],
+ "skip": "Chưa từng làm app nào có dữ liệu thật.",
+ "read": [
+  {
+   "phase": 2,
+   "part": "Chương 3 (mô hình dữ liệu) và chương 4 (lưu trữ và truy xuất), khi học bài database."
+  },
+  {
+   "phase": 12,
+   "part": "Các chương về replication, sharding và transaction."
+  }
+ ],
+ "instead": "Không có cuốn nào thay thế tốt ngang. Có thể đọc bản 1 nếu không mua được bản 2.",
+ "checked": "2026-12-23"
+}

@@ -1,0 +1,37 @@
+{
+ "title": "Mathematics for Machine Learning",
+ "author": "Deisenroth, Faisal, Ong",
+ "edition": "2020",
+ "url": "https://mml-book.github.io/",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  4
+ ],
+ "who": "Người đã học toán cao cấp và muốn nối nó với ML.",
+ "before": "Đạo hàm và ma trận ở mức năm nhất.",
+ "good": [
+  "Chỉ chọn phần toán mà ML thật sự dùng.",
+  "Phần II áp dụng ngay vào hồi quy, PCA, SVM."
+ ],
+ "bad": [
+  "Viết cô đọng, ít ví dụ số cụ thể.",
+  "Bài tập không kèm lời giải."
+ ],
+ "skip": "Bạn cần học lại đại số tuyến tính từ đầu. Hãy xem 3Blue1Brown trước.",
+ "read": [
+  {
+   "phase": 4,
+   "part": "Chương 2 (đại số tuyến tính), 5 (vector calculus), 6 (xác suất), 7 (tối ưu)."
+  },
+  {
+   "phase": 5,
+   "part": "Chương 9 (hồi quy) và chương 10 (PCA)."
+  }
+ ],
+ "instead": "Các bài Phase 4 trong web này kèm chuỗi video của 3Blue1Brown.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://mml-book.github.io/",
+  "text": "Tác giả đăng bản PDF miễn phí."
+ }
+}

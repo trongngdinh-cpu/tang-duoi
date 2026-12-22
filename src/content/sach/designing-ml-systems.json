@@ -1,0 +1,33 @@
+{
+ "title": "Designing Machine Learning Systems",
+ "author": "Chip Huyen",
+ "edition": "2022",
+ "url": "https://github.com/chiphuyen/dmls-book",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  12
+ ],
+ "who": "Người đưa model vào sản phẩm và phải giữ nó chạy.",
+ "before": "Đã train ít nhất một model.",
+ "good": [
+  "Nói về dữ liệu, triển khai, giám sát, những thứ khóa học hay bỏ qua.",
+  "Nhiều ví dụ từ công ty thật."
+ ],
+ "bad": [
+  "Viết trước làn sóng LLM, ví dụ thiên về ML truyền thống.",
+  "Ít code."
+ ],
+ "skip": "Bạn chỉ gọi API và chưa train gì. Đọc AI Engineering trước.",
+ "read": [
+  {
+   "phase": 11,
+   "part": "Chương 6 (đánh giá offline)."
+  },
+  {
+   "phase": 12,
+   "part": "Chương 7 (triển khai), 8 (dữ liệu thay đổi và giám sát), 9 (thử nghiệm trên hệ thống thật)."
+  }
+ ],
+ "instead": "AI Engineering chương 10 nếu bạn chỉ làm ứng dụng LLM.",
+ "checked": "2026-12-23"
+}

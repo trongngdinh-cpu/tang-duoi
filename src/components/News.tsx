@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react';
+import { parseNews, type Kind, type NewsFile } from '../lib/news';
+import { PHASES } from '../lib/lessons';
+import { useProgress } from '../lib/useProgress';
+const KIND: Record<Kind, string> = { paper: 'Paper', lab: 'Bài viết', release: 'Phiên bản mới', video: 'Video' };
+const show = (d: string) => d.split('-').reverse().join('/');
+/** Tin lấy từ nhánh "tin" của repo. Không lấy được thì dùng bản đi kèm lúc dựng web. */
+export default function News({ fallback, src, phases }: { fallback: NewsFile; src: string; phases: Record<string, number> }) {
+  const p = useProgress();
+  const [file, setFile] = useState(fallback), [state, setState] = useState<'busy' | 'ok' | 'old'>('busy');
+  useEffect(() => { fetch(src, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => { const n = parseNews(x); if (!n) throw 0; setFile(n); setState('ok'); }).catch(() => setState('old')); }, [src]);
+  const at = Math.max(1, ...Object.keys(p.lessons).map((l) => phases[l] ?? 0));
+  const late = file.updated && Date.now() - Date.parse(file.updated) > 3 * 86_400_000;
+  return (
+    <>
+      <p className="soft" role="status">{!file.updated ? 'Chưa có bản tin nào.' : `Cập nhật ngày ${show(file.updated)}.`}{state === 'old' && ' Không tải được tin mới nhất, đây là bản lần trước.'}{late && state === 'ok' && ' Job lấy tin đang gặp trục trặc nên mấy ngày nay chưa có tin mới.'}</p>
+      {file.days.map((d) => (
+        <section key={d.date} className="news-day"><h2>{show(d.date)}</h2>
+          <ol>{d.items.map((i) => (
+            <li key={i.url}><p className="soft">{KIND[i.kind]}, {i.source}</p><h3><a href={i.url}>{i.title}</a></h3><p lang={i.vi ? undefined : 'en'}>{i.what}</p>
+              <p className="news-fit" data-now={i.phase <= at}>{i.phase <= at ? <b>Nên xem.</b> : <b>Chưa cần.</b>} {i.phase <= at ? `Liên quan Phase ${i.phase}: ${PHASES[i.phase - 1]}, phần bạn đã hoặc đang học.` : `Thuộc Phase ${i.phase}: ${PHASES[i.phase - 1]}. Để dành tới lúc đó.`}</p></li>
+          ))}</ol></section>
+      ))}
+      {file.days.some((d) => d.items.some((i) => i.vi)) && <p className="soft">Câu tóm tắt tiếng Việt do AI viết từ phần giới thiệu của mỗi tin, có thể sai. Mở link gốc để chắc chắn.</p>}
+    </>
+  );
+}

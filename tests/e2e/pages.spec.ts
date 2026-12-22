@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { LESSONS, OTHERS, history, steps } from './lib';
 
+/** Test không phụ thuộc vào mạng thật */
+const noNews = (page: Page) => page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { updated: '2026-12-23', days: [{ date: '2026-12-23', items: [{ title: 'Một paper về agent', url: 'https://arxiv.org/abs/1', time: 1, source: 'arXiv', kind: 'paper', phase: 9, what: 'Một câu tóm tắt.', vi: true }] }] } }));
 const all = [...OTHERS, ...LESSONS.flatMap(steps)];
 /** Trang nào cũng dùng chung khuôn, nên phần tương phản chỉ cần soát hai bài trọn vẹn và bước 4 của mọi bài */
 const some = [...OTHERS, ...steps('python-chay-code'), ...steps('dict-set'), ...LESSONS.map((l) => `bai/${l}/4/`)];
@@ -12,7 +14,7 @@ for (const width of [360, 768, 1440]) test(`không tràn ngang, không lỗi ở
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   await page.setViewportSize({ width, height: 800 });
-  await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
+  await noNews(page); await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
   for (const p of all) {
     await page.goto(p); await page.waitForTimeout(p.endsWith('/4/') ? 250 : 80);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), p).toBeLessThanOrEqual(0);
@@ -23,7 +25,7 @@ for (const width of [360, 768, 1440]) test(`không tràn ngang, không lỗi ở
 for (const colorScheme of ['light', 'dark'] as const) test(`tương phản và nhãn cho trình đọc màn hình, nền ${colorScheme}`, async ({ browser, baseURL }) => {
   test.setTimeout(400_000);
   const page = await (await browser.newContext({ colorScheme, baseURL })).newPage();
-  await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
+  await noNews(page); await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
   const found: string[] = [];
   for (const p of some) {
     await page.goto(p); await page.waitForLoadState('networkidle');

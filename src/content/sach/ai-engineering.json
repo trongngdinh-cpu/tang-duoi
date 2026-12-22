@@ -1,0 +1,48 @@
+{
+ "title": "AI Engineering",
+ "author": "Chip Huyen",
+ "edition": "2025",
+ "url": "https://github.com/chiphuyen/aie-book",
+ "verdict": "đọc hết",
+ "main": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "who": "Người làm ứng dụng trên các model có sẵn. Sát mục tiêu của web này nhất.",
+ "before": "Từng gọi API của một LLM.",
+ "good": [
+  "Hai chương riêng về đánh giá, phần nhiều sách khác bỏ qua.",
+  "So sánh rõ khi nào prompt, khi nào RAG, khi nào fine-tune."
+ ],
+ "bad": [
+  "Gần như không có code, đọc để biết nên làm gì chứ không phải gõ gì.",
+  "Chương agent viết trước khi nhiều công cụ hiện nay ra đời."
+ ],
+ "skip": "Bạn chưa từng gọi LLM lần nào. Làm vài bài Phase 8 trước.",
+ "read": [
+  {
+   "phase": 8,
+   "part": "Chương 1, 2 và 5 (prompt)."
+  },
+  {
+   "phase": 9,
+   "part": "Phần agent trong chương 6."
+  },
+  {
+   "phase": 10,
+   "part": "Phần RAG trong chương 6."
+  },
+  {
+   "phase": 11,
+   "part": "Chương 3 và 4 (đánh giá)."
+  },
+  {
+   "phase": 12,
+   "part": "Chương 9 (tối ưu inference) và chương 10 (kiến trúc)."
+  }
+ ],
+ "instead": "Không có cuốn nào thay thế tốt ngang cho phần đánh giá.",
+ "checked": "2026-12-23"
+}

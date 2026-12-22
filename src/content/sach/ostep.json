@@ -1,0 +1,37 @@
+{
+ "title": "Operating Systems: Three Easy Pieces",
+ "author": "Remzi và Andrea Arpaci-Dusseau",
+ "edition": "Bản online, cập nhật thường xuyên",
+ "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  2
+ ],
+ "who": "Người muốn hiểu tiến trình, bộ nhớ và luồng mà không ngại đọc tiếng Anh.",
+ "before": "Biết đọc code C, bạn có sẵn từ C++.",
+ "good": [
+  "Mỗi chương ngắn, bắt đầu bằng một câu hỏi cụ thể.",
+  "Miễn phí hợp pháp, từng chương là một file PDF."
+ ],
+ "bad": [
+  "Phần ổ đĩa và hệ thống file đi khá sâu so với nhu cầu làm AI.",
+  "Không có mạng và database."
+ ],
+ "skip": "Chỉ cần dùng Linux ở mức cơ bản.",
+ "read": [
+  {
+   "phase": 2,
+   "part": "Phần Virtualization: tiến trình, không gian địa chỉ, paging. Phần Concurrency: luồng và khóa."
+  },
+  {
+   "phase": 12,
+   "part": "Đọc lại phần Concurrency khi làm hàng đợi và tác vụ nền."
+  }
+ ],
+ "instead": "Computer Systems: A Programmer's Perspective, nếu bạn muốn đi từ mức assembly.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+  "text": "Tác giả đăng toàn bộ các chương."
+ }
+}

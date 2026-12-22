@@ -36,4 +36,9 @@ export async function allProjects() {
   });
 }
 export const projectList = async () => (await allProjects()).map((x) => ({ id: x.id, title: x.data.title, phase: x.data.phase, hours: x.data.hours, summary: x.data.summary, checks: x.checks.length }));
+export async function allBooks() {
+  const books = (await getCollection('sach')).map((e) => ({ id: e.id, ...e.data }));
+  for (let n = 1; n <= 12; n++) { const m = books.filter((b) => b.main.includes(n)); if (m.length > 1) throw new Error(`Phase ${n} có ${m.length} sách chính`); }
+  return books;
+}
 export const html = (md: string) => marked.parse(md, { async: false, gfm: true });

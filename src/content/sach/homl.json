@@ -1,0 +1,33 @@
+{
+ "title": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
+ "author": "Aurélien Géron",
+ "edition": "2025",
+ "url": "https://www.oreilly.com/library/view/hands-on-machine-learning/9798341607972/",
+ "verdict": "đọc chọn lọc",
+ "main": [
+  5
+ ],
+ "who": "Người muốn đi từ dữ liệu thô tới model chạy được.",
+ "before": "Python, NumPy và một chút toán.",
+ "good": [
+  "Có project trọn vẹn ngay chương 2.",
+  "Bản này dùng PyTorch, đi tới cả transformer."
+ ],
+ "bad": [
+  "Dày gần 900 trang.",
+  "Hay gọi thư viện trước rồi mới giải thích bên trong."
+ ],
+ "skip": "Bạn muốn hiểu toán đằng sau trước. Đọc sau khi học bài ở đây.",
+ "read": [
+  {
+   "phase": 5,
+   "part": "Phần I, đọc kèm từng bài. Chương 2 đọc kỹ nhất."
+  },
+  {
+   "phase": 6,
+   "part": "Chương 9 (mạng neural) tới các chương về huấn luyện mạng sâu và CNN."
+  }
+ ],
+ "instead": "An Introduction to Statistical Learning cho phần lý thuyết.",
+ "checked": "2026-12-23"
+}

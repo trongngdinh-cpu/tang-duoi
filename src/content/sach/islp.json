@@ -1,0 +1,31 @@
+{
+ "title": "An Introduction to Statistical Learning",
+ "author": "James, Witten, Hastie, Tibshirani, Taylor",
+ "edition": "Bản Python, 2023",
+ "url": "https://www.statlearning.com/",
+ "verdict": "đọc chọn lọc",
+ "main": [],
+ "who": "Người muốn nền thống kê vững cho ML.",
+ "before": "Xác suất cơ bản.",
+ "good": [
+  "Giải thích bias, variance và cross-validation rất kỹ.",
+  "Miễn phí, có lab bằng Python cho từng chương."
+ ],
+ "bad": [
+  "Viết theo lối thống kê, ít nói về đưa model vào ứng dụng.",
+  "Phần deep learning ngắn."
+ ],
+ "skip": "Bạn chỉ quan tâm LLM và muốn đi thật nhanh.",
+ "read": [
+  {
+   "phase": 5,
+   "part": "Chương 2 (bias và variance), 5 (cross-validation), 6 (regularization), 8 (cây)."
+  }
+ ],
+ "instead": "Hands-On Machine Learning nếu bạn thích code trước.",
+ "checked": "2026-12-23",
+ "free": {
+  "url": "https://www.statlearning.com/",
+  "text": "Tác giả đăng bản PDF miễn phí."
+ }
+}

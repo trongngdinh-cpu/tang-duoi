@@ -21,4 +21,16 @@ const duAn = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/du-an' }),
   schema: z.object({ title: z.string(), phase: z.number().int().min(1).max(12), hours: z.string(), summary: z.string(), needs: z.array(z.string()).default([]), sources: z.array(link).min(1) }).strict(),
 });
-export const collections = { bai, duAn };
+const sach = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/sach' }),
+  schema: z.object({
+    title: z.string(), author: z.string(), edition: z.string(), url: z.url(), checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    verdict: z.enum(['đọc hết', 'đọc chọn lọc', 'tra cứu', 'bỏ qua']),
+    /** Là sách chính của những phase nào. Mỗi phase chỉ có một */
+    main: z.array(z.number().int().min(1).max(12)),
+    who: z.string(), before: z.string(), good: z.array(z.string()).min(1), bad: z.array(z.string()).min(1), skip: z.string(), instead: z.string(),
+    read: z.array(z.object({ phase: z.number().int().min(1).max(12), part: z.string() })).min(1),
+    free: z.object({ url: z.url(), text: z.string() }).optional(),
+  }).strict(),
+});
+export const collections = { bai, duAn, sach };
