@@ -28,7 +28,7 @@ function Grid({ v, heat }: { v: any; heat: boolean }) {
   const flat = v.m.flat().map(Number).filter(Number.isFinite), hi = Math.max(...flat), lo = Math.min(...flat);
   const at = (l: number[][], r: number, c: number) => l.some(([a, b]) => a === r && b === c);
   return (
-    <div className="grid-wrap" tabIndex={0} role="group" aria-label="Bảng"><table className={`grid ${heat ? 'heat' : ''}`}>
+    <div className="grid-wrap" tabIndex={0} role="group" aria-label="Bảng"><table className="grid">
       {v.cols.length > 0 && <thead><tr>{v.rows.length > 0 && <td />}{v.cols.map((c: string, i: number) => <th key={i} scope="col">{c}</th>)}</tr></thead>}
       <tbody>{v.m.map((row: V[], r: number) => <tr key={r}>{v.rows.length > 0 && <th scope="row">{v.rows[r]}</th>}{row.map((x, c) => {
         const s = v.o && v.o[0] === r && v.o[1] === c ? 'mid' : at(v.from, r, c) ? 'on' : at(v.done, r, c) ? 'found' : '';
