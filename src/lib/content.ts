@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
-import { marked } from 'marked';
+import katex from 'katex';
+import { Marked } from 'marked';
 import { choicesOf, parseSteps } from './lessonFile';
 import { checksOf, parseProject } from './projectFile';
 import type { LessonInfo } from './lessons';
@@ -41,4 +42,10 @@ export async function allBooks() {
   for (let n = 1; n <= 12; n++) { const m = books.filter((b) => b.main.includes(n)); if (m.length > 1) throw new Error(`Phase ${n} có ${m.length} sách chính`); }
   return books;
 }
-export const html = (md: string) => marked.parse(md, { async: false, gfm: true });
+/** Công thức: $...$ trong dòng, $$...$$ đứng riêng. Vẽ sẵn lúc dựng web nên người đọc không phải tải KaTeX. */
+const tex = (s: string, block: boolean) => katex.renderToString(s, { displayMode: block, throwOnError: true, strict: false });
+const md = new Marked({ gfm: true }, { extensions: [
+  { name: 'congThuc', level: 'block', start: (s) => s.match(/^\$\$/m)?.index, tokenizer(s) { const m = s.match(/^\$\$\s*([\s\S]+?)\s*\$\$(?:\n|$)/); return m ? { type: 'congThuc', raw: m[0], tex: m[1] } : undefined; }, renderer: (t) => `<div class="tex" tabindex="0" role="group" aria-label="Công thức">${tex(t.tex, true)}</div>\n` },
+  { name: 'chuToan', level: 'inline', start: (s) => s.indexOf('$') < 0 ? undefined : s.indexOf('$'), tokenizer(s) { const m = s.match(/^\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/); return m ? { type: 'chuToan', raw: m[0], tex: m[1] } : undefined; }, renderer: (t) => tex(t.tex, false) },
+] });
+export const html = (text: string) => md.parse(text, { async: false });

@@ -124,6 +124,25 @@ function Plot({ v, points }: { v: any; points: boolean }) {
   );
 }
 
+/** Mặt phẳng có các mũi tên. Mỗi vector là [x, y, tên] hoặc [từ x, từ y, tới x, tới y, tên]. Hai trục cùng tỉ lệ để góc nhìn đúng. */
+function Arrows({ v, id }: { v: any; id: string }) {
+  const R = Number(v.r), k = 150 / R, X = (x: number) => 170 + x * k, Y = (y: number) => 160 - y * k, step = R > 12 ? 5 : R > 6 ? 2 : 1, lines = Array.from({ length: 2 * Math.floor(R / step) + 1 }, (_, i) => (i - Math.floor(R / step)) * step), m = v.m, M = (x: number, y: number) => `${X(m[0][0] * x + m[0][1] * y)} ${Y(m[1][0] * x + m[1][1] * y)}`;
+  const ar = v.v.map((a: V[]) => (a.length >= 4 ? a : [0, 0, ...a])) as V[][];
+  return (
+    <svg className="net arrows2" viewBox="0 0 340 320" style={{ maxWidth: 520 }} role="img" aria-label={`Mặt phẳng có ${ar.length} vector: ${ar.map((a) => `${a[4] ?? ''} (${a[2]}, ${a[3]})`).join(', ')}`}>
+      <defs>{PAL.map((c, i) => <marker key={i} id={`${id}m${i}`} viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L8 4L0 8z" style={{ fill: c }} /></marker>)}<clipPath id={`${id}c`}><rect x="10" y="0" width="320" height="320" /></clipPath></defs>
+      <g clipPath={`url(#${id}c)`}>
+        {lines.map((t) => <path key={t} d={`M${X(t)} 0V320M10 ${Y(t)}H330`} className={t ? 'g0' : 'g0 ax'} />)}
+        {m && lines.map((t) => <path key={'m' + t} d={`M${M(t, -R)}L${M(t, R)}M${M(-R, t)}L${M(R, t)}`} className="g1" />)}
+        {v.seg.map(([a, b, c, d]: number[], i: number) => <path key={i} d={`M${X(Number(a))} ${Y(Number(b))}L${X(Number(c))} ${Y(Number(d))}`} className="dash" />)}
+        {v.pts.map((p: V[], i: number) => <circle key={i} cx={X(Number(p[0]))} cy={Y(Number(p[1]))} r="4.5" style={{ fill: PAL[p[2] === undefined ? 0 : Number(p[2]) % 4] }} />)}
+        {ar.map((a, i) => { const [x1, y1, x2, y2] = a.slice(0, 4).map(Number), d = Math.hypot(x2 - x1, y2 - y1) || 1, hot = !v.hot.length || has(v.hot, i); return <g key={i} opacity={hot ? 1 : 0.45}><path d={`M${X(x1)} ${Y(y1)}L${X(x2)} ${Y(y2)}`} style={{ stroke: PAL[i % 4] }} className="vec" markerEnd={d * k > 6 ? `url(#${id}m${i % 4})` : undefined} /><text x={X(x2) + ((x2 - x1) / d) * 14} y={Y(y2) - ((y2 - y1) / d) * 14 + 5} style={{ fill: PAL[i % 4] }}>{a[4]}</text></g>; })}
+      </g>
+      <text x={330} y={Y(0) - 5} className="lab" textAnchor="end">{lines.at(-1)}</text>
+    </svg>
+  );
+}
+
 function Spans({ v }: { v: any }) {
   const all = [...v.iv, ...v.res].flatMap((x: V[]) => [Number(x[0]), Number(x[1])]);
   if (!all.length) return <Empty>chưa có khoảng nào</Empty>;
@@ -145,6 +164,7 @@ export function AlgoView({ spec, v, id }: { spec: ViewSpec; v: any; id: string }
     : spec.kind === 'caygoi' ? (() => { const kids = new Map<number, number[]>(); for (const c of v.nodes) if (c.p !== null) kids.set(c.p, [...(kids.get(c.p) ?? []), c.i]); const live = v.nodes.filter((c: any) => c.s === 'on').map((c: any) => c.i); return <Tree id={id} bin={false} root={v.nodes.length ? v.nodes[0].i : null} nodes={v.nodes.map((c: any) => [c.i, c.l, kids.get(c.i) ?? [], ''])} hot={live.slice(-1)} done={v.nodes.filter((c: any) => c.s === 'done').map((c: any) => c.i)} small={Object.fromEntries(v.nodes.filter((c: any) => c.r !== null).map((c: any) => [c.i, '→ ' + cut(c.r, 9)]))} />; })()
     : spec.kind === 'lk' ? <Linked v={v} id={id} />
     : spec.kind === 'duong' || spec.kind === 'diem' ? <Plot v={v} points={spec.kind === 'diem'} />
+    : spec.kind === 'mui' ? <Arrows v={v} id={id} />
     : spec.kind === 'dai' ? <Spans v={v} />
     : spec.kind === 'thu' ? <ol className="chat">{v.m.map(([r, c]: string[], i: number) => <li key={i} data-role={r} className={i === v.m.length - 1 ? 'new' : ''}><b>{r}</b><span>{c}</span></li>)}</ol>
     : <pre className="out">{v.t || ' '}</pre>;

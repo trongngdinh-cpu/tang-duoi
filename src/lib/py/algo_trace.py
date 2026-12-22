@@ -283,6 +283,10 @@ class Views:
             pts = [[num(y) for y in p] for p in seq(v)]
             return {"pts": pts[:200], "lines": [[num(y) for y in x] for x in (get("thang") or [])], "seg": [[num(y) for y in x] for x in (get("doan") or [])], "c": [[num(y) for y in x] for x in (get("tam") or [])],
                     "hot": many("sang"), "box": get("khung")}
+        if kind == "mui":
+            m = get("luoi")
+            return {"v": [[num(y) for y in x] for x in seq(v)], "m": [[num(y) for y in seq(r)] for r in seq(m)] if m is not None else None, "r": num(get("khung", 5)), "pts": [[num(y) for y in p] for p in (get("diem") or [])],
+                    "seg": [[num(y) for y in p] for p in (get("doan") or [])], "hot": many("sang")}
         if kind == "dai":
             return {"iv": [[num(y) for y in x] for x in seq(v)], "hot": many("sang"), "done": many("xong"), "res": [[num(y) for y in x] for x in (get("kq") or [])]}
         if kind == "thu":

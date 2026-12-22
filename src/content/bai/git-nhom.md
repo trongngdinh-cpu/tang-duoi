@@ -11,7 +11,7 @@ lab:
   title: Gộp ba bên
   text: So bản gốc với hai bản sửa, xem dòng nào Git tự gộp và dòng nào xung đột.
 videos:
-  - "Q1kHG842HoI | Git Tutorial for Beginners: Command-Line Fundamentals | Corey Schafer | Từ phần branch tới hết | Làm tay đúng quy trình tạo branch, đẩy lên, gộp vào main. | Khi nào thì xóa được branch cũ?"
+  - "FdZecVxzJbk | Git Tutorial: Fixing Common Mistakes and Undoing Bad Commits | Corey Schafer | Cả video, vừa xem vừa gõ theo | Lỡ commit nhầm branch, nhầm file, nhầm lời nhắn: mỗi lỗi một cách gỡ. | Khi nào dùng git revert thay vì git reset?"
 sources:
   - "Pro Git, Basic Merging | https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging | Gộp ba bên và cách xử lý xung đột"
   - "GitHub flow | https://docs.github.com/en/get-started/using-github/github-flow | Quy trình branch, pull request, review, merge"

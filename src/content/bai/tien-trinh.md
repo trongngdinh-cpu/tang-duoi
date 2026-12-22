@@ -4,7 +4,7 @@ phase: 2
 order: 5
 summary: Một chương trình đang chạy là gì, vì sao máy một nhân vẫn mở được chục cửa sổ, và fork, thread khác nhau ra sao.
 pattern: chia lượt, tách riêng bộ nhớ
-needs: [bo-nho, queue]
+needs: [bo-nho]
 mainTask: round-robin
 lab:
   id: tien-trinh
