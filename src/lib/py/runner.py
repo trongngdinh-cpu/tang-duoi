@@ -1,0 +1,179 @@
+"""Chấm code của người học. Trả về JSON để giao diện hiển thị."""
+import ast
+import asyncio
+import builtins
+import io
+import json
+import re
+import sys
+import time
+import traceback
+from contextlib import redirect_stderr, redirect_stdout
+
+FRIENDLY = {
+    "IndentationError": "Thụt lề chưa đúng. Trong Python, thụt lề thay cho cặp { } của C++.",
+    "TabError": "Đang trộn dấu Tab với dấu cách. Chỉ dùng 4 dấu cách.",
+    "SyntaxError": "Python không đọc được dòng này. Kiểm tra dấu hai chấm, ngoặc và dấu nháy.",
+    "NameError": "Dùng một tên chưa được gán. Kiểm tra chính tả, hoa thường.",
+    "UnboundLocalError": "Dùng biến trong hàm trước khi gán cho nó.",
+    "TypeError": "Kiểu dữ liệu không hợp với phép tính hoặc hàm này. Kiểm tra xem có đang trộn string với số không.",
+    "ValueError": "Kiểu thì đúng nhưng giá trị không dùng được, ví dụ int(\"abc\").",
+    "IndexError": "Truy cập vị trí nằm ngoài list.",
+    "ZeroDivisionError": "Chia cho 0.",
+    "RecursionError": "Hàm gọi lại chính nó quá nhiều lần mà không dừng.",
+    "EOFError": "Gọi input() nhiều hơn số dòng được nhập vào.",
+    "KeyError": "Dict không có key này. Kiểm tra bằng `in` hoặc dùng .get().",
+    "AttributeError": "Object này không có thuộc tính hoặc method đó. Kiểm tra chính tả, và xem object có phải None không.",
+    "StopIteration": "Gọi next() khi iterator đã hết phần tử.",
+    "FileNotFoundError": "Không thấy file. Kiểm tra tên và thư mục đang đứng.",
+    "ModuleNotFoundError": "Không tìm thấy module này. Kiểm tra tên, hoặc nó chưa được cài.",
+    "JSONDecodeError": "Chữ này không phải JSON đúng dạng.",
+    "AssertionError": "Một điều kiện assert không đúng.",
+    "RuntimeError": "Python không cho làm việc này ở trạng thái hiện tại.",
+}
+
+
+class Clock:
+    """Thay cho phần chờ mạng của hệ điều hành: trong trình duyệt chỉ có thể ngủ rồi dậy."""
+
+    def select(self, timeout=None):
+        if timeout:
+            time.sleep(timeout)
+        return []
+
+
+class PageLoop(asyncio.BaseEventLoop):
+    """Event loop của chính asyncio, chạy được trong trình duyệt. Trình duyệt vốn không cho code Python đứng chờ."""
+
+    def __init__(self):
+        super().__init__()
+        self._selector = Clock()
+
+    def _process_events(self, events):
+        pass
+
+    def _write_to_self(self):
+        pass
+
+
+def page_run(main, *, debug=None):
+    outside = asyncio._get_running_loop()
+    asyncio._set_running_loop(None)
+    try:
+        with asyncio.Runner(debug=debug, loop_factory=PageLoop) as r:
+            return r.run(main)
+    finally:
+        asyncio._set_running_loop(outside)
+
+
+asyncio.run = page_run
+
+
+def describe(exc):
+    name = type(exc).__name__
+    line = None
+    if isinstance(exc, SyntaxError):
+        line = exc.lineno
+    else:
+        for fr in traceback.extract_tb(exc.__traceback__):
+            if fr.filename == "bai.py":
+                line = fr.lineno
+    return {"type": name, "message": getattr(exc, "msg", None) or str(exc), "line": line,
+            "friendly": FRIENDLY.get(name, "")}
+
+
+def fake_input(lines, prompts):
+    it = iter(lines)
+
+    def _input(prompt=""):
+        prompts.append(str(prompt))
+        try:
+            return next(it)
+        except StopIteration:
+            raise EOFError("EOF when reading a line") from None
+    return _input
+
+
+def run_script(code, stdin):
+    out, prompts = io.StringIO(), []
+    real = builtins.input
+    builtins.input = fake_input(stdin, prompts)
+    try:
+        with redirect_stdout(out), redirect_stderr(out):
+            exec(compile(code, "bai.py", "exec"), {"__name__": "__main__"})
+        return out.getvalue(), None
+    except SystemExit:
+        return out.getvalue(), None
+    except BaseException as exc:
+        return out.getvalue(), describe(exc)
+    finally:
+        builtins.input = real
+
+
+def clean(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def grade_script(code, tests, notify):
+    results = []
+    for t in tests:
+        notify(t["name"])
+        text, err = run_script(code, t["stdin"])
+        lines = [x for x in text.split("\n") if x.strip()]
+        whole = "\n" in t["expect"]
+        got = " ⏎ ".join(clean(x) for x in (lines if whole else lines[-1:]))
+        ok = err is None and got == " ⏎ ".join(clean(x) for x in t["expect"].split("\n"))
+        results.append({"name": t["name"], "ok": ok, "error": err,
+                        "got": f"{err['type']}" if err else (got or "không in gì")})
+    return results
+
+
+def grade_function(code, entry, tests, notify):
+    ns, out = {"__name__": "bai"}, io.StringIO()
+    notify("Đọc file")
+    try:
+        with redirect_stdout(out):
+            exec(compile(code, "bai.py", "exec"), ns)
+    except BaseException as exc:
+        err = describe(exc)
+        return [{"name": t["name"], "ok": False, "error": err, "got": err["type"]} for t in tests], out.getvalue()
+    fn = ns.get(entry)
+    if not callable(fn):
+        err = {"type": "NameError", "line": None, "message": f"Không thấy hàm {entry}",
+               "friendly": f"Bài chấm tìm hàm tên {entry}. Đừng đổi tên hàm."}
+        return [{"name": t["name"], "ok": False, "error": err, "got": "thiếu hàm"} for t in tests], out.getvalue()
+    results = []
+    for t in tests:
+        notify(t["name"])
+        try:
+            with redirect_stdout(out):
+                if "check" in t:
+                    env = {"fn": fn, "ns": ns}
+                    exec(t["check"], env)
+                    ok, got = True, "đúng"
+                else:
+                    raw = t["args"]
+                    args = ast.literal_eval(f"({raw},)") if isinstance(raw, str) and raw.strip() else [ast.literal_eval(a) for a in raw]
+                    value, want = fn(*args), ast.literal_eval(t["expect"])
+                    ok, got = value == want and isinstance(value, bool) == isinstance(want, bool), repr(value)
+            results.append({"name": t["name"], "ok": bool(ok), "got": got, "error": None})
+        except AssertionError as exc:
+            results.append({"name": t["name"], "ok": False, "got": str(exc) or "sai", "error": None})
+        except BaseException as exc:
+            err = describe(exc)
+            results.append({"name": t["name"], "ok": False, "got": err["type"], "error": err})
+    return results, out.getvalue()
+
+
+def grade_json(code, spec_json, notify):
+    spec = json.loads(spec_json)
+    if spec["mode"] == "script":
+        results, out = grade_script(code, spec["tests"], notify), ""
+    else:
+        results, out = grade_function(code, spec["entry"], spec["tests"], notify)
+    return json.dumps({"results": results, "out": out[-2000:]}, ensure_ascii=False)
+
+
+def run_json(code, stdin_json):
+    text, err = run_script(code, json.loads(stdin_json))
+    return json.dumps({"out": text[-4000:], "error": err}, ensure_ascii=False)

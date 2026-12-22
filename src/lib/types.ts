@@ -1,0 +1,29 @@
+export interface Ask { q: string; options: { label: string; ok: boolean; hint?: string }[] }
+/** Mọi thuật toán đều sinh ra danh sách bước theo dạng này. Bộ điều khiển chỉ cần biết chừng đó. */
+export interface BaseFrame { say: string; ask?: Ask | null }
+
+export type TestCase = {
+  name: string;
+  /** Cột "đầu vào" và "phải ra" hiện trong bảng test */
+  show: [input: string, expect: string];
+} & ({ args: string[] | string; expect: string } | { check: string } | { stdin: string[]; expect: string });
+
+export interface TaskSpec {
+  id: string;
+  lesson: string;
+  title: string;
+  level?: 'Dễ' | 'Vừa' | 'Khó';
+  /** Mỗi phần tử là một đoạn. Chữ trong dấu `...` hiện dạng code */
+  statement: string[];
+  example?: { input: string; output: string };
+  mode: 'function' | 'script';
+  entry?: string;
+  file: string;
+  starter: string;
+  hints: [string, string, string];
+  tests: TestCase[];
+  /** Dữ liệu mẫu cho nút Chạy thử */
+  trial: string;
+}
+export interface PyError { type: string; message: string; line: number | null; friendly: string }
+export interface TestResult { name: string; ok: boolean; got: string; error: PyError | null }

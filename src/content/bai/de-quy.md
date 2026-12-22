@@ -1,0 +1,197 @@
+---
+title: Đệ quy
+phase: 1
+order: 9
+summary: Hàm gọi chính nó. Nhìn các lần gọi chồng lên nhau rồi lần lượt trả kết quả về.
+pattern: đệ quy, ghi nhớ
+mainTask: giai-thua
+pcc: Chương 8, functions | Sách không dạy đệ quy riêng. Đọc lại phần return cho chắc.
+books:
+  - title: Grokking Algorithms, bản 2
+    author: Aditya Bhargava
+    part: Chương 3, recursion
+    why: Phần vẽ call stack rất dễ hiểu.
+    url: https://www.manning.com/books/grokking-algorithms-second-edition
+sources:
+  - title: More Control Flow Tools, mục Defining Functions
+    url: https://docs.python.org/3/tutorial/controlflow.html
+    note: Mỗi lần gọi hàm có một bảng tên riêng, kể cả khi hàm gọi chính nó
+    checked: "2026-12-22"
+---
+
+# 1. Hàm gọi chính nó
+> Chạy bằng tay, viết ra giấy từng lần gọi.
+
+:::hoi doan-1
+In ra gì?
+```
+def dem(n):
+    if n == 0:
+        return
+    print(n)
+    dem(n - 1)
+dem(3)
+```
+- [ ] 3 :: Sau khi in 3, hàm gọi tiếp `dem(2)`, rồi `dem(1)`.
+- [x] 3 2 1 :: Mỗi lần gọi in một số rồi gọi lần sau với số nhỏ hơn. Tới 0 thì dừng.
+- [ ] 1 2 3 :: `print` đứng **trước** lời gọi đệ quy nên số lớn in trước. Đảo hai dòng thì ra 1 2 3.
+:::
+
+:::hoi nhac-1
+Nhắc bài hàm. In ra gì?
+```
+def f(x):
+    x = x + 1
+    return x
+x = 1
+f(x)
+print(x)
+```
+- [x] 1 :: `x` trong hàm là tên riêng, và kết quả trả về không được giữ lại. Muốn đổi thì viết `x = f(x)`.
+- [ ] 2 :: Hàm trả về 2 nhưng không ai nhận.
+- [ ] Báo lỗi :: `x` trong hàm là tham số nên đã có giá trị, không bị UnboundLocalError.
+:::
+
+# 2. Hỏi người đứng trước
+> Bạn đứng trong một hàng dài và muốn biết mình đứng thứ mấy.
+
+Bạn không cần đếm cả hàng. Hỏi người ngay trước: "Bạn đứng thứ mấy?" Người đó cũng không biết, nên lại hỏi người trước nữa. Cứ thế tới người đầu hàng, người này trả lời ngay: "Tôi thứ nhất". Câu trả lời truyền ngược về, mỗi người cộng thêm 1.
+
+Đệ quy là đúng như vậy, gồm hai phần:
+
+- **Trường hợp dừng** (base case): người đầu hàng, biết ngay đáp án.
+- **Bước rút nhỏ**: hỏi cùng câu đó với bài toán nhỏ hơn, rồi làm thêm một chút.
+
+# 3. Vì sao không dùng vòng lặp cho xong
+> Có những dữ liệu mà vòng lặp rất khó đi hết.
+
+Đếm từ 1 tới n thì vòng lặp gọn hơn. Nhưng thử nghĩ tới thư mục: trong thư mục có file và thư mục con, trong thư mục con lại có thư mục con. Bạn không biết trước nó sâu bao nhiêu tầng nên không biết viết bao nhiêu vòng lặp lồng nhau.
+
+Với đệ quy: "Dung lượng của một thư mục là tổng các file, cộng dung lượng của từng thư mục con". Câu tiếng Việt đó chính là code.
+
+Cây, đồ thị, JSON lồng nhau, biểu thức toán đều có dạng này: **bên trong nó có thứ giống hệt nó**.
+
+# 4. Nhìn các lần gọi chồng lên nhau
+> Cột Tên cao dần khi gọi vào, thấp dần khi trả về.
+
+:::lab
+## Giai thừa
+def gt(n):
+    if n == 1:
+        return 1
+    truoc = gt(n - 1)
+    return n * truoc
+
+print(gt(4))
+? 5.2 return "Lần gọi này có n = 3 và truoc = 2. Nó trả về bao nhiêu?" | 3 | 24
+## Tổng list lồng
+def tong(ds):
+    s = 0
+    for x in ds:
+        if isinstance(x, list):
+            s += tong(x)
+        else:
+            s += x
+    return s
+
+print(tong([1, [2, 3], 4]))
+? 10 | 5 | 9
+## In khi quay về
+def di(n):
+    if n == 0:
+        return
+    di(n - 1)
+    print(n)
+
+di(3)
+? 5 | 3 | 0
+:::
+
+Mỗi lần gọi giữ một khung riêng trong bộ nhớ, nên đệ quy sâu tốn bộ nhớ. Python đặt giới hạn mặc định khoảng 1000 tầng. Quá mức đó nó báo `RecursionError`, còn C++ thì chương trình chết vì stack overflow.
+
+# 5. Tự code: giai thừa
+> Viết hai phần: khi nào dừng, và rút nhỏ thế nào.
+
+:::code giai-thua
+:::
+
+# 6. Trong AI: ghi nhớ để khỏi tính lại
+> Cùng một ý với KV cache của LLM: đã tính rồi thì đừng tính lại.
+
+:::chay ghi_nho.py
+from functools import cache
+
+goi = 0
+def fib(n):
+    global goi
+    goi += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print("fib(22) =", fib(22), "sau", goi, "lần gọi")
+
+goi_nhanh = 0
+@cache
+def fib_nho(n):
+    global goi_nhanh
+    goi_nhanh += 1
+    return n if n < 2 else fib_nho(n - 1) + fib_nho(n - 2)
+
+print("fib_nho(22) =", fib_nho(22), "sau", goi_nhanh, "lần gọi")
+:::
+
+`fib(22)` tính đi tính lại `fib(2)` hàng nghìn lần. `@cache` cất kết quả của mỗi `n` vào một dict. Khi LLM viết từng token, nó cũng cất lại phần đã tính cho các token trước. Bài Decorator sẽ tự viết `@cache`.
+
+# 7. Lỗi hay gặp
+> Hầu hết lỗi đệ quy đến từ hai chỗ này.
+
+:::hoi loi-1
+In ra gì?
+```
+def f(n):
+    if n == 0:
+        return 0
+    return 1 + f(n - 2)
+print(f(3))
+```
+- [ ] 2 :: Đi qua 3, 1, rồi -1. Nó nhảy qua số 0 nên không dừng.
+- [ ] 1 :: Phải có một lần gọi nào đó chạm đúng `n == 0` thì mới ra số.
+- [x] Báo RecursionError :: 3, 1, -1, -3... không bao giờ đúng bằng 0. Điều kiện dừng nên là `n <= 0`.
+:::
+
+:::hoi loi-2
+In ra gì?
+```
+def tong(n):
+    if n == 0:
+        return 0
+    n + tong(n - 1)
+print(tong(3))
+```
+- [ ] 6 :: Có tính nhưng không trả về.
+- [ ] None :: Gần đúng: lần gọi `tong(1)` trả về None. Nhưng `tong(2)` cộng 2 với None đó nên lỗi ngay.
+- [x] Báo TypeError :: Quên `return` ở dòng cuối, nên `tong(1)` trả về None, rồi `2 + None` báo lỗi. Thấy lỗi có chữ NoneType thì hãy nghĩ tới quên return.
+:::
+
+# 8. Bài tập
+> Bài khó cần ghi nhớ, nếu không sẽ chạy quá lâu.
+
+:::baitap luy-thua tong-long cau-thang
+:::
+
+# 9. Kiểm tra
+> Vẽ ra giấy nếu cần.
+
+:::giaithich giai-thich
+Khi `gt(4)` chạy, vì sao phép nhân đầu tiên được thực hiện lại là `2 * 1` chứ không phải `4 * 3`?
+- `gt(4)` cần kết quả của `gt(3)` nên phải chờ.
+- Các lần gọi chồng lên nhau tới khi gặp trường hợp dừng `gt(1)`.
+- `gt(1)` trả về trước, nên `gt(2)` là lần nhân đầu tiên.
+- Kết quả đi ngược từ lần gọi sâu nhất về lần gọi đầu.
+:::
+
+:::hoi kt-1 tay
+Hàm đệ quy bắt buộc phải có gì để không chạy mãi?
+- [ ] Một vòng lặp ở bên trong :: Không cần. Nhiều hàm đệ quy không có vòng lặp nào.
+- [x] Trường hợp dừng, và mỗi lần gọi phải tiến gần tới nó :: Thiếu vế nào cũng hỏng. Câu loi-1 có trường hợp dừng nhưng lại nhảy qua nó.
+- [ ] Một biến toàn cục để đếm :: Không cần và cũng không nên. Tham số đã mang đủ thông tin.
+:::

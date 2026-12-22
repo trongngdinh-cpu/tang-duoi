@@ -1,0 +1,7 @@
+[
+  { "name": "Phép tính", "source": "gio = 3\nngay = 30\ntong = gio * ngay\nprint(tong)" },
+  { "name": "Nối chữ", "source": "a = \"AI\"\nb = \" engineer\"\nprint(a + b)" },
+  { "name": "Compiler tính sẵn", "source": "x = 2 + 3 * 4\nprint(x)" },
+  { "name": "Lỗi giữa chừng", "source": "a = 5\nprint(a)\nprint(a + \"5\")\nprint(\"xong\")" },
+  { "name": "File rỗng", "source": "" }
+]

@@ -1,0 +1,228 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { history } from './lib';
+
+const file = (id: string) => readFileSync(new URL(`../../src/solutions/${id}.py`, import.meta.url), 'utf8');
+/** Dán code vào ô soạn thảo như người dùng */
+async function write(page: Page, code: string) {
+  const box = page.locator('.code-box .cm-content').first();
+  await box.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Delete');
+  await box.evaluate((el, text) => { const d = new DataTransfer(); d.setData('text/plain', text); el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, code);
+}
+const submit = (page: Page) => page.getByRole('button', { name: 'Nộp bài' }).click();
+const THINK = 'Mình giữ một vùng còn phải tìm, mỗi vòng so ô giữa rồi bỏ đi một nửa.';
+
+test('minh họa: tiến, đoán sai, đoán đúng, lùi về đúng trạng thái cũ', async ({ page }) => {
+  await page.goto('bai/binary-search/4/');
+  const pos = page.getByTestId('pos'), stage = page.locator('.stage'), next = page.getByRole('button', { name: 'Tiến', exact: true });
+  await next.click();
+  await expect(pos).toHaveText('2/9'); await expect(next).toBeDisabled();
+  await page.getByRole('button', { name: 'Bỏ nửa phải' }).click();
+  await expect(page.locator('.ask-hint')).toContainText('Chưa đúng'); await expect(pos).toHaveText('2/9');
+  const before = await stage.locator('.cells').innerHTML();
+  await page.getByRole('button', { name: 'Bỏ nửa trái' }).click();
+  await expect(pos).toHaveText('3/9'); await expect(stage.locator('[data-state=off]')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Lùi' }).click();
+  await expect(pos).toHaveText('2/9'); expect(await stage.locator('.cells').innerHTML()).toBe(before);
+});
+
+test('minh họa: dữ liệu của người học và trường hợp ở mép', async ({ page }) => {
+  await page.goto('thi-nghiem/binary-search/');
+  await page.getByLabel('Đoán trước khi chạy').uncheck();
+  const end = async () => { const s = page.getByLabel('Bước đang xem'); await s.focus(); await page.keyboard.press('End'); return page.locator('.say p').innerText(); };
+  await page.getByLabel('Dãy số của bạn').fill('9, 1, 5'); await page.getByLabel('Số cần tìm').fill('9');
+  await expect(page.locator('.stage-note')).toContainText('sắp lại'); expect(await end()).toContain('9 đúng là số cần tìm, nằm ở ô 2');
+  await page.getByRole('button', { name: 'Xấu nhất' }).click(); expect(await end()).toContain('sau 4 lần');
+  await page.getByRole('button', { name: 'Rỗng' }).click(); expect(await end()).toContain('không có trong dãy');
+  await expect(page.getByText('không có ô nào để vẽ')).toBeVisible();
+  await page.getByRole('button', { name: 'Trùng nhau' }).click(); expect(await end()).toContain('4 đúng là số cần tìm');
+});
+
+test('lời giải khóa cho tới khi vừa nộp vừa viết cách nghĩ, kể cả ở phòng thí nghiệm', async ({ page }) => {
+  await page.goto('thi-nghiem/binary-search/');
+  await page.getByRole('tab', { name: 'Python' }).click();
+  await expect(page.locator('.locked')).toBeVisible(); expect(await page.content()).not.toContain('mid + 1');
+
+  await page.goto('bai/binary-search/7/'); await expect(page.locator('.locked-box')).toHaveCount(3);
+
+  await page.goto('bai/binary-search/5/');
+  const see = page.getByRole('button', { name: 'Xem lời giải' });
+  await expect(see).toBeDisabled();
+  await submit(page); await expect(page.getByText('Bạn chưa viết gì thêm')).toBeVisible();
+  await page.getByLabel('Cách nghĩ của bạn').fill(THINK); await expect(see).toBeDisabled();
+  await write(page, 'def binary_search(a, x):\n    return -1'); await submit(page);
+  await expect(page.locator('.tests .no').first()).toBeVisible({ timeout: 40_000 });
+  await expect(see).toBeEnabled(); expect(await page.content()).not.toContain('lo = mid + 1');
+  await see.click(); await expect(page.locator('.solution')).toContainText('lo = mid + 1');
+
+  await page.goto('thi-nghiem/binary-search/'); await page.getByRole('tab', { name: 'Python' }).click();
+  await expect(page.locator('.lines.code .now')).toContainText('lo, hi = 0');
+});
+
+test('nộp bài: vòng lặp vô hạn bị dừng, sửa đúng thì qua, tải lại trang vẫn còn', async ({ page }) => {
+  await page.goto('bai/binary-search/5/');
+  await write(page, file('binary-search').replace('lo = mid + 1', 'lo = mid')); await submit(page);
+  await expect(page.getByText('Chạy quá 5 giây')).toBeVisible({ timeout: 40_000 });
+  await write(page, file('binary-search')); await submit(page);
+  await expect(page.getByText('Qua hết 8 test')).toBeVisible({ timeout: 40_000 });
+  await page.reload();
+  await expect(page.locator('.code-box header')).toContainText('Đã nộp 2 lần');
+  await expect(page.locator('.cm-content')).toContainText('lo = mid + 1');
+  await page.goto('');
+  await expect(page.locator('.phase li', { hasText: 'Binary Search' }).locator('.level')).toHaveText('Practicing');
+  await expect(page.getByRole('link', { name: 'Học tiếp' })).toHaveAttribute('href', /binary-search\/5\/$/);
+});
+
+test('bài đầu tiên: chạy thử, báo lỗi dễ hiểu, qua test', async ({ page }) => {
+  await page.goto('bai/python-chay-code/5/');
+  await write(page, 'ten = input()\nprint(tenn)'); await page.getByRole('button', { name: 'Chạy thử' }).click();
+  await expect(page.locator('.trial .problem')).toContainText('NameError ở dòng 2', { timeout: 40_000 });
+  await write(page, file('gio-hoc')); await submit(page);
+  await expect(page.getByText('Qua hết 4 test')).toBeVisible({ timeout: 40_000 });
+});
+
+test('máy ảo Python: đi hết chương trình mẫu và code tự gõ', async ({ page }) => {
+  await page.goto('bai/python-chay-code/4/');
+  await page.getByLabel('Đoán trước khi chạy').uncheck();
+  const end = async () => { await page.getByLabel('Bước đang xem').focus(); await page.keyboard.press('End'); };
+  await end(); await expect(page.locator('.vm .out')).toHaveText(/^90\s*$/);
+  await page.getByRole('button', { name: 'Lỗi giữa chừng' }).click(); await end();
+  await expect(page.locator('.vm .out')).toHaveText(/^5\s*$/); await expect(page.locator('.say')).toContainText('TypeError');
+  await page.getByRole('button', { name: 'Dùng code của tôi' }).click();
+  await page.getByLabel(/Tối đa 12 dòng/).fill('a = 17\nprint(a // 5, a % 5)'); await page.getByRole('button', { name: 'Dịch code này' }).click();
+  await expect(page.locator('.vm')).toContainText('a = 17', { timeout: 40_000 }); await end(); await expect(page.locator('.vm .out')).toHaveText(/^3 2\s*$/);
+});
+
+test('bài xếp lệnh làm được hoàn toàn bằng bàn phím', async ({ page }) => {
+  await page.goto('bai/python-chay-code/8/');
+  await page.getByRole('tab', { name: /Làm compiler/ }).click();
+  const want = ['LOAD_NAME x', 'LOAD_SMALL_INT 2', 'BINARY_OP *', 'LOAD_SMALL_INT 1', 'BINARY_OP +', 'STORE_NAME y'];
+  await page.getByRole('button', { name: 'Chạy thứ tự này' }).click(); await expect(page.locator('.puzzle .notice')).toHaveClass(/bad/);
+  for (let i = 0; i < want.length; i++) for (;;) {
+    const at = (await page.locator('.puzzle li .mono').allInnerTexts()).indexOf(want[i]);
+    if (at === i) break;
+    await page.getByRole('button', { name: `Đưa ${want[i]} lên`, exact: true }).focus(); await page.keyboard.press('Enter');
+  }
+  await page.getByRole('button', { name: 'Chạy thứ tự này' }).focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('.puzzle .notice')).toHaveClass(/good/);
+});
+
+test('ý cần có chỉ hiện sau khi tự viết', async ({ page }) => {
+  await page.goto('bai/binary-search/9/');
+  const b = page.getByRole('button', { name: 'So với các ý cần có' });
+  await expect(b).toBeDisabled(); await expect(page.locator('.rubric')).toHaveCount(0);
+  await page.locator('#giai-thich-text').fill('Vì dãy tăng dần nên ô giữa nhỏ hơn thì mọi ô bên trái cũng nhỏ hơn, bỏ được cả nửa đó.');
+  await b.click(); await expect(page.locator('.rubric input')).toHaveCount(5);
+});
+
+test('xuất tiến độ ở máy này, nhập ở máy khác', async ({ page, browser }) => {
+  await page.goto('bai/python-chay-code/3/'); await page.getByRole('link', { name: /Bước 4/ }).last().click(); await page.waitForURL(/\/4\/$/);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tang-duoi:progress') ?? '{}').lessons?.['python-chay-code']?.last)).toBe(4);
+  await page.goto('tien-do/');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Xuất file' }).click()]);
+  const other = await (await browser.newContext()).newPage();
+  const level = other.locator('.levels tbody tr').first().locator('[data-level]');
+  await other.goto(page.url()); await expect(level).toHaveText('Not Started');
+  await other.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await expect(other.getByText('Chưa có gì thay đổi')).toBeVisible();
+  await other.locator('input[type=file]').setInputFiles(await dl.path());
+  await expect(level).toHaveText('Learning');
+  await other.goto(new URL('../', page.url()).href);
+  await expect(other.getByRole('link', { name: 'Học tiếp' })).toHaveAttribute('href', /python-chay-code\/4\/$/);
+});
+
+test('video chỉ tải khi bấm, tìm kiếm không cần dấu', async ({ page }) => {
+  await page.goto('bai/binary-search/10/');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.route('**youtube-nocookie.com/**', (r) => r.fulfill({ body: 'ok' }));
+  await page.getByRole('button', { name: /Mở video/ }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/s4DPM8ct1pI\?start=58/);
+  await page.goto('thi-nghiem/'); await page.getByLabel('Tìm theo tên hoặc pattern').fill('chia doi');
+  await expect(page.locator('.lab-list li')).toHaveCount(2); await expect(page.locator('.lab-list')).toContainText('Binary Search');
+});
+
+test('minh họa bộ nhớ: đoán, mũi tên đúng đích, và code của người học', async ({ page }) => {
+  await page.goto('bai/bien/4/');
+  const next = page.getByRole('button', { name: 'Tiến', exact: true }), stage = page.locator('.stage');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  for (let i = 0; i < 3; i++) await next.click();
+  await expect(next).toBeDisabled(); await expect(stage.locator('.obj')).toHaveCount(1);
+  await expect(stage.locator('.arrows > path')).toHaveCount(2); await expect(stage.locator('.ptr')).toHaveText(['#1', '#1']);
+  await stage.getByRole('button', { name: '[1, 2]', exact: true }).click(); await expect(stage.locator('.ask-hint')).toContainText('Chưa đúng');
+  await stage.getByRole('button', { name: '[1, 2, 3]', exact: true }).click(); await expect(stage.locator('.out')).toHaveText(/^\[1, 2, 3\]\s*$/);
+
+  await page.goto('thi-nghiem/bo-nho/');
+  await page.getByRole('button', { name: 'Dùng code của tôi' }).click();
+  const box = page.getByLabel(/Tối đa 45 dòng/), run = page.getByRole('button', { name: 'Chạy từng dòng' });
+  await box.fill('x = input()'); await run.click(); await expect(page.locator('.stage-note.bad')).toContainText('input()', { timeout: 40_000 });
+  await box.fill('while True:\n    pass'); await run.click(); await expect(page.locator('.stage-note.bad')).toContainText('220 bước', { timeout: 40_000 });
+  await box.fill('def f(n):\n    return 1 if n == 0 else n * f(n - 1)\nprint(f(3))'); await run.click();
+  await expect(page.getByRole('heading', { name: 'Code của bạn' })).toBeVisible({ timeout: 40_000 });
+  await page.getByLabel('Bước đang xem').focus(); await page.keyboard.press('End'); await expect(stage.locator('.out')).toHaveText(/^6\s*$/);
+});
+
+test('ôn tập: sai thì gặp lại sớm, đúng thì hẹn xa, xong thì báo ngày tới hạn', async ({ page }) => {
+  await page.goto('on-tap/'); await expect(page.getByText('Chưa có thẻ nào')).toBeVisible();
+  await page.evaluate((p) => localStorage.setItem('tang-duoi:progress', p), history());
+  await page.reload();
+  await expect(page.getByText('Còn 2 thẻ')).toBeVisible(); await expect(page.locator('.why')).toHaveCount(0);
+  await page.getByRole('button', { name: '7', exact: true }).click();
+  await expect(page.locator('.why')).toContainText('Chưa đúng'); await expect(page.getByRole('button', { name: 'Bình thường' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Thẻ tiếp theo' }).click();
+  await page.getByRole('button', { name: '3', exact: true }).click(); await page.getByRole('button', { name: 'Bình thường' }).click();
+  await expect(page.getByText('Đúng 1, sai 1')).toBeVisible(); await expect(page.getByText(/tới hạn (ngày mai|hôm nay|\d+ ngày nữa)/)).toBeVisible();
+  const due = await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tang-duoi:progress')!).cards; return [c['bien/doan-1'].s.due, c['bien/loi-1'].s.due, c['bien/loi-1'].spaced]; });
+  expect(due[0]).toBeLessThan(due[1]); expect(due[0]).toBeGreaterThan(Date.now()); expect(due[2]).toBe(true);
+});
+
+test('trả lời câu hỏi trong bài thì thành thẻ ôn, trang Tiến độ chỉ đúng chỗ yếu', async ({ page }) => {
+  await page.goto('bai/vong-lap/1/');
+  for (const c of await page.locator('.choice').all()) await c.locator('input').first().check();
+  await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('tang-duoi:progress')!).cards))).toEqual(['vong-lap/doan-1', 'vong-lap/nhac-1']);
+  await expect(page.locator('.rail li a.done')).toHaveCount(1);
+  await page.evaluate((p) => localStorage.setItem('tang-duoi:progress', p), history());
+  await page.goto('tien-do/');
+  const todo = page.locator('.todo');
+  await expect(todo).toContainText('Ôn 2 thẻ'); await expect(todo).toContainText('nộp 5 lần chưa qua'); await expect(todo).toContainText('đã xem lời giải'); await expect(todo).toContainText('hay quên khi ôn');
+  await expect(page.locator('.heat [data-n]:not([data-n="0"])')).toHaveCount(2);
+  await expect(page.locator('.levels tr', { hasText: 'Biến là nhãn dán' })).toContainText('Practicing');
+  await page.goto(''); await expect(page.getByRole('link', { name: 'Ôn 2 thẻ tới hạn' })).toBeVisible();
+});
+
+test('đồng bộ: hai máy cùng một tài khoản, tự gửi và tự nhận', async ({ browser, baseURL }) => {
+  // GitHub giả dùng chung cho hai máy
+  let gist: string | null = null; const seen: string[] = [];
+  const machine = async () => {
+    const c = await browser.newContext({ baseURL }), page = await c.newPage();
+    await page.route('https://api.github.com/**', async (r) => {
+      const q = r.request(), m = q.method(), json = (x: unknown, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) });
+      if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+      seen.push(m); if (q.headers().authorization !== 'Bearer tok') return json({}, 401);
+      const show = () => ({ id: 'g1', files: { 'tang-duoi.json': { content: gist, truncated: false } } });
+      if (q.url().includes('?')) return json(gist ? [show()] : []);
+      if (m !== 'GET') gist = JSON.parse(q.postData()!).files['tang-duoi.json'].content;
+      return json(show());
+    });
+    return page;
+  };
+  const connect = async (p: Page, token: string) => { await p.goto('tien-do/'); await p.getByLabel('Token GitHub').fill(token); await p.getByRole('button', { name: 'Bật đồng bộ' }).click(); };
+  const a = await machine(), b = await machine();
+  await connect(a, 'sai'); await expect(a.getByRole('alert')).toContainText('không nhận token');
+  await connect(a, 'tok'); await expect(a.getByText('Đang bật')).toBeVisible(); await expect(a.getByLabel('Token GitHub')).toHaveCount(0);
+  // Máy A học, vài giây sau tự gửi
+  await a.goto('bai/bien/1/'); await a.locator('.choice input').first().check();
+  await expect.poll(() => gist?.includes('bien/doan-1'), { timeout: 15_000 }).toBe(true);
+  // Máy B nối vào thì có ngay
+  await connect(b, 'tok'); await expect(b.locator('.levels tr', { hasText: 'Biến là nhãn dán' })).toContainText('Learning');
+  // Token không bao giờ nằm trong dữ liệu gửi đi hay file xuất ra
+  expect(gist).not.toContain('tok"');
+  await b.getByRole('button', { name: 'Tắt trên máy này' }).click(); await expect(b.getByLabel('Token GitHub')).toBeVisible();
+  const n = seen.length; await b.reload(); await b.waitForTimeout(400); expect(seen.length).toBe(n);
+});
+
+test('asyncio chạy thật trong trang', async ({ page }) => {
+  await page.goto('bai/asyncio/6/'); await page.getByRole('button', { name: 'Chạy', exact: true }).click();
+  await expect(page.locator('.trial .out')).toContainText('xong cả 6 câu', { timeout: 40_000 });
+  await page.goto('bai/asyncio/5/'); await write(page, file('goi-cung-luc')); await submit(page);
+  await expect(page.getByText('Qua hết 4 test')).toBeVisible({ timeout: 40_000 });
+});

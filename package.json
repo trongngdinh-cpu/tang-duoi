@@ -1,0 +1,48 @@
+{
+  "name": "tang-duoi",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Web tự học AI Engineering: hiểu cơ chế bên dưới, tự tay làm, tự kiểm tra",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run setup:pyodide && astro dev",
+    "build": "npm run setup:pyodide && astro build",
+    "preview": "astro preview",
+    "setup:pyodide": "node scripts/copy-pyodide.mjs",
+    "gen:traces": "node scripts/gen-traces.mjs",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.3",
+    "marked": "^18.4.4",
+    "pyodide": "^314.0.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^5.4.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@lezer/highlight": "^1.2.5",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

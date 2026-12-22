@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Review from '../components/Review.tsx';
+import { allLessons } from '../lib/content';
+import { stepUrl } from '../lib/lessons';
+const cards = (await allLessons()).flatMap((l) => l.choices.map((c) => ({ id: `${l.id}/${c.id}`, lesson: l.id, title: l.data.title, href: stepUrl(l.id, 1), q: c.q, code: c.code, options: c.options })));
+---
+<Base title="Ôn tập" section="review"><main id="noi-dung" class="plain"><h1>Ôn tập</h1><p class="lead">Thẻ hiện lại đúng lúc bạn sắp quên. Trả lời trước rồi mới xem giải thích.</p><Review client:load cards={cards} /></main></Base>

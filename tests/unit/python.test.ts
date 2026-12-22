@@ -1,0 +1,136 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { beforeAll, describe, expect, test } from 'vitest';
+import { loadPyodide } from 'pyodide';
+import { choicesOf, parseSteps, type Block } from '../../src/lib/lessonFile';
+import { TASKS } from '../../src/lib/tasks';
+import traces from '../../src/data/traces.json';
+import type { TaskSpec, TestResult } from '../../src/lib/types';
+
+const file = (p: string) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
+let py: any;
+beforeAll(async () => { py = await loadPyodide(); py.runPython(file('lib/py/vm_trace.py')); py.runPython(file('lib/py/runner.py')); }, 60000);
+const lessons = readdirSync(new URL('../../src/content/bai/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => ({ id: f.slice(0, -3), steps: parseSteps(file(`content/bai/${f}`).replace(/^---\n[\s\S]*?\n---\n/, '')) }));
+const blocks = <K extends Block['type']>(type: K) => lessons.flatMap((l) => l.steps.flatMap((s) => s.blocks).filter((b): b is Extract<Block, { type: K }> => b.type === type).map((b, i) => ({ name: `${l.id} ${'id' in b ? b.id : 'title' in b ? b.title : i}`, b })));
+const grade = (t: TaskSpec, code: string): TestResult[] => JSON.parse(py.globals.get('grade_json')(code, JSON.stringify(t), () => {})).results;
+const trace = (s: string) => JSON.parse(py.globals.get('trace_json')(s));
+const run = (code: string, stdin: string[] = []) => JSON.parse(py.globals.get('run_json')(code, JSON.stringify(stdin)));
+
+describe('Bài tập', () => {
+  test.each(Object.values(TASKS))('$id: lời giải mẫu qua hết test', (t) => {
+    const r = grade(t, file(`solutions/${t.id}.py`));
+    expect(r.filter((x) => !x.ok)).toEqual([]);
+    expect(r).toHaveLength(t.tests.length);
+  });
+  test.each(Object.values(TASKS))('$id: code ban đầu chưa qua được', (t) => expect(grade(t, t.starter).some((x) => !x.ok)).toBe(true));
+
+  test('tìm lần lượt bị chặn ở dãy một triệu số', () => {
+    const r = grade(TASKS['binary-search'], 'def binary_search(a, x):\n    for i in range(len(a)):\n        if a[i] == x:\n            return i\n    return -1');
+    expect(r.filter((x) => !x.ok).map((x) => x.name)).toEqual(['Một triệu số']);
+  });
+  test('lỗi lệch một ô bị phát hiện', () => {
+    const r = grade(TASKS['binary-search'], file('solutions/binary-search.py').replace('lo <= hi', 'lo < hi'));
+    expect(r.filter((x) => !x.ok).map((x) => x.name)).toContain('Một phần tử');
+  });
+  test('quên int() thì ra string lặp lại', () => {
+    const r = grade(TASKS['gio-hoc'], 'ten = input()\ngio = input()\nngay = int(input())\nprint(f"{ten} học {gio} giờ/ngày, sau {ngay} ngày được {gio * ngay} giờ")');
+    expect(r[1]).toMatchObject({ ok: false, got: 'An học 2 giờ/ngày, sau 7 ngày được 2222222 giờ' });
+  });
+  test('lỗi có số dòng và lời giải thích', () => {
+    const [r] = grade(TASKS['binary-search'], 'def binary_search(a, x):\n    return abc');
+    expect(r.error).toMatchObject({ type: 'NameError', line: 2 }); expect(r.error!.friendly).not.toBe('');
+    expect(grade(TASKS['binary-search'], 'def binary_search(a, x)\n    return 1')[0].error).toMatchObject({ type: 'SyntaxError', line: 1 });
+    expect(grade(TASKS['binary-search'], 'def tim(a, x):\n    return 1')[0].error!.message).toContain('binary_search');
+    expect(grade(TASKS['gio-hoc'], 'input();input();input();input()')[0].error!.type).toBe('EOFError');
+  });
+});
+
+describe('Code mẫu trong bài', () => {
+  test.each(blocks('chay'))('$name chạy được', ({ b }) => {
+    const r = run(b.code);
+    expect(r.error).toBeNull(); expect(r.out.trim()).not.toBe('');
+  });
+  // Đáp án đúng phải khớp với thứ Python thật in ra. Câu có dấu `tay` là câu không hỏi về chữ in ra.
+  test.each(blocks('hoi').filter(({ b }) => b.code && !b.tay))('câu hỏi $name: đáp án đúng khớp với Python thật', ({ b }) => {
+    const r = run(b.code!), right = b.options.find((o) => o.ok)!.t, flat = (x: string) => x.replace(/`|rồi|,|\s/g, '');
+    if (r.error) { expect(right).toMatch(/lỗi|Báo /); const name = right.match(/\w+(Error|Iteration)/)?.[0]; if (name) expect(r.error.type).toBe(name); } else expect(flat(right)).toBe(flat(r.out));
+    for (const o of b.options) if (!o.ok && !r.error) expect(flat(o.t)).not.toBe(flat(r.out));
+  });
+  test('vị trí đáp án đúng không thành mẹo', () => {
+    const at = [0, 0, 0]; for (const { b } of blocks('hoi')) if (b.options.length === 3) at[b.options.findIndex((o) => o.ok)]++;
+    const n = at[0] + at[1] + at[2]; for (const x of at) expect(x / n, at.join(', ')).toBeGreaterThan(0.24);
+  });
+  test('mọi bài đều có đủ câu đoán, lỗi hay gặp và câu kiểm tra', () => {
+    for (const l of lessons) { const at = (n: number) => choicesOf(l.steps.filter((s) => s.step === n)).length; expect(at(1), l.id).toBeGreaterThan(0); expect(at(7), l.id).toBeGreaterThan(0); expect(at(9), l.id).toBeGreaterThan(0); }
+  });
+  test('hai câu đoán ở bước 1 đúng như Python thật', () => {
+    expect(run('a = 5\nprint(a)\nprint(a + "5")\nprint("xong")')).toMatchObject({ out: '5\n', error: { type: 'TypeError', line: 3 } });
+    expect(run('a = 5\nprint(a)\nprint("xong"')).toMatchObject({ out: '', error: { type: 'SyntaxError' } });
+  });
+  test('các câu ở bước Lỗi hay gặp', () => {
+    expect(run('gio = input()\nprint(gio * 2)', ['3']).out).toBe('33\n');
+    const bs = file('solutions/binary-search.py');
+    expect(run(`${bs.replace('lo <= hi', 'lo < hi')}\nprint(binary_search([7], 7), binary_search([], 7), binary_search([1, 7, 9], 7))`).out).toBe('-1 -1 1\n');
+    expect(run(`${bs}\nprint(binary_search([9, 2, 7, 1], 9))`).out).toBe('-1\n');
+    expect(run(`${bs.replace('//', '/')}\nbinary_search([1, 2], 1)`).error).toMatchObject({ type: 'TypeError', message: 'list indices must be integers or slices, not float' });
+  });
+});
+
+describe('Máy ảo minh họa', () => {
+  test('chương trình mẫu: chữ in ra và bảng tên khớp với Python thật', () => {
+    const programs = [...traces.map((t) => t.source), 'a = 7\nb = 2\nprint(a // b, a % b, a / b)', 'x = "3"\nprint(x * 4)', 'a = -5\nb = abs(a)\nprint(str(b) + "!")', 'print(len("abc"))\nprint(10 - 3 - 2)', 'print(khong_co)'];
+    for (const source of programs) {
+      const t = trace(source);
+      if (t.error) continue;
+      const real = run(source), end = t.frames.at(-1);
+      expect(end.out).toBe(real.out);
+      expect(end.error).toBe(real.error !== null);
+      if (real.error) expect(end.say).toContain(real.error.type);
+      else expect(end.stack).toEqual([]);
+      for (const f of t.frames) if (f.ask) expect(f.ask.options.filter((o: any) => o.ok)).toHaveLength(1);
+    }
+  });
+  test('dữ liệu sinh sẵn còn khớp với compiler đang dùng', () => { for (const t of traces) expect(trace(t.source)).toEqual(t.trace); });
+  test('từ chối nhẹ nhàng khi gặp thứ chưa hỗ trợ', () => {
+    expect(trace('for i in range(3):\n    print(i)').error).toContain('chưa có range');
+    expect(trace('x = 3\nif x:\n    print(x)').error).toContain('sẽ học ở bài sau');
+    expect(trace('x = = 3').error).toContain('Compiler dừng ở dòng 1');
+    expect(trace('x = input()').error).toContain('input()');
+    expect(trace('print("a" * 999999)').error).toContain('quá dài');
+    expect(trace('a = "x"\nprint(a + 999999999)').frames.at(-1).error).toBe(true);
+  });
+});
+
+describe('Minh họa bộ nhớ', () => {
+  let ns: any;
+  beforeAll(() => { ns = py.runPython('{}'); py.runPython(file('lib/py/mem_trace.py'), { globals: ns }); });
+  const mem = (source: string) => JSON.parse(ns.get('mem_json')(source));
+  const labs = blocks('lab').flatMap(({ name, b }) => b.programs.map((p) => ({ name: `${name} ${p.name}`, source: p.source })));
+  test.each(labs)('$name: chữ in ra khớp với Python thật', ({ source }) => {
+    const t = mem(source), real = run(source), end = t.frames.at(-1);
+    expect(t.error).toBeNull(); expect(end.out).toBe(real.out); if (real.error) expect(end.say).toContain(real.error.type);
+    // Mũi tên nào cũng phải có đích
+    for (const f of t.frames) for (const m of JSON.stringify(f).matchAll(/"r": ?(\d+)/g)) expect(f.heap).toHaveProperty(m[1]);
+  });
+  test('dữ liệu sinh sẵn còn khớp với bài đang viết', () => {
+    // Hỏng ở đây nghĩa là đã sửa khối :::lab mà quên chạy npm run gen:traces
+    for (const l of lessons) {
+      const mine = l.steps.flatMap((s) => s.blocks).filter((b) => b.type === 'lab');
+      if (mine.length) expect(JSON.parse(file(`data/mem/${l.id}.json`)).map((x: any) => x.map((p: any) => [p.name, p.source, p.trace.frames.filter((f: any) => f.ask).length])), l.id).toEqual(mine.map((b) => b.programs.map((p) => [p.name, p.source, p.asks.length])));
+    }
+  });
+  test('hai tên chung một list, và đệ quy chồng lên nhau', () => {
+    const vars = mem('a = [1]\nb = a\nc = [1]').frames.at(-1).calls[0].vars;
+    expect(vars[0][1]).toEqual(vars[1][1]); expect(vars[2][1]).not.toEqual(vars[0][1]);
+    expect(Math.max(...mem('def f(n):\n    return 0 if n == 0 else f(n - 1)\nf(3)').frames.map((f: any) => f.calls.length))).toBe(5);
+  });
+  test('code lạ bị từ chối nhẹ nhàng', () => {
+    for (const bad of ['x = = 1', 'input()', 'while True:\n    pass', '\n'.repeat(60) + 'x = 1']) { const t = mem(bad); expect(t.error || t.frames.at(-1).say).toBeTruthy(); }
+  });
+});
+
+describe('asyncio trong trang', () => {
+  test('gather chạy xen kẽ thật, và trả về theo thứ tự gọi', () => {
+    const r = run('import asyncio, time\nasync def viec(t):\n    await asyncio.sleep(t)\n    print(t)\n    return t\nasync def main():\n    return await asyncio.gather(viec(0.2), viec(0.1))\nt = time.perf_counter()\nprint(asyncio.run(main()))\nprint(time.perf_counter() - t < 0.28)');
+    expect(r).toEqual({ out: '0.1\n0.2\n[0.2, 0.1]\nTrue\n', error: null });
+  });
+});

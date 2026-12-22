@@ -1,0 +1,21 @@
+import { fn, lesson } from './_make';
+export default lesson('bien', [
+  fn('hoan-doi', 'Hoán đổi', undefined, 'hoan_doi(a, b)', ['Trả về hai giá trị theo thứ tự ngược lại. `return x, y` trả về cả hai một lúc.', 'Làm được cả khi hai giá trị khác kiểu.'],
+    [['Hai số', '1, 2', '(2, 1)'], ['Hai chữ', '"trà", "sữa"', '("sữa", "trà")'], ['Khác kiểu', '3, "ba"', '("ba", 3)'], ['Giống nhau', '5, 5', '(5, 5)']],
+    ['Hàm nhận vào a và b. Bạn cần đưa ra b trước hay a trước?', '`return` nhận được nhiều giá trị, cách nhau bằng dấu phẩy.', 'Không cần biến tạm. Python tính hết vế phải rồi mới trả về.']),
+  fn('xoay-ba', 'Xoay vòng ba giá trị', 'Dễ', 'xoay(a, b, c)', ['Đẩy mỗi giá trị sang phải một chỗ. Giá trị cuối vòng về đầu.'],
+    [['Ba số', '1, 2, 3', '(3, 1, 2)'], ['Ba chữ', '"x", "y", "z"', '("z", "x", "y")'], ['Khác kiểu', '0, None, "a"', '("a", 0, None)']],
+    ['Viết ra giấy: chỗ thứ nhất bây giờ chứa ai?', 'Cả ba chỗ đổi cùng lúc, không cần biến tạm.', 'c đứng đầu. Hai chỗ còn lại là ai, theo thứ tự nào?']),
+  fn('them-khong-sua', 'Thêm mà không sửa list gốc', 'Vừa', 'them(ds, x)', ['Trả về một list mới gồm mọi phần tử của `ds`, thêm `x` ở cuối. List `ds` của người gọi phải giữ nguyên.', 'Hai cách tạo list mới: `ds.copy()` chép ra một list khác, còn `ds + [x]` nối hai list thành list mới.'],
+    [['Như mẫu', '[1, 2], 3', '[1, 2, 3]'], ['List rỗng', '[], "a"', '["a"]'],
+      ['List gốc còn nguyên', 'ds = [1, 2]', 'ds vẫn là [1, 2]', 'ds = [1, 2]\nkq = fn(ds, 3)\nassert ds == [1, 2], f"ds bị đổi thành {ds}"\nassert kq == [1, 2, 3], f"ra {kq}"'],
+      ['Là list khác hẳn', 'sửa kết quả', 'ds không đổi theo', 'ds = [1]\nkq = fn(ds, 2)\nkq.append(99)\nassert ds == [1], f"ds bị đổi thành {ds}"']],
+    ['append sửa ngay trên list đang có. List đó là của ai?', 'Cần có một list mới trước, rồi mới thêm vào list mới đó.', 'Nhớ rằng append không trả về list. Nó trả về None.']),
+  fn('cung-mon', 'Có mấy món đồ khác nhau', 'Khó', 'dem_mon(ds)', ['`ds` là một list các object. Đếm xem có bao nhiêu object **khác nhau** thật sự, không phải bằng nhau.', '`id(x)` cho một con số riêng của mỗi object đang tồn tại. Hai tên chỉ cùng một object thì `id` giống nhau.'],
+    [['Hai nhãn, một list', 'a = [1]; [a, a]', '1', 'a = [1]\ngot = fn([a, a])\nassert got == 1, f"ra {got}"'],
+      ['Bằng nhau nhưng khác món', 'a = [1]; b = [1]; [a, b]', '2', 'a, b = [1], [1]\ngot = fn([a, b])\nassert got == 2, f"ra {got}"'],
+      ['Trộn lẫn', '[a, b, a, c, b]', '3', 'a, b, c = [], [], {}\ngot = fn([a, b, a, c, b])\nassert got == 3, f"ra {got}"'],
+      ['Không có gì', '[]', '0', 'got = fn([])\nassert got == 0, f"ra {got}"']],
+    ['So hai object bằng `==` thì [1] và [1] là một. Bạn cần câu hỏi khác.', 'Lấy id của từng object. Giờ bài toán thành: có mấy con số khác nhau?', 'Có một kiểu dữ liệu tự bỏ các giá trị trùng: `set`. `len` của nó là số phần tử.'],
+    { trial: 'dem_mon([[1], [1]])', starter: 'def dem_mon(ds):\n    ma = []\n    for x in ds:\n        ma.append(id(x))\n    ...\n', example: ['a = [1]\ndem_mon([a, a, [1]])', '2'] }),
+]);

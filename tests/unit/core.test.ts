@@ -1,0 +1,194 @@
+import { describe, expect, test } from 'vitest';
+import { binarySearchFrames, parseNumbers, worstCompares, BS_STEPS } from '../../src/lib/algos/binarySearch';
+import { checkPuzzle, type Op } from '../../src/lib/algos/stackPuzzle';
+import { afterEach, vi } from 'vitest';
+import { loopFrames, totalTime } from '../../src/lib/algos/eventLoop';
+import { parseSteps } from '../../src/lib/lessonFile';
+import { Syncer, readInfo } from '../../src/lib/sync';
+import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, type Backend, type Progress } from '../../src/lib/progress';
+
+const rand = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+
+describe('Danh sách bước của Binary Search', () => {
+  test('khớp với tìm lần lượt trên 5000 dãy ngẫu nhiên, có cả rỗng và số trùng', () => {
+    const r = rand(42);
+    for (let k = 0; k < 5000; k++) {
+      const a = Array.from({ length: Math.floor(r() * 17) }, () => Math.floor(r() * 25)).sort((p, q) => p - q);
+      const x = Math.floor(r() * 27) - 1;
+      const f = binarySearchFrames(a, x), end = f.at(-1)!;
+      expect(end.found).toBe(a.includes(x));
+      if (end.found) expect(a[end.mid!]).toBe(x);
+      expect(end.compares).toBeLessThanOrEqual(worstCompares(a.length));
+      expect(f.every((s) => s.line >= 1 && s.line <= BS_STEPS.length)).toBe(true);
+      // Số cần tìm không bao giờ bị loại khỏi vùng đang xét
+      if (a.includes(x)) for (const s of f) expect(a.slice(s.lo, s.hi + 1)).toContain(x);
+      for (const s of f) if (s.ask) expect(s.ask.options.filter((o) => o.ok)).toHaveLength(1);
+    }
+  });
+  test('trường hợp ở mép', () => {
+    expect(binarySearchFrames([], 5).at(-1)).toMatchObject({ found: false, compares: 0 });
+    expect(binarySearchFrames([7], 7).at(-1)).toMatchObject({ found: true, mid: 0, compares: 1 });
+    expect(binarySearchFrames([2, 2, 2], 2).at(-1)).toMatchObject({ found: true, mid: 1 });
+  });
+  test('mỗi bước là một ảnh chụp riêng, lùi lại ra đúng trạng thái cũ', () => {
+    const a = [3, 8, 12, 17, 21, 26, 34, 41], once = JSON.stringify(binarySearchFrames(a, 41));
+    const f = binarySearchFrames(a, 41);
+    for (let i = f.length - 1; i >= 0; i--) JSON.stringify(f[i]);
+    expect(JSON.stringify(f)).toBe(once);
+    expect(new Set(f.map((s) => s.rounds)).size).toBeGreaterThan(1);
+  });
+  test('số lần so sánh nhiều nhất', () => expect([0, 1, 2, 3, 4, 1e6, 1e9].map(worstCompares)).toEqual([0, 1, 2, 2, 3, 20, 30]));
+  test('đọc dãy số người học gõ', () => {
+    expect(parseNumbers('5, 1; 3')).toEqual({ values: [1, 3, 5], note: expect.stringContaining('tăng dần') });
+    expect(parseNumbers('1 2 abc').note).toContain('không phải số');
+    expect(parseNumbers('').values).toEqual([]);
+    expect(parseNumbers(Array.from({ length: 30 }, (_, i) => i).join(',')).values).toHaveLength(16);
+  });
+});
+
+describe('Bài xếp lệnh', () => {
+  const x: Op = { op: 'LOAD_NAME', arg: 'x' }, two: Op = { op: 'LOAD_SMALL_INT', arg: '2', val: 2 }, one: Op = { op: 'LOAD_SMALL_INT', arg: '1', val: 1 };
+  const mul: Op = { op: 'BINARY_OP', arg: '*' }, plus: Op = { op: 'BINARY_OP', arg: '+' }, y: Op = { op: 'STORE_NAME', arg: 'y' };
+  const fn = (v: number) => v * 2 + 1;
+  test('nhận mọi thứ tự ra đúng kết quả', () => {
+    expect(checkPuzzle([x, two, mul, one, plus, y], fn).ok).toBe(true);
+    expect(checkPuzzle([one, x, two, mul, plus, y], fn).ok).toBe(true);
+  });
+  test('báo đúng chỗ sai', () => {
+    expect(checkPuzzle([mul, x, two, one, plus, y], fn).message).toContain('cần 2 giá trị');
+    expect(checkPuzzle([x, two, plus, one, mul, y], fn).message).toContain('đúng ra phải là');
+    expect(checkPuzzle([x, y, two, mul, one, plus], fn).ok).toBe(false);
+  });
+});
+
+describe('Tiến độ', () => {
+  const memory = (): Backend & { text: string | null } => ({ text: null, load() { return this.text ? parseProgress(JSON.parse(this.text)) : null; }, save(p) { this.text = JSON.stringify(p); return true; } });
+  const make = () => { let t = 100; const b = memory(); return { b, s: new ProgressStore(b, () => ++t) }; };
+  test('ghi rồi mở lại vẫn còn', () => {
+    const { b, s } = make();
+    s.visit('binary-search', 4); s.task('binary-search', 'binary-search', { attempts: 1, code: 'x' });
+    const again = new ProgressStore(b).get();
+    expect(again).toMatchObject({ current: 'binary-search', lessons: { 'binary-search': { last: 4, tasks: { 'binary-search': { attempts: 1, code: 'x' } } } } });
+  });
+  const need = { mainTask: 't', exercises: ['b1', 'b2'], cards: ['a/c1', 'a/c2', 'a/c3'] }, DAY = 86_400_000;
+  test('đọc hết bài không tăng mức, làm được và nhớ được mới tăng', () => {
+    let t = Date.UTC(2026, 11, 1); const b = memory(), s = new ProgressStore(b, () => ++t), level = () => levelOf(s.get(), 'a', need);
+    expect(level()).toBe('Not Started');
+    for (let i = 1; i <= 10; i++) s.finishStep('a', i);
+    for (const c of ['c1', 'c2', 'c3']) s.answer('a', c, '0', true, true);
+    expect(level()).toBe('Learning');
+    s.task('a', 't', { passed: true }); expect(level()).toBe('Practicing');
+    s.task('a', 'b1', { passed: true }); s.task('a', 'b2', { passed: true }); expect(level()).toBe('Practicing');
+    // Ôn ngay trong ngày không tính là nhớ
+    for (const k of need.cards) s.review(k, 'good'); expect(level()).toBe('Practicing');
+    t += 4 * DAY; for (const k of need.cards) s.review(k, 'good'); expect(level()).toBe('Competent');
+    for (let n = 0; n < 8 && level() !== 'Mastered'; n++) { t = Math.max(...need.cards.map((k) => s.get().cards[k].s.due)) + 1; for (const k of need.cards) s.review(k, 'good'); }
+    expect(level()).toBe('Mastered');
+    // Quên thì tụt mức
+    s.review('a/c1', 'again'); expect(level()).toBe('Competent');
+  });
+  test('thẻ ôn: trả lời sai thì gặp lại sớm hơn, chỉ lần đầu trong bài mới tính', () => {
+    let t = 1000; const s = new ProgressStore(memory(), () => t);
+    s.answer('a', 'dung', '0', true, true); s.answer('a', 'sai', '1', false, true); s.answer('a', 'thuong', '1', false);
+    const { cards } = s.get();
+    expect(Object.keys(cards)).toEqual(['a/dung', 'a/sai']);
+    expect(cards['a/sai'].s.due).toBeLessThan(cards['a/dung'].s.due);
+    s.answer('a', 'sai', '0', true, true); expect(s.get().cards['a/sai']).toEqual(cards['a/sai']);
+    expect(dueCards(s.get(), t)).toEqual([]);
+    t = cards['a/sai'].s.due; expect(dueCards(s.get(), t)).toEqual(['a/sai']);
+  });
+  test('lời giải cần cả hai điều kiện', () => {
+    const long = 'x'.repeat(40);
+    expect(canOpenSolution(undefined)).toBe(false);
+    expect(canOpenSolution({ ...emptyTask(), attempts: 1 })).toBe(false);
+    expect(canOpenSolution({ ...emptyTask(), thinking: long })).toBe(false);
+    expect(canOpenSolution({ ...emptyTask(), attempts: 1, thinking: ' '.repeat(50) })).toBe(false);
+    expect(canOpenSolution({ ...emptyTask(), attempts: 1, thinking: long })).toBe(true);
+  });
+  test('gộp hai máy không làm mất việc đã xong', () => {
+    const a = make().s, b = make().s;
+    a.task('l', 't', { attempts: 3, passed: true, code: 'cũ' });
+    b.visit('l', 1); b.visit('l', 2); b.task('l', 't', { attempts: 1, code: 'mới' }); b.finishStep('l', 2);
+    const m = merge(a.get(), b.get());
+    expect(m.lessons.l.tasks.t).toMatchObject({ attempts: 3, passed: true, code: 'mới' });
+    expect(m.lessons.l.steps['2']).toBeGreaterThan(0);
+    expect(merge(m, m)).toEqual(m);
+    expect(merge(empty(), m)).toEqual(m);
+  });
+  test('file lạ bị từ chối, không làm hỏng dữ liệu', () => {
+    const { s } = make(); s.visit('l', 3); const before = s.exportText();
+    for (const bad of ['', 'abc', '[]', '{"v":2}', '{"v":1}']) expect(s.importText(bad)).toBe(false);
+    expect(s.exportText()).toBe(before);
+    expect(parseProgress({ v: 1, lessons: { l: { last: 99, tasks: { t: { attempts: 'x', code: 5 } }, steps: { 1: 'a' } } } }) as Progress).toMatchObject({ lessons: { l: { last: 10, tasks: { t: { attempts: 0, code: '' } }, steps: {} } } });
+  });
+});
+
+describe('Đồng bộ qua gist', () => {
+  /** GitHub giả, giữ nội dung gist trong bộ nhớ */
+  const github = () => {
+    const g = { files: {} as Record<string, string>, calls: [] as string[], fail: 0 };
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const path = url.replace('https://api.github.com', ''), method = init.method ?? 'GET', json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
+      g.calls.push(`${method} ${path}`);
+      if (g.fail) return json({}, g.fail);
+      if ((init.headers as Record<string, string>).Authorization !== 'Bearer tok') return json({}, 401);
+      const show = (id: string) => ({ id, files: { 'tang-duoi.json': { content: g.files[id], truncated: false } } });
+      if (method === 'GET' && path.startsWith('/gists?')) return json(Object.keys(g.files).map(show));
+      if (method === 'POST') { const b = JSON.parse(String(init.body)); expect(b.public).toBe(false); g.files.g1 = b.files['tang-duoi.json'].content; return json(show('g1'), 201); }
+      const id = path.split('/')[2]; if (!(id in g.files)) return json({}, 404);
+      if (method === 'PATCH') g.files[id] = JSON.parse(String(init.body)).files['tang-duoi.json'].content;
+      return json(show(id));
+    });
+    return g;
+  };
+  const machine = (start: number) => { let t = start, text: string | null = null; const local: Record<string, string> = {}; const store = new ProgressStore({ load: () => (text ? parseProgress(JSON.parse(text)) : null), save: (p) => { text = JSON.stringify(p); return true; } }, () => ++t);
+    return { store, sync: new Syncer(store, 5), use: () => vi.stubGlobal('localStorage', { getItem: (k: string) => local[k] ?? null, setItem: (k: string, v: string) => { local[k] = v; }, removeItem: (k: string) => { delete local[k]; } }) }; };
+  afterEach(() => vi.unstubAllGlobals());
+  test('hai máy học khác nhau, nối vào rồi cả hai có đủ', async () => {
+    const g = github(), a = machine(1000), b = machine(2000);
+    a.store.task('l', 't', { passed: true, attempts: 2 }); b.store.answer('m', 'c', '0', true, true);
+    a.use(); await a.sync.connect(' tok '); expect(a.sync.status.state).toBe('ok');
+    b.use(); await b.sync.connect('tok'); expect(b.sync.status.state).toBe('ok');
+    expect(Object.keys(g.files)).toEqual(['g1']);
+    a.use(); await a.sync.now();
+    expect(a.store.get()).toEqual(b.store.get());
+    expect(a.store.get()).toMatchObject({ lessons: { l: { tasks: { t: { passed: true } } }, m: {} }, cards: { 'm/c': {} } });
+    // Không có gì mới thì không ghi
+    g.calls.length = 0; await a.sync.now(); expect(g.calls).toEqual(['GET /gists/g1']);
+  });
+  test('token sai, mất mạng, file hỏng: báo rõ và không mất gì', async () => {
+    const g = github(), a = machine(1000); a.use(); a.store.visit('l', 3); const before = a.store.exportText();
+    await a.sync.connect('sai'); expect(a.sync.status).toMatchObject({ state: 'error', message: expect.stringContaining('không nhận token') }); expect(readInfo()).toBeNull();
+    await a.sync.connect('tok');
+    g.files.g1 = '{hỏng'; await a.sync.now(); expect(a.sync.status.message).toContain('Chưa ghi đè'); expect(g.files.g1).toBe('{hỏng');
+    g.fail = 403; await a.sync.now(); expect(a.sync.status.message).toContain('quyền Gists');
+    vi.stubGlobal('fetch', async () => { throw new TypeError(); }); await a.sync.now(); expect(a.sync.status.message).toContain('Kiểm tra mạng');
+    expect(a.store.exportText()).toBe(before);
+    a.sync.disconnect(); expect(readInfo()).toBeNull(); expect(a.sync.status.state).toBe('off');
+  });
+});
+
+describe('Event loop', () => {
+  test('gather không lâu hơn chạy lần lượt, và không việc nào chạy cùng lúc trên một luồng', () => {
+    const r = rand(7);
+    for (let k = 0; k < 500; k++) {
+      const w = Array.from({ length: 1 + Math.floor(r() * 5) }, () => 1 + Math.floor(r() * 50)), f = loopFrames(w, true), end = f.at(-1)!;
+      expect(end.t).toBeLessThanOrEqual(totalTime(w, false)); expect(end.done).toBe(w.length);
+      const run = end.bars.filter((b) => b.kind === 'run').sort((a, b) => a.from - b.from);
+      expect(run).toHaveLength(w.length * 2);
+      for (let i = 1; i < run.length; i++) expect(run[i].from).toBeGreaterThanOrEqual(run[i - 1].to);
+      w.forEach((x, i) => { const wait = end.bars.find((b) => b.task === i && b.kind === 'wait')!; expect(wait.to - wait.from).toBeGreaterThanOrEqual(x); });
+      expect(f[0].ask!.options.filter((o) => o.ok).map((o) => o.label)).toEqual([`khoảng ${(end.t / 10).toFixed(1)} giây`]);
+    }
+  });
+});
+
+describe('Định dạng bài học', () => {
+  const steps = (mid: string) => Array.from({ length: 9 }, (_, i) => `# ${i + 1}. Bước\n> Dẫn\n${i === 0 ? mid : 'chữ'}`).join('\n');
+  test('đọc đúng khối và tự thêm bước 10', () => {
+    const s = parseSteps(steps(':::hoi a after=x tay\nHỏi?\n- [x] đúng :: vì\n- [ ] sai :: vì\n:::'));
+    expect(s).toHaveLength(10); expect(s[0]).toMatchObject({ lead: 'Dẫn', blocks: [{ type: 'hoi', id: 'a', after: 'x', tay: true, q: 'Hỏi?' }] });
+  });
+  test.each([[':::hoi a\nHỏi?\n- [ ] một :: vì\n- [ ] hai :: vì\n:::', 'đúng 1 đáp án đúng'], [':::hoi a\nHỏi?\n- [x] một\n- [ ] hai :: vì\n:::', 'thiếu " :: "'], [':::lab\n## A', 'chưa đóng'], [':::la\n:::', 'không có khối']])('báo lỗi rõ: %j', (mid, msg) => expect(() => parseSteps(steps(mid))).toThrow(msg));
+  test('thiếu bước thì không dựng được', () => expect(() => parseSteps('# 1. A\nchữ')).toThrow('đủ 10 bước'));
+});

@@ -1,0 +1,85 @@
+# Tầng Dưới
+
+Web tự học AI Engineering bằng tiếng Việt. Mỗi bài đi theo 10 bước: đoán, hiểu, nhìn cơ chế chạy, tự code, tự giải thích.
+
+**Đang ở Mốc 2:** đủ 24 bài Python của Phase 1, bài Binary Search của Phase 3, trang Thí nghiệm, Ôn tập, Tiến độ, và tự đồng bộ giữa các máy.
+
+## Chạy trên máy
+
+Cần [Node.js](https://nodejs.org) 22.12 trở lên.
+
+```bash
+npm install
+npm run dev
+```
+
+Mở http://localhost:4321.
+
+## Đưa lên GitHub Pages
+
+1. Tạo repo public tên `tang-duoi` trên GitHub, để trống, không thêm README.
+2. Trong repo: Settings, Pages, mục Source chọn **GitHub Actions**.
+3. Trong thư mục này:
+
+```bash
+git init -b main
+git add .
+git commit -m "Mốc 2: hết Phase 1, ôn tập, tiến độ, đồng bộ"
+git remote add origin https://github.com/TEN-CUA-BAN/tang-duoi.git
+git push -u origin main
+```
+
+Mỗi lần push lên `main`, GitHub chạy hết test rồi mới deploy. Test hỏng thì bản cũ vẫn giữ nguyên.
+
+## Kiến trúc
+
+```
+src/content/bai/      Mỗi bài một file .md, đủ 10 bước
+src/tasks/            Đề bài, test case, gợi ý
+src/solutions/        Lời giải mẫu, chỉ tải về khi đã mở khóa
+src/lib/lessonFile.ts Đọc file bài học: câu hỏi, minh họa, bài tập
+src/lib/algos/        Thuật toán. Chỉ sinh ra danh sách bước, không biết gì về giao diện
+src/lib/py/           Máy ảo, theo dõi bộ nhớ, bộ chấm code, luồng chạy Python (Pyodide)
+src/lib/progress.ts   Cửa duy nhất để đọc và ghi tiến độ, tính mức của từng bài
+src/lib/srs.ts        Lịch ôn thẻ theo FSRS
+src/lib/sync.ts       Đồng bộ qua gist
+src/components/       Player là bộ điều khiển chung, các Lab chỉ lo phần vẽ
+```
+
+Bốn quyết định đáng nhớ:
+
+- **Thuật toán tách khỏi phần vẽ.** Vì mỗi bước là một ảnh chụp trạng thái nên lùi bước, tua và viết test đều dễ.
+- **Minh họa bộ nhớ chạy code thật.** `mem_trace.py` dùng `sys.settrace`, nên giá trị và thứ tự luôn đúng như Python. Đáp án của câu đoán cũng lấy từ kết quả chạy.
+- **Python chạy trong Web Worker.** Người học viết vòng lặp vô hạn thì sau 5 giây luồng đó bị tắt, trang không treo.
+- **Gộp thay vì ghi đè.** Hai máy học khác nhau rồi đồng bộ thì việc đã làm ở cả hai đều được giữ.
+
+## Thêm một bài
+
+1. Tạo `src/content/bai/<id>.md`, theo mẫu bài có sẵn. Các khối `:::` được mô tả ở đầu `src/lib/lessonFile.ts`.
+2. Tạo `src/tasks/<id>.ts` với một bài chính và ba bài tập, lời giải ở `src/solutions/<id bài tập>.py`.
+3. Có khối `:::lab` thì chạy `npm run gen:traces`.
+4. Chạy `npm test`. Test sẽ chạy mọi code mẫu, mọi lời giải, và so đáp án đúng của các câu "In ra gì" với Python thật.
+
+Đổi `vm_trace.py`, `mem_trace.py`, `programs.json` hoặc nâng phiên bản Pyodide thì cũng chạy `npm run gen:traces`.
+
+## Test
+
+```bash
+npm run check                    # kiểu dữ liệu
+npm test                         # thuật toán, tiến độ, đồng bộ, code mẫu, lời giải
+npx playwright install chromium  # chỉ cần một lần
+npm run test:e2e                 # luồng học thật trên trình duyệt, khoảng 5 phút
+```
+
+## Đồng bộ hai máy
+
+Trang Tiến độ có hướng dẫn. Người học tự tạo token GitHub chỉ có quyền Gists. Token nằm trong `localStorage` của trình duyệt đó, chỉ gửi tới `api.github.com`, không nằm trong file xuất ra. Tiến độ nằm trong một gist ẩn: không hiện trong hồ sơ, nhưng ai có link thì mở được.
+
+## Giới hạn đã biết
+
+- Lời giải khóa ở mức giao diện. Repo public nên ai cũng đọc được trên GitHub. Khóa này để giúp người học, không phải để bảo mật.
+- Lần đầu chạy code phải tải Python về trình duyệt, tổng khoảng 13 MB trước khi nén.
+- Python trong trang không gọi mạng được. Bài HTTP dùng phản hồi có sẵn, phần gọi thật làm trên máy.
+- Minh họa bộ nhớ nhận tối đa 45 dòng và 220 bước.
+- Đồng bộ mới thử với GitHub giả lập trong test, chưa thử với tài khoản thật.
+- Chưa thử trên iPhone thật, mới thử ở kích thước màn hình tương đương.

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import AsyncLab from '../../components/AsyncLab.tsx';
+import BinarySearchLab from '../../components/BinarySearchLab.tsx';
+import BytecodeLab from '../../components/BytecodeLab.tsx';
+import { allLessons } from '../../lib/content';
+import { stepUrl } from '../../lib/lessons';
+export async function getStaticPaths() {
+  return (await allLessons()).flatMap((l) => (l.data.lab ? [{ params: { lab: l.data.lab.id }, props: { l, lab: l.data.lab } }] : []));
+}
+const { l, lab } = Astro.props;
+---
+<Base title={lab.title} section="lab">
+  <main id="noi-dung" class="plain wide">
+    <h1>{lab.title}</h1>
+    <p class="lead">{lab.text} <a href={stepUrl(l.id, 1)}>Học bài {l.data.title}</a></p>
+    {lab.id === 'binary-search' && <BinarySearchLab client:load />}
+    {lab.id === 'may-ao-python' && <BytecodeLab client:load />}
+    {lab.id === 'event-loop' && <AsyncLab client:load />}
+  </main>
+</Base>

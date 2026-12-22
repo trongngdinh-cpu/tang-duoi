@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import MemoryLab from '../../components/MemoryLab.tsx';
+import { allLessons } from '../../lib/content';
+const l = (await allLessons()).find((x) => x.steps.some((s) => s.blocks.some((b) => b.type === 'lab')))!;
+const first = l.steps.flatMap((s) => s.blocks).find((b) => b.type === 'lab')!;
+---
+<Base title="Bộ nhớ Python" section="lab">
+  <main id="noi-dung" class="plain wide">
+    <h1>Bộ nhớ Python</h1>
+    <p class="lead">Bấm Dùng code của tôi rồi dán code vào. Gặp bug khó hiểu thì chạy từng dòng ở đây trước khi đoán.</p>
+    <MemoryLab client:load lesson={l.id} count={first.type === 'lab' ? first.programs.length : 0} />
+  </main>
+</Base>

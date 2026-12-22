@@ -1,0 +1,22 @@
+import { fn, lesson } from './_make';
+export default lesson('ham-scope', [
+  fn('tinh-tien', 'Tính tiền đơn hàng', undefined, 'tinh_tien(gia, so_luong=1, giam=0)', ['Trả về tổng tiền sau khi giảm `giam` phần trăm. Kết quả là số nguyên, làm tròn xuống.', 'Nếu `so_luong` nhỏ hơn 1 hoặc `giam` không nằm trong khoảng 0 đến 100 thì trả về `None`.'],
+    [['Chỉ có giá', '50000', '50000'], ['Có số lượng', '20000, 3', '60000'], ['Có giảm giá', '100000, 2, 25', '150000'], ['Làm tròn xuống', '999, 1, 10', '899'], ['Giảm hết', '500, 1, 100', '0'], ['Số lượng sai', '500, 0', 'None'], ['Giảm quá 100', '500, 1, 120', 'None'],
+      ['Gọi bằng tên tham số', 'tinh_tien(1000, giam=50)', '500', 'got = fn(1000, giam=50)\nassert got == 500, f"ra {got}"']],
+    ['Loại các trường hợp sai ra trước.', 'Giảm 25 phần trăm nghĩa là còn 75 phần trăm.', 'Nhân trước rồi mới // 100 để không bị lẻ.']),
+  fn('trung-binh', 'Trung bình của bao nhiêu số cũng được', 'Dễ', 'trung_binh(*so)', ['Gọi được `trung_binh(1, 2)` hay `trung_binh(4, 8, 9, 1)`. Không có số nào thì trả về 0.'],
+    [['Hai số', '1, 2', '1.5'], ['Bốn số', '4, 8, 9, 3', '6.0'], ['Một số', '7', '7.0'], ['Không có số nào', '', '0']],
+    ['Trong hàm, `so` là một tuple.', 'sum(so) và len(so) dùng được với tuple.', 'Chia cho 0 sẽ báo lỗi. Trường hợp nào len(so) bằng 0?']),
+  fn('so-tay', 'Sửa cái bẫy tham số mặc định', 'Vừa', 'ghi(viec, so=None)', ['Thêm `viec` vào list `so` rồi trả về list đó. Không truyền `so` thì bắt đầu bằng list mới.', 'Đoạn code có sẵn đang bị dùng chung list giữa các lần gọi.'],
+    [['Hai lần gọi không dính nhau', 'ghi("a"), rồi ghi("b")', '["b"]', 'fn("a")\ngot = fn("b")\nassert got == ["b"], f"ra {got}"'],
+      ['Có truyền list', 'ghi("b", ["a"])', '["a", "b"]', 'got = fn("b", ["a"])\nassert got == ["a", "b"], f"ra {got}"'],
+      ['Truyền list rỗng', 'ds = []; ghi("a", ds)', 'ds thành ["a"]', 'ds = []\nfn("a", ds)\nassert ds == ["a"], f"ds là {ds}"']],
+    ['List mặc định được tạo lúc nào, và bao nhiêu lần?', 'None không sửa được nên dùng chung cũng không sao.', 'Dùng `if so is None`, đừng dùng `if not so`. Người gọi có thể cố ý đưa vào một list rỗng của họ.'],
+    { starter: 'def ghi(viec, so=[]):\n    so.append(viec)\n    return so\n', example: ['ghi("a")\nghi("b")', '["b"]'], trial: 'ghi("học bài")' }),
+  fn('may-dem', 'Hàm tạo ra máy đếm', 'Khó', 'tao_may_dem(buoc=1)', ['Trả về một **hàm**. Mỗi lần gọi hàm đó, nó trả về số tiếp theo: `buoc`, `2 * buoc`, `3 * buoc`...', 'Hai máy đếm khác nhau không ảnh hưởng tới nhau. Không dùng class và không dùng `global`.'],
+    [['Đếm 1, 2, 3', 'm = tao_may_dem(); m(), m(), m()', '1, 2, 3', 'm = fn()\ngot = [m(), m(), m()]\nassert got == [1, 2, 3], f"ra {got}"'],
+      ['Bước 5', 'm = tao_may_dem(5); m(), m()', '5, 10', 'm = fn(5)\ngot = [m(), m()]\nassert got == [5, 10], f"ra {got}"'],
+      ['Hai máy riêng nhau', 'a đếm 2 lần, b đếm 1 lần', 'b ra 1', 'a, b = fn(), fn()\na(); a()\ngot = b()\nassert got == 1, f"b ra {got}"']],
+    ['Cần một biến sống lâu hơn một lần gọi. Closure giữ được biến của hàm bao ngoài.', 'Bên trong viết `dem = dem + buoc` sẽ báo UnboundLocalError. Bạn vừa gặp lỗi này ở bước 7.', 'Khai báo `nonlocal dem` ở đầu hàm bên trong: "dem này là của hàm bao ngoài, cho tôi gán lại nó".'],
+    { example: ['m = tao_may_dem(5)\nm(), m()', '(5, 10)'], trial: 'tao_may_dem()' }),
+]);

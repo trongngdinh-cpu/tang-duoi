@@ -1,0 +1,38 @@
+import vm from './vm_trace.py?raw';
+import mem from './mem_trace.py?raw';
+import runner from './runner.py?raw';
+
+export type Job =
+  | { kind: 'grade'; code: string; spec: string }
+  | { kind: 'run'; code: string; stdin: string }
+  | { kind: 'mem'; code: string }
+  | { kind: 'trace'; code: string };
+
+let ready: Promise<any> | null = null;
+const boot = (base: string) => (ready ??= (async () => {
+  const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`);
+  const py = await loadPyodide({ indexURL: base });
+  py.runPython(vm);
+  py.runPython(runner);
+  // Có hàm trùng tên với vm_trace nên để trong không gian tên riêng
+  py.globals.set('mem_ns', py.runPython('{}'));
+  py.runPython(mem, { globals: py.globals.get('mem_ns') });
+  return py;
+})());
+
+self.onmessage = async ({ data }: MessageEvent<{ id: number; base: string; job: Job }>) => {
+  const { id, base, job } = data;
+  try {
+    const py = await boot(base);
+    postMessage({ id, type: 'start' });
+    const call = (name: string, ...args: unknown[]) => py.globals.get(name)(...args) as string;
+    const text =
+      job.kind === 'grade' ? call('grade_json', job.code, job.spec, (name: string) => postMessage({ id, type: 'test', name }))
+      : job.kind === 'run' ? call('run_json', job.code, job.stdin)
+      : job.kind === 'mem' ? (py.globals.get('mem_ns').get('mem_json')(job.code) as string)
+      : call('trace_json', job.code);
+    postMessage({ id, type: 'done', value: JSON.parse(text) });
+  } catch (e) {
+    postMessage({ id, type: 'fail', message: e instanceof Error ? e.message : String(e) });
+  }
+};

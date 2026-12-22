@@ -1,0 +1,23 @@
+import { fn, lesson } from './_make';
+export default lesson('exception', [
+  fn('doi-so', 'Đổi chữ ra số nguyên', undefined, 'doi(s, mac_dinh=0)', ['Trả về `int(s)`. Nếu `s` không đổi được thì trả về `mac_dinh`.', '`None` cũng có thể được đưa vào. Chỉ bắt đúng những loại lỗi cần thiết.'],
+    [['Số bình thường', '"42"', '42'], ['Có khoảng trắng', '" 7 "', '7'], ['Không phải số', '"abc"', '0'], ['Mặc định riêng', '"x", -1', '-1'], ['Chuỗi rỗng', '""', '0'], ['None', 'None', '0'],
+      ['Không bắt lỗi lạ', 'đổi một object báo RuntimeError', 'RuntimeError đi lên', 'class La:\n    def __int__(self): raise RuntimeError("hỏng")\ntry:\n    fn(La())\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError("đã nuốt mất RuntimeError")']],
+    ['int("abc") và int(None) báo hai loại lỗi khác nhau. Chạy thử để xem tên.', 'Bắt nhiều loại cùng lúc: except (A, B).', 'Trong try chỉ cần một dòng.']),
+  fn('lay-an-toan', 'Lấy phần tử không sợ lỗi', 'Dễ', 'lay(ds, i, mac_dinh=None)', ['Trả về `ds[i]`. Vị trí nằm ngoài thì trả về `mac_dinh`. `ds` có thể là list hoặc dict.'],
+    [['Có phần tử', '[5, 6], 1', '6'], ['Ngoài list', '[5, 6], 9', 'None'], ['Dict thiếu key', '{"a": 1}, "b", 0', '0'], ['Dict có key', '{"a": 1}, "a"', '1']],
+    ['List báo IndexError, dict báo KeyError.', 'except nhận được một tuple các loại lỗi.', 'Hai loại lỗi đó đều là con của LookupError. Bắt LookupError cũng được.']),
+  fn('rut-tien', 'Tự tạo loại lỗi', 'Vừa', 'rut(so_du, tien)', ['Class `KhongDuTien` đã có sẵn. Trả về số dư mới sau khi rút.', '`tien` nhỏ hơn hoặc bằng 0 thì `raise ValueError`. Rút quá số dư thì `raise KhongDuTien`, kèm thông báo có số tiền **còn thiếu**.'],
+    [['Rút bình thường', '100, 30', '70'], ['Rút hết', '50, 50', '0'],
+      ['Số tiền âm', 'rut(100, -5)', 'ValueError', 'try:\n    fn(100, -5)\nexcept ns["KhongDuTien"]:\n    raise AssertionError("phải là ValueError")\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError("không báo lỗi gì")'],
+      ['Không đủ tiền', 'rut(100, 130)', 'KhongDuTien, có số 30', 'try:\n    fn(100, 130)\nexcept ns["KhongDuTien"] as e:\n    assert "30" in str(e).replace("130", ""), f"thông báo là: {e}"\nelse:\n    raise AssertionError("không báo lỗi gì")']],
+    ['Kiểm tra số tiền trước, rồi mới tới số dư.', 'raise KhongDuTien("...") tạo lỗi kèm thông báo.', 'Còn thiếu bằng tien - so_du. Dùng f-string để đưa vào thông báo.'],
+    { starter: 'class KhongDuTien(Exception):\n    pass\n\n\ndef rut(so_du, tien):\n    ...\n' }),
+  fn('thu-lai', 'Thử lại khi gặp lỗi', 'Khó', 'thu_lai(ham, lan, loai)', ['Gọi `ham()`. Gặp lỗi thuộc `loai` thì gọi lại, tối đa `lan` lần gọi tất cả. Thành công thì trả về kết quả.', 'Hết số lần mà vẫn lỗi thì để **lỗi cuối cùng** đi lên. Lỗi khác `loai` thì đi lên ngay, không thử lại.'],
+    [['Lần ba mới được', 'lỗi 2 lần rồi trả về "ok", lan = 5', '"ok", gọi 3 lần', 'n = []\ndef ham():\n    n.append(1)\n    if len(n) < 3: raise TimeoutError\n    return "ok"\ngot = fn(ham, 5, TimeoutError)\nassert got == "ok" and len(n) == 3, f"ra {got!r}, gọi {len(n)} lần"'],
+      ['Được ngay', 'không lỗi', 'gọi đúng 1 lần', 'n = []\ngot = fn(lambda: n.append(1), 3, TimeoutError)\nassert len(n) == 1, f"gọi {len(n)} lần"'],
+      ['Hết lượt', 'luôn lỗi, lan = 3', 'TimeoutError lần 3', 'n = []\ndef ham():\n    n.append(1)\n    raise TimeoutError(f"lần {len(n)}")\ntry:\n    got = fn(ham, 3, TimeoutError)\nexcept TimeoutError as e:\n    assert len(n) == 3, f"gọi {len(n)} lần"\n    assert str(e) == "lần 3", f"lỗi đi lên là: {e}"\nelse:\n    raise AssertionError(f"không báo lỗi, trả về {got!r}")'],
+      ['Lỗi khác loại', 'ValueError', 'đi lên ngay sau 1 lần', 'n = []\ndef ham():\n    n.append(1)\n    raise ValueError\ntry:\n    fn(ham, 3, TimeoutError)\nexcept ValueError:\n    assert len(n) == 1, f"gọi {len(n)} lần"\nelse:\n    raise AssertionError("đã nuốt mất ValueError")']],
+    ['Vòng for giới hạn số lần, try nằm bên trong vòng lặp.', 'except loai: hoạt động được với loai là tham số.', 'Ở lần cuối cùng thì viết raise một mình trong except, nó ném lại đúng lỗi đang có.'],
+    { example: ['# goi_api lỗi 2 lần rồi mới được\nthu_lai(goi_api, 5, TimeoutError)', '"ok"'], trial: 'thu_lai(lambda: "ok", 3, TimeoutError)' }),
+]);

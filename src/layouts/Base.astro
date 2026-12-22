@@ -1,0 +1,50 @@
+---
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '../styles/global.css';
+import { url } from '../lib/lessons';
+interface Props { title: string; description?: string; section?: 'map' | 'lab' | 'review' | 'progress' }
+const { title, description = 'Web tự học AI Engineering bằng tiếng Việt: nhìn thuật toán chạy, tự code, tự kiểm tra.', section } = Astro.props;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title === 'Tầng Dưới' ? title : `${title} | Tầng Dưới`}</title>
+    <script is:inline>
+      try { const t = localStorage.getItem('tang-duoi:theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#noi-dung">Tới nội dung chính</a>
+    <header class="top">
+      <a class="brand" href={url()}>Tầng Dưới</a>
+      <nav aria-label="Trang chính">
+        <a href={url()} aria-current={section === 'map' ? 'true' : undefined}>Bản đồ</a>
+        <a href={url('thi-nghiem/')} aria-current={section === 'lab' ? 'true' : undefined}>Thí nghiệm</a>
+        <a href={url('on-tap/')} aria-current={section === 'review' ? 'true' : undefined}>Ôn tập</a>
+        <a href={url('tien-do/')} aria-current={section === 'progress' ? 'true' : undefined}>Tiến độ</a>
+      </nav>
+      <button type="button" id="theme" class="btn-quiet">Đổi sáng tối</button>
+    </header>
+    <slot />
+    <footer class="bottom"><p>Thấy sai ở đâu thì ghi lại bước và câu đó. Nguồn của mỗi bài nằm ở bước 10.</p></footer>
+    <script>
+      const root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)'), b = document.getElementById('theme')!;
+      const now = () => root.dataset.theme ?? (dark.matches ? 'dark' : 'light');
+      const label = () => { b.textContent = now() === 'dark' ? 'Nền sáng' : 'Nền tối'; };
+      b.addEventListener('click', () => { const t = now() === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; try { localStorage.setItem('tang-duoi:theme', t); } catch {} label(); });
+      dark.addEventListener('change', label);
+      label();
+    </script>
+  </body>
+</html>

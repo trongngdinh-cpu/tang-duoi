@@ -1,0 +1,20 @@
+import { fn, lesson } from './_make';
+export default lesson('list-tuple', [
+  fn('lon-nhat', 'Số lớn nhất và vị trí của nó', undefined, 'lon_nhat(ds)', ['Trả về tuple `(giá trị, vị trí)` của số lớn nhất. Có nhiều số bằng nhau thì lấy số đứng trước.', 'List rỗng thì trả về `None`. Không dùng `max`, `sorted` hay `index`.'],
+    [['Ở giữa', '[3, 9, 4]', '(9, 1)'], ['Ở đầu', '[8, 2]', '(8, 0)'], ['Toàn số âm', '[-5, -2, -9]', '(-2, 1)'], ['Trùng nhau', '[1, 7, 7]', '(7, 1)'], ['Một phần tử', '[4]', '(4, 0)'], ['Rỗng', '[]', 'None']],
+    ['Cần nhớ hai thứ khi đi qua list: số lớn nhất tới giờ và vị trí của nó.', 'Nên bắt đầu bằng số nào? Thử với list toàn số âm nếu bạn định bắt đầu bằng 0.', 'Bắt đầu bằng vị trí 0. Chỉ đổi khi gặp số lớn hơn hẳn, không đổi khi bằng.']),
+  fn('bo-ke-trung', 'Bỏ các phần tử trùng đứng cạnh nhau', 'Dễ', 'bo_trung(ds)', ['Trả về list mới, trong đó các phần tử giống nhau đứng liền nhau chỉ giữ một.'],
+    [['Như mẫu', '[1, 1, 2, 2, 2, 1]', '[1, 2, 1]'], ['Không trùng', '[1, 2, 3]', '[1, 2, 3]'], ['Rỗng', '[]', '[]'], ['Trùng hết', '["a", "a"]', '["a"]']],
+    ['Xây dần một list kết quả.', 'Khi nào thì được thêm x vào kết quả? So x với cái gì?', 'ra[-1] là phần tử cuối của kết quả. Nhưng lúc đầu kết quả đang rỗng.']),
+  fn('chia-batch', 'Chia thành từng batch', 'Vừa', 'chia(ds, k)', ['Cắt list thành các list con dài `k`. Phần cuối có thể ngắn hơn.'],
+    [['Lẻ ra một', '[1, 2, 3, 4, 5], 2', '[[1, 2], [3, 4], [5]]'], ['Chia hết', '[1, 2, 3, 4], 2', '[[1, 2], [3, 4]]'], ['k lớn hơn list', '[1, 2], 5', '[[1, 2]]'], ['Rỗng', '[], 3', '[]'], ['k bằng 1', '[7, 8], 1', '[[7], [8]]']],
+    ['Batch thứ nhất bắt đầu ở vị trí 0, batch thứ hai ở vị trí nào?', 'range nhận tham số thứ ba là bước nhảy.', 'Slice đi quá cuối list thì tự dừng, không cần kiểm tra.']),
+  fn('xoay-list', 'Xoay list ngay tại chỗ', 'Khó', 'xoay(ds, k)', ['Đẩy mọi phần tử sang phải `k` chỗ, phần tử rơi khỏi cuối thì vòng về đầu. **Sửa ngay trên `ds`**, không trả về gì.', '`k` có thể lớn hơn độ dài của list.'],
+    [['Xoay 2', 'ds = [1, 2, 3, 4, 5], k = 2', '[4, 5, 1, 2, 3]', 'ds = [1, 2, 3, 4, 5]\nfn(ds, 2)\nassert ds == [4, 5, 1, 2, 3], f"ds thành {ds}"'],
+      ['k lớn hơn độ dài', 'ds = [1, 2, 3], k = 4', '[3, 1, 2]', 'ds = [1, 2, 3]\nfn(ds, 4)\nassert ds == [3, 1, 2], f"ds thành {ds}"'],
+      ['k bằng 0', 'ds = [1, 2], k = 0', '[1, 2]', 'ds = [1, 2]\nfn(ds, 0)\nassert ds == [1, 2], f"ds thành {ds}"'],
+      ['List rỗng', 'ds = [], k = 3', '[]', 'ds = []\nfn(ds, 3)\nassert ds == [], f"ds thành {ds}"'],
+      ['Đúng là sửa tại chỗ', 'nhãn khác cùng chỉ ds', 'cũng thấy thay đổi', 'ds = [1, 2, 3]\nkhac = ds\nfn(ds, 1)\nassert khac == [3, 1, 2], f"nhãn kia vẫn thấy {khac}"']],
+    ['Xoay đúng bằng độ dài list thì về như cũ. Vậy k chỉ cần lấy phần dư.', 'Kết quả là: k phần tử cuối, rồi tới phần còn lại. Hai slice ghép lại.', 'ds = ... chỉ dời nhãn trong hàm. ds[:] = ... thì thay ruột của chính list đó. Nhớ xử lý list rỗng trước khi chia lấy dư.'],
+    { trial: 'xoay([1, 2, 3], 1)', example: ['ds = [1, 2, 3, 4, 5]\nxoay(ds, 2)\nprint(ds)', '[4, 5, 1, 2, 3]'] }),
+]);
