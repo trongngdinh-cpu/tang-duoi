@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 import { history } from './lib';
+
+/** Đợi trang chạy được rồi mới bấm. Máy chậm có thể bấm trước khi JavaScript tải xong */
+const ready = (page: Page) => page.waitForFunction(() => !document.querySelector('astro-island[ssr][client=load]'));
+const patient = (page: Page) => { const go = page.goto.bind(page); page.goto = async (...a) => { const r = await go(...a); await ready(page); return r; }; return page; };
+const test = base.extend({ page: async ({ page }, use) => { await use(patient(page)); } });
 
 const file = (id: string) => readFileSync(new URL(`../../src/solutions/${id}.py`, import.meta.url), 'utf8');
 /** Dán code vào ô soạn thảo như người dùng */
@@ -193,7 +198,7 @@ test('đồng bộ: hai máy cùng một tài khoản, tự gửi và tự nhậ
   // GitHub giả dùng chung cho hai máy
   let gist: string | null = null; const seen: string[] = [];
   const machine = async () => {
-    const c = await browser.newContext({ baseURL }), page = await c.newPage();
+    const c = await browser.newContext({ baseURL }), page = patient(await c.newPage());
     await page.route('https://api.github.com/**', async (r) => {
       const q = r.request(), m = q.method(), json = (x: unknown, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) });
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
@@ -218,6 +223,16 @@ test('đồng bộ: hai máy cùng một tài khoản, tự gửi và tự nhậ
   expect(gist).not.toContain('tok"');
   await b.getByRole('button', { name: 'Tắt trên máy này' }).click(); await expect(b.getByLabel('Token GitHub')).toBeVisible();
   const n = seen.length; await b.reload(); await b.waitForTimeout(400); expect(seen.length).toBe(n);
+});
+
+test('dán token trước khi trang tải xong vẫn dùng được', async ({ browser, baseURL }) => {
+  const page = await (await browser.newContext({ baseURL })).newPage();
+  let release = () => {}; const gate = new Promise<void>((r) => { release = r; });
+  await page.route('**/_astro/*.js', async (r) => { await gate; await r.continue(); });
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: '{}' }));
+  await page.goto('tien-do/', { waitUntil: 'commit' }); await page.getByLabel('Token GitHub').fill('sai');
+  release(); await ready(page); await expect(page.getByLabel('Token GitHub')).toHaveValue('sai');
+  await page.getByRole('button', { name: 'Bật đồng bộ' }).click(); await expect(page.getByRole('alert')).toContainText('không nhận token');
 });
 
 test('asyncio chạy thật trong trang', async ({ page }) => {

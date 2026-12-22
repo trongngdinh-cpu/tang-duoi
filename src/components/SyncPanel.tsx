@@ -6,7 +6,8 @@ const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); ret
 export default function SyncPanel() {
   const s = useSync();
   useProgress();
-  const [token, setToken] = useState('');
+  // Đọc thẳng từ ô nhập: người học có thể dán token trước khi JavaScript của trang tải xong
+  const token = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const on = s.state !== 'off' && (s.at > 0 || s.state === 'ok');
@@ -34,9 +35,9 @@ export default function SyncPanel() {
           ) : (
             <><p>Tiến độ được cất trong một gist ẩn trên chính tài khoản GitHub của bạn. Làm một lần trên mỗi máy:</p>
               <ol><li>Mở <a href="https://github.com/settings/personal-access-tokens/new">trang tạo token của GitHub</a>. Đặt tên bất kỳ, chọn ngày hết hạn.</li><li>Ở phần quyền của tài khoản, chọn <b>Gists: Read and write</b>. Không chọn thêm quyền nào khác.</li><li>Tạo token, chép rồi dán vào ô dưới đây.</li></ol>
-              <form className="row" onSubmit={(e) => { e.preventDefault(); if (token.trim()) syncer.connect(token).then(() => setToken('')); }}>
-                <label htmlFor="sync-token" className="sr">Token GitHub</label><input id="sync-token" type="password" autoComplete="off" placeholder="Dán token vào đây" value={token} onChange={(e) => setToken(e.target.value)} />
-                <button type="submit" className="btn-main" disabled={!token.trim() || s.state === 'busy'}>{s.state === 'busy' ? s.message : 'Bật đồng bộ'}</button></form>
+              <form className="row" onSubmit={(e) => { e.preventDefault(); const t = token.current!.value.trim(); if (t) syncer.connect(t); }}>
+                <label htmlFor="sync-token" className="sr">Token GitHub</label><input ref={token} id="sync-token" type="password" autoComplete="off" required placeholder="Dán token vào đây" />
+                <button type="submit" className="btn-main" disabled={s.state === 'busy'}>{s.state === 'busy' ? s.message : 'Bật đồng bộ'}</button></form>
               <p className="soft">Token chỉ nằm trong trình duyệt này và chỉ gửi tới GitHub. Gist ẩn không hiện trong hồ sơ của bạn, nhưng ai có đúng đường link thì vẫn mở được.</p></>
           )}
           {s.state === 'error' && <p className="notice bad" role="alert">{s.message}</p>}
