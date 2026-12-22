@@ -11,11 +11,11 @@ lab:
   title: Quick Sort
   text: Xem mốc chia dãy, và dãy đã xếp làm nó chậm thành O(n²).
 videos:
-  - Hoixgm4-P4M | Quick Sort Algorithm Explained! | Kite | Dài 4 phút, xem cả video | Có hình cho bước dồn hai phía. | Sau khi phân hoạch xong, vì sao mốc không bao giờ phải dời nữa?
+  - "Hoixgm4-P4M | Quick sort in 4 minutes | Michael Sambol | Dài 4 phút, xem cả video | Có hình cho bước dồn hai phía. | Sau khi phân hoạch xong, vì sao mốc không bao giờ phải dời nữa?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 4, phần Quicksort | Giải thích trường hợp trung bình và xấu nhất bằng chiều cao của call stack. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 4, phần Quicksort | Giải thích trường hợp trung bình và xấu nhất bằng chiều cao của call stack. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - numpy.partition | https://numpy.org/doc/stable/reference/generated/numpy.partition.html | Đưa phần tử thứ k về đúng chỗ mà không xếp cả mảng
+  - "numpy.partition | https://numpy.org/doc/stable/reference/generated/numpy.partition.html | Đưa phần tử thứ k về đúng chỗ mà không xếp cả mảng"
 ---
 
 # 1. Mốc đứng ở đâu

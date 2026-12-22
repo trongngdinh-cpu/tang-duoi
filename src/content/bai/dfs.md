@@ -11,7 +11,7 @@ lab:
   title: DFS
   text: Đi sâu theo từng nhánh, xem các đỉnh chuyển từ trắng sang xám rồi đen.
 sources:
-  - The import system | https://docs.python.org/3/reference/import.html | Import vòng giữa các module là một vòng lặp trong đồ thị phụ thuộc
+  - "The import system | https://docs.python.org/3/reference/import.html | Import vòng giữa các module là một vòng lặp trong đồ thị phụ thuộc"
 ---
 
 # 1. Đi trong mê cung

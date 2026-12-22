@@ -11,11 +11,11 @@ lab:
   title: DP một chiều
   text: Điền bảng từng ô, xem mỗi ô lấy kết quả từ những ô nào.
 videos:
-  - Y0lT9Fck7qI | Climbing Stairs - Dynamic Programming - Leetcode 70 - Python | NeetCode | Xem trước bước 5 cũng được, không lộ bài chính | Đi từ cây đệ quy tới bảng rồi tới hai biến. | Cây đệ quy có bao nhiêu nút giống hệt nhau?
+  - "Y0lT9Fck7qI | Climbing Stairs - Dynamic Programming - Leetcode 70 - Python | NeetCode | Xem trước bước 5 cũng được, không lộ bài chính | Đi từ cây đệ quy tới bảng rồi tới hai biến. | Cây đệ quy có bao nhiêu nút giống hệt nhau?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 11, Dynamic programming | Làm bằng bảng trên giấy, giải thích vì sao mỗi ô chỉ cần nhìn vài ô trước. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 11, Dynamic programming | Làm bằng bảng trên giấy, giải thích vì sao mỗi ô chỉ cần nhìn vài ô trước. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - functools.cache | https://docs.python.org/3/library/functools.html#functools.cache | Ghi nhớ kết quả của hàm theo đối số, chỉ cần một dòng
+  - "functools.cache | https://docs.python.org/3/library/functools.html#functools.cache | Ghi nhớ kết quả của hàm theo đối số, chỉ cần một dòng"
 ---
 
 # 1. Leo cầu thang

@@ -11,11 +11,11 @@ lab:
   title: Dijkstra
   text: Đổi độ dài các cạnh, xem khoảng cách được sửa lại và chốt dần.
 videos:
-  - EaphyqKU4PQ | Network Delay Time - Dijkstra's algorithm - Leetcode 743 | NeetCode | Xem sau khi nộp bài chính | Đúng dạng bài, chạy tay cả heap. | Vì sao một đỉnh có thể nằm trong heap nhiều lần?
+  - "EaphyqKU4PQ | Network Delay Time - Dijkstra's algorithm - Leetcode 743 | NeetCode | Xem sau khi nộp bài chính | Đúng dạng bài, chạy tay cả heap. | Vì sao một đỉnh có thể nằm trong heap nhiều lần?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 9, Dijkstra's algorithm | Làm bằng bảng trên giấy, rất hợp để tự kiểm tra. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 9, Dijkstra's algorithm | Làm bằng bảng trên giấy, rất hợp để tự kiểm tra. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - heapq, Priority Queue Implementation Notes | https://docs.python.org/3/library/heapq.html | Cách dùng heap làm hàng đợi ưu tiên và bỏ qua mục đã cũ
+  - "heapq, Priority Queue Implementation Notes | https://docs.python.org/3/library/heapq.html | Cách dùng heap làm hàng đợi ưu tiên và bỏ qua mục đã cũ"
 ---
 
 # 1. Đi thẳng hay đi vòng

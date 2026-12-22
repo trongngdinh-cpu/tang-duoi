@@ -11,9 +11,9 @@ lab:
   title: Linked List
   text: Đảo chiều từng mũi tên, và tìm nút giữa bằng con trỏ nhanh chậm.
 videos:
-  - G0_I-ZF0S38 | Reverse Linked List - Iterative AND Recursive - Leetcode 206 - Python | NeetCode | Xem sau khi nộp bài chính | Vẽ đúng thứ tự ba phép gán khi đảo. | Vì sao phải nhớ nút sau trước khi đổi mũi tên?
+  - "G0_I-ZF0S38 | Reverse Linked List - Iterative AND Recursive - Leetcode 206 - Python | NeetCode | Xem sau khi nộp bài chính | Vẽ đúng thứ tự ba phép gán khi đảo. | Vì sao phải nhớ nút sau trước khi đổi mũi tên?"
 sources:
-  - functools.lru_cache | https://docs.python.org/3/library/functools.html#functools.lru_cache | Cache bỏ phần tử lâu không dùng nhất, bên trong là dict và danh sách liên kết hai chiều
+  - "functools.lru_cache | https://docs.python.org/3/library/functools.html#functools.lru_cache | Cache bỏ phần tử lâu không dùng nhất, bên trong là dict và danh sách liên kết hai chiều"
 ---
 
 # 1. Chèn vào giữa

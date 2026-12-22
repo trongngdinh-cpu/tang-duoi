@@ -11,9 +11,9 @@ lab:
   title: DP hai chiều
   text: Bảng khoảng cách sửa giữa hai từ, mỗi ô nhìn ba ô bên cạnh.
 videos:
-  - Ua0GhsJSlWM | Longest Common Subsequence - Dynamic Programming - Leetcode 1143 | NeetCode | Xem sau khi làm bài Dãy con chung | Giải thích vì sao đi chéo khi hai chữ giống nhau. | Vì sao điền bảng từ góc dưới phải cũng được?
+  - "Ua0GhsJSlWM | Longest Common Subsequence - Dynamic Programming - Leetcode 1143 | NeetCode | Xem sau khi làm bài Dãy con chung | Giải thích vì sao đi chéo khi hai chữ giống nhau. | Vì sao điền bảng từ góc dưới phải cũng được?"
 sources:
-  - difflib | https://docs.python.org/3/library/difflib.html | So hai văn bản trong Python, dùng để hiện chỗ khác nhau
+  - "difflib | https://docs.python.org/3/library/difflib.html | So hai văn bản trong Python, dùng để hiện chỗ khác nhau"
 ---
 
 # 1. Gõ nhầm

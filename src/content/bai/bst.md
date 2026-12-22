@@ -11,9 +11,9 @@ lab:
   title: Cây tìm kiếm nhị phân
   text: Thêm từng số vào cây rồi tìm lại, xem thứ tự thêm làm cây cao hay thấp.
 videos:
-  - s6ATEkipzow | Validate Binary Search Tree - Depth First Search - Leetcode 98 | NeetCode | Xem sau khi nộp bài chính | Chỉ ra đúng cái bẫy mà gần như ai cũng mắc. | Vì sao so một nút với hai con của nó là chưa đủ?
+  - "s6ATEkipzow | Validate Binary Search Tree - Depth First Search - Leetcode 98 | NeetCode | Xem sau khi nộp bài chính | Chỉ ra đúng cái bẫy mà gần như ai cũng mắc. | Vì sao so một nút với hai con của nó là chưa đủ?"
 sources:
-  - CREATE INDEX trong PostgreSQL | https://www.postgresql.org/docs/current/indexes-types.html | Index mặc định của database là B-tree, họ hàng nhiều nhánh của cây này
+  - "CREATE INDEX trong PostgreSQL | https://www.postgresql.org/docs/current/indexes-types.html | Index mặc định của database là B-tree, họ hàng nhiều nhánh của cây này"
 ---
 
 # 1. Vừa tìm vừa thêm

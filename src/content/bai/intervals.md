@@ -11,9 +11,9 @@ lab:
   title: Intervals
   text: Gộp các khoảng chồng nhau, nhìn trên trục thời gian.
 videos:
-  - 44H3cEC2fFM | Merge Intervals - Sorting - Leetcode 56 | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, vẽ trên trục số. | Vì sao khi gộp phải lấy max của hai điểm cuối?
+  - "44H3cEC2fFM | Merge Intervals - Sorting - Leetcode 56 | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, vẽ trên trục số. | Vì sao khi gộp phải lấy max của hai điểm cuối?"
 sources:
-  - Merge Intervals | https://leetcode.com/problems/merge-intervals/ | Bài gốc của bài tự code
+  - "Merge Intervals | https://leetcode.com/problems/merge-intervals/ | Bài gốc của bài tự code"
 ---
 
 # 1. Hai cuộc họp có đụng nhau không

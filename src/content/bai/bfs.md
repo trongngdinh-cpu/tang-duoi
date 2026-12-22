@@ -11,11 +11,11 @@ lab:
   title: BFS
   text: Sửa danh sách kề, xem vết loang ra từng lớp và queue thay đổi.
 videos:
-  - y1ie46OAFnc | Number of Islands - Leetcode 200 | NeetCode | Xem sau khi nộp bài Đếm đảo | Cho thấy bảng ô vuông cũng là một đồ thị. | Vì sao phải đánh dấu ngay lúc cho vào queue?
+  - "pV2kpPD66nE | Number of Islands - Leetcode 200 Blind 75 | NeetCode | Xem sau khi nộp bài Đếm đảo | Cho thấy bảng ô vuông cũng là một đồ thị. | Vì sao phải đánh dấu ngay lúc cho vào queue?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 6, Breadth-first search | Ví dụ tìm người bán xoài trong mạng bạn bè, rất dễ nhớ. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 6, Breadth-first search | Ví dụ tìm người bán xoài trong mạng bạn bè, rất dễ nhớ. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - collections.deque | https://docs.python.org/3/library/collections.html#collections.deque | Queue dùng cho BFS
+  - "collections.deque | https://docs.python.org/3/library/collections.html#collections.deque | Queue dùng cho BFS"
 ---
 
 # 1. Bạn của bạn

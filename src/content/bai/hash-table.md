@@ -11,12 +11,12 @@ lab:
   title: Hash table
   text: Nhập các từ, xem từng từ rơi vào ngăn nào và khi nào thì đụng nhau.
 videos:
-  - KyUTuwz_b7Q | Hash Tables and Hash Functions | Computer Science | Dài 13 phút, xem cả video | Vẽ từng bước việc băm key và xử lý khi hai key đụng nhau. | Độ đầy của bảng bao nhiêu thì nên lớn lên?
+  - "KyUTuwz_b7Q | Hash Tables and Hash Functions | Computer Science Lessons | Dài 13 phút, xem cả video | Vẽ từng bước việc băm key và xử lý khi hai key đụng nhau. | Độ đầy của bảng bao nhiêu thì nên lớn lên?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 5, Hash tables | Giải thích va chạm bằng quầy hàng, rất dễ nhớ. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 5, Hash tables | Giải thích va chạm bằng quầy hàng, rất dễ nhớ. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - dictobject.c trong CPython | https://github.com/python/cpython/blob/main/Objects/dictobject.c | Dict của Python dò ô khác khi đụng nhau, và lớn lên khi đầy khoảng 2/3
-  - object.__hash__ | https://docs.python.org/3/reference/datamodel.html#object.__hash__ | Hai object bằng nhau phải có cùng hash
+  - "dictobject.c trong CPython | https://github.com/python/cpython/blob/main/Objects/dictobject.c | Dict của Python dò ô khác khi đụng nhau, và lớn lên khi đầy khoảng 2/3"
+  - "object.__hash__ | https://docs.python.org/3/reference/datamodel.html#object.__hash__ | Hai object bằng nhau phải có cùng hash"
 ---
 
 # 1. Dict tìm key bằng cách nào

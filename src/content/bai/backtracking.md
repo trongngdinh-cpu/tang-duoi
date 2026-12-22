@@ -11,10 +11,10 @@ lab:
   title: Backtracking
   text: Cây các lựa chọn mọc ra khi chạy, và cắt nhánh làm nó nhỏ đi bao nhiêu.
 videos:
-  - REOH22Xwdkk | Subsets - Backtracking - Leetcode 78 - Python | NeetCode | Xem sau khi nộp bài chính | Vẽ cây quyết định trước khi viết code. | Vì sao phải chép danh sách khi ghi kết quả?
-  - GBKI9VSKdGg | Combination Sum - Backtracking - Leetcode 39 - Python | NeetCode | Xem sau khi làm bài Tổng bằng k | Cho thấy cách tránh sinh ra bộ trùng nhau. | Hai nhánh của cây ở bài này nghĩa là gì?
+  - "REOH22Xwdkk | Subsets - Backtracking - Leetcode 78 | NeetCode | Xem sau khi nộp bài chính | Vẽ cây quyết định trước khi viết code. | Vì sao phải chép danh sách khi ghi kết quả?"
+  - "GBKI9VSKdGg | Combination Sum - Backtracking - Leetcode 39 - Python | NeetCode | Xem sau khi làm bài Tổng bằng k | Cho thấy cách tránh sinh ra bộ trùng nhau. | Hai nhánh của cây ở bài này nghĩa là gì?"
 sources:
-  - itertools | https://docs.python.org/3/library/itertools.html | combinations, permutations và product có sẵn, dùng để đối chiếu
+  - "itertools | https://docs.python.org/3/library/itertools.html | combinations, permutations và product có sẵn, dùng để đối chiếu"
 ---
 
 # 1. Chọn món

@@ -11,9 +11,9 @@ lab:
   title: Two Pointers
   text: Tìm hai số có tổng k trên dãy đã xếp, và tìm hai cột chứa nhiều nước nhất.
 videos:
-  - jJXJ16kPFWg | Valid Palindrome - Leetcode 125 - Python | NeetCode | Xem sau khi nộp bài chính | Đúng bài bạn vừa làm, kèm cách bỏ qua ký tự không cần. | Vì sao vòng while bên trong cũng phải kiểm tra trái nhỏ hơn phải?
+  - "jJXJ16kPFWg | Valid Palindrome - Leetcode 125 - Python | NeetCode | Xem sau khi nộp bài chính | Đúng bài bạn vừa làm, kèm cách bỏ qua ký tự không cần. | Vì sao vòng while bên trong cũng phải kiểm tra trái nhỏ hơn phải?"
 sources:
-  - Two Sum II | https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/ | Bài gốc của minh họa tổng bằng k
+  - "Two Sum II | https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/ | Bài gốc của minh họa tổng bằng k"
 ---
 
 # 1. Bỏ được bao nhiêu cặp

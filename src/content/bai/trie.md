@@ -11,9 +11,9 @@ lab:
   title: Trie
   text: Thêm từng từ rồi xem các từ chung phần đầu dùng chung đường đi.
 videos:
-  - oobqoCJlHA0 | Implement Trie (Prefix Tree) - Leetcode 208 | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, vẽ cây rất rõ. | Vì sao mỗi nút cần một cờ đánh dấu hết từ?
+  - "oobqoCJlHA0 | Implement Trie (Prefix Tree) - Leetcode 208 | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, vẽ cây rất rõ. | Vì sao mỗi nút cần một cờ đánh dấu hết từ?"
 sources:
-  - Byte-Pair Encoding tokenization | https://huggingface.co/learn/llm-course/chapter6/5 | Tokenizer cắt chữ thành các mảnh có trong từ điển
+  - "Byte-Pair Encoding tokenization | https://huggingface.co/learn/llm-course/chapter6/5 | Tokenizer cắt chữ thành các mảnh có trong từ điển"
 ---
 
 # 1. Gợi ý khi gõ

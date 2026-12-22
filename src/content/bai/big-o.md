@@ -11,11 +11,11 @@ lab:
   title: Đếm phép toán
   text: Ba cách tìm hai số trùng nhau, đếm số lần so sánh của từng cách.
 videos:
-  - __vX2sjlpXU | Big-O notation in 5 minutes | Michael Sambol | Dài 5 phút, xem cả video | Ngắn, đi thẳng vào cách đọc code ra Big O. | Vì sao bỏ hằng số đứng trước n?
+  - "__vX2sjlpXU | Big-O notation in 5 minutes | Michael Sambol | Dài 5 phút, xem cả video | Ngắn, đi thẳng vào cách đọc code ra Big O. | Vì sao bỏ hằng số đứng trước n?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 1, phần Big O notation | Có hình so tốc độ tăng của năm loại hay gặp. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 1, phần Big O notation | Có hình so tốc độ tăng của năm loại hay gặp. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - TimeComplexity | https://wiki.python.org/moin/TimeComplexity | Độ phức tạp của từng thao tác trên list, dict, set trong CPython
+  - "TimeComplexity | https://wiki.python.org/moin/TimeComplexity | Độ phức tạp của từng thao tác trên list, dict, set trong CPython"
 ---
 
 # 1. Gấp đôi dữ liệu

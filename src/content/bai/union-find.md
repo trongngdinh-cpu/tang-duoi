@@ -11,9 +11,9 @@ lab:
   title: Union-Find
   text: Nối từng cặp, xem các nhóm gộp lại và đường đi tới gốc được rút ngắn.
 videos:
-  - 8f1XPm4WOUc | Number of Connected Components in an Undirected Graph - Union Find - Leetcode 323 - Python | NeetCode | Xem sau khi nộp bài chính | Vẽ rõ mảng cha và phần gộp theo kích thước. | Nén đường làm thay đổi điều gì, và không thay đổi điều gì?
+  - "8f1XPm4WOUc | Number of Connected Components in an Undirected Graph - Union Find - Leetcode 323 - Python | NeetCode | Xem sau khi nộp bài chính | Vẽ rõ mảng cha và phần gộp theo kích thước. | Nén đường làm thay đổi điều gì, và không thay đổi điều gì?"
 sources:
-  - scipy DisjointSet | https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.DisjointSet.html | Cấu trúc này trong SciPy, có gộp theo kích thước và nén đường
+  - "scipy DisjointSet | https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.DisjointSet.html | Cấu trúc này trong SciPy, có gộp theo kích thước và nén đường"
 ---
 
 # 1. Các nhóm cứ lớn dần

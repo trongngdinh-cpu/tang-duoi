@@ -11,11 +11,11 @@ lab:
   title: Greedy
   text: Tham lam trả tiền thừa đúng với tiền Việt Nam, và sai với một bộ tiền khác.
 videos:
-  - Yan0cv2cLy8 | Jump Game - Greedy - Leetcode 55 | NeetCode | Xem sau khi nộp bài chính | So ba cách: thử hết, dynamic programming, rồi greedy. | Vì sao dời đích về gần hơn lại đúng?
+  - "Yan0cv2cLy8 | Jump Game - Greedy - Leetcode 55 | NeetCode | Xem sau khi nộp bài chính | So ba cách: thử hết, dynamic programming, rồi greedy. | Vì sao dời đích về gần hơn lại đúng?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 10, Greedy algorithms | Có ví dụ tham lam sai và khi nào chấp nhận đáp án gần đúng. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 10, Greedy algorithms | Có ví dụ tham lam sai và khi nào chấp nhận đáp án gần đúng. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - Text generation strategies | https://huggingface.co/docs/transformers/generation_strategies | Greedy search là cách sinh chữ mặc định, luôn lấy token có xác suất cao nhất
+  - "Text generation strategies | https://huggingface.co/docs/transformers/generation_strategies | Greedy search là cách sinh chữ mặc định, luôn lấy token có xác suất cao nhất"
 ---
 
 # 1. Trả tiền thừa

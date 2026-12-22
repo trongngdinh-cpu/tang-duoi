@@ -11,9 +11,9 @@ lab:
   title: Binary Search trên đáp án
   text: Tìm tốc độ nhỏ nhất mà vẫn kịp giờ, chỉ bằng vài lần thử.
 videos:
-  - U2SozAs9RzA | Koko Eating Bananas - Binary Search - Leetcode 875 - Python | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, phần đầu so cách thử lần lượt với cách chia đôi. | Vì sao cận trên là nải nhiều chuối nhất?
+  - "U2SozAs9RzA | Koko Eating Bananas - Binary Search - Leetcode 875 - Python | NeetCode | Xem sau khi nộp bài chính | Đúng bài chính, phần đầu so cách thử lần lượt với cách chia đôi. | Vì sao cận trên là nải nhiều chuối nhất?"
 sources:
-  - bisect, tham số key | https://docs.python.org/3/library/bisect.html | bisect_left nhận hàm key nên tìm được điểm đổi của một điều kiện
+  - "bisect, tham số key | https://docs.python.org/3/library/bisect.html | bisect_left nhận hàm key nên tìm được điểm đổi của một điều kiện"
 ---
 
 # 1. Dãy nằm ở đâu

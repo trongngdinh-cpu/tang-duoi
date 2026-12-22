@@ -11,7 +11,7 @@ lab:
   title: Ring buffer
   text: Hàng đợi chạy vòng trên một mảng cố định, không bao giờ phải dời phần tử.
 sources:
-  - collections.deque | https://docs.python.org/3/library/collections.html#collections.deque | append và popleft ở cả hai đầu đều gần O(1), có maxlen để tự bỏ phần tử cũ
+  - "collections.deque | https://docs.python.org/3/library/collections.html#collections.deque | append và popleft ở cả hai đầu đều gần O(1), có maxlen để tự bỏ phần tử cũ"
 ---
 
 # 1. Ai được phục vụ trước

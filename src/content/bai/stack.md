@@ -11,9 +11,9 @@ lab:
   title: Stack
   text: Kiểm tra dấu ngoặc và tìm ngày ấm hơn, xem stack đầy lên rồi vơi đi.
 videos:
-  - WTzjTskDFMg | Valid Parentheses - Stack - Leetcode 20 - Python | NeetCode | Xem sau khi nộp bài chính | Ngắn, đúng bài chính. | Vì sao gặp dấu đóng mà stack rỗng thì sai ngay?
+  - "WTzjTskDFMg | Valid Parentheses - Stack - Leetcode 20 - Python | NeetCode | Xem sau khi nộp bài chính | Ngắn, đúng bài chính. | Vì sao gặp dấu đóng mà stack rỗng thì sai ngay?"
 sources:
-  - Data Structures, Using Lists as Stacks | https://docs.python.org/3/tutorial/datastructures.html | append và pop ở cuối list là đủ làm một stack
+  - "Data Structures, Using Lists as Stacks | https://docs.python.org/3/tutorial/datastructures.html | append và pop ở cuối list là đủ làm một stack"
 ---
 
 # 1. Đóng ngoặc theo thứ tự nào

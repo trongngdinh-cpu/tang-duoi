@@ -11,12 +11,12 @@ lab:
   title: Merge Sort
   text: Xem dãy bị chia nhỏ rồi trộn lại, đếm số lần so sánh.
 videos:
-  - 4VqmGXwpLqc | Merge Sort In Python Explained (With Example And Code) | FelixTechTips | Xem phần giải thích, dừng trước phần code | Có hình cho cả bước chia và bước trộn. | Bước nào thật sự làm công việc sắp xếp, chia hay trộn?
+  - "4VqmGXwpLqc | Merge sort in 3 minutes | Michael Sambol | Dài 3 phút, xem cả video | Có hình cho cả bước chia và bước trộn. | Bước nào thật sự làm công việc sắp xếp, chia hay trộn?"
 books:
-  - Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 4, phần Divide and conquer | Dạy cách nghĩ chia để trị bằng bài chia mảnh ruộng. | https://www.manning.com/books/grokking-algorithms-second-edition
+  - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 4, phần Divide and conquer | Dạy cách nghĩ chia để trị bằng bài chia mảnh ruộng. | https://www.manning.com/books/grokking-algorithms-second-edition"
 sources:
-  - Sorting Techniques | https://docs.python.org/3/howto/sorting.html | sorted và list.sort giữ nguyên thứ tự của các phần tử bằng nhau
-  - listsort.txt trong CPython | https://github.com/python/cpython/blob/main/Objects/listsort.txt | Thuật toán của Python tìm các đoạn đã xếp sẵn rồi trộn chúng
+  - "Sorting Techniques | https://docs.python.org/3/howto/sorting.html | sorted và list.sort giữ nguyên thứ tự của các phần tử bằng nhau"
+  - "listsort.txt trong CPython | https://github.com/python/cpython/blob/main/Objects/listsort.txt | Thuật toán của Python tìm các đoạn đã xếp sẵn rồi trộn chúng"
 ---
 
 # 1. Hai chồng bài đã xếp

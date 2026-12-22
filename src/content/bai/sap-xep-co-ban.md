@@ -11,8 +11,8 @@ lab:
   title: Ba cách sắp xếp O(n²)
   text: So số lần so sánh và đổi chỗ của bubble, insertion và selection.
 sources:
-  - Sorting Techniques | https://docs.python.org/3/howto/sorting.html | sorted giữ nguyên thứ tự của phần tử bằng nhau, và cách dùng key
-  - listsort.txt trong CPython | https://github.com/python/cpython/blob/main/Objects/listsort.txt | Python dùng binary insertion sort cho đoạn ngắn trước khi trộn
+  - "Sorting Techniques | https://docs.python.org/3/howto/sorting.html | sorted giữ nguyên thứ tự của phần tử bằng nhau, và cách dùng key"
+  - "listsort.txt trong CPython | https://github.com/python/cpython/blob/main/Objects/listsort.txt | Python dùng binary insertion sort cho đoạn ngắn trước khi trộn"
 ---
 
 # 1. Xếp bài trên tay

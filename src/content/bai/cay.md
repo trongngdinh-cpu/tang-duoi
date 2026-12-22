@@ -11,9 +11,9 @@ lab:
   title: Duyệt cây
   text: Ba cách duyệt theo chiều sâu và một cách theo từng tầng, trên cây của bạn.
 videos:
-  - OnSn2XEQ4MY | Invert Binary Tree - Depth First Search - Leetcode 226 | NeetCode | Xem sau khi nộp bài Lật cây | Ngắn, cho thấy đệ quy trên cây gọn tới mức nào. | Trường hợp dừng của mọi hàm trên cây là gì?
+  - "OnSn2XEQ4MY | Invert Binary Tree - Depth First Search - Leetcode 226 | NeetCode | Xem sau khi nộp bài Lật cây | Ngắn, cho thấy đệ quy trên cây gọn tới mức nào. | Trường hợp dừng của mọi hàm trên cây là gì?"
 sources:
-  - ast, Abstract Syntax Trees | https://docs.python.org/3/library/ast.html | Python dịch code của bạn thành một cây trước khi chạy
+  - "ast, Abstract Syntax Trees | https://docs.python.org/3/library/ast.html | Python dịch code của bạn thành một cây trước khi chạy"
 ---
 
 # 1. Đếm người trong gia phả

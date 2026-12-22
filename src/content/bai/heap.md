@@ -11,9 +11,9 @@ lab:
   title: Heap
   text: Cây và mảng là một. Xem phần tử mới nổi lên và phần tử cuối chìm xuống.
 videos:
-  - hOjcdrqMoQ8 | Kth Largest Element in a Stream - Leetcode 703 - Python | NeetCode | Xem sau khi nộp bài K lớn nhất | Giải thích vì sao tìm số lớn lại dùng min-heap. | Vì sao heap chỉ cần giữ đúng k phần tử?
+  - "hOjcdrqMoQ8 | Kth Largest Element in a Stream - Leetcode 703 - Python | NeetCode | Xem sau khi nộp bài K lớn nhất | Giải thích vì sao tìm số lớn lại dùng min-heap. | Vì sao heap chỉ cần giữ đúng k phần tử?"
 sources:
-  - heapq | https://docs.python.org/3/library/heapq.html | Heap trong Python là một list bình thường, phần tử nhỏ nhất ở ô 0
+  - "heapq | https://docs.python.org/3/library/heapq.html | Heap trong Python là một list bình thường, phần tử nhỏ nhất ở ô 0"
 ---
 
 # 1. Phòng cấp cứu

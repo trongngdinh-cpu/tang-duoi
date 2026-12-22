@@ -11,9 +11,9 @@ lab:
   title: Sliding Window
   text: Xem cửa sổ nở ra rồi co lại trên chuỗi của bạn.
 videos:
-  - wiGpQwVHdE0 | Longest Substring Without Repeating Characters - Leetcode 3 - Sliding Window (Python) | NeetCode | Chỉ xem sau khi nộp bài chính | Đúng bài chính, dùng set thay cho dict. | Khi gặp chữ trùng, vì sao phải bỏ dần từ bên trái?
+  - "wiGpQwVHdE0 | Longest Substring Without Repeating Characters - Leetcode 3 - Python | NeetCode | Chỉ xem sau khi nộp bài chính | Đúng bài chính, dùng set thay cho dict. | Khi gặp chữ trùng, vì sao phải bỏ dần từ bên trái?"
 sources:
-  - Longest Substring Without Repeating Characters | https://leetcode.com/problems/longest-substring-without-repeating-characters/ | Bài gốc của bài tự code
+  - "Longest Substring Without Repeating Characters | https://leetcode.com/problems/longest-substring-without-repeating-characters/ | Bài gốc của bài tự code"
 ---
 
 # 1. Dời cửa sổ một bước

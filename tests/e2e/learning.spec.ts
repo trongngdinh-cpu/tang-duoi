@@ -74,7 +74,7 @@ test('nộp bài: vòng lặp vô hạn bị dừng, sửa đúng thì qua, tả
   await expect(page.locator('.code-box header')).toContainText('Đã nộp 2 lần');
   await expect(page.locator('.cm-content')).toContainText('lo = mid + 1');
   await page.goto('');
-  await expect(page.locator('.phase-list li', { hasText: 'Binary Search' }).locator('.level')).toHaveText('Practicing');
+  await expect(page.locator('.phase-list li', { has: page.locator('a[href*="/bai/binary-search/"]') }).locator('.level')).toHaveText('Practicing');
   await expect(page.getByRole('link', { name: 'Học tiếp', exact: true })).toHaveAttribute('href', /binary-search\/5\/$/);
 });
 
@@ -240,7 +240,7 @@ test('bản đồ: đổi phase, sơ đồ có mũi tên, bấm vào nút thì t
   await expect(page.locator('.map li')).toHaveCount(24); expect(await page.locator('.map path').count()).toBeGreaterThan(23);
   await expect(page.locator('.map li.next')).toContainText('học tiếp ở đây');
   await page.locator('.strata').getByRole('button', { name: 'DSA' }).click(); await expect(page.locator('#lessons-h')).toHaveText('Phase 3: DSA');
-  await page.locator('.map').getByRole('link', { name: /Binary Search/ }).click(); await page.waitForURL(/binary-search\/1\/$/);
+  await page.locator('.map').locator('a[href$="/bai/binary-search/1/"]').click(); await page.waitForURL(/binary-search\/1\/$/);
 });
 
 test('project: đánh dấu việc đã xong, tải lại vẫn còn, hiện ở trang Tiến độ', async ({ page }) => {
@@ -250,6 +250,19 @@ test('project: đánh dấu việc đã xong, tải lại vẫn còn, hiện ở
   await page.locator('.file-box summary').first().click(); await expect(page.locator('.file-box pre').first()).toContainText('requires-python');
   await page.goto('tien-do/'); await expect(page.getByText(/Bản tin công nghệ mỗi ngày, 1\//)).toBeVisible();
   await page.goto(''); await expect(page.getByRole('link', { name: 'Vào học' })).toHaveAttribute('href', /python-chay-code\/1\/$/);
+});
+
+test('minh họa thuật toán: đoán, đổi dữ liệu mẫu, tự nhập dữ liệu, khóa lời giải', async ({ page }) => {
+  await page.goto('bai/merge-sort/4/'); const st = page.locator('.stage').first(), pos = st.getByTestId('pos');
+  await expect(pos).toHaveText(/^1\/\d+$/); await st.getByRole('button', { name: 'Tiến', exact: true }).click(); await expect(pos).toHaveText(/^2\//);
+  await st.getByRole('tab', { name: 'Python' }).click(); await expect(st.locator('.locked')).toBeVisible();
+  await st.getByRole('button', { name: 'Một phần tử' }).click(); await expect(pos).toHaveText('1/1'); await expect(st.locator('.say')).toContainText('4 đứng một mình');
+  await st.getByLabel('Dãy số').fill('3, 1'); await st.getByRole('button', { name: 'Dùng dữ liệu này' }).click();
+  await expect(st.locator('.say')).toContainText('Chia [3, 1]', { timeout: 40_000 }); await st.getByLabel('Đoán trước khi chạy').uncheck();
+  await st.getByLabel('Bước đang xem').fill(String(await st.getByLabel('Bước đang xem').getAttribute('max'))); await expect(st.locator('.say')).toContainText('[1, 3]');
+  await st.getByLabel('Dãy số').fill('a, b'); await st.getByRole('button', { name: 'Dùng dữ liệu này' }).click(); await expect(st.locator('.say')).toContainText('b');
+  await st.getByLabel('Dãy số').fill(''); await st.getByRole('button', { name: 'Dùng dữ liệu này' }).click(); await expect(st.getByRole('alert')).toContainText('từ 1 tới 10 số');
+  await expect(page.locator('.growth')).toContainText('gấp');
 });
 
 test('kho sách: mỗi phase một sách chính', async ({ page }) => {

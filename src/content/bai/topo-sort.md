@@ -11,10 +11,10 @@ lab:
   title: Topological Sort
   text: Gỡ dần các việc không còn phải chờ ai, và thấy vòng lặp làm nó kẹt lại.
 videos:
-  - EgI5nU9etnU | Course Schedule - Graph Adjacency List - Leetcode 207 | NeetCode | Xem sau khi nộp bài chính | Giải cùng bài toán bằng DFS, khác cách trong bài này. | Cách trong video phát hiện vòng lặp bằng gì?
+  - "EgI5nU9etnU | Course Schedule - Graph Adjacency List - Leetcode 207 | NeetCode | Xem sau khi nộp bài chính | Giải cùng bài toán bằng DFS, khác cách trong bài này. | Cách trong video phát hiện vòng lặp bằng gì?"
 sources:
-  - graphlib | https://docs.python.org/3/library/graphlib.html | Python có sẵn TopologicalSorter, gặp vòng thì ném CycleError
-  - Autograd mechanics | https://docs.pytorch.org/docs/stable/notes/autograd.html | PyTorch dựng đồ thị các phép tính rồi đi ngược lại để tính gradient
+  - "graphlib | https://docs.python.org/3/library/graphlib.html | Python có sẵn TopologicalSorter, gặp vòng thì ném CycleError"
+  - "Autograd mechanics | https://docs.pytorch.org/docs/stable/notes/autograd.html | PyTorch dựng đồ thị các phép tính rồi đi ngược lại để tính gradient"
 ---
 
 # 1. Mặc đồ buổi sáng
