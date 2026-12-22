@@ -17,7 +17,24 @@ import sys
 FILE = "thuat_toan.py"
 MAX_FRAMES, MAX_LINES = 420, 400_000
 MARK = re.compile(r"\s*#(=|:|\?\?|\?|\+)\s")
-HOLE = re.compile(r"\{([^{}]+)\}")
+
+
+def holes(text):
+    """Cắt lời kể thành chữ thường và biểu thức trong ngoặc nhọn, ngoặc lồng nhau cũng được"""
+    out, start, deep, at = [], 0, 0, 0
+    for i, c in enumerate(text):
+        if c == "{":
+            if deep == 0:
+                out.append((False, text[start:i]))
+                at = i + 1
+            deep += 1
+        elif c == "}" and deep:
+            deep -= 1
+            if deep == 0:
+                out.append((True, text[at:i]))
+                start = i + 1
+    out.append((False, text[start:]))
+    return out
 
 
 class TooLong(BaseException):
@@ -65,8 +82,8 @@ def label_of(o):
 
 
 def fill(template, env):
-    def one(m):
-        expr, spec = m.group(1), ""
+    def one(expr):
+        spec = ""
         k = re.search(r":([.,+\d]*[dfeg%]?|[.,\d]+)$", expr)
         if k and k.group(1) and expr.count("[") == expr.count("]") and "[" not in expr[k.start():]:
             try:
@@ -75,7 +92,7 @@ def fill(template, env):
             except SyntaxError:
                 pass
         return show(eval(expr, env), spec)
-    return HOLE.sub(one, template)
+    return "".join(one(t) if code else t for code, t in holes(template))
 
 
 def parse(source):
@@ -92,9 +109,8 @@ def parse(source):
             elif mark == ":":
                 note["say"] = [x.strip() for x in text.split("||")]
             elif mark == "+":
-                name = HOLE.sub("", text).strip()
-                hole = HOLE.search(text)
-                note.setdefault("count", []).append((name, hole.group(1) if hole else None))
+                cut = holes(text)
+                note.setdefault("count", []).append(("".join(t for code, t in cut if not code).strip(), next((t for code, t in cut if code), None)))
             else:
                 q = [x.strip() for x in text.split(" | ")]
                 note["ask"] = {"q": q[0], "options": q[1:], "branch": mark == "??"}
@@ -194,7 +210,7 @@ class Views:
             return {"a": [num(x) for x in seq(v)][:24], "hot": many("sang")}
         if kind == "tu":
             items = list(v.items()) if isinstance(v, dict) else list(enumerate(v))
-            return {"kv": [[num(k), num(x)] for k, x in items[:24]], "hot": many("sang"), "more": max(0, len(items) - 24)}
+            return {"kv": [[num(k), [num(y) for y in x][:8] if isinstance(x, list) else num(x)] for k, x in items[:24]], "hot": many("sang"), "more": max(0, len(items) - 24)}
         if kind in ("bang", "nhiet"):
             m = [seq(r) for r in seq(v)]
             o = get("o")
@@ -306,7 +322,7 @@ def run(spec, values, frames_on=True):
     views = Views(spec.get("views", []))
     calls = {"stack": [], "tree": []}
     pending, asked, budget = {}, {}, [MAX_LINES]
-    ns = {"__name__": "thuat_toan", "INF": math.inf}
+    ns = {"__name__": "thuat_toan", "INF": math.inf, "math": math}
     label = spec.get("label")
 
     def env_of(frame, extra=None):

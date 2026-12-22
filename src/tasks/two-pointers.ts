@@ -1,0 +1,15 @@
+import { big, fn, lesson, rnd } from './_make';
+export default lesson('two-pointers', [
+  fn('doi-xung-bo-dau', 'Chuỗi đối xứng, bỏ qua dấu câu', undefined, 'doi_xung(s)', ['Trả về `True` nếu đọc xuôi và ngược như nhau, chỉ tính chữ và số, không phân biệt hoa thường. Dùng O(1) bộ nhớ thêm: không đảo chuỗi, không tạo chuỗi mới.', '`c.isalnum()` cho biết c có phải chữ hoặc số.'],
+    [['Câu kinh điển', '"A man, a plan, a canal: Panama"', 'True'], ['Không đối xứng', '"race a car"', 'False'], ['Chỉ có dấu câu', '" ,."', 'True'], ['Rỗng', '""', 'True'], ['Số và chữ', '"0P"', 'False'], big('Chuỗi 200 000 ký tự', 'toàn dấu chấm, giữa là ab', 'got, want = fn("." * 100000 + "ab" + "." * 100000), False')],
+    ['Hai con trỏ đứng ở đâu lúc đầu? Khi nào dừng?', 'Gặp ký tự không phải chữ số thì con trỏ đó đi tiếp, chưa so vội.', 'Vòng lặp bỏ qua dấu câu cũng phải kiểm tra trai < phai, nếu không sẽ chạy ra ngoài chuỗi toàn dấu câu.']),
+  fn('bo-trung-tai-cho', 'Bỏ số trùng trên dãy đã xếp', 'Dễ', 'bo_trung(ds)', ['Dãy tăng dần có số trùng. Dồn các số khác nhau về đầu `ds` và trả về có bao nhiêu số. Không tạo list mới.'],
+    [['Trả về số lượng', '[1, 1, 2]', '2'], ['Rỗng', '[]', '0'], ['Toàn trùng', '[5, 5, 5]', '1'], ['Phần đầu đúng', '[0, 0, 1, 1, 2]', 'đầu list là 0, 1, 2', 'a = [0, 0, 1, 1, 2]\nk = fn(a)\nassert (k, a[:3]) == (3, [0, 1, 2]), f"trả về {k}, list là {a}"'], big('100 000 số', 'mỗi số hai lần', 'got, want = fn([i // 2 for i in range(100000)]), 50000')],
+    ['Một con trỏ đọc, một con trỏ ghi.', 'Số đang đọc khác số vừa ghi thì mới ghi.', 'So với ds[ghi - 1], không phải với ds[doc - 1].']),
+  fn('binh-phuong-xep', 'Bình phương rồi vẫn tăng dần', 'Vừa', 'binh_phuong(ds)', ['Dãy tăng dần, có thể có số âm. Trả về list các bình phương, cũng tăng dần, trong O(n).'],
+    [['Như mẫu', '[-4, -1, 0, 3, 10]', '[0, 1, 9, 16, 100]'], ['Toàn số âm', '[-3, -2, -1]', '[1, 4, 9]'], ['Rỗng', '[]', '[]'], rnd('(sorted(r.randrange(-9, 10) for _ in range(r.randrange(8))),)', 'sorted(v * v for v in x[0])')],
+    ['Số có bình phương lớn nhất chỉ có thể nằm ở đâu?', 'Một trong hai đầu. So bình phương của hai đầu.', 'Điền kết quả từ cuối về đầu.']),
+  fn('ba-so-tong-khong', 'Ba số có tổng bằng 0', 'Khó', 'ba_so(ds)', ['Trả về mọi bộ ba số có tổng bằng 0. Mỗi bộ ba xếp tăng dần, không lặp lại bộ nào, danh sách kết quả cũng xếp tăng dần.'],
+    [['Như mẫu', '[-1, 0, 1, 2, -1, -4]', '[[-1, -1, 2], [-1, 0, 1]]'], ['Không có', '[1, 2, 3]', '[]'], ['Bốn số 0', '[0, 0, 0, 0]', '[[0, 0, 0]]'], ['Ít hơn ba số', '[0, 0]', '[]'], rnd('([r.randrange(-4, 5) for _ in range(r.randrange(8))],)', 'sorted({tuple(sorted(c)) for c in itertools.combinations(x[0], 3) if sum(c) == 0}) and [list(t) for t in sorted({tuple(sorted(c)) for c in itertools.combinations(x[0], 3) if sum(c) == 0})]', 300, 'import itertools\n'), big('1 500 số', 'O(n²) là đủ', 'got, want = len(fn(list(range(1, 1501)))), 0')],
+    ['Xếp dãy trước. Cố định số thứ nhất, phần còn lại là bài hai số có tổng k.', 'Tránh lặp: nếu số thứ nhất giống số ngay trước nó thì bỏ qua.', 'Sau khi tìm được một bộ, dời con trỏ trái qua hết các số giống nhau.']),
+]);

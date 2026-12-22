@@ -23,3 +23,8 @@ export function script(id: string, title: string, level: Level, file: string, st
   };
 }
 export const lesson = (id: string, tasks: Omit<TaskSpec, 'lesson'>[]): TaskSpec[] => tasks.map((t) => ({ ...t, lesson: id }));
+/** Test ngẫu nhiên: `args` là biểu thức Python cho ra tuple đối số (dùng r), `want` là cách làm chậm mà chắc, đọc đối số từ x */
+export const rnd = (args: string, want: string, times = 300, pre = ''): T => [`${times} bộ dữ liệu ngẫu nhiên`, 'so với cách làm chậm mà chắc', 'khớp nhau',
+  `import random, copy\n${pre}r = random.Random(11)\nfor _ in range(${times}):\n    x = ${args}\n    got, want = fn(*copy.deepcopy(x)), ${want}\n    assert got == want, f"{str(x)[1:-1].rstrip(',')}: ra {got}, đúng là {want}"`];
+/** Test dữ liệu lớn: `code` phải gán got và want. Cách làm chậm sẽ quá 5 giây và bị dừng */
+export const big = (name: string, show: string, code: string): T => [name, show, 'xong trong 5 giây', `${code}\nassert got == want, f"ra {got}, đúng là {want}"`];

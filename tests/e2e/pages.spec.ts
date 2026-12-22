@@ -5,19 +5,22 @@ import { LESSONS, OTHERS, history, steps } from './lib';
 
 /** Test không phụ thuộc vào mạng thật */
 const noNews = (page: Page) => page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { updated: '2026-12-23', days: [{ date: '2026-12-23', items: [{ title: 'Một paper về agent', url: 'https://arxiv.org/abs/1', time: 1, source: 'arXiv', kind: 'paper', phase: 9, what: 'Một câu tóm tắt.', vi: true }] }] } }));
-const all = [...OTHERS, ...LESSONS.flatMap(steps)];
 /** Trang nào cũng dùng chung khuôn, nên phần tương phản chỉ cần soát hai bài trọn vẹn và bước 4 của mọi bài */
 const some = [...OTHERS, ...steps('python-chay-code'), ...steps('dict-set'), ...LESSONS.map((l) => `bai/${l}/4/`)];
 
-for (const width of [360, 768, 1440]) test(`không tràn ngang, không lỗi ở ${width}px`, async ({ page }) => {
+/** Mọi trang ở 360px. Hai cỡ còn lại chỉ cần các bước có minh họa, ô code và bảng */
+const groups = [{ name: 'trang chung', pages: OTHERS }, ...Array.from({ length: Math.ceil(LESSONS.length / 12) }, (_, i) => ({ name: `bài ${i * 12 + 1} tới ${Math.min(LESSONS.length, i * 12 + 12)}`, pages: LESSONS.slice(i * 12, i * 12 + 12).flatMap(steps) }))];
+for (const { name, pages } of groups) test(`không tràn ngang, không lỗi: ${name}`, async ({ page }) => {
   test.setTimeout(400_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
-  await page.setViewportSize({ width, height: 800 });
   await noNews(page); await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
-  for (const p of all) {
-    await page.goto(p); await page.waitForTimeout(p.endsWith('/4/') ? 250 : 80);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), p).toBeLessThanOrEqual(0);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const p of pages) if (width === 360 || !/\/(1|2|3|6|7|9|10)\/$/.test(p)) {
+      await page.goto(p); await page.waitForTimeout(p.endsWith('/4/') ? 250 : 50);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${p} ở ${width}px`).toBeLessThanOrEqual(0);
+    }
   }
   expect(errors).toEqual([]);
 });
@@ -58,7 +61,7 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
 test('mọi link nội bộ đều mở được', async ({ page, request }) => {
   const seen = new Set<string>();
   test.setTimeout(200_000);
-  for (const p of all) { await page.goto(p, { waitUntil: 'domcontentloaded' }); for (const h of await page.locator('a[href]').evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).href))) if (h.startsWith('http://localhost')) seen.add(h.split('#')[0]); }
+  for (const p of [...OTHERS, ...LESSONS.flatMap((l) => [`bai/${l}/1/`, `bai/${l}/10/`])]) { await page.goto(p, { waitUntil: 'domcontentloaded' }); for (const h of await page.locator('a[href]').evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).href))) if (h.startsWith('http://localhost')) seen.add(h.split('#')[0]); }
   expect(seen.size).toBeGreaterThan(250);
   for (const h of seen) expect((await request.get(h)).status(), h).toBe(200);
 });

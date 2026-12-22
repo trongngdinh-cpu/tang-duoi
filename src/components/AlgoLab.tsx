@@ -61,7 +61,7 @@ export default function AlgoLab({ lesson, index = 0, names, lock }: { lesson: st
           {d && d.spec.presets.length > 1 && <div className="presets" role="group" aria-label="Dữ liệu mẫu">{d.spec.presets.map((x, i) => <button key={x.name} type="button" className="btn-line slim" aria-pressed={i === preset} onClick={() => load(prog, i)}>{x.name}</button>)}</div>}
           {error && <p className="stage-note bad" role="alert">{error}</p>}
         </div>
-        {d && run ? <View key={`${prog}-${preset}-${own ? JSON.stringify(texts) : ''}`} data={d} run={run} lock={lock} lesson={lesson} id={id} /> : <p className="stage-empty mem-wait">Đang mở minh họa</p>}
+        {d && run ? <View key={`${prog}-${preset}-${own ? JSON.stringify(texts) : ''}`} data={d} run={run} lock={prog === 0 ? lock : undefined} lesson={lesson} id={id} /> : <p className="stage-empty mem-wait">Đang mở minh họa</p>}
       </Stage>
       {d?.growth && d.growth.length > 1 && <Growth points={d.growth} now={last && size ? [size, Object.values(last.counts).reduce((a, b) => a + b, 0)] : undefined} />}
     </>

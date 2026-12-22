@@ -3,7 +3,7 @@ import type { V, ViewSpec } from '../lib/algoTypes';
 /** Phần vẽ của AlgoLab. Mỗi kiểu dữ liệu một cách vẽ, chỉ đọc số liệu có sẵn trong từng bước. */
 const has = (xs: V[] | undefined, x: V) => !!xs?.includes(x);
 const Empty = ({ children }: { children: ReactNode }) => <p className="stage-empty">{children}</p>;
-const kindOf = (v: any, k: number) => (has(v.off, k) ? 'off' : has(v.hot, k) ? 'mid' : has(v.done, k) ? 'found' : v.on ? (k >= v.on[0] && k <= v.on[1] ? 'on' : 'off') : 'plain');
+const kindOf = (v: any, k: number) => (has(v.off, k) ? 'off' : has(v.hot, k) ? 'mid' : has(v.done, k) ? 'found' : v.on ? (k >= v.on[0] && k <= v.on[1] ? 'on' : 'off') : 'idle');
 
 function Row({ v, bars }: { v: any; bars: boolean }) {
   const n = v.a.length, tags = (k: number) => v.p.filter(([, i]: [string, number]) => i === k).map(([s]: [string]) => s);
@@ -57,7 +57,7 @@ function Graph({ v, id }: { v: any; id: string }) {
         const mx = (x1 + x2) / 2 - uy * s, my = (y1 + y2) / 2 + ux * s;
         return <g key={i} className={on ? 'e on' : tr ? 'e tree' : 'e'}><path d={`M${x1 + ux * 21 - uy * s} ${y1 + uy * 21 + ux * s}L${x2 - ux * 23 - uy * s} ${y2 - uy * 23 + ux * s}`} markerEnd={v.dir ? `url(#${id}${on ? '-hot' : ''})` : undefined} />{wt !== null && <><rect x={mx - 4 - String(wt).length * 4} y={my - 10} width={8 + String(wt).length * 8} height={19} /><text x={mx} y={my + 5}>{wt}</text></>}</g>;
       })}
-      {v.n.map((k: V) => { const [x, y] = P(k), s = has(v.cur, k) ? 'mid' : has(v.done, k) ? 'found' : has(v.wait, k) ? 'on' : 'plain'; return <g key={k} className={`nd ${s}`} data-state={s}><circle cx={x} cy={y} r="20" /><text x={x} y={y + 5}>{cut(k, 5)}</text>{lab.has(k) && <text x={x} y={y + 37} className="lab">{cut(lab.get(k)!, 9)}</text>}</g>; })}
+      {v.n.map((k: V) => { const [x, y] = P(k), s = has(v.cur, k) ? 'mid' : has(v.done, k) ? 'found' : has(v.wait, k) ? 'on' : 'idle'; return <g key={k} className={`nd ${s}`} data-state={s}><circle cx={x} cy={y} r="20" /><text x={x} y={y + 5}>{cut(k, 5)}</text>{lab.has(k) && <text x={x} y={y + 37} className="lab">{cut(lab.get(k)!, 9)}</text>}</g>; })}
     </svg>
   );
 }
@@ -79,7 +79,7 @@ function Tree({ nodes, root, bin, p = [], hot = [], done = [], small = {}, id }:
   return (
     <svg className="net" viewBox={`0 0 ${w} ${h}`} style={{ maxWidth: Math.max(w * 1.15, 160) }} role="img" aria-label={`Cây có ${nodes.length} nút`} data-id={id}>
       {nodes.flatMap(([k, , kids]) => kids.filter((c): c is number => c != null && at.has(c)).map((c) => { const [x1, y1] = at.get(k)!, [x2, y2] = at.get(c)!, t = by.get(c)![3]; return <g key={c} className="e"><path d={`M${x1} ${y1 + 16}L${x2} ${y2 - 16}`} />{t && <><rect x={(x1 + x2) / 2 - 9} y={(y1 + y2) / 2 - 11} width={18} height={20} /><text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 5}>{t}</text></>}</g>; }))}
-      {nodes.filter((n) => at.has(n[0])).map(([k, l]) => { const [x, y] = at.get(k)!, s = has(hot, k) ? 'mid' : has(done, k) ? 'found' : 'plain', tags = p.filter(([, i]) => i === k).map(([t]) => t).join(' '), bw = Math.max(32, String(cut(l, 14)).length * 9 + 14); return <g key={k} className={`nd ${s}`} data-state={s}><rect x={x - bw / 2} y={y - 16} width={bw} height={32} rx={16} /><text x={x} y={y + 5}>{cut(l, 14)}</text>{tags && <text x={x} y={y + 32} className="tag">{tags}</text>}{small[k] && <text x={x} y={y + 31} className="lab">{small[k]}</text>}</g>; })}
+      {nodes.filter((n) => at.has(n[0])).map(([k, l]) => { const [x, y] = at.get(k)!, s = has(hot, k) ? 'mid' : has(done, k) ? 'found' : 'idle', tags = p.filter(([, i]) => i === k).map(([t]) => t).join(' '), bw = Math.max(32, String(cut(l, 14)).length * 9 + 14); return <g key={k} className={`nd ${s}`} data-state={s}><rect x={x - bw / 2} y={y - 16} width={bw} height={32} rx={16} /><text x={x} y={y + 5}>{cut(l, 14)}</text>{tags && <text x={x} y={y + 32} className="tag">{tags}</text>}{small[k] && <text x={x} y={y + 31} className="lab">{small[k]}</text>}</g>; })}
     </svg>
   );
 }
@@ -90,7 +90,7 @@ function Linked({ v, id }: { v: any; id: string }) {
   return (
     <><svg className="net" viewBox={`0 0 ${w} 128`} style={{ maxWidth: w * 1.2 }} role="img" aria-label={`Danh sách liên kết ${v.n.length} nút`}><Tip id={id} />
       {v.n.map(([l, to]: [V, number | null], k: number) => { const tags = v.p.filter(([, i]: [string, number]) => i === k).map(([t]: [string]) => t); return (
-        <g key={k} className={`nd ${tags.length ? 'on' : 'plain'}`}><rect x={x(k)} y={44} width={48} height={34} /><text x={x(k) + 24} y={66}>{cut(l, 5)}</text><text x={x(k) + 24} y={98} className="tag">{tags.slice(0, 2).join(' ')}</text><text x={x(k) + 24} y={116} className="tag">{tags.slice(2).join(' ')}</text>
+        <g key={k} className={`nd ${tags.length ? 'on' : 'idle'}`}><rect x={x(k)} y={44} width={48} height={34} /><text x={x(k) + 24} y={66}>{cut(l, 5)}</text><text x={x(k) + 24} y={98} className="tag">{tags.slice(0, 2).join(' ')}</text><text x={x(k) + 24} y={116} className="tag">{tags.slice(2).join(' ')}</text>
           <g className="e">{to === null ? <text x={x(k) + 62} y={67}>∅</text> : to === k + 1 ? <path d={`M${x(k) + 48} 61H${x(to) - 2}`} markerEnd={`url(#${id})`} /> : <path d={`M${x(k) + 24} 44C${x(k) + 24} ${12} ${x(to) + 24} ${12} ${x(to) + 24} 42`} markerEnd={`url(#${id})`} />}</g></g>); })}
     </svg>{none.length > 0 && <p className="stage-out">{none.map(([t]: [string]) => `${t} = None`).join(', ')}</p>}</>
   );
@@ -139,7 +139,7 @@ export function AlgoView({ spec, v, id }: { spec: ViewSpec; v: any; id: string }
     : spec.kind === 'chong' ? <div className="stack">{v.a.length ? v.a.map((x: V, i: number) => <span key={i} className={i === v.a.length - 1 ? 'top' : ''}>{x}</span>) : <span className="stage-empty">rỗng</span>}</div>
     : spec.kind === 'goi' ? <div className="stack">{v.calls.length ? v.calls.map((x: V, i: number) => <span key={i} className={i === v.calls.length - 1 ? 'top' : ''}>{x}</span>) : <span className="stage-empty">không còn lần gọi nào</span>}</div>
     : spec.kind === 'hang' ? <div className="queue">{v.a.length ? v.a.map((x: V, i: number) => <span key={i} className={i ? '' : 'top'}>{x}</span>) : <span className="stage-empty">rỗng</span>}</div>
-    : spec.kind === 'tu' ? (v.kv.length ? <dl className="kv">{v.kv.map(([k, x]: V[]) => <div key={k} className={has(v.hot, k) ? 'mid' : ''}><dt>{k}</dt><dd>{x}</dd></div>)}{v.more > 0 && <div><dt>còn</dt><dd>{v.more}</dd></div>}</dl> : <Empty>rỗng</Empty>)
+    : spec.kind === 'tu' ? (v.kv.length ? <dl className="kv">{v.kv.map(([k, x]: any[]) => <div key={k} className={has(v.hot, k) ? 'mid' : ''}><dt>{k}</dt><dd>{Array.isArray(x) ? (x.length ? x.map((y: V, i: number) => <i key={i}>{y}</i>) : <span className="stage-empty">rỗng</span>) : x}</dd></div>)}{v.more > 0 && <div><dt>còn</dt><dd>{v.more}</dd></div>}</dl> : <Empty>rỗng</Empty>)
     : spec.kind === 'dt' ? <Graph v={v} id={id} />
     : spec.kind === 'cay' || spec.kind === 'vun' ? <Tree nodes={v.n} root={v.root} bin={v.bin} p={v.p} hot={v.hot} done={v.done} id={id} />
     : spec.kind === 'caygoi' ? (() => { const kids = new Map<number, number[]>(); for (const c of v.nodes) if (c.p !== null) kids.set(c.p, [...(kids.get(c.p) ?? []), c.i]); const live = v.nodes.filter((c: any) => c.s === 'on').map((c: any) => c.i); return <Tree id={id} bin={false} root={v.nodes.length ? v.nodes[0].i : null} nodes={v.nodes.map((c: any) => [c.i, c.l, kids.get(c.i) ?? [], ''])} hot={live.slice(-1)} done={v.nodes.filter((c: any) => c.s === 'done').map((c: any) => c.i)} small={Object.fromEntries(v.nodes.filter((c: any) => c.r !== null).map((c: any) => [c.i, '→ ' + cut(c.r, 9)]))} />; })()

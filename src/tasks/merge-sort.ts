@@ -1,6 +1,15 @@
-import { fn, lesson } from './_make';
+import { big, fn, lesson, rnd } from './_make';
 export default lesson('merge-sort', [
-  fn('tron-hai-day', 'Trộn hai dãy đã sắp', undefined, 'tron(a, b)', ['Trả về một list đã sắp gồm mọi số của `a` và `b`. Hai list này đã tăng dần.'],
-    [['Xen kẽ', '[1, 4, 6], [2, 3, 9]', '[1, 2, 3, 4, 6, 9]'], ['Một bên rỗng', '[], [1, 2]', '[1, 2]'], ['Rỗng cả hai', '[], []', '[]'], ['Số trùng', '[1, 1], [1]', '[1, 1, 1]']],
-    ['Số nhỏ nhất còn lại chỉ có thể nằm ở hai chỗ. Hai chỗ nào?', 'Dùng hai chỉ số i và j, mỗi lần lấy số nhỏ hơn thì tăng chỉ số của bên đó.', 'Khi một bên hết, phần còn lại của bên kia đã xếp rồi, nối thẳng vào.']),
+  fn('merge-sort', 'Merge sort', undefined, 'sap(ds)', ['Trả về một list mới đã xếp tăng dần. Không dùng `sorted`, `sort` hay `heapq`.', 'Có một test 50 000 số, cách O(n²) sẽ không kịp.'],
+    [['Lộn xộn', '[5, 2, 8, 1, 9]', '[1, 2, 5, 8, 9]'], ['Rỗng', '[]', '[]'], ['Một phần tử', '[3]', '[3]'], ['Số trùng', '[2, 1, 2]', '[1, 2, 2]'], rnd('([r.randrange(-9, 10) for _ in range(r.randrange(10))],)', 'sorted(x[0])'), big('50 000 số', 'xáo trộn', 'import random\na = list(range(50000)); random.Random(2).shuffle(a)\ngot, want = fn(a) == list(range(50000)), True')],
+    ['Dãy nào thì không cần làm gì cũng đã xếp?', 'Chia đôi, gọi chính nó cho hai nửa, rồi trộn hai kết quả.', 'Trộn: so hai phần tử đầu, lấy cái nhỏ hơn. Một bên hết thì nối phần còn lại của bên kia.']),
+  fn('tron-hai-day', 'Trộn hai dãy đã xếp', 'Dễ', 'tron(a, b)', ['Trả về list tăng dần gồm mọi số của `a` và `b`. Hai list này đã tăng dần. Phải là O(n + m).'],
+    [['Xen kẽ', '[1, 4, 6], [2, 3, 9]', '[1, 2, 3, 4, 6, 9]'], ['Một bên rỗng', '[], [1, 2]', '[1, 2]'], ['Rỗng cả hai', '[], []', '[]'], ['Số trùng', '[1, 1], [1]', '[1, 1, 1]'], big('Hai dãy 100 000 số', 'chẵn và lẻ', 'got, want = fn(list(range(0, 200000, 2)), list(range(1, 200000, 2))) == list(range(200000)), True')],
+    ['Số nhỏ nhất còn lại chỉ có thể nằm ở hai chỗ. Hai chỗ nào?', 'Dùng hai chỉ số i và j, lấy số nhỏ hơn thì tăng chỉ số của bên đó.', 'Khi một bên hết, phần còn lại của bên kia đã xếp rồi, nối thẳng vào.']),
+  fn('tron-tai-cho', 'Trộn vào chỗ trống ở cuối', 'Vừa', 'tron(a, m, b)', ['`a` có `m` số đã xếp ở đầu, sau đó là `len(b)` số 0 để chừa chỗ. `b` đã xếp. Trộn b vào a **tại chỗ** rồi trả về a. Không tạo list mới.'],
+    [['Như mẫu', '[1, 2, 3, 0, 0, 0], 3, [2, 5, 6]', '[1, 2, 2, 3, 5, 6]'], ['b rỗng', '[1], 1, []', '[1]'], ['a chưa có số nào', '[0], 0, [1]', '[1]'], ['b nhỏ hơn hết', '[7, 8, 0, 0], 2, [1, 2]', '[1, 2, 7, 8]'], rnd('(lambda a, b: (sorted(a) + [0] * len(b), len(a), sorted(b)))([r.randrange(1, 9) for _ in range(r.randrange(5))], [r.randrange(1, 9) for _ in range(r.randrange(5))])', 'sorted(x[0][:x[1]] + x[2])')],
+    ['Ghi từ đầu thì đè mất số của a chưa kịp xem. Chỗ nào đang trống?', 'Ghi từ cuối về đầu, mỗi lần lấy số lớn hơn.', 'Khi a hết trước, phải chép nốt b. Khi b hết trước thì không cần làm gì, vì sao?']),
+  fn('tron-k-day', 'Trộn k dãy đã xếp', 'Khó', 'tron_k(ds)', ['`ds` là list gồm k dãy đã xếp. Trả về một dãy đã xếp gồm tất cả. Tổng có N số thì phải là O(N log k), không phải O(N × k). Không dùng `sorted`, `sort`, `heapq`.'],
+    [['Như mẫu', '[[1, 4], [1, 3], [2, 6]]', '[1, 1, 2, 3, 4, 6]'], ['Không có dãy nào', '[]', '[]'], ['Có dãy rỗng', '[[], [1]]', '[1]'], rnd('([sorted(r.randrange(9) for _ in range(r.randrange(4))) for _ in range(r.randrange(6))],)', 'sorted(sum(x[0], []))'), big('4 000 dãy, mỗi dãy 10 số', 'cách trộn dồn vào một dãy sẽ quá chậm', 'a = [list(range(i, 40000, 4000)) for i in range(4000)]\ngot, want = fn(a) == list(range(40000)), True')],
+    ['Trộn dồn từng dãy vào kết quả thì những số đầu bị chép lại bao nhiêu lần?', 'Trộn theo cặp: dãy 1 với 2, 3 với 4. Còn lại một nửa số dãy.', 'Lặp lại tới khi còn một dãy. Có log k lượt, mỗi lượt đi qua N số.']),
 ]);

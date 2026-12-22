@@ -1,7 +1,7 @@
 ---
 title: Binary Search
 phase: 3
-order: 2
+order: 5
 minutes: 70
 summary: Tìm một số trong một tỷ số chỉ bằng 30 lần so sánh, và vì sao thiếu một dấu bằng là hỏng.
 pattern: chia đôi, binary search

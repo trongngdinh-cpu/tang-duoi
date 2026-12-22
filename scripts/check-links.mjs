@@ -2,10 +2,12 @@
 // In ra bảng Markdown các chỗ hỏng. Có biến LINK_REPORT thì ghi thêm ra file đó.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { parse } from 'yaml';
+import { book, source, video } from '../src/lib/front.ts';
 const root = new URL('../src/content/', import.meta.url), found = new Map(), videos = new Map();
 const add = (u, where) => found.set(u, [...(found.get(u) ?? []), where]);
 for (const dir of ['bai/', 'du-an/', 'sach/']) for (const f of await readdir(new URL(dir, root)).catch(() => [])) {
   const text = await readFile(new URL(dir + f, root), 'utf8'), at = dir + f, head = f.endsWith('.md') ? parse(text.split('\n---\n')[0].slice(4)) : parse(text);
+  for (const [k, f] of [['videos', video], ['books', book], ['sources', source]]) if (head[k]) head[k] = head[k].map(f);
   const walk = (x) => { if (typeof x === 'string') { if (/^https?:\/\//.test(x)) add(x, at); } else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
   walk(head);
   for (const v of head.videos ?? []) videos.set(v.id, { ...v, channel: v.channel ?? 'Corey Schafer', at });
