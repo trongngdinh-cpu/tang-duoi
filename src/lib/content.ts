@@ -48,4 +48,5 @@ const md = new Marked({ gfm: true }, { extensions: [
   { name: 'congThuc', level: 'block', start: (s) => s.match(/^\$\$/m)?.index, tokenizer(s) { const m = s.match(/^\$\$\s*([\s\S]+?)\s*\$\$(?:\n|$)/); return m ? { type: 'congThuc', raw: m[0], tex: m[1] } : undefined; }, renderer: (t) => `<div class="tex" tabindex="0" role="group" aria-label="Công thức">${tex(t.tex, true)}</div>\n` },
   { name: 'chuToan', level: 'inline', start: (s) => s.indexOf('$') < 0 ? undefined : s.indexOf('$'), tokenizer(s) { const m = s.match(/^\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/); return m ? { type: 'chuToan', raw: m[0], tex: m[1] } : undefined; }, renderer: (t) => tex(t.tex, false) },
 ] });
-export const html = (text: string) => md.parse(text, { async: false });
+/** Code và bảng rộng hơn màn hình thì cuộn riêng trong khung của nó, và cuộn được bằng bàn phím */
+export const html = (text: string) => md.parse(text, { async: false }).replace(/<pre>/g, '<pre tabindex="0">').replace(/<table>/g, '<div class="cuon" tabindex="0" role="group" aria-label="Bảng"><table>').replace(/<\/table>/g, '</table></div>');

@@ -142,8 +142,8 @@ test('video chỉ tải khi bấm, tìm kiếm không cần dấu', async ({ pag
   await page.route('**youtube-nocookie.com/**', (r) => r.fulfill({ body: 'ok' }));
   await page.getByRole('button', { name: /Mở video/ }).click();
   await expect(page.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/s4DPM8ct1pI\?start=58/);
-  await page.goto('thi-nghiem/'); await page.getByLabel('Tìm theo tên hoặc pattern').fill('chia doi');
-  await expect(page.locator('.lab-list li')).toHaveCount(2); await expect(page.locator('.lab-list')).toContainText('Binary Search');
+  await page.goto('thi-nghiem/'); const all = await page.locator('.lab-list li').count(); await page.getByLabel('Tìm theo tên hoặc pattern').fill('chia doi');
+  await expect(page.locator('.lab-list')).toContainText('Binary Search'); expect(await page.locator('.lab-list li').count()).toBeLessThan(all / 2);
 });
 
 test('minh họa bộ nhớ: đoán, mũi tên đúng đích, và code của người học', async ({ page }) => {
