@@ -2,7 +2,7 @@
 
 Web tự học AI Engineering bằng tiếng Việt. Mỗi bài đi theo 10 bước: đoán, hiểu, nhìn cơ chế chạy, tự code, tự giải thích.
 
-**Đã có trên web:** Phase 1 Python (24 bài và project cuối phase), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy. Các phase sau đang được viết tiếp.
+**Đã có trên web:** Phase 1 Python (24 bài và project cuối phase), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), Phase 5 Machine Learning (19), trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy. Các phase sau đang được viết tiếp.
 
 ## Chạy trên máy
 
