@@ -1,0 +1,20 @@
+import { fn, lesson } from './_make';
+import { nut, t } from './cay';
+export default lesson('bst', [
+  fn('bst-hop-le', 'Cây này có phải BST không', undefined, 'hop_le(goc)', ['Trả về `True` nếu cây là BST: mọi số trong cây con trái **nhỏ hơn hẳn** nút, mọi số trong cây con phải **lớn hơn hẳn**. Cây rỗng cũng là BST.'],
+    [t('Hợp lệ', '[2, 1, 3]', 'True', 'got, want = fn(cay([2, 1, 3])), True'), t('Cái bẫy', '[10, 5, 15, None, None, 6, 20]', 'False', 'got, want = fn(cay([10, 5, 15, None, None, 6, 20])), False'), t('Số bằng nhau', '[2, 2]', 'False', 'got, want = fn(cay([2, 2])), False'), t('Rỗng', 'None', 'True', 'got, want = fn(None), True'), t('Bẫy bên trái', '[5, 3, 8, 1, 6]', 'False', 'got, want = fn(cay([5, 3, 8, 1, 6])), False'), t('Có số 0', '[0, None, -1]', 'False', 'got, want = fn(cay([0, None, -1])), False')],
+    ['So một nút với hai con của nó có đủ không? Thử cây [10, 5, 15, None, None, 6, 20].', 'Khi đi sang phải từ nút 10, mọi số bên dưới phải lớn hơn 10. Mang điều kiện đó theo.', 'Hàm phụ nhận cận dưới và cận trên. Sang trái thì cận trên thành nút hiện tại, sang phải thì cận dưới thành nút hiện tại.'],
+    { starter: nut + 'def hop_le(goc):\n    ...\n', example: ['[10, 5, 15, None, None, 6, 20]', 'False, vì 6 nằm bên phải 10'], trial: 'hop_le(Nut(2, Nut(1), Nut(3)))' }),
+  fn('them-bst', 'Thêm vào BST', 'Dễ', 'them(goc, x)', ['Thêm `x` vào BST rồi trả về gốc. Đã có `x` thì không đổi gì.'],
+    [t('Như mẫu', '[4, 2, 7, 1, 3], thêm 5', '[4, 2, 7, 1, 3, 5]', 'got, want = ve(fn(cay([4, 2, 7, 1, 3]), 5)), [4, 2, 7, 1, 3, 5]'), t('Cây rỗng', 'None, thêm 1', '[1]', 'got, want = ve(fn(None, 1)), [1]'), t('Đã có', '[2, 1], thêm 1', '[2, 1]', 'got, want = ve(fn(cay([2, 1]), 1)), [2, 1]'), t('Thêm từng số', '3, 1, 2', '[3, 1, None, None, 2]', 'g = None\nfor v in (3, 1, 2): g = fn(g, v)\ngot, want = ve(g), [3, 1, None, None, 2]')],
+    ['Cây rỗng thì trả về một nút mới.', 'Nhỏ hơn thì thêm vào cây con trái, và gán lại con trái bằng kết quả.', 'goc.left = them(goc.left, x). Cuối cùng trả về goc.'],
+    { starter: nut + 'def them(goc, x):\n    ...\n', example: ['[4, 2, 7, 1, 3], thêm 5', '[4, 2, 7, 1, 3, 5]'], trial: 'them(None, 5).val' }),
+  fn('nho-thu-k', 'Số nhỏ thứ k', 'Vừa', 'nho_thu_k(goc, k)', ['Trả về số nhỏ thứ `k` trong BST, k bắt đầu từ 1. Dừng ngay khi tìm được, không cần đi hết cây.'],
+    [t('Như mẫu', '[3, 1, 4, None, 2], k = 1', '1', 'got, want = fn(cay([3, 1, 4, None, 2]), 1), 1'), t('Ở giữa', '[5, 3, 6, 2, 4, None, None, 1], k = 3', '3', 'got, want = fn(cay([5, 3, 6, 2, 4, None, None, 1]), 3), 3'), t('Lớn nhất', '[2, 1, 3], k = 3', '3', 'got, want = fn(cay([2, 1, 3]), 3), 3')],
+    ['Cách duyệt nào cho ra dãy tăng dần?', 'Số thứ k ghi lại được chính là đáp án.', 'Viết bằng generator với yield, hoặc dùng stack: đi hết sang trái, lấy ra một nút, rồi sang phải.'],
+    { starter: nut + 'def nho_thu_k(goc, k):\n    ...\n', example: ['[3, 1, 4, None, 2], k = 1', '1'], trial: 'nho_thu_k(Nut(2, Nut(1), Nut(3)), 2)' }),
+  fn('to-tien-gan-nhat', 'Tổ tiên chung gần nhất', 'Khó', 'to_tien(goc, a, b)', ['Cho BST và hai giá trị `a`, `b` đều có trong cây. Trả về giá trị của nút thấp nhất mà cả hai nằm trong cây con của nó. Một nút cũng là tổ tiên của chính nó. Phải là O(chiều cao).'],
+    [t('Ở hai bên', '[6, 2, 8, 0, 4, 7, 9], a = 2, b = 8', '6', 'got, want = fn(cay([6, 2, 8, 0, 4, 7, 9]), 2, 8), 6'), t('Một nút là tổ tiên của nút kia', '[6, 2, 8, 0, 4], a = 2, b = 4', '2', 'got, want = fn(cay([6, 2, 8, 0, 4]), 2, 4), 2'), t('a lớn hơn b', '[6, 2, 8, 0, 4], a = 4, b = 0', '2', 'got, want = fn(cay([6, 2, 8, 0, 4]), 4, 0), 2'), t('Hai nút giống nhau', '[1], a = 1, b = 1', '1', 'got, want = fn(cay([1]), 1, 1), 1')],
+    ['Đứng ở gốc. Nếu cả a và b đều nhỏ hơn gốc thì đáp án nằm đâu?', 'Khi nào thì hai số tách về hai phía?', 'Chỗ tách ra đầu tiên, hoặc chỗ gặp đúng một trong hai số, chính là đáp án.'],
+    { starter: nut + 'def to_tien(goc, a, b):\n    ...\n', example: ['[6, 2, 8, 0, 4, 7, 9], a = 2, b = 8', '6'], trial: 'to_tien(Nut(2, Nut(1), Nut(3)), 1, 3)' }),
+]);

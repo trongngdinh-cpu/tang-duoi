@@ -8,7 +8,8 @@
  *   :::chay <tên file>              code mẫu chạy được
  *   :::giaithich <id>               tự giải thích rồi tự chấm
  *   :::khung <Tên>                  component viết riêng
- *   :::thuat [khoa=<bài tập>]       minh họa thuật toán, chạy code thật. `khoa` chỉ khóa chương trình đầu tiên. Cách viết chú thích: src/lib/py/algo_trace.py
+ *   :::thuat [khoa=<bài tập>]       minh họa thuật toán, chạy code thật. `khoa` chỉ khóa chương trình đầu tiên.
+ *                                   Dòng "#%%" trong code: phần phía trên vẫn chạy nhưng không hiện ra Cách viết chú thích: src/lib/py/algo_trace.py
  */
 import type { AlgoSpec } from './algoTypes';
 export interface Option { t: string; ok?: boolean; why: string }

@@ -24,7 +24,7 @@ function View({ data, run, lock, lesson, id }: { data: AlgoData; run: AlgoRun; l
           <div role={words ? 'tabpanel' : undefined} id={`${id}-panel`} aria-labelledby={words ? `${id}-t-${tab}` : undefined}>
             {tab === 'steps' ? <ol className="lines" ref={box}>{data.steps.map(([, d, s], k) => <li key={k} className={`${d > 1 ? 'in' : ''} ${k === now ? 'now' : ''}`} aria-current={k === now ? 'step' : undefined}>{s}</li>)}</ol>
               : locked ? <p className="locked">Bản Python chính là lời giải của bước 5. Nó mở khi bạn đã nộp một lần thử và viết ra cách nghĩ.</p>
-              : <ol className="lines code num algo-code" ref={box} tabIndex={0} aria-label="Code đang chạy">{data.code.map((s, k) => <li key={k} className={f.line === k + 1 ? 'now' : ''}>{s || ' '}</li>)}</ol>}
+              : <ol className="lines code num algo-code" ref={box} tabIndex={0} aria-label="Code đang chạy">{data.code.slice(data.skip).map((s, k) => <li key={k} className={f.line === k + 1 + data.skip ? 'now' : ''}>{s || ' '}</li>)}</ol>}
           </div>
           {(f.vars.length > 0 || counts.length > 0) && <dl className="vars">{f.vars.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v.length > 9 ? 'long' : ''}>{v}</dd></div>)}{counts.map(([k, v]) => <div key={k} className="hot"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         </div>

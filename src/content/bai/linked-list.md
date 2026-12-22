@@ -89,7 +89,7 @@ def _tao(ds):
     return dau
 
 tao = _tao
-
+#%%
 def dao(dau):
     truoc_do, nay = None, dau  #= Chưa có gì ở phía trước, đứng ở nút đầu  #: Đứng ở nút {nay.val}. Phía trước chưa có gì.
     while nay:  #= Còn nút thì lặp  #+ mũi tên
@@ -117,7 +117,7 @@ def _tao(ds):
     return dau
 
 tao = _tao
-
+#%%
 def giua(dau):
     cham = nhanh = dau  #: Hai con trỏ cùng đứng ở nút đầu.
     while nhanh and nhanh.next:  #: Con nhanh còn đi được hai bước không? || Còn. || Hết đường.

@@ -505,6 +505,7 @@ def build_json(spec_json):
         if r["error"]:
             raise ValueError(f"{p['name']}: {r['error']}")
         runs.append(r)
-    out = {"code": runs[0]["code"], "steps": runs[0]["steps"], "runs": [{"frames": r["frames"], "value": r["value"]} for r in runs]}
+    code = runs[0]["code"]
+    out = {"code": code, "skip": code.index("#%%") + 1 if "#%%" in code else 0, "steps": runs[0]["steps"], "runs": [{"frames": r["frames"], "value": r["value"]} for r in runs]}
     out["growth"] = measure(spec, spec["measure"]["setup"], spec["measure"]["ns"]) if spec.get("measure") else None
     return json.dumps(out, ensure_ascii=False)

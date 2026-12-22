@@ -7,7 +7,7 @@ export interface AlgoSpec {
 import type { BaseFrame } from './types';
 export interface AlgoFrame extends BaseFrame { line: number; views: any[]; counts: Record<string, number>; vars: [string, string][] }
 export interface AlgoRun { frames: AlgoFrame[]; value: string | null; error?: string | null }
-export interface AlgoData { spec: AlgoSpec; code: string[]; steps: [number, number, string][]; runs: AlgoRun[]; growth: [number, number][] | null }
+export interface AlgoData { spec: AlgoSpec; code: string[]; /** Số dòng chuẩn bị ở đầu, không hiện ra */ skip: number; steps: [number, number, string][]; runs: AlgoRun[]; growth: [number, number][] | null }
 /** Python chỉ gửi phần thay đổi. Ghép lại thành ảnh chụp đầy đủ cho từng bước */
 export function unfold(frames: AlgoFrame[]): AlgoFrame[] {
   let last: any[] = [];
