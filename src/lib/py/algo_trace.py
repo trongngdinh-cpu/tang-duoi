@@ -299,7 +299,7 @@ def literal(text, default):
         return text.strip()
     try:
         if isinstance(default, list) and not t.startswith("["):
-            return [ast.literal_eval(x.strip()) if re.fullmatch(r"-?[\d.]+", x.strip()) else x.strip() for x in re.split(r"[,;\s]+", t) if x.strip()]
+            return [ast.literal_eval(x.strip()) if re.fullmatch(r"-?[\d.]+", x.strip()) else x.strip() for x in re.split(r"[,;]" if re.search("[,;]", t) else r"\s+", t) if x.strip()]
         v = ast.literal_eval(t)
     except (ValueError, SyntaxError):
         raise ValueError("Chưa đọc được dữ liệu này. Dãy số thì gõ các số cách nhau bằng dấu phẩy.") from None
@@ -351,7 +351,7 @@ def run(spec, values, frames_on=True):
                 continue
             counts[name] += 1 if expr is None else int(eval(expr, env_of(frame, {"truoc": Old(before)})))
         if frames_on and "say" in note:
-            env = env_of(frame, {"truoc": Old(before), "tra": value})
+            env = env_of(frame, {"truoc": Old(before), "tra_ve": value})
             say = note["say"]
             t = say[0] if turn is None or len(say) == 1 else " ".join(x for x in (say[0], say[1] if turn else say[2] if len(say) > 2 else "") if x)
             if len(say) == 3 and turn is False and clean[line - 1].lstrip().startswith("for "):

@@ -164,7 +164,7 @@ Làm stack bằng `ds.insert(0, x)` và `ds.pop(0)` thì sao?
 # 8. Bài tập
 > Hỏi trước: cái gì đang chờ, và chờ cái gì?
 
-:::baitap min-stack tinh-bieu-thuc hinh-chu-nhat-lon-nhat
+:::baitap bo-chu-canh-nhau tinh-bieu-thuc hinh-chu-nhat-lon-nhat
 :::
 
 # 9. Kiểm tra
