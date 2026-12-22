@@ -39,15 +39,22 @@ const NOISE = /\d(a|b|rc)\d|\b(rc\d+|alpha|beta|nightly|webinar|hiring|podcast|#
 const day = 86_400_000, LIMIT: Record<Kind, number> = { release: 1, lab: 2, paper: 2, video: 1 }, FRESH: Record<Kind, number> = { release: 4, lab: 2, paper: 3, video: 4 };
 
 export function choose(raw: Raw[], now: number, seen: Set<string>, max = 5): Raw[] {
-  const used: Partial<Record<Kind, number>> = {}, titles = new Set<string>(), out: Raw[] = [];
+  const used: Partial<Record<Kind, number>> = {}, byPhase: Record<number, number> = {}, titles = new Set<string>(), out: Raw[] = [];
   const score = (x: Raw) => ({ release: 30, lab: 20, paper: 10 + Math.min(12, (x.votes ?? 0) / 10), video: 14 })[x.kind] - ((now - x.time) / day) * 2;
   for (const x of raw.filter((x) => !seen.has(x.url) && x.time <= now + day && now - x.time <= FRESH[x.kind] * day && !NOISE.test(x.title) && phaseOf(x)).sort((a, b) => score(b) - score(a) || a.url.localeCompare(b.url))) {
-    const t = x.title.toLowerCase();
+    const t = x.title.toLowerCase(), p = phaseOf(x);
     if (out.length === max) break;
-    if ((used[x.kind] ?? 0) >= LIMIT[x.kind] || titles.has(t)) continue;
+    // Không để một chủ đề đang nóng chiếm hết cả ngày
+    if ((used[x.kind] ?? 0) >= LIMIT[x.kind] || (byPhase[p] ?? 0) >= 2 || titles.has(t)) continue;
+    byPhase[p] = (byPhase[p] ?? 0) + 1;
     used[x.kind] = (used[x.kind] ?? 0) + 1; titles.add(t); out.push(x);
   }
   return out;
+}
+/** Nhận câu của model nếu đúng là một câu tiếng Việt gọn, sai thì trả null */
+export function viSentence(s: string): string | null {
+  const t = s.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\*\*/g, '').trim().replace(/^["“]|["”]$/g, '').trim();
+  return t.length >= 25 && t.length <= 320 && !t.includes('\n') && /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđư]/i.test(t) ? t : null;
 }
 /** Trích vài chữ đầu để biết chuyện gì, không chép cả đoạn */
 export const excerpt = (s: string, words = 24) => { const w = s.split(' '); return w.length <= words ? s : w.slice(0, words).join(' ') + '…'; };

@@ -4,7 +4,7 @@ on:
   schedule: [{ cron: '17 22 * * *' }]
   push: { branches: [main], paths: ['scripts/fetch-news.mjs', 'src/lib/news.ts', '.github/workflows/tin-moi.yml'] }
   workflow_dispatch:
-permissions: { contents: write, models: read }
+permissions: { contents: write }
 concurrency: { group: tin-moi }
 jobs:
   tin:
@@ -14,8 +14,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: git fetch --depth 1 origin tin && git show FETCH_HEAD:tin.json > /tmp/cu.json || echo null > /tmp/cu.json
+      # Model mở chạy ngay trên máy này để viết câu tóm tắt tiếng Việt. Hỏng thì bỏ qua, tin vẫn ra bằng tiếng Anh.
+      - run: curl -fsSL https://ollama.com/install.sh | sh && ollama pull gemma3:4b
+        continue-on-error: true
+        timeout-minutes: 8
       - run: node scripts/fetch-news.mjs /tmp/tin.json /tmp/cu.json
-        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        env: { OLLAMA_MODEL: 'gemma3:4b' }
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

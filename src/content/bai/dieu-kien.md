@@ -8,7 +8,7 @@ needs: [so-va-chu]
 mainTask: xep-loai
 videos:
   - id: DZwmZ8Usvnk
-    title: "Python Tutorial for Beginners 6: Conditionals and Booleans"
+    title: "Python Tutorial for Beginners 6: Conditionals and Booleans - If, Else, and Elif Statements"
     range: Dài 16:28, xem cả video
     why: Giải thích kỹ những giá trị bị coi là sai trong if.
     ask: Vì sao "if ds:" thường gọn hơn "if len(ds) > 0:"?

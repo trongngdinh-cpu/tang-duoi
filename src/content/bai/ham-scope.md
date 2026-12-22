@@ -13,7 +13,7 @@ videos:
     why: Giải thích tham số, *args và **kwargs bằng ví dụ ngắn.
     ask: "*args trong hàm có kiểu gì?"
   - id: QVdf0LgmICw
-    title: "Python Tutorial: Variable Scope - Understanding the LEGB rule"
+    title: "Python Tutorial: Variable Scope - Understanding the LEGB rule and global/nonlocal statements"
     range: Dài 20:59, xem cả video
     why: Đúng nội dung bước 4, có thêm ví dụ.
     ask: Bốn chữ L, E, G, B là gì?

@@ -8,7 +8,7 @@ needs: [dieu-kien]
 mainTask: tong-chan
 videos:
   - id: 6iF8Xb7Z3wQ
-    title: "Python Tutorial for Beginners 7: Loops and Iterations"
+    title: "Python Tutorial for Beginners 7: Loops and Iterations - For/While Loops"
     range: Dài 10:14, xem cả video
     why: Ngắn, đủ for, while, break và continue.
     ask: break và continue khác nhau ở chỗ nào?

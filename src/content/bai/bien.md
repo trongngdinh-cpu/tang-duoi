@@ -8,7 +8,7 @@ needs: [python-chay-code]
 mainTask: hoan-doi
 videos:
   - id: khKv-8q7YmY
-    title: "Python Tutorial for Beginners 3: Integers and Floats"
+    title: "Python Tutorial for Beginners 3: Integers and Floats - Working with Numeric Data"
     range: Dài 11:55, xem cả video
     why: Làm quen với kiểu số và các phép tính cơ bản.
     ask: type(3) và type(3.0) khác nhau thế nào?

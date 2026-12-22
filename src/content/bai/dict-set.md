@@ -8,7 +8,7 @@ needs: [list-tuple]
 mainTask: dem-tu
 videos:
   - id: daefaLgNkw0
-    title: "Python Tutorial for Beginners 5: Dictionaries"
+    title: "Python Tutorial for Beginners 5: Dictionaries - Working with Key-Value Pairs"
     range: Dài 9:59, xem cả video
     why: Ngắn, đủ get, update, items và cách lặp qua dict.
     ask: d["x"] và d.get("x") khác nhau khi không có key "x" ra sao?

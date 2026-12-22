@@ -8,7 +8,7 @@ needs: [bien]
 mainTask: gio-phut-giay
 videos:
   - id: k9TUPpGqYTo
-    title: "Python Tutorial for Beginners 2: Strings"
+    title: "Python Tutorial for Beginners 2: Strings - Working with Textual Data"
     range: Dài 21:12, xem cả video
     why: Đi qua hầu hết method của string bạn sẽ dùng hằng ngày.
     ask: s.replace(...) có sửa s không?

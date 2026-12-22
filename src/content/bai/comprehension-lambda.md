@@ -8,7 +8,7 @@ needs: [dict-set, ham-scope]
 mainTask: loc-diem
 videos:
   - id: 3dt4OGnU5sM
-    title: "Python Tutorial: Comprehensions"
+    title: "Python Tutorial: Comprehensions - How they work and why you should be using them"
     range: Dài 18:29, xem cả video
     why: Viết vòng lặp trước rồi đổi sang comprehension, đúng cách nên học.
     ask: Phần if nằm ở đâu trong comprehension?

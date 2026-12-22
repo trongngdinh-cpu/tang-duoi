@@ -4,7 +4,7 @@ import { checkPuzzle, type Op } from '../../src/lib/algos/stackPuzzle';
 import { afterEach, vi } from 'vitest';
 import { loopFrames, totalTime } from '../../src/lib/algos/eventLoop';
 import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
-import { addDay, choose, parseFeed, parseNews, phaseOf, type Raw } from '../../src/lib/news';
+import { addDay, choose, parseFeed, parseNews, phaseOf, viSentence, type Raw } from '../../src/lib/news';
 import { layout } from '../../src/lib/roadmap';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
@@ -205,11 +205,13 @@ describe('Tin mới', () => {
     expect(parseFeed('<feed><entry><title type="html">v2</title><link rel="alternate" href="https://b.vn"/><updated>2026-12-22T00:00:00Z</updated></entry></feed>', 's', 'release')[0]).toMatchObject({ title: 'v2', url: 'https://b.vn' });
   });
   test('nhiều nhất 5 tin, không lặp, bỏ tin cũ, bản thử và tin không liên quan', () => {
-    const many = Array.from({ length: 30 }, (_, i) => raw({ title: `LLM số ${i}`, kind: (['lab', 'paper', 'video', 'release'] as const)[i % 4] }));
+    const many = Array.from({ length: 30 }, (_, i) => raw({ title: `${['LLM', 'Agent', 'RAG'][i % 3]} số ${i}`, kind: (['lab', 'paper', 'video', 'release'] as const)[i % 4] }));
     const c = choose(many, now, new Set()); expect(c).toHaveLength(5); expect(c.filter((x) => x.kind === 'video').length).toBeLessThanOrEqual(1);
     const seen = raw({}); expect(choose([seen, raw({ time: now - 20 * 86_400_000 }), raw({ title: 'Python 3.16.0a3' }), raw({ title: 'Quarterly results' })], now, new Set([seen.url]))).toEqual([]);
   });
   test.each([['Agentic coding with LLMs', 9], ['A better RAG benchmark', 10], ['Python 3.15.2 is released', 1], ['Attention is all you need', 7], ['Weather today', 0]])('%s thuộc phase %i', (title, n) => expect(phaseOf({ title, text: '' })).toBe(n));
+  test('một chủ đề không chiếm quá 2 tin', () => expect(choose(Array.from({ length: 9 }, (_, i) => raw({ title: `Agent số ${i}`, kind: (['lab', 'paper', 'video'] as const)[i % 3] })), now, new Set())).toHaveLength(2));
+  test('chỉ nhận câu tiếng Việt gọn từ model', () => { expect(viSentence('"Google công bố một model mới cho robot."')).toBe('Google công bố một model mới cho robot.'); for (const x of ['OK', 'This is an English sentence about agents.', 'Dòng một rất là dài đấy nhé\nDòng hai', '']) expect(viSentence(x)).toBeNull(); });
   test('chạy lại trong ngày thì thay, ngày không có tin thì giữ tin cũ', () => {
     const it = { title: 'a', url: 'https://a.vn', time: 1, source: 's', kind: 'lab' as const, phase: 7, what: '', vi: false };
     let f = addDay(null, '2026-12-22', [it]); f = addDay(f, '2026-12-23', []); expect(f).toMatchObject({ updated: '2026-12-23', days: [{ date: '2026-12-22' }] });

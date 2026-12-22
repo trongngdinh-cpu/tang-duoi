@@ -12,8 +12,8 @@ lab:
   text: Xem source code được dịch ra bytecode rồi chạy từng lệnh, với stack và bảng tên.
 videos:
   - id: cSSpnq362Bk
-    title: "A Bit about Bytes: Understanding Python Bytecode"
-    channel: James Bennett, PyCon 2018
+    title: "James Bennett - A Bit about Bytes: Understanding Python Bytecode - PyCon 2018"
+    channel: "PyCon 2018"
     start: 0
     range: Chưa xác minh mốc thời gian, xem từ đầu
     why: Các kênh ưu tiên chưa có video nào đi vào bytecode, nên chọn bài nói này. Video từ năm 2018 nên tên một số lệnh đã khác bản 3.14, nhưng cách stack hoạt động vẫn vậy.
