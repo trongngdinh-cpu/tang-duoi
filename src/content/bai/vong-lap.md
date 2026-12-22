@@ -4,6 +4,7 @@ phase: 1
 order: 5
 summary: for đi qua từng phần tử, while chờ tới khi điều kiện sai, và khi nào dừng sớm.
 pattern: lặp, tích lũy
+needs: [dieu-kien]
 mainTask: tong-chan
 videos:
   - id: 6iF8Xb7Z3wQ

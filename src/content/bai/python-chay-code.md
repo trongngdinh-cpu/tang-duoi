@@ -5,7 +5,6 @@ order: 1
 minutes: 70
 summary: Từ lúc bạn nhấn Enter tới lúc chữ hiện lên màn hình, có chuyện gì xảy ra bên trong.
 pattern: stack
-needs: []
 mainTask: gio-hoc
 lab:
   id: may-ao-python

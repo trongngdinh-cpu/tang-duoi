@@ -4,6 +4,7 @@ phase: 1
 order: 8
 summary: Tên trong hàm sống ở đâu, Python tìm một tên theo thứ tự nào, và cái bẫy tham số mặc định.
 pattern: call stack, closure
+needs: [list-tuple]
 mainTask: tinh-tien
 videos:
   - id: 9Os0o3wzS_I

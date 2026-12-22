@@ -4,7 +4,14 @@ phase: 1
 order: 24
 summary: Tách phần tính toán khỏi phần đọc ghi, đưa phụ thuộc vào từ ngoài, và xếp thư mục cho người khác đọc được.
 pattern: hàm thuần, dependency injection
+needs: [type-hints, debug-test]
 mainTask: tach-ham
+videos:
+  - id: "sugvnHA7ElY"
+    title: "Python Tutorial: if __name__ == '__main__'"
+    range: "Xem cả video"
+    why: "Ngắn, và là lý do file main.py viết như vậy."
+    ask: "Bỏ dòng if đó đi thì chuyện gì xảy ra khi file khác import file này?"
 sources:
   - title: src layout vs flat layout, Python Packaging User Guide
     url: https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/

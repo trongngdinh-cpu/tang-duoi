@@ -4,6 +4,7 @@ phase: 1
 order: 14
 summary: self là gì, thuộc tính nằm ở đâu, và vì sao a + b chạy được với kiểu do bạn tự viết.
 pattern: đóng gói trạng thái
+needs: [ham-scope, dict-set]
 mainTask: tai-khoan
 videos:
   - id: ZDa-Z5JzLYM

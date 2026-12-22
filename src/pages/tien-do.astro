@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Progress from '../components/Progress.tsx';
-import { lessonList } from '../lib/content';
+import { lessonList, projectList } from '../lib/content';
 import { url } from '../lib/lessons';
 import { TASKS } from '../lib/tasks';
-const lessons = await lessonList(), titles = Object.fromEntries(Object.values(TASKS).map((t) => [t.id, t.title]));
+const projects = await projectList(), lessons = await lessonList(), titles = Object.fromEntries(Object.values(TASKS).map((t) => [t.id, t.title]));
 ---
-<Base title="Tiến độ" section="progress"><main id="noi-dung" class="plain wide"><h1>Tiến độ</h1><p class="lead">Đọc xong không làm tăng mức. Tự làm được và nhớ được sau vài ngày mới tăng.</p><Progress client:load lessons={lessons} titles={titles} reviewHref={url('on-tap/')} /></main></Base>
+<Base title="Tiến độ" section="progress"><main id="noi-dung" class="plain wide"><h1>Tiến độ</h1><p class="lead">Đọc xong không làm tăng mức. Tự làm được và nhớ được sau vài ngày mới tăng.</p><Progress client:load lessons={lessons} projects={projects} titles={titles} reviewHref={url('on-tap/')} /></main></Base>

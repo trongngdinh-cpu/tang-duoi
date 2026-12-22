@@ -15,7 +15,8 @@
     "gen:traces": "node scripts/gen-traces.mjs",
     "check": "astro check",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

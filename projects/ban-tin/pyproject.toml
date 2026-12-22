@@ -1,0 +1,22 @@
+[project]
+name = "ban-tin"
+version = "0.1.0"
+description = "Lấy tin công nghệ, lọc theo chủ đề và ghi ra một bản tin mỗi ngày"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+ban-tin = "ban_tin.main:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

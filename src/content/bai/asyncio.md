@@ -4,7 +4,14 @@ phase: 1
 order: 20
 summary: Một luồng, nhiều việc cùng chờ. Vì sao gọi 20 API một lúc mà không cần 20 luồng.
 pattern: chờ đồng thời, giới hạn số việc
+needs: [context-manager]
 mainTask: goi-cung-luc
+videos:
+  - id: "oAkLSJNr5zY"
+    title: "Python Tutorial: AsyncIO - Complete Guide to Asynchronous Programming with Animations"
+    range: "Xem cả video, khá dài nên có thể chia hai lần"
+    why: "Có hình động cho thấy event loop chuyển việc lúc nào."
+    ask: "Khi nào nên dùng process thay cho asyncio?"
 lab:
   id: event-loop
   title: Event loop

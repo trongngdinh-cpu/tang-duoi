@@ -4,7 +4,15 @@ phase: 1
 order: 19
 summary: Ghi kiểu để người đọc và công cụ hiểu code. Python không kiểm tra giúp bạn lúc chạy.
 pattern: hợp đồng giữa các hàm
+needs: [ke-thua]
 mainTask: ghi-kieu
+videos:
+  - id: "QORvB-_mbZ0"
+    title: "Python Typing - Type Hints & Annotations"
+    channel: Tech With Tim
+    range: "Xem cả video. Video làm từ vài năm trước nên còn dùng Optional và List, cách viết mới là int | None và list[int]"
+    why: "Cho thấy công cụ kiểm tra kiểu báo lỗi ra sao."
+    ask: "Khi nào thì ghi kiểu giúp bạn nhiều nhất?"
 sources:
   - title: Tài liệu module typing
     url: https://docs.python.org/3/library/typing.html

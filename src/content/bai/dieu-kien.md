@@ -4,6 +4,7 @@ phase: 1
 order: 4
 summary: Thụt lề thay cho ngoặc nhọn, and và or dừng sớm, và cách viết điều kiện cho dễ đọc.
 pattern: rẽ nhánh
+needs: [so-va-chu]
 mainTask: xep-loai
 videos:
   - id: DZwmZ8Usvnk

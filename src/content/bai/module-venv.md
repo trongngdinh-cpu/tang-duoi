@@ -4,6 +4,7 @@ phase: 1
 order: 13
 summary: import thật ra làm gì, vì sao mỗi project cần một môi trường riêng, và pip chọn phiên bản thế nào.
 pattern: đồ thị phụ thuộc
+needs: [ham-scope]
 mainTask: doc-yeu-cau
 videos:
   - id: CqvZ3vGoGs0

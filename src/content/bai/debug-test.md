@@ -4,7 +4,14 @@ phase: 1
 order: 23
 summary: Tìm bug bằng cách thu hẹp, không phải đoán. Và viết test để bug đó không quay lại.
 pattern: chia đôi để tìm lỗi, test ở mép
+needs: [exception, module-venv]
 mainTask: viet-test
+videos:
+  - id: "6tNS--WetLI"
+    title: "Python Tutorial: Unit Testing Your Code with the unittest Module"
+    range: "Xem cả video. Video dùng unittest có sẵn, còn bài này dùng pytest, ý tưởng giống nhau"
+    why: "Có phần test khi gọi mạng bằng cách thay hàm thật bằng hàm giả."
+    ask: "Vì sao test này không được phụ thuộc vào test khác?"
 pcc: Chương 11, testing your code | Dùng pytest từ đầu.
 sources:
   - title: Get Started, tài liệu pytest

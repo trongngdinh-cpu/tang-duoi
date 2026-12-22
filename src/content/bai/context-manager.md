@@ -4,7 +4,14 @@ phase: 1
 order: 18
 summary: with làm gì phía sau, và vì sao mượn thứ gì thì phải chắc chắn trả lại, kể cả khi có lỗi.
 pattern: mở và đóng tài nguyên
+needs: [iterator-generator, decorator, class-object]
 mainTask: tam-doi
+videos:
+  - id: "-aKFBoZpiqA"
+    title: "Python Tutorial: Context Managers - Efficiently Managing Resources"
+    range: "Xem cả video"
+    why: "Viết cả hai cách, bằng class và bằng contextmanager, đúng như bước 4."
+    ask: "Vì sao phải đặt yield trong try và finally?"
 sources:
   - title: Tài liệu module contextlib
     url: https://docs.python.org/3/library/contextlib.html

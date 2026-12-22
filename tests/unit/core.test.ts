@@ -3,6 +3,8 @@ import { binarySearchFrames, parseNumbers, worstCompares, BS_STEPS } from '../..
 import { checkPuzzle, type Op } from '../../src/lib/algos/stackPuzzle';
 import { afterEach, vi } from 'vitest';
 import { loopFrames, totalTime } from '../../src/lib/algos/eventLoop';
+import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
+import { layout } from '../../src/lib/roadmap';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
 import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, type Backend, type Progress } from '../../src/lib/progress';
@@ -180,6 +182,24 @@ describe('Event loop', () => {
       w.forEach((x, i) => { const wait = end.bars.find((b) => b.task === i && b.kind === 'wait')!; expect(wait.to - wait.from).toBeGreaterThanOrEqual(x); });
       expect(f[0].ask!.options.filter((o) => o.ok).map((o) => o.label)).toEqual([`khoảng ${(end.t / 10).toFixed(1)} giây`]);
     }
+  });
+});
+
+describe('Sơ đồ bản đồ học', () => {
+  const n = (id: string, ...needs: string[]) => ({ id, needs });
+  test('bài cần trước luôn nằm trên, không quá ba bài một hàng, bỏ mũi tên thừa', () => {
+    const m = layout([n('a'), n('b', 'a'), n('c', 'a', 'b', 'phase-khac'), n('d', 'a'), n('e', 'a'), n('f', 'a')]), row = (id: string) => m.nodes.find((x) => x.id === id)!.row;
+    for (const e of m.edges) expect(row(e.from)).toBeLessThan(row(e.to));
+    expect(m.edges).not.toContainEqual({ from: 'a', to: 'c' }); expect(m.edges).toHaveLength(5);
+    for (let r = 0; r < m.rows; r++) { const xs = m.nodes.filter((x) => x.row === r).map((x) => x.x); expect(xs.length).toBeGreaterThan(0); expect(xs.length).toBeLessThanOrEqual(3); expect(new Set(xs).size).toBe(xs.length); }
+  });
+  test('cần một bài đứng sau thì báo lỗi', () => expect(() => layout([n('a', 'b'), n('b')])).toThrow('đứng sau'));
+});
+
+describe('File project', () => {
+  test('gom việc liền nhau, bỏ qua dấu trong khối code', () => {
+    const b = parseProject('Mở đầu\n\n- [ ] một\n- [ ] hai\n\n```\n- [ ] không tính\n```\n:::file tests/a.py\n- [ ] ba');
+    expect(b.map((x) => x.type)).toEqual(['md', 'checks', 'md', 'file', 'checks']); expect(checksOf(b)).toEqual(['một', 'hai', 'ba']); expect(checkId('một')).not.toBe(checkId('hai'));
   });
 });
 

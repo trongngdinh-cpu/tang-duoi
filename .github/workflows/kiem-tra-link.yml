@@ -1,0 +1,24 @@
+name: Kiểm tra link
+# Mỗi tháng một lần, và mỗi khi nội dung thay đổi. Có link hỏng thì mở một issue để duyệt, không tự sửa bài.
+on:
+  schedule: [{ cron: '23 2 3 * *' }]
+  push: { branches: [main], paths: ['src/content/**', 'scripts/check-links.mjs', '.github/workflows/kiem-tra-link.yml'] }
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - id: check
+        run: npm run check:links
+        env: { LINK_REPORT: bao-cao.md }
+      - if: failure() && github.event_name == 'schedule'
+        run: |
+          so=$(gh issue list --label link-hong --state open --json number -q '.[0].number')
+          gh label create link-hong --force >/dev/null
+          if [ -n "$so" ]; then gh issue comment "$so" -F bao-cao.md; else gh issue create -t "Link hỏng cần xem lại" -l link-hong -F bao-cao.md; fi
+        env: { GH_TOKEN: "${{ github.token }}" }

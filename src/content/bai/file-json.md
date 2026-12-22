@@ -4,6 +4,7 @@ phase: 1
 order: 12
 summary: Dữ liệu sống lâu hơn chương trình. Đọc, ghi, encoding, và biến dict thành chữ rồi ngược lại.
 pattern: đọc ghi dữ liệu, serialization
+needs: [exception, dict-set]
 mainTask: luu-doc
 videos:
   - id: Uh2ebFW8OYM

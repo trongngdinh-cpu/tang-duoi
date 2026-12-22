@@ -4,6 +4,7 @@ phase: 1
 order: 17
 summary: Dấu @ chỉ là cách viết gọn của một phép gán. Hiểu closure rồi thì decorator không còn bí ẩn.
 pattern: hàm bọc hàm, memoization
+needs: [comprehension-lambda, exception]
 mainTask: dem-lan
 videos:
   - id: FsAPt_9Bf3U

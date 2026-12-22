@@ -4,6 +4,7 @@ phase: 1
 order: 7
 summary: Tra một key trong một triệu key mà không phải tìm. Bên dưới là hash table.
 pattern: hash map, đếm tần suất
+needs: [list-tuple]
 mainTask: dem-tu
 videos:
   - id: daefaLgNkw0

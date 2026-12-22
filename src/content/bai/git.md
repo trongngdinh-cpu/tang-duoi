@@ -4,7 +4,14 @@ phase: 1
 order: 22
 summary: Commit là một ảnh chụp trỏ về ảnh trước đó. Branch chỉ là một cái nhãn. Tự viết một Git bé xíu.
 pattern: đồ thị, địa chỉ theo nội dung
+needs: [class-object]
 mainTask: bam-blob
+videos:
+  - id: "HVsySz-h9r4"
+    title: "Git Tutorial for Beginners: Command-Line Fundamentals"
+    range: "Xem cả video, vừa xem vừa gõ theo trên máy"
+    why: "Tập các lệnh thật trong terminal."
+    ask: "git add và git commit khác nhau ở đâu?"
 sources:
   - title: Pro Git, mục Git Objects
     url: https://git-scm.com/book/en/v2/Git-Internals-Git-Objects

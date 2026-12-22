@@ -4,6 +4,7 @@ phase: 1
 order: 2
 summary: Gán, gán lại, và vì sao trong Python hai tên có thể cùng chỉ một thứ.
 pattern: tham chiếu
+needs: [python-chay-code]
 mainTask: hoan-doi
 videos:
   - id: khKv-8q7YmY

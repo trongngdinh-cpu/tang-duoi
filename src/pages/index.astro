@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Home from '../components/Home.tsx';
-import { lessonList } from '../lib/content';
+import { lessonList, projectList } from '../lib/content';
 import { url } from '../lib/lessons';
-const lessons = await lessonList();
+const lessons = await lessonList(), projects = await projectList();
 ---
-<Base title="Tầng Dưới" section="map"><main id="noi-dung"><Home client:load lessons={lessons} reviewHref={url('on-tap/')} /></main></Base>
+<Base title="Tầng Dưới" section="map"><main id="noi-dung"><Home client:load lessons={lessons} projects={projects} reviewHref={url('on-tap/')} /></main></Base>

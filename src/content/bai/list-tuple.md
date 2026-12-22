@@ -4,6 +4,7 @@ phase: 1
 order: 6
 summary: List giống vector của C++ tới mức nào, thao tác nào nhanh, thao tác nào chậm.
 pattern: mảng động
+needs: [vong-lap]
 mainTask: lon-nhat
 videos:
   - id: W8KRzm-HUcc

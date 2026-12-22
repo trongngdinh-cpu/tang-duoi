@@ -4,6 +4,7 @@ phase: 1
 order: 16
 summary: Vòng for thật ra gọi next() liên tục. Và cách xử lý một tỷ dòng mà chỉ giữ một dòng trong bộ nhớ.
 pattern: xử lý theo luồng, lười tính
+needs: [comprehension-lambda, exception]
 mainTask: doc-lo
 videos:
   - id: bD05uGo_sVI

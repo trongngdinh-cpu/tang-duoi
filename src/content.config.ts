@@ -7,7 +7,7 @@ const bai = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/bai' }),
   schema: z.object({
     title: z.string(), phase: z.number().int().min(1).max(12), order: z.number(), minutes: z.number().positive().default(70),
-    summary: z.string(), pattern: z.string(), needs: z.array(z.string()).default([]), note: z.string().optional(), mainTask: z.string(),
+    summary: z.string(), pattern: z.string(), needs: z.array(z.string()).default([]), mainTask: z.string(),
     /** Minh họa có trang riêng ở Phòng thí nghiệm */
     lab: z.object({ id: z.string(), title: z.string(), text: z.string() }).optional(),
     videos: z.array(z.object({ id: z.string().length(11), title: z.string(), channel: z.string().default('Corey Schafer'), start: z.number().int().min(0).default(0), range: z.string(), why: z.string(), ask: z.string() })).max(2).default([]),
@@ -17,4 +17,8 @@ const bai = defineCollection({
     sources: z.array(link).min(1),
   }).strict(),
 });
-export const collections = { bai };
+const duAn = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/du-an' }),
+  schema: z.object({ title: z.string(), phase: z.number().int().min(1).max(12), hours: z.string(), summary: z.string(), needs: z.array(z.string()).default([]), sources: z.array(link).min(1) }).strict(),
+});
+export const collections = { bai, duAn };

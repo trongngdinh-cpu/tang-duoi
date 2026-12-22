@@ -4,6 +4,7 @@ phase: 1
 order: 15
 summary: Python đi tìm method ở đâu, super() gọi ai, và khi nào thì đừng kế thừa.
 pattern: đa hình, interface chung
+needs: [class-object]
 mainTask: hinh-hoc
 videos:
   - id: rq8cL2XMM5M

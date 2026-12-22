@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { marked } from 'marked';
 import { choicesOf, parseSteps } from './lessonFile';
+import { checksOf, parseProject } from './projectFile';
 import type { LessonInfo } from './lessons';
 import { TASKS } from './tasks';
 
@@ -17,9 +18,22 @@ export async function allLessons() {
       return { id: e.id, data: { ...d, books }, steps, choices, exercises };
     } catch (err) { throw new Error(`Bài ${e.id}: ${(err as Error).message}`); }
   });
-  return out.sort((a, b) => a.data.phase - b.data.phase || a.data.order - b.data.order);
+  out.sort((a, b) => a.data.phase - b.data.phase || a.data.order - b.data.order);
+  const place = new Map(out.map((l, i) => [l.id, i]));
+  out.forEach((l, i) => { for (const n of l.data.needs) if (!((place.get(n) ?? 1e9) < i)) throw new Error(`Bài ${l.id} cần ${n}, nhưng bài đó không có hoặc đứng sau`); });
+  return out;
 }
 export async function lessonList(): Promise<LessonInfo[]> {
-  return (await allLessons()).map(({ id, data: d, choices, exercises }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, minutes: d.minutes, summary: d.summary, needs: d.needs, note: d.note, exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
+  const all = await allLessons(), by = new Map(all.map((l) => [l.id, l.data]));
+  return all.map(({ id, data: d, choices, exercises }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, minutes: d.minutes, summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
 }
+export async function allProjects() {
+  const by = new Map((await allLessons()).map((l) => [l.id, l.data.title]));
+  return (await getCollection('duAn')).sort((a, b) => a.data.phase - b.data.phase).map((e) => {
+    const blocks = parseProject(e.body ?? ''), checks = checksOf(blocks);
+    if (new Set(checks).size !== checks.length) throw new Error(`Project ${e.id} có hai việc trùng nhau`);
+    return { id: e.id, data: e.data, blocks, checks, needs: e.data.needs.map((id) => ({ id, title: by.get(id) ?? (() => { throw new Error(`Project ${e.id} cần bài ${id} không tồn tại`); })() })) };
+  });
+}
+export const projectList = async () => (await allProjects()).map((x) => ({ id: x.id, title: x.data.title, phase: x.data.phase, hours: x.data.hours, summary: x.data.summary, checks: x.checks.length }));
 export const html = (md: string) => marked.parse(md, { async: false, gfm: true });

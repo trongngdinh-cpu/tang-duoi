@@ -4,6 +4,7 @@ phase: 1
 order: 10
 summary: Biến một list thành list khác trong một dòng, và khi nào thì đừng làm vậy.
 pattern: map, filter, sort theo key
+needs: [dict-set, ham-scope]
 mainTask: loc-diem
 videos:
   - id: 3dt4OGnU5sM

@@ -5,7 +5,7 @@ order: 2
 minutes: 70
 summary: Tìm một số trong một tỷ số chỉ bằng 30 lần so sánh, và vì sao thiếu một dấu bằng là hỏng.
 pattern: chia đôi, binary search
-needs: ["Vòng lặp", "Hàm và scope"]
+needs: [vong-lap, ham-scope]
 mainTask: binary-search
 lab:
   id: binary-search

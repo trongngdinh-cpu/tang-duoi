@@ -4,7 +4,15 @@ phase: 1
 order: 9
 summary: Hàm gọi chính nó. Nhìn các lần gọi chồng lên nhau rồi lần lượt trả kết quả về.
 pattern: đệ quy, ghi nhớ
+needs: [ham-scope]
 mainTask: giai-thua
+videos:
+  - id: "ngCos392W4w"
+    title: "5 Simple Steps for Solving Any Recursive Problem"
+    channel: Reducible
+    range: "Xem cả video, dừng lại tự làm trước mỗi ví dụ"
+    why: "Dạy cách nghĩ ra bước rút nhỏ, phần khó nhất của đệ quy."
+    ask: "Bước nào trong năm bước giúp bạn tìm ra quan hệ giữa bài lớn và bài nhỏ?"
 pcc: Chương 8, functions | Sách không dạy đệ quy riêng. Đọc lại phần return cho chắc.
 books:
   - title: Grokking Algorithms, bản 2

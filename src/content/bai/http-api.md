@@ -4,7 +4,14 @@ phase: 1
 order: 21
 summary: Request và response thật ra là chữ. Đọc status code, phân trang, và gọi lại cho đúng cách.
 pattern: client và server, phân trang, backoff
+needs: [file-json]
 mainTask: doc-phan-hoi
+videos:
+  - id: "tb8gHvYlCFs"
+    title: "Python Requests Tutorial: Request Web Pages, Download Images, POST Data, Read JSON, and More"
+    range: "Xem cả video"
+    why: "Phần trang web này không chạy được: gọi mạng thật bằng requests."
+    ask: "timeout dùng để làm gì?"
 pcc: Chương 17, working with APIs | Dùng thư viện requests với API của GitHub.
 sources:
   - title: HTTP response status codes, MDN

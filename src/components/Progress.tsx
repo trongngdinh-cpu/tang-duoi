@@ -1,11 +1,12 @@
-import { PHASES, stepUrl, type LessonInfo } from '../lib/lessons';
+import { PHASES, stepUrl, url, type LessonInfo } from '../lib/lessons';
 import { type Level, dayKey, dueCards, levelOf } from '../lib/progress';
 import { useProgress } from '../lib/useProgress';
+import type { ProjectInfo } from './Home';
 import SyncPanel from './SyncPanel';
 
 const LEVELS: Level[] = ['Not Started', 'Learning', 'Practicing', 'Competent', 'Mastered'];
 const MEAN = ['Chưa mở', 'Đang đọc', 'Tự code qua hết test', 'Qua hết bài tập, ôn lại đúng sau vài ngày', 'Nhớ được từ 3 tuần trở lên'];
-export default function Progress({ lessons, titles, reviewHref }: { lessons: LessonInfo[]; titles: Record<string, string>; reviewHref: string }) {
+export default function Progress({ lessons, projects, titles, reviewHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; titles: Record<string, string>; reviewHref: string }) {
   const p = useProgress(), now = Date.now();
   const levels = Object.fromEntries(lessons.map((l) => [l.id, levelOf(p, l.id, l)]));
   const due = dueCards(p, now).length;
@@ -38,6 +39,7 @@ export default function Progress({ lessons, titles, reviewHref }: { lessons: Les
                 <td data-th="Bài tập">{l.exercises.filter((x) => t[x]?.passed).length}/{l.exercises.length}</td><td data-th="Thẻ nhớ">{l.cards.filter((k) => p.cards[k]?.spaced).length}/{l.cards.length}</td></tr>); })}
           </tbody></table></div></section>
       ))}
+      <section><h2>Project</h2><ul className="todo">{projects.map((x) => <li key={x.id}><a href={url(`du-an/${x.id}/`)}>{x.title}</a>, {Object.values(p.lessons[`du-an-${x.id}`]?.answers ?? {}).filter((a) => a.ok).length}/{x.checks} việc</li>)}</ul></section>
       <SyncPanel />
     </>
   );

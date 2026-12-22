@@ -4,6 +4,7 @@ phase: 1
 order: 3
 summary: Vì sao 0.1 + 0.2 không bằng 0.3, và string trong Python khác char[] ở đâu.
 pattern: kiểu dữ liệu, sai số
+needs: [bien]
 mainTask: gio-phut-giay
 videos:
   - id: k9TUPpGqYTo

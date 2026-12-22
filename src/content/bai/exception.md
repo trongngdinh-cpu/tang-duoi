@@ -4,6 +4,7 @@ phase: 1
 order: 11
 summary: Lỗi đi ngược lên các hàm đang gọi thế nào, bắt ở đâu, và vì sao except trống là nguy hiểm.
 pattern: xử lý lỗi, thử lại
+needs: [ham-scope]
 mainTask: doi-so
 videos:
   - id: NIWwJbo-9_8
