@@ -14,7 +14,7 @@ videos:
   - "2AQKmw14mHM | R-squared, Clearly Explained!!! | StatQuest with Josh Starmer | Cả video | R² là phần dao động mà mô hình giải thích được so với đường trung bình. | R² có thể âm không?"
 sources:
   - "scikit-learn, Regression metrics | https://scikit-learn.org/stable/modules/model_evaluation.html | Định nghĩa từng thước đo"
-  - "Forecasting, Principles and Practice | https://otexts.com/fpp3/accuracy.html | Vì sao phải so với dự báo ngây thơ"
+  - "DummyRegressor | https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html | Baseline có sẵn trong scikit-learn"
 ---
 
 # 1. Sai 5 độ

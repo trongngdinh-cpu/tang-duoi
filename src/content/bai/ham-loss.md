@@ -37,7 +37,7 @@ Nhắc bài Bayes. Vì sao cộng log xác suất thay vì nhân xác suất?
 # 2. Người dự báo thời tiết
 > Phạt thế nào để anh ta nói thật mức tin của mình?
 
-Phạt theo đúng sai thì anh ta nói "chắc chắn mưa" cả khi chỉ tin 51%. Phạt bằng $-\log(\text{xác suất anh ta đặt vào chuyện đã xảy ra})$ thì khác:
+Phạt theo đúng sai thì anh ta nói "chắc chắn mưa" cả khi chỉ tin 51%. Phạt bằng $-\log p$, với $p$ là xác suất anh ta đặt vào chuyện đã xảy ra, thì khác:
 
 - Nói 99% mưa, trời mưa: phạt 0,01.
 - Nói 50%: phạt 0,69.
