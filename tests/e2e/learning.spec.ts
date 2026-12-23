@@ -239,7 +239,7 @@ test('bản đồ: đổi phase, sơ đồ có mũi tên, bấm vào nút thì t
   await page.goto('');
   await expect(page.locator('.map li')).toHaveCount(24); expect(await page.locator('.map path').count()).toBeGreaterThan(23);
   await expect(page.locator('.map li.next')).toContainText('học tiếp ở đây');
-  await page.locator('.strata').getByRole('button', { name: 'DSA' }).click(); await expect(page.locator('#lessons-h')).toHaveText('Phase 3: DSA');
+  await toiKhoi(page); await page.locator('.strata').getByRole('button', { name: 'DSA' }).click(); await expect(page.locator('#lessons-h')).toHaveText('Phase 3: DSA');
   await page.locator('.map').locator('a[href$="/bai/binary-search/1/"]').click(); await page.waitForURL(/binary-search\/1\/$/);
 });
 
@@ -249,7 +249,7 @@ test('project: đánh dấu việc đã xong, tải lại vẫn còn, hiện ở
   await page.reload(); await expect(page.getByLabel('Commit đầu tiên')).toBeChecked();
   await page.locator('.file-box summary').first().click(); await expect(page.locator('.file-box pre').first()).toContainText('requires-python');
   await page.goto('tien-do/'); await expect(page.getByText(/Bản tin công nghệ mỗi ngày, 1\//)).toBeVisible();
-  await page.goto(''); await expect(page.getByRole('link', { name: 'Vào học' })).toHaveAttribute('href', /python-chay-code\/1\/$/);
+  await page.goto(''); await expect(page.getByRole('link', { name: 'Vào bài đầu tiên' })).toHaveAttribute('href', /python-chay-code\/1\/$/);
 });
 
 test('minh họa thuật toán: đoán, đổi dữ liệu mẫu, tự nhập dữ liệu, khóa lời giải', async ({ page }) => {
@@ -393,23 +393,48 @@ test('chuyển bước trượt đúng hướng, người dùng tắt chuyển �
   await calm.goto('bai/bien/2/'); await ready(calm); await calm.locator('.step-nav .btn-main').click(); await calm.waitForURL(/bien\/3\/$/); await expect(calm.locator('html')).toHaveAttribute('data-huong', 'khong');
 });
 
-test('mặt cắt: gửi câu hỏi thì đi từ tầng 12 xuống tầng 1, dừng được, xong thì hiện câu trả lời', async ({ page }) => {
-  await page.clock.install(); await page.goto(''); const bar = page.locator('.lenh'), note = bar.getByRole('status');
-  await page.locator('.strata li').nth(4).hover(); await page.clock.runFor(200); await expect(page.locator('.strata li').nth(4)).toHaveClass(/mo/); await expect(page.locator('.strata .ke p:visible')).toHaveCount(1);
+/** Cuộn tới chỗ khối 12 tấm đã tách ra */
+async function toiKhoi(page: Page) {
+  await ready(page); await page.evaluate(() => { const k = document.querySelector('.khoi')!; scrollTo({ top: k.getBoundingClientRect().top + scrollY + innerHeight * .62, behavior: 'instant' }); });
+}
+
+test('khối 12 tầng: gửi câu hỏi thì đi từ tầng 12 xuống tầng 1, dừng được, xong thì hiện câu trả lời', async ({ page }) => {
+  await page.clock.install(); await page.goto(''); await toiKhoi(page); await page.clock.runFor(1200); const bar = page.locator('.lenh'), note = bar.getByRole('status');
+  await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
+  await page.locator('.strata .nhan').nth(4).hover(); await page.clock.runFor(200); await expect(page.locator('.strata li').nth(4)).toHaveClass(/mo/); await expect(page.locator('.strata .mo')).toHaveCount(1);
   await bar.getByRole('button', { name: 'Gửi' }).click(); await expect(note).toContainText('Tầng 12'); await page.clock.runFor(3100); await expect(note).toContainText('Tầng 11'); await expect(page.locator('.strata .qua')).toHaveCount(1);
   await bar.getByRole('button', { name: 'Dừng' }).click(); await page.clock.runFor(20_000); await expect(note).toContainText('Tầng 11');
   await bar.getByRole('button', { name: 'Tiếp' }).click(); for (let i = 0; i < 11; i++) await page.clock.runFor(3050); await expect(note).toContainText('quay lên'); await page.clock.runFor(1200); for (let i = 0; i < 9; i++) await page.clock.runFor(140);
   await expect(bar).toContainText('Vì ánh sáng xanh tán xạ mạnh hơn.'); await expect(note).toContainText('viết sẵn'); await expect(page.locator('.strata .tin, .strata .qua')).toHaveCount(0);
 });
 
-test('mặt cắt: chữ không bao giờ bị tầng nào che, ở mọi cỡ màn hình', async ({ page }) => {
+test('khối 12 tầng: các tấm cách đều nhau, chữ không đè lên hình, ở mọi cỡ màn hình', async ({ page }) => {
   await seed(page);
-  for (const [width, height] of [[360, 740], [768, 1024], [920, 700], [1100, 700], [1366, 768], [1920, 1080]]) {
-    await page.setViewportSize({ width, height }); await page.goto(''); await page.waitForTimeout(1300);
-    const hit = await page.evaluate(() => { const box = (e: Element) => e.getBoundingClientRect(), text = [...document.querySelectorAll('.hero-text h1, .hero-text p, .hero-text a')].map(box), rows = [...document.querySelectorAll('.strata li, .lenh > *')].map(box); return text.some((a) => rows.some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)); });
-    expect(hit, `${width}x${height}`).toBe(false); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const k of await page.locator('.strata li').all()) { const [name, n] = [await k.locator('.strata-name').boundingBox(), await k.locator('.strata-count').boundingBox()]; expect(name!.x + name!.width).toBeLessThanOrEqual(n!.x); }
+  const tops = () => page.evaluate(() => [...document.querySelectorAll('.tam')].map((e) => e.getBoundingClientRect().top));
+  const steps = (y: number[]) => y.slice(1).map((v, i) => v - y[i]);
+  for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [920, 700], [1366, 690], [1920, 1080]]) {
+    const size = `${width}x${height}`; await page.setViewportSize({ width, height }); await page.goto(''); await ready(page); await page.waitForTimeout(1300);
+    const khit = steps(await tops()); for (const d of khit) expect(Math.abs(d - khit[0]), size).toBeLessThan(.6);
+    expect(await page.evaluate(() => document.querySelector('.hero-text')!.getBoundingClientRect().bottom <= document.querySelector('.khoi')!.getBoundingClientRect().top + 1), size).toBe(true);
+    await toiKhoi(page); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true'); await page.waitForTimeout(700);
+    // Bài đang học ở tầng 1, nên chỉ khoảng giữa tầng 2 và tầng 1 được phép rộng hơn
+    const tach = steps(await tops()); for (const d of tach.slice(0, 10)) expect(Math.abs(d - tach[0]), size).toBeLessThan(.6); expect(tach[0], size).toBeGreaterThanOrEqual(23.9); expect(tach[10], size).toBeGreaterThan(tach[0] + 60);
+    const loi = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect(), out: string[] = [], tam = [...document.querySelectorAll('.tam')].map(box), lenh = box(document.querySelector('.lenh')!), mo = box(document.querySelector('.mo .nhan')!), hang = box(document.querySelector('.strata li:not(.mo) .nhan')!);
+      if (tam.some((t) => lenh.right > t.left && lenh.left < t.right && lenh.bottom > t.top && lenh.top < t.bottom)) out.push('ô gửi đè lên khối');
+      if (lenh.top < 0 || lenh.bottom > innerHeight || tam[11].bottom > innerHeight + 1) out.push('khối tràn khỏi màn hình');
+      for (const n of document.querySelectorAll('.nhan')) { const ten = box(n.querySelector('.strata-name')!), so = box(n.querySelector('.strata-count')!), ke = box(n.querySelector('.ke')!); if (ten.right > so.left) out.push(`tên đè lên số: ${n.textContent}`); if (ke.height > mo.height - hang.height) out.push(`giải thích bị cắt: ${n.textContent}`); }
+      if (document.documentElement.scrollWidth > innerWidth) out.push('tràn ngang'); return out;
+    });
+    expect(loi, size).toEqual([]);
   }
+});
+
+test('khối 12 tầng: tới bằng phím Tab thì khối tự tách ra, tắt chuyển động thì tách sẵn, link có #phase-3 thì xuống thẳng danh sách bài', async ({ page, browser, baseURL }) => {
+  await page.goto(''); await ready(page); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'false');
+  await page.locator('.hero-phu').focus(); await page.keyboard.press('Tab'); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
+  const calm = await (await browser.newContext({ baseURL, reducedMotion: 'reduce' })).newPage(); await calm.goto(''); await ready(calm); await expect(calm.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
+  await calm.goto('bai/binary-search/1/'); await ready(calm); await calm.locator('.rail a[href*="#phase-3"]').first().click(); await expect(calm.locator('#lessons-h')).toHaveText('Phase 3: DSA'); await expect(calm.locator('#lessons-h')).toBeInViewport();
 });
 
 test('hoa văn sáng dần theo số bước đã xong, trang 404 tìm hộ trang gần giống', async ({ page }) => {

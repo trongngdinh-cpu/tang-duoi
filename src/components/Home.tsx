@@ -24,33 +24,30 @@ export function nextUp(lessons: LessonInfo[], p: Progress) {
 
 export default function Home({ lessons, projects, reviewHref, progressHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; reviewHref: string; progressHref: string }) {
   const p = useProgress();
-  const [ready, setReady] = useState(false);
   const due = dueCards(p, Date.now()).length, { now, step, left, started } = nextUp(lessons, p);
   const [phase, setPhase] = usePhase(now.phase), mine = lessons.filter((l) => l.phase === phase), section = useRef<HTMLElement>(null);
   const [view, setView] = useState<'' | 'map' | 'list'>(''), [state, setState] = useState<State>('all');
   // Màn hình hẹp thì sơ đồ quá chật, nên mặc định là danh sách. Trước khi JavaScript chạy, CSS chọn hộ
-  useEffect(() => { let v = ''; try { v = localStorage.getItem('tang-duoi:ban-do') ?? ''; } catch { /* trình duyệt chặn lưu */ } setView(v === 'map' || v === 'list' ? v : matchMedia('(max-width: 900px)').matches ? 'list' : 'map'); setReady(true); }, []);
+  useEffect(() => { let v = ''; try { v = localStorage.getItem('tang-duoi:ban-do') ?? ''; } catch { /* trình duyệt chặn lưu */ } setView(v === 'map' || v === 'list' ? v : matchMedia('(max-width: 900px)').matches ? 'list' : 'map'); }, []);
+  // Tới từ một bài học (địa chỉ có #phase-3) thì xuống thẳng danh sách bài của phase đó. Bấm Quay lại thì để trình duyệt tự trả về chỗ cũ
+  useEffect(() => { const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined; if (/^#phase-\d+$/.test(location.hash) && scrollY < 10 && nav?.type !== 'back_forward') section.current?.scrollIntoView({ block: 'start' }); }, []);
   const look = (v: 'map' | 'list') => { setView(v); try { localStorage.setItem('tang-duoi:ban-do', v); } catch { /* trình duyệt chặn lưu */ } };
   const pick = (n: number) => { setPhase(n); setState('all'); };
   const count = (n: number) => { const all = lessons.filter((l) => l.phase === n); return { all: all.length, ok: all.filter((l) => DONE.includes(levelOf(p, l.id, l))).length }; };
   const n = (s: State) => mine.filter((l) => s === 'all' || stateOf(p, l) === s).length, shown = mine.filter((l) => state === 'all' || stateOf(p, l) === state);
+  const toiBai = (n: number) => { pick(n); section.current?.scrollIntoView({ block: 'start' }); };
   const week = thisWeek(p, Date.now()), days = week.filter((d) => d.n).length;
   return (
     <>
       <section className="hero">
         <div className="hero-text">
           <h1>Xây từ tầng dưới cùng lên</h1>
-          {!started && <p>Mỗi tầng dựa vào tầng bên dưới. Hiểu Python chạy thế nào rồi mới dùng thư viện, tự viết được rồi mới gọi hàm có sẵn.</p>}
-          <div className="continue">
-            <p className="soft">{started ? 'Bạn đang dở' : 'Bắt đầu từ đây'}</p>
-            <p className="continue-title">{now.title}</p>
-            <p>Bước {step}: {STEPS[step - 1].name}{started && left.length > 0 && `. Còn ${left.length} bước, khoảng ${minutesLeft(p.lessons[now.id]?.steps)} phút`}</p>
-            {started && <div className="ticks" role="img" aria-label={`Xong ${10 - left.length} trên 10 bước`}>{STEPS.map((s) => <span key={s.n} className={p.lessons[now.id]?.steps[s.n] ? 'on' : ''} />)}</div>}
-            <div className="row"><a className="btn-main big" href={stepUrl(now.id, step)}>{started ? 'Học tiếp' : 'Vào học'}</a>{due > 0 && <a className="btn-quiet" href={reviewHref}>Ôn {due} thẻ tới hạn</a>}</div>
-            {ready && Object.keys(p.days).length > 0 && <p className="hero-tuan"><a href={progressHref}>Tuần này học {days}/{p.goal} ngày</a></p>}
-          </div>
+          {started
+            ? <p>Bạn đang dở bài <b>{now.title}</b>, bước {step}: {STEPS[step - 1].name.toLowerCase()}. {left.length > 0 && `Còn ${left.length} bước, khoảng ${minutesLeft(p.lessons[now.id]?.steps)} phút.`}</p>
+            : <p>{PHASES.length} tầng, {lessons.length} bài. Hiểu Python chạy thế nào rồi mới dùng thư viện, tự viết được rồi mới gọi hàm có sẵn.</p>}
+          <div className="hero-nut"><a className="btn-main big" href={stepUrl(now.id, step)}>{started ? 'Học tiếp' : 'Vào bài đầu tiên'}</a>{due > 0 ? <a className="hero-phu" href={reviewHref}>Ôn {due} thẻ tới hạn</a> : <a className="hero-phu" href={`#phase-${now.phase}`} onClick={(e) => { e.preventDefault(); toiBai(now.phase); }}>Xem các bài Phase {now.phase}</a>}</div>
         </div>
-        <MatCat tang={PHASES.map((name, i) => ({ name, n: i + 1, ...count(i + 1) }))} here={now.phase} onPick={(n) => { pick(n); section.current?.scrollIntoView({ block: 'start' }); }} />
+        <MatCat tang={PHASES.map((name, i) => ({ name, n: i + 1, ...count(i + 1) }))} here={now.phase} onPick={toiBai} />
       </section>
 
       <section className="lessons" aria-labelledby="lessons-h" ref={section}>
@@ -77,6 +74,13 @@ export default function Home({ lessons, projects, reviewHref, progressHref }: { 
           const a = p.lessons[`du-an-${x.id}`]?.answers ?? {}, done = Object.values(a).filter((v) => v.ok).length;
           return <a key={x.id} className="project-link" href={url(`du-an/${x.id}/`)}><span>Project cuối phase, {x.hours}</span><b>{x.title}</b><p>{x.summary}</p><small>{done ? `Đã xong ${done}/${x.checks} việc` : 'Chưa bắt đầu'}</small></a>;
         })}
+      </section>
+
+      <section className="o-khac" aria-label="Các góc khác của web">
+        <a className="o o-lab" href={url('thi-nghiem/')}><h2>Phòng thí nghiệm</h2><p>Mọi minh họa ở một chỗ. Đưa dữ liệu của bạn vào rồi xem từng bước chạy.</p><span className="o-tam" aria-hidden="true"><i><HoaVan n={7} kho="mat" xong={1} /></i></span></a>
+        <a className="o o-so" href={progressHref}><h2>Tuần này</h2><p className="so-to">{days}<small>/{p.goal}</small></p><span className="tuan-cham" aria-hidden="true">{week.map((d, i) => <i key={i} className={d.n ? 'on' : ''} />)}</span><p>ngày có học</p></a>
+        <a className="o o-so" href={reviewHref}><h2>Ôn tập</h2><p className="so-to">{due}</p><p>{due ? 'thẻ tới hạn' : 'thẻ tới hạn. Thẻ hiện ra khi bạn sắp quên.'}</p></a>
+        <a className="o o-sach" href={url('sach/')}><h2>Kho sách</h2><p>Mỗi phase một sách chính. Có ghi rõ chương nào nên đọc, chương nào bỏ.</p><span className="o-tam" aria-hidden="true"><i><HoaVan n={10} kho="mat" xong={1} /></i></span></a>
       </section>
     </>
   );

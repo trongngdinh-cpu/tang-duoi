@@ -9,7 +9,7 @@ import { addDay, choose, parseFeed, parseNews, phaseOf, viSentence, type Raw } f
 import { layout, related } from '../../src/lib/roadmap';
 import { group, pieces, prepare, search, terms, type Entry } from '../../src/lib/search';
 import { minutesLeft, PHASES } from '../../src/lib/lessons';
-import { HOA_VAN, H, W, ruot } from '../../src/lib/hoaVan';
+import { HOA_VAN, H, W, ruot, MAT, ruotMat, trongSo } from '../../src/lib/hoaVan';
 import { VIEC } from '../../src/components/MatCat';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
@@ -286,5 +286,11 @@ describe('Hoa văn 12 tầng', () => {
     const on = new Set(HOA_VAN[1].dac!.split('z').filter(Boolean).map((b) => { const [, x, y] = b.match(/^M([\d.]+) ([\d.]+)/)!; return `${Math.round((+x - 1) / 8)},${Math.round((+y - 2) / 6.6)}`; }));
     const bytes = Array.from({ length: 60 }, (_, i) => Array.from({ length: 8 }, (_, k) => (on.has(`${i},${k}`) ? 1 << (7 - k) : 0)).reduce((a, b) => a + b)); expect(new TextDecoder().decode(new Uint8Array(bytes))).toMatch(/^Máy tính chỉ thấy hai thứ: có điện/);
   });
+  test('mặt tấm trong khối 3D: đủ 12 hình, không có tọa độ hỏng, bit đọc ngược lại ra đúng câu gốc', () => {
+    expect(MAT).toHaveLength(PHASES.length); for (const h of MAT) { expect(ruotMat(h).length).toBeGreaterThan(300); expect(ruotMat(h)).not.toMatch(/NaN|undefined|Infinity/); }
+    const on = new Set(MAT[1].dac!.split('z').filter(Boolean).map((b) => { const [, x, y] = b.match(/^M([\d.]+) ([\d.]+)/)!; return Math.round((+y - 26) / 21.6) * 20 + Math.round((+x - 26) / 21.6); }));
+    const bytes = Array.from({ length: 50 }, (_, i) => Array.from({ length: 8 }, (_, k) => (on.has(i * 8 + k) ? 1 << (7 - k) : 0)).reduce((a, b) => a + b)); expect(new TextDecoder().decode(new Uint8Array(bytes))).toMatch(/^Máy tính chỉ thấy hai thứ/);
+  });
+  test('ma trận attention nhân quả: mỗi hàng cộng lại bằng 1, không token nào nhìn được token phía sau', () => { expect(trongSo).toHaveLength(12); trongSo.forEach((h, i) => { expect(h).toHaveLength(i + 1); expect(h.reduce((a, b) => a + b)).toBeCloseTo(1); }); });
   test('đường gradient descent thật sự đi về đáy, không ra khỏi khung', () => { const ps = [...HOA_VAN[3].net.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => [+m[1], +m[2]]); for (const [x, y] of ps) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(W); expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(H); } expect(Math.abs(ps.at(-1)![0] - 350)).toBeLessThan(40); });
 });

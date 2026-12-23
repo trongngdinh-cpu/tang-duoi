@@ -48,6 +48,8 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     found.push(...violations.map((v) => `${name} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
   };
+  await page.goto(''); await page.waitForFunction(() => !document.querySelector('astro-island[ssr][client=load]')); await page.evaluate(() => { const k = document.querySelector('.khoi')!; scrollTo({ top: k.getBoundingClientRect().top + scrollY + innerHeight * .62, behavior: 'instant' }); });
+  await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true'); await page.waitForTimeout(700); await scan('trang chủ, khối đã tách'); await page.locator('.lenh').getByRole('button', { name: 'Gửi' }).click(); await page.waitForTimeout(1500); await scan('trang chủ, câu hỏi đang đi xuống');
   for (const lab of ['binary-search', 'may-ao-python', 'event-loop', 'bo-nho']) {
     await page.goto(`thi-nghiem/${lab}/`); await page.waitForFunction(() => !document.querySelector('astro-island[ssr][client=load]')); await page.getByLabel('Đoán trước khi chạy').uncheck();
     const last = Number(await page.getByLabel('Bước đang xem').getAttribute('max'));

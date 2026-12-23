@@ -110,3 +110,62 @@ export const HOA_VAN: HoaVan[] = [python(), bits(), tree(), contour(), scatter()
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /** Ruột của thẻ symbol. Màu và độ dày nét lấy từ CSS của chỗ dùng */
 export const ruot = ({ net, mo, dac, chu }: HoaVan, giua = false) => [mo && `<path d="${mo}" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" opacity=".42"/>`, net && `<path d="${net}" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>`, dac && `<path d="${dac}" fill="currentColor"/>`, chu && `<g fill="currentColor" font-size="${giua ? 8.5 : 5.2}"${giua ? ' text-anchor="middle"' : ''}>${chu.map((c) => `<text x="${r(c.x)}" y="${r(c.y)}">${esc(c.t)}</text>`).join('')}</g>`].filter(Boolean).join('');
+
+/* ---- Mặt trên của 12 tấm trong khối 3D ở trang chủ: khung vuông 480 x 480, cùng ý với hoa văn dải ở trên ---- */
+export const V = 480;
+const khoiLenh = (): HoaVan => {
+  const ops = [['RESUME', ''], ['LOAD_SMALL_INT', '25'], ['STORE_NAME', 'gia'], ['LOAD_NAME', 'print'], ['PUSH_NULL', ''], ['LOAD_NAME', 'gia'], ['LOAD_SMALL_INT', '2'], ['BINARY_OP', '*'], ['CALL', '1'], ['POP_TOP', ''], ['LOAD_CONST', 'None'], ['RETURN_VALUE', '']];
+  return { net: line(74, 20, 74, 460), chu: ops.flatMap(([a, b], i) => [{ x: 26, y: 48 + i * 37, t: String(i * 2) }, { x: 96, y: 48 + i * 37, t: a }, { x: 366, y: 48 + i * 37, t: b }]) };
+};
+const khoiBit = (): HoaVan => {
+  const bytes = [...new TextEncoder().encode('Máy tính chỉ thấy hai thứ: có điện và không có điện.')].slice(0, 50); let dac = '', mo = '';
+  bytes.forEach((b, i) => { for (let k = 0; k < 8; k++) { const n = i * 8 + k, x = 26 + (n % 20) * 21.6, y = 26 + Math.floor(n / 20) * 21.6; if ((b >> (7 - k)) & 1) dac += box(x, y, 16, 16); else mo += box(x, y, 16, 16); } });
+  return { net: '', mo, dac };
+};
+const khoiCay = (): HoaVan => {
+  let net = '', mo = '', dac = ''; const path = [0, 1, 2, 5, 10], X = (l: number, i: number) => 20 + ((i + .5) * 440) / 2 ** l, Y = (l: number) => 48 + l * 96;
+  for (let l = 0; l < 5; l++) for (let i = 0; i < 2 ** l; i++) { const hot = path[l] === i, q = 13 - l * 1.7; if (hot) dac += dot(X(l, i), Y(l), q); else net += dot(X(l, i), Y(l), q); if (l < 4) for (const c of [2 * i, 2 * i + 1]) { const s = line(X(l, i), Y(l) + q, X(l + 1, c), Y(l + 1) - q + 1.7); if (hot && path[l + 1] === c) net += s + line(X(l, i) + 1, Y(l) + q, X(l + 1, c) + 1, Y(l + 1) - q + 1.7); else mo += s; } }
+  return { net, mo, dac };
+};
+const khoiLoss = (): HoaVan => {
+  const cx = 290, cy = 270, A = .0016, B = .0125, c = Math.cos(.5), s = Math.sin(.5); let mo = '', dac = '';
+  for (const v of [2, 8, 18, 34, 56, 86, 124, 172, 232, 306, 396]) { const ps: [number, number][] = []; for (let k = 0; k <= 80; k++) { const a = (k / 80) * 2 * Math.PI, u = Math.sqrt(v / A) * Math.cos(a), w = Math.sqrt(v / B) * Math.sin(a); ps.push([cx + u * c - w * s, cy + u * s + w * c]); } mo += poly(ps); }
+  const ps: [number, number][] = [[52, 60]]; for (let k = 0; k < 24; k++) { const [x, y] = ps[ps.length - 1], u = (x - cx) * c + (y - cy) * s, w = -(x - cx) * s + (y - cy) * c, gu = 2 * A * u * 72, gw = 2 * B * w * 72; ps.push([x - gu * c + gw * s, y - gu * s - gw * c]); }
+  ps.forEach(([x, y], i) => { dac += dot(x, y, i ? 5 : 9); }); return { net: poly(ps), mo, dac };
+};
+const khoiDiem = (): HoaVan => {
+  const rnd = seeded(12), g = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd()); let net = '', dac = '';
+  for (let i = 0; i < 110; i++) { const k = i % 2, x = (k ? 320 : 160) + g() * 66, y = (k ? 300 : 175) + g() * 66; if (x < 22 || y < 22 || x > 458 || y > 458) continue; if (k) dac += dot(x, y, 6.5); else net += line(x - 6, y - 6, x + 6, y + 6) + line(x - 6, y + 6, x + 6, y - 6); }
+  return { net: net + line(38, 458, 442, 22), mo: line(8, 420, 400, 0) + line(78, 480, 480, 60), dac };
+};
+const khoiMang = (): HoaVan => {
+  const sizes = [4, 7, 7, 7, 3], rnd = seeded(8); let net = '', mo = '', dac = ''; const X = (l: number) => 48 + l * 96, Y = (l: number, i: number) => 240 + (i - (sizes[l] - 1) / 2) * 60;
+  sizes.forEach((n, l) => { for (let i = 0; i < n; i++) { if (rnd() > .5) dac += dot(X(l), Y(l, i), 11); else net += dot(X(l), Y(l, i), 11); if (l + 1 < sizes.length) for (let j = 0; j < sizes[l + 1]; j++) { const s = line(X(l) + 12, Y(l, i), X(l + 1) - 12, Y(l + 1, j)); if (rnd() > .85) net += s; else mo += s; } } }); return { net, mo, dac };
+};
+/** Ma trận attention nhân quả 12 x 12: hàng là token đang đọc, cột là token được nhìn, ô càng to càng chú ý. Mỗi hàng cộng lại bằng 1 */
+export const trongSo = (() => { const rnd = seeded(31); return Array.from({ length: 12 }, (_, a) => { const e = Array.from({ length: a + 1 }, (_, b) => Math.exp(rnd() * 3 + (a === b ? .8 : 0))), t = e.reduce((x, y) => x + y); return e.map((x) => x / t); }); })();
+const khoiAttention = (): HoaVan => { let dac = '', mo = ''; for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) { const x = 24 + b * 36, y = 24 + a * 36; mo += box(x, y, 36, 36); if (b <= a) { const s = Math.max(5, 32 * Math.sqrt(trongSo[a][b])); dac += box(x + 18 - s / 2, y + 18 - s / 2, s, s); } } return { net: '', mo, dac }; };
+const khoiMessage = (): HoaVan => {
+  const rnd = seeded(4); let net = '', mo = '', dac = '';
+  for (let k = 0; k < 11; k++) { const y = 26 + k * 40, role = k < 3 ? 0 : k < 5 ? 1 : 2, end = [440, 400, 452, 452, 260, 452, 452, 452, 452, 452, 300][k]; let x = 26; while (x < end) { const w = Math.min(26 + rnd() * 70, 456 - x); if (w < 14) break; if (role === 2 && k < 9) dac += box(x, y, w, 26); else if (role === 2) mo += box(x, y, w, 26); else net += box(x, y, w, 26); x += w + 7; } }
+  return { net, mo, dac };
+};
+const khoiVong = (): HoaVan => {
+  const ps: [number, number][] = [], n = 4; let net = '', dac = '', mo = ''; const at = (a: number): [number, number] => { const q = 205 - (a / (2 * Math.PI * n)) * 165; return [240 + q * Math.sin(a), 240 - q * Math.cos(a)]; };
+  for (let k = 0; k <= n * 60; k++) ps.push(at((k / 60) * 2 * Math.PI));
+  for (let k = 0; k < n * 3; k++) { const [x, y] = at((k * 2 * Math.PI) / 3); if (k % 3 === 0) dac += dot(x, y, 10); else net += dot(x, y, 8); }
+  for (let k = 0; k < 3; k++) { const a = (k * 2 * Math.PI) / 3; mo += line(240, 240, 240 + 225 * Math.sin(a), 240 - 225 * Math.cos(a)); } return { net: poly(ps) + net, mo, dac: dac + box(228, 188, 24, 24) };
+};
+const khoiTaiLieu = (): HoaVan => {
+  const rnd = seeded(17), pick = [1, 8, 15]; let net = '', mo = '', dac = '';
+  for (let i = 0; i < 20; i++) { const x = 26 + (i % 5) * 88, y = 24 + Math.floor(i / 5) * 112, hot = pick.includes(i); if (hot) net += box(x, y, 72, 94) + box(x + 2, y + 2, 68, 90); else mo += box(x, y, 72, 94); for (let k = 0; k < 6; k++) { const w = (k === 5 ? 20 : 40) + rnd() * 14, yy = y + 15 + k * 13; if (hot) dac += box(x + 10, yy, w, 5); else mo += line(x + 10, yy + 2, x + 10 + w, yy + 2); } }
+  return { net, mo, dac };
+};
+const khoiCham = (): HoaVan => { const rnd = seeded(5); let net = '', dac = '', mo = ''; for (let i = 0; i < 100; i++) { const x = 27 + (i % 10) * 43, y = 27 + Math.floor(i / 10) * 43; if (rnd() < .09) dac += box(x, y, 34, 34); else { net += poly([[x + 8, y + 18], [x + 15, y + 25], [x + 27, y + 10]]); mo += box(x, y, 34, 34); } } return { net, mo, dac }; };
+const khoiVet = (): HoaVan => {
+  const spans = [[24, 456], [30, 96], [104, 210], [112, 160], [164, 204], [218, 420], [226, 268], [274, 408], [280, 330], [336, 402], [426, 452]]; let net = '', mo = '', dac = '';
+  for (let k = 0; k < 10; k++) mo += line(24 + k * 48, 20, 24 + k * 48, 460); spans.forEach(([a, b], i) => { const y = 28 + i * 30; if ([3, 7, 9].includes(i)) dac += box(a, y, b - a, 19); else net += box(a, y, b - a, 19); });
+  const rnd = seeded(9); let up = ''; for (let i = 0; i <= 54; i++) up += (i ? L : M)(24 + i * 8, 446 - (i > 30 && i < 35 ? 48 : 0) - rnd() * 22); return { net: net + up, mo, dac };
+};
+export const MAT: HoaVan[] = [khoiLenh(), khoiBit(), khoiCay(), khoiLoss(), khoiDiem(), khoiMang(), khoiAttention(), khoiMessage(), khoiVong(), khoiTaiLieu(), khoiCham(), khoiVet()];
+export const ruotMat = ({ net, mo, dac, chu }: HoaVan) => [mo && `<path d="${mo}" fill="none" stroke="currentColor" opacity=".45"/>`, net && `<path d="${net}" fill="none" stroke="currentColor"/>`, dac && `<path d="${dac}" fill="currentColor"/>`, chu && `<g fill="currentColor" font-size="25">${chu.map((c) => `<text x="${r(c.x)}" y="${r(c.y)}">${esc(c.t)}</text>`).join('')}</g>`].filter(Boolean).join('');

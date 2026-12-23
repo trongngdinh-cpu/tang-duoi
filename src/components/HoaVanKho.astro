@@ -1,6 +1,6 @@
 ---
-/** Kho hoa văn của trang: khai báo một lần, chỗ nào cần thì gọi bằng <use>. `tang` là những tầng trang này dùng tới */
-import { H, HOA_VAN, W, ruot } from '../lib/hoaVan';
-const { tang } = Astro.props as { tang: number[] };
+/** Kho hoa văn của trang: khai báo một lần, chỗ nào cần thì gọi bằng <use>. `tang` là những tầng trang này dùng tới, `mat` thì kèm cả mặt vuông cho khối 3D */
+import { H, HOA_VAN, MAT, V, W, ruot, ruotMat } from '../lib/hoaVan';
+const { tang, mat = false } = Astro.props as { tang: number[]; mat?: boolean };
 ---
-<svg class="hv-kho" width="0" height="0" aria-hidden="true" focusable="false">{tang.map((n) => <symbol id={`hv-${n}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" set:html={ruot(HOA_VAN[n - 1], n === 7)} />)}</svg>
+<svg class="hv-kho" width="0" height="0" aria-hidden="true" focusable="false">{tang.map((n) => <symbol id={`hv-${n}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" set:html={ruot(HOA_VAN[n - 1], n === 7)} />)}{mat && tang.map((n) => <symbol id={`mat-${n}`} viewBox={`0 0 ${V} ${V}`} set:html={ruotMat(MAT[n - 1])} />)}</svg>

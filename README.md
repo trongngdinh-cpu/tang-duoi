@@ -55,6 +55,7 @@ src/lib/sync.ts       Đồng bộ qua gist
 src/lib/search.ts     Tìm kiếm toàn web: bỏ dấu, tên Việt và Anh của cùng một thứ, xếp hạng
 src/pages/tim.json.ts Dựng danh mục tìm kiếm lúc build, trình duyệt chỉ tải khi mở ô tìm
 src/lib/hoaVan.ts     Hoa văn của 12 tầng, sinh ra từ dữ liệu thật lúc build (lệnh Python, bit, gradient descent...)
+src/components/MatCat.tsx  Khối 12 tấm ở trang chủ, cuộn thì tách ra. Hình dáng ở src/styles/trang-chu.css
 src/scripts/          Thanh đầu trang: ô tìm, menu, số thẻ tới hạn. Không dùng React
 src/components/       Player là bộ điều khiển chung, các Lab chỉ lo phần vẽ
 ```
@@ -67,6 +68,7 @@ Sáu quyết định đáng nhớ:
 - **Gộp thay vì ghi đè.** Hai máy học khác nhau rồi đồng bộ thì việc đã làm ở cả hai đều được giữ.
 - **Trang nào chỉ tải đồ của trang đó.** Đề bài và thẻ ôn được chia theo bài. Có test chặn việc vô tình kéo cả kho về trình duyệt.
 - **Trang trí lấy từ chính nội dung.** Hoa văn mỗi tầng vẽ đúng thứ tầng đó dạy, và phần sáng lên là phần đã học. Dãy số ở chân trang là byte UTF-8 thật của tên trang. Có unit test đọc ngược hoa văn ra dữ liệu gốc.
+- **Mỗi màn hình một việc.** Trang chủ mở ra chỉ có tiêu đề, một nút chính và khối 12 tầng. Chi tiết hiện dần khi cuộn. Khối vẽ bằng ma trận 2D trong CSS, không dùng WebGL, nên nhẹ và nét ở mọi cỡ màn hình.
 - **Chuyển động chỉ để trả lời thao tác.** Ngoại lệ duy nhất: lần đầu mở trang chủ, 12 tầng được đặt xuống từ dưới lên, hết khoảng 1 giây. Sang bước sau thì trang tới từ bên phải, về bước trước thì từ bên trái, dưới 0,2 giây. Máy bật giảm chuyển động thì tắt hết.
 
 ## Thêm một bài
