@@ -1,0 +1,178 @@
+---
+title: Multi-head attention
+phase: 7
+order: 6
+summary: Nhiều đầu nhìn cùng lúc, mỗi đầu để ý một kiểu quan hệ. Mở một mini GPT thật ra xem các đầu đang nhìn gì.
+pattern: chia nhỏ, làm song song, ghép lại
+needs: [self-attention]
+mainTask: multi-head
+lab:
+  id: multi-head
+  title: Chia đầu và ghép đầu
+  text: Theo dõi một token đi qua reshape, transpose rồi quay về.
+sources:
+  - "Attention Is All You Need | https://arxiv.org/abs/1706.03762 | Mục 3.2.2, multi-head attention"
+  - "A Mathematical Framework for Transformer Circuits | https://transformer-circuits.pub/2021/framework/index.html | Các đầu làm gì bên trong model nhỏ"
+  - "GQA, Training Generalized Multi-Query Transformer Models | https://arxiv.org/abs/2305.13245 | Nhiều đầu query dùng chung key và value"
+---
+
+# 1. Đọc một câu bằng nhiều cặp mắt
+> "Hôm qua Lan tặng Minh cuốn sách mà **cô ấy** thích."
+
+:::hoi doan-1 tay
+Để hiểu "cô ấy", bạn cần tìm những gì trong câu?
+- [ ] Chỉ cần tìm một từ :: Phải trả lời nhiều câu hỏi khác nhau.
+- [x] Nhiều thứ cùng lúc: ai là nữ, ai làm chủ hành động, từ nào đứng gần :: Một hàng softmax cộng lại bằng 1 nên một đầu khó nhìn kỹ nhiều nơi vì nhiều lý do. Cho nhiều đầu, mỗi đầu một lý do.
+- [ ] Chỉ cần từ đứng ngay trước :: "mà" không cho biết gì.
+:::
+
+:::hoi nhac-1 tay
+Nhắc bài Tensor. (10, 64) đổi thành (10, 4, 16) bằng view có phải chép dữ liệu không?
+- [x] Không, chỉ đổi cách đọc :: Chia 64 số thành 4 nhóm 16 số liền nhau. Đây đúng là phép chia đầu.
+- [ ] Có, phải chép 4 lần :: Không số nào bị dời.
+- [ ] Không đổi được vì khác số chiều :: 64 = 4 × 16 nên đổi được.
+:::
+
+# 2. Bốn trọng tài
+> Một người nhìn việt vị, một người nhìn lỗi tay chạm, một người đếm giờ.
+
+Một người nhìn hết mọi thứ thì cái gì cũng lờ mờ. Bốn người chia nhau thì mỗi thứ đều rõ, rồi họp lại ra quyết định.
+
+Đây là bảng chú ý của một mini GPT **thật**, đã train trên Truyện Kiều. Thử ba đầu này trước: **lớp 3, đầu 4** gần như chỉ nhìn ký tự liền trước. **Lớp 1, đầu 2** để ý các dấu cách. **Lớp 1, đầu 3** dồn gần nửa sự chú ý vào chỗ xuống dòng, có lẽ để biết mình đang ở đâu trong câu thơ:
+
+:::khung KieuChuY
+:::
+
+Không ai lập trình các kiểu nhìn này. Chúng tự hình thành vì giúp đoán ký tự tiếp theo tốt hơn. Nhiều đầu khác thì không giải thích được gọn như vậy, và đó cũng là sự thật về các LLM lớn.
+
+# 3. Chia đều, không phải nhân lên
+> Bốn đầu không tốn gấp bốn.
+
+$d = 64$ số chia cho $h = 4$ đầu, mỗi đầu $d_k = 16$ số:
+
+$$
+\text{head}_i = \text{Attention}(X W_Q^{(i)}, X W_K^{(i)}, X W_V^{(i)})
+$$
+
+$$
+\text{MultiHead}(X) = [\text{head}_1; \dots; \text{head}_h]\, W_O
+$$
+
+Trong code không ai viết vòng lặp. Nhân một lần với ma trận $(64, 64)$, rồi đổi shape:
+
+`(T, 64)` → `(T, 4, 16)` → `(4, T, 16)`: giờ "đầu" thành chiều batch, attention bài trước chạy nguyên xi.
+
+Ghép lại thì đi ngược: `(4, T, 16)` → `(T, 4, 16)` → `(T, 64)`, rồi nhân $W_O$ để các đầu **trộn** kết quả với nhau.
+
+**Tham số**: bốn ma trận $d \times d$, tức $4 d^2$, không phụ thuộc số đầu.
+
+**Biến thể trong LLM ngày nay**: các đầu query dùng chung key và value theo nhóm (*grouped-query attention*). Lúc sinh chữ phải giữ mọi K, V trong bộ nhớ, dùng chung thì nhẹ đi nhiều lần mà chất lượng gần như cũ.
+
+:::hoi vi-sao tay
+Quên $W_O$ ở cuối thì mất gì?
+- [ ] Shape sẽ sai :: Ghép lại đã đủ 64 số.
+- [x] Mỗi đầu chỉ ghi được vào 16 số của riêng nó :: $W_O$ cho phép kết quả của đầu 1 ảnh hưởng tới mọi chiều, và các đầu phối hợp với nhau.
+- [ ] Không mất gì :: Vẫn chạy nhưng yếu hơn.
+:::
+
+# 4. Shape đi một vòng
+> 3 token, 4 số, chia cho 2 đầu. Theo dõi các con số đổi chỗ.
+
+:::thuat khoa=multi-head
+## Chia và ghép
+goi: chia_ghep(X, h)
+nhap: X = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] :: X, mỗi hàng một token
+nhap: h = 2 :: Số đầu
+mau: Bốn đầu | h=4
+mau: Một đầu, không chia | h=1
+kiem: 1 <= len(X) <= 4 and len({len(r) for r in X}) == 1 and len(X[0]) <= 8 and 1 <= h <= 4 and len(X[0]) % h == 0 :: Số cột phải chia hết cho số đầu.
+ve: bang X | hang=[f"token {k}" for k in range(len(X))] | tu=[(t, c) for c in range(k0 * dk, k0 * dk + dk)] if t is not None else [] | ten=X (token, số)
+ve: bang [[" ".join(map(str, v)) for v in d] for d in dau] | hang=[f"đầu {k}" for k in range(len(dau))] | cot=[f"token {k}" for k in range(len(X))] | o=(k0, t) if t is not None else None | ten=Sau khi chia: (đầu, token), mỗi ô là một vector con
+ve: bang ra | hang=[f"token {k}" for k in range(len(ra))] | ten=Ghép lại
+---
+#%%
+def chia_ghep(X, h):
+    dk, k0, t, ra = len(X[0]) // h, None, None, []
+    dau = [["" for _ in X] for _ in range(h)]
+    for k0 in range(h):  #= Với mỗi đầu
+        for t in range(len(X)):
+            dau[k0][t] = X[t][k0 * dk:k0 * dk + dk]  #= Lấy đoạn số thuộc về đầu này của từng token  #: Đầu {k0} nhận {dau[k0][t]} của token {t}.
+    k0 = t = None
+    for i in range(len(X)):  #= Ghép: với mỗi token, nối kết quả các đầu
+        ra.append([v for d in dau for v in d[i]])  #: Token {i}: nối {h} đoạn thành {ra[-1]}.
+    return ra  #: {"Đúng như ban đầu." if ra == X else "Khác ban đầu."} Ở giữa, mỗi đầu đã làm attention trên phần của mình.
+:::
+
+# 5. Tự code: multi-head
+> Không vòng lặp theo đầu. reshape và transpose là đủ.
+
+:::code multi-head
+:::
+
+# 6. Trong AI: mỗi đầu một việc
+> Hai đầu dựng bằng tay: một đầu nhìn từ liền trước, một đầu tìm từ giống mình.
+
+:::chay hai_dau.py
+import numpy as np
+
+cau = "a b c a b".split(); T = len(cau)
+vt = np.eye(T); tu = np.eye(3)[["abc".index(c) for c in cau]]      # vị trí và từ, dạng one-hot
+def chu_y(Q, K):
+    s = np.where(np.triu(np.ones((T, T), bool), 1), -np.inf, 9.0 * Q @ K.T); e = np.exp(s - s.max(1, keepdims=True)); return e / e.sum(1, keepdims=True)
+truoc = chu_y(np.eye(T, k=-1), vt)      # query: "ai ở ngay trước tôi"
+giong = chu_y(tu, tu)                   # query: "ai giống tôi"
+for ten, a in (("đầu 1, nhìn từ liền trước", truoc), ("đầu 2, nhìn từ giống mình", giong)):
+    print(ten); [print("  ", c, i, "→", " ".join(f"{x:.1f}" for x in a[i])) for i, c in enumerate(cau)]
+# Ghép hai đầu: tìm lần trước gặp cùng từ, rồi xem sau nó là gì. Đó là cách model học "a b ... a → b"
+print("từ cuối là b, trước đây b ở vị trí 1, sau nó là:", cau[2])
+:::
+
+Hai đầu ở hai lớp phối hợp như vậy gọi là *induction head*. Nó giúp model chép lại mẫu vừa thấy trong prompt, một phần lý do few-shot hoạt động.
+
+# 7. Lỗi hay gặp
+> Lỗi thứ nhất chạy êm ru mà kết quả là rác.
+
+:::hoi loi-1
+Đổi (T, 4) thành (2 đầu, T, 2) bằng reshape một phát. In ra gì?
+```
+import numpy as np
+x = np.arange(12).reshape(3, 4)          # 3 token, 4 số
+dung = x.reshape(3, 2, 2).transpose(1, 0, 2)
+sai = x.reshape(2, 3, 2)
+print(dung[0].ravel().tolist(), sai[0].ravel().tolist())
+```
+- [x] [0, 1, 4, 5, 8, 9] [0, 1, 2, 3, 4, 5] :: Bản sai trộn số của token 0 với token 1 vào cùng một đầu. Shape đúng, loss vẫn giảm, model học kém mà không biết vì sao.
+- [ ] [0, 1, 4, 5, 8, 9] [0, 1, 4, 5, 8, 9] :: reshape không đổi thứ tự các số trong bộ nhớ.
+- [ ] [0, 1, 2, 3, 4, 5] [0, 1, 4, 5, 8, 9] :: Ngược lại.
+:::
+
+:::hoi loi-2 tay
+d = 100, 8 đầu. Chuyện gì xảy ra?
+- [ ] Mỗi đầu 12,5 số :: Không có nửa con số.
+- [x] Lỗi, vì 100 không chia hết cho 8 :: Nên d thường là 128, 256, 768, 4096: chia được cho nhiều số đầu, và hợp với GPU.
+- [ ] Bỏ đi 4 số cuối :: Không ai tự bỏ hộ bạn.
+:::
+
+# 8. Bài tập
+> Bài cuối là grouped-query attention, thứ có trong hầu hết LLM mở ngày nay.
+
+:::baitap tham-so-attention cat-dau grouped-query
+:::
+
+# 9. Kiểm tra
+> Nhớ bốn trọng tài.
+
+:::giaithich giai-thich
+Vì sao dùng nhiều đầu nhỏ thay vì một đầu lớn? Nhiều đầu có tốn hơn không?
+- Mỗi đầu học một kiểu quan hệ riêng: từ liền trước, từ cùng loại, đầu câu.
+- Một softmax phải chia 100% nên một đầu khó phục vụ nhiều mục đích.
+- Chiều được chia đều cho các đầu nên số tham số và phép tính gần như không đổi.
+- Cuối cùng ghép lại và nhân ma trận ra để các đầu trao đổi kết quả.
+:::
+
+:::hoi kt-1 tay
+X (2, 10, 512), 8 đầu. Shape của bảng chú ý?
+- [ ] (2, 10, 10) :: Còn chiều của các đầu.
+- [x] (2, 8, 10, 10) :: Mỗi câu, mỗi đầu một bảng 10 × 10.
+- [ ] (2, 8, 64, 64) :: Bảng theo token, không theo số chiều.
+:::

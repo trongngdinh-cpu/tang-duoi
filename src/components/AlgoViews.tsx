@@ -33,7 +33,7 @@ function Grid({ v, heat }: { v: any; heat: boolean }) {
       <tbody>{v.m.map((row: V[], r: number) => <tr key={r}>{v.rows.length > 0 && <th scope="row">{v.rows[r]}</th>}{row.map((x, c) => {
         const s = v.o && v.o[0] === r && v.o[1] === c ? 'mid' : at(v.from, r, c) ? 'on' : at(v.done, r, c) ? 'found' : '';
         const a = heat && typeof x === 'number' ? (lo < 0 ? Math.abs(x) / Math.max(Math.abs(hi), Math.abs(lo), 1e-9) : hi > lo ? (x - lo) / (hi - lo) : 0.5) : 0;
-        return <td key={c} className={s} style={heat && !s ? { background: `color-mix(in srgb, ${Number(x) < 0 ? 'var(--hot)' : 'var(--zone)'} ${Math.round(a * 78)}%, transparent)`, color: a > 0.5 ? 'var(--dark)' : undefined } : undefined}>{x === 'None' ? '' : x}</td>;
+        return <td key={c} className={s} style={heat && !s ? { background: `color-mix(in srgb, ${Number(x) < 0 ? 'var(--hot)' : 'var(--zone)'} ${Math.round(a * 78)}%, transparent)`, color: a > 0.72 ? 'var(--dark)' : undefined } : undefined}>{x === 'None' ? '' : x}</td>;
       })}</tr>)}</tbody>
     </table></div>
   );
@@ -157,7 +157,7 @@ export function AlgoView({ spec, v, id }: { spec: ViewSpec; v: any; id: string }
     : spec.kind === 'bang' || spec.kind === 'nhiet' ? <Grid v={v} heat={spec.kind === 'nhiet'} />
     : spec.kind === 'chong' ? <div className="stack">{v.a.length ? v.a.map((x: V, i: number) => <span key={i} className={i === v.a.length - 1 ? 'top' : ''}>{x}</span>) : <span className="stage-empty">rỗng</span>}</div>
     : spec.kind === 'goi' ? <div className="stack">{v.calls.length ? v.calls.map((x: V, i: number) => <span key={i} className={i === v.calls.length - 1 ? 'top' : ''}>{x}</span>) : <span className="stage-empty">không còn lần gọi nào</span>}</div>
-    : spec.kind === 'hang' ? <div className="queue">{v.a.length ? v.a.map((x: V, i: number) => <span key={i} className={i ? '' : 'top'}>{x}</span>) : <span className="stage-empty">rỗng</span>}</div>
+    : spec.kind === 'hang' ? <div className="queue">{v.a.length ? v.a.map((x: V, i: number) => <span key={i} className={(v.chon ? has(v.hot, i) : !i) ? 'top' : ''}>{x}</span>) : <span className="stage-empty">rỗng</span>}</div>
     : spec.kind === 'tu' ? (v.kv.length ? <dl className="kv">{v.kv.map(([k, x]: any[]) => <div key={k} className={has(v.hot, k) ? 'mid' : ''}><dt>{k}</dt><dd>{Array.isArray(x) ? (x.length ? x.map((y: V, i: number) => <i key={i}>{y}</i>) : <span className="stage-empty">rỗng</span>) : x}</dd></div>)}{v.more > 0 && <div><dt>còn</dt><dd>{v.more}</dd></div>}</dl> : <Empty>rỗng</Empty>)
     : spec.kind === 'dt' ? <Graph v={v} id={id} />
     : spec.kind === 'cay' || spec.kind === 'vun' ? <Tree nodes={v.n} root={v.root} bin={v.bin} p={v.p} hot={v.hot} done={v.done} id={id} />

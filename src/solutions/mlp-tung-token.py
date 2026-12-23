@@ -1,0 +1,4 @@
+import numpy as np
+
+def doc_lap(f, x):
+    return bool(np.allclose(np.concatenate([f(x[i:i + 1]) for i in range(len(x))]), f(x), atol=1e-9))

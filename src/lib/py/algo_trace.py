@@ -207,7 +207,7 @@ class Views:
             return {"a": [num(x) for x in a], "p": [[n, x] for n, x in names("tro") if isinstance(x, int) and -1 <= x <= len(a)], "hot": many("sang"),
                     "on": [int(on[0]), int(on[1])] if on else None, "done": many("xong"), "off": many("bo")}
         if kind in ("chong", "hang"):
-            return {"a": [num(x) for x in seq(v)][:24], "hot": many("sang")}
+            return {"a": [num(x) for x in seq(v)][:40 if kind == "hang" else 24], "hot": many("sang"), "chon": "sang" in opt}
         if kind == "tu":
             items = list(v.items()) if isinstance(v, dict) else list(enumerate(v))
             return {"kv": [[num(k), [num(y) for y in x][:8] if isinstance(x, list) else num(x)] for k, x in items[:24]], "hot": many("sang"), "more": max(0, len(items) - 24)}

@@ -1,0 +1,176 @@
+---
+title: LoRA, fine-tune trên một GPU nhỏ
+phase: 7
+order: 14
+summary: Đóng băng cả mô hình, chỉ học một phần cộng thêm bé xíu. Vì sao vài phần trăm tham số lại đủ.
+pattern: sửa bằng một ma trận hạng thấp
+needs: [instruct, giam-chieu]
+mainTask: lora
+lab:
+  id: lora
+  title: Hạng thấp gần đúng tới đâu
+  text: Dựng lại một ma trận từ vài cặp vector, xem sai số giảm dần.
+sources:
+  - "LoRA, Low-Rank Adaptation of Large Language Models | https://arxiv.org/abs/2106.09685 | Bài báo gốc"
+  - "QLoRA, Efficient Finetuning of Quantized LLMs | https://arxiv.org/abs/2305.14314 | LoRA trên mô hình đã nén 4 bit"
+---
+
+# 1. Bài toán chỗ chứa
+> Model 7 tỉ tham số. GPU của bạn 24 GB.
+
+:::hoi doan-1 tay
+Nhắc bài Train nhanh. Fine-tune toàn bộ bằng Adam (trọng số 16 bit) cần bao nhiêu?
+- [ ] 14 GB, vừa đẹp :: Đó là chỉ để chạy.
+- [x] Hơn 100 GB :: Trọng số, gradient, hai trung bình của Adam. Nhưng nếu 99% trọng số **đứng yên** thì chúng không cần gradient, không cần Adam.
+- [ ] 28 GB :: Còn thiếu phần của Adam.
+:::
+
+:::hoi nhac-1 tay
+Nhắc bài Giảm chiều. Ma trận 1 000 × 1 000 hạng 8 viết được bằng bao nhiêu con số?
+- [ ] 1 triệu :: Đó là khi viết đủ từng ô.
+- [x] 16 nghìn :: Một ma trận 1 000 × 8 nhân một ma trận 8 × 1 000.
+- [ ] 64 :: Đó là 8 × 8.
+:::
+
+# 2. Dán giấy ghi chú lên sách
+> Sách giáo khoa 1 000 trang. Thầy không in lại, chỉ phát thêm một tờ đính chính.
+
+Muốn dạy môn khác? Gỡ tờ này, dán tờ khác. Quyển sách gốc còn nguyên. Mười lớp học dùng chung một quyển sách, mỗi lớp một tờ giấy nhỏ.
+
+Vì sao một tờ giấy là đủ? Vì model **đã biết** gần hết. Việc mới chỉ cần đổi vài thói quen, không cần học lại cách đọc.
+
+# 3. Một phép cộng
+> Trọng số gốc đứng yên, chỉ học A và B.
+
+$$
+y = x W + \frac{\alpha}{r} \, x A^\top B^\top
+$$
+
+$W$ là $(d, d)$, $A$ là $(r, d)$, $B$ là $(d, r)$, với $r$ thường từ 8 tới 64.
+
+- Tham số học: $2 d r$ thay vì $d^2$. Với $d = 4096$, $r = 16$: 131 nghìn thay vì 16,8 triệu.
+- **B bắt đầu bằng 0**, nên lúc đầu model y hệt bản gốc. A ngẫu nhiên, vì nếu cả hai bằng 0 thì gradient cũng bằng 0 mãi mãi.
+- $\alpha / r$ giữ cho độ lớn không đổi khi thử các $r$ khác nhau.
+
+**Gộp lại khi dùng**: tính $W + \frac{\alpha}{r} (BA)^\top$ một lần rồi bỏ A, B đi. Chạy nhanh y như model gốc.
+
+**QLoRA**: trọng số gốc nén còn 4 bit (bài sau), chỉ A và B giữ độ chính xác cao. Model 7 tỉ tham số khi đó còn khoảng 4 GB, fine-tune được trên GPU miễn phí của Colab.
+
+**Chọn cách nào?**
+
+| Tình huống | Nên |
+| --- | --- |
+| Cần kiến thức mới, hay thay đổi | RAG, Phase 10. Đừng fine-tune |
+| Cần giọng văn, định dạng ổn định | LoRA |
+| Prompt tốt đã đủ | Không làm gì thêm |
+| Ngôn ngữ mới, lĩnh vực rất lạ | Fine-tune toàn bộ, nhiều dữ liệu |
+
+:::hoi vi-sao tay
+Fine-tune để model "nhớ" nội quy công ty. Vì sao thường là ý tồi?
+- [x] Nó học được giọng văn của nội quy, còn chi tiết thì nhớ lẫn lộn mà vẫn nói rất tự tin. Nội quy đổi thì phải train lại :: Kiến thức cần chính xác và hay đổi thì đưa vào prompt lúc hỏi. Fine-tune hợp với **cách làm**, không hợp với **dữ kiện**.
+- [ ] LoRA không học được chữ :: Học được, nhưng không đáng tin về chi tiết.
+- [ ] Nội quy quá ngắn :: Ngắn thì càng nên để thẳng vào prompt.
+:::
+
+# 4. Bao nhiêu cặp vector là đủ
+> Phần cần sửa ΔW là một ma trận 6 × 6. Dựng lại nó từ từng hạng một.
+
+:::thuat
+## Xấp xỉ hạng thấp
+goi: dung_lai(loai)
+nhap: loai = "có quy luật" :: Loại ma trận: có quy luật, hoặc ngẫu nhiên
+mau: Ngẫu nhiên hoàn toàn | loai="ngẫu nhiên"
+kiem: loai in ("có quy luật", "ngẫu nhiên") :: Gõ đúng một trong hai: có quy luật, ngẫu nhiên.
+ve: nhiet [[round(float(v), 1) for v in h] for h in dW] | ten=ΔW cần học
+ve: nhiet [[round(float(v), 1) for v in h] for h in gan] | ten=Dựng lại từ r cặp vector
+ve: duong {"sai số còn lại (%)": sai} | ten=Theo số hạng r
+bien: r, so_tham_so
+---
+import numpy as np
+#%%
+def dung_lai(loai):
+    rng = np.random.default_rng(1)
+    dW = np.outer([3, 2, 1, 0, -1, -2], [1, 1, 0, 0, -1, -1]) + np.outer([1, -1, 1, -1, 1, -1], [2, 0, 1, 0, 2, 0]) + rng.normal(0, .15, (6, 6))
+    if loai == "ngẫu nhiên":
+        dW = rng.normal(0, 2, (6, 6))
+    gan, sai, r, so_tham_so = np.zeros((6, 6)), [100], 0, 0
+    U, S, Vt = np.linalg.svd(dW)
+    for r in range(1, 6):  #= Thêm từng hạng một, quan trọng nhất trước
+        gan = gan + S[r - 1] * np.outer(U[:, r - 1], Vt[r - 1])  #= Cộng thêm một cặp vector  #: Hạng {r}: cộng thêm một tích ngoài, trọng số {S[r - 1]:.1f}.
+        so_tham_so = 12 * r
+        sai.append(round(float(100 * np.linalg.norm(dW - gan) / np.linalg.norm(dW)), 1))  #= Đo phần còn thiếu  #: {so_tham_so} con số thay cho 36, sai số còn {sai[-1]}%.
+    return sai[2]  #: Với hạng 2, sai số {sai[2]}%. {"Thay đổi có quy luật thì vài hạng là đủ." if sai[2] < 15 else "Ngẫu nhiên thì phải gần đủ hạng mới dựng lại được."}
+:::
+
+LoRA đặt cược rằng phần cần sửa thuộc loại thứ nhất. Thực tế cho thấy với đa số việc fine-tune, cược này thắng.
+
+# 5. Tự code: lớp LoRA
+> Xuôi, ngược, gộp, tháo.
+
+:::code lora
+:::
+
+# 6. Trong AI: dạy mini GPT viết ngược
+> Mô hình nền học thơ Kiều. Dạy nó viết các tiếng theo thứ tự ngược, so bốn cách.
+
+:::notebook lora
+:::
+
+Kết quả đã chạy, 300 bước mỗi cách:
+
+| Cách | Tham số học | Loss việc mới | Loss việc cũ |
+| --- | --- | --- | --- |
+| Không làm gì | 0 | 2,01 | 1,62 |
+| LoRA hạng 2 | 6 144 | 1,70 | 1,86 |
+| LoRA hạng 8 | 24 576 | 1,65 | 1,89 |
+| Toàn bộ | 239 136 | 1,61 | 2,06 |
+
+Hạng 2 với 2,6% số tham số đã đi được hơn ba phần tư quãng đường. Cột cuối là cái giá: học việc mới thì quên việc cũ, và fine-tune toàn bộ quên nhiều nhất.
+
+# 7. Lỗi hay gặp
+> Lỗi im lặng, như thường lệ.
+
+:::hoi loi-1
+Khởi tạo cả A và B bằng 0. In ra gì?
+```
+import numpy as np
+A, B = np.zeros((2, 4)), np.zeros((4, 2))
+x, G = np.ones((3, 4)), np.ones((3, 4))      # đầu vào và gradient theo đầu ra
+dB, dA = G.T @ (x @ A.T), (G @ B).T @ x
+print(np.abs(dA).sum(), np.abs(dB).sum())
+```
+- [x] 0.0 0.0 :: Gradient của mỗi bên nhân với bên kia. Cả hai bằng 0 thì không bao giờ nhúc nhích. Chỉ một bên được bằng 0.
+- [ ] 24.0 24.0 :: Có nhân với A và B đang bằng 0.
+- [ ] 0.0 24.0 :: Đó là khi A ngẫu nhiên, B bằng 0.
+:::
+
+:::hoi loi-2 tay
+Train LoRA mà loss không giảm chút nào. Kiểm tra gì trước?
+- [ ] Tăng hạng lên 256 :: Hạng 2 cũng phải giảm được chút ít.
+- [x] In số tham số có `requires_grad`, và optimizer có nhận đúng chúng không :: Hay gặp: đóng băng **sau khi** gắn LoRA nên đóng băng luôn A và B.
+- [ ] Đổi dữ liệu :: Chưa vội.
+:::
+
+# 8. Bài tập
+> Bài cuối phục vụ nhiều khách hàng trên một mô hình.
+
+:::baitap tham-so-lora hang-can-thiet nhieu-lora
+:::
+
+# 9. Kiểm tra
+> Nhớ tờ đính chính dán trên sách.
+
+:::giaithich giai-thich
+LoRA fine-tune mô hình lớn bằng cách nào mà tốn ít bộ nhớ vậy?
+- Trọng số gốc bị đóng băng nên không cần gradient và trạng thái Adam.
+- Mỗi lớp thêm hai ma trận nhỏ A và B, tích của chúng là phần sửa hạng thấp.
+- B bắt đầu bằng 0 nên lúc đầu mô hình giữ nguyên hành vi.
+- Train xong có thể gộp vào trọng số gốc, hoặc tháo ra thay tờ khác.
+:::
+
+:::hoi kt-1 tay
+Lớp 1 024 × 1 024, LoRA hạng 4. Bao nhiêu tham số học?
+- [x] 8 192 :: 2 × 1 024 × 4.
+- [ ] 4 096 :: Còn thiếu một trong hai ma trận.
+- [ ] 1 048 576 :: Đó là cả lớp gốc.
+:::

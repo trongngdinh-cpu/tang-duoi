@@ -11,6 +11,8 @@ import Explain from './Explain.tsx';
 import GuessGame from './GuessGame.tsx';
 import AlgoLab from './AlgoLab.tsx';
 import AsyncLab from './AsyncLab.tsx';
+import KhongGianTu from './KhongGianTu.tsx';
+import KieuGPT from './KieuGPT.tsx';
 import MatLoss from './MatLoss.tsx';
 import MaTran3D from './MaTran3D.tsx';
 import TensorLop from './TensorLop.tsx';
@@ -41,6 +43,8 @@ let lab = labOffset, algo = algoOffset;
   if (b.name === 'MatLoss' || b.name === 'MatLossCachDi') return <MatLoss client:visible methods={b.name !== 'MatLoss'} />;
   if (b.name === 'MaTran3D') return <MaTran3D client:visible />;
   if (b.name === 'TensorMLP' || b.name === 'TensorCNN' || b.name === 'TensorGPT') return <TensorLop client:visible mang={b.name.slice(6).toLowerCase() as 'mlp' | 'cnn' | 'gpt'} />;
+  if (b.name === 'KhongGianTu') return <KhongGianTu client:visible />;
+  if (b.name === 'KieuSinh' || b.name === 'KieuChuY') return <KieuGPT client:visible xem={b.name === 'KieuSinh' ? 'sinh' : 'chuy'} />;
   if (b.name === 'Paths') return <Paths />;
   throw new Error(`Không có khung ${b.name}`);
 })}

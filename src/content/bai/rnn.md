@@ -11,7 +11,7 @@ lab:
   title: Trí nhớ phai dần
   text: Đưa một tín hiệu ở bước đầu, xem mạng còn nhớ nó sau bao nhiêu bước.
 sources:
-  - "Long Short-Term Memory | https://www.bioinf.jku.at/publications/older/2604.pdf | Bài báo LSTM năm 1997"
+  - "Long Short-Term Memory | https://direct.mit.edu/neco/article/9/8/1735/6109/Long-Short-Term-Memory | Bài báo LSTM năm 1997"
   - "Understanding LSTM Networks | https://colah.github.io/posts/2015-08-Understanding-LSTMs/ | Sơ đồ LSTM dễ hiểu nhất"
   - "The Unreasonable Effectiveness of RNNs | https://karpathy.github.io/2015/05/21/rnn-effectiveness/ | RNN sinh văn bản từng ký tự"
 ---

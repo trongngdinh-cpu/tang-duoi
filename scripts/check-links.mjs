@@ -20,7 +20,7 @@ const get = async (u) => {
 };
 const bad = [], unsure = [];
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); };
-await pool(found, 8, async ([u, where]) => { const r = await get(u); if (r.status === 200) return; (r.status === 403 || r.status === 429 ? unsure : bad).push([u, r.status, where.join(', ')]); });
+await pool(found, 8, async ([u, where]) => { const r = await get(u); if (r.status === 200) return; ([202, 403, 429, 'TimeoutError'].includes(r.status) ? unsure : bad).push([u, r.status, where.join(', ')]); });
 const plain = (s) => s.toLowerCase().replace(/&amp;/g, '&').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 await pool(videos, 6, async ([id, v]) => {
   const r = await get(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`);
