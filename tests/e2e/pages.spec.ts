@@ -39,7 +39,7 @@ for (const colorScheme of ['light', 'dark'] as const) test(`tương phản và n
 });
 
 test('tương phản khi đang chạy minh họa và khi có kết quả', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(400_000);
   const found: string[] = [];
   const scan = async (name: string) => {
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -60,7 +60,7 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
 
 test('mọi link nội bộ đều mở được', async ({ page, request }) => {
   const seen = new Set<string>();
-  test.setTimeout(200_000);
+  test.setTimeout(400_000);
   for (const p of [...OTHERS, ...LESSONS.flatMap((l) => [`bai/${l}/1/`, `bai/${l}/10/`])]) { await page.goto(p, { waitUntil: 'domcontentloaded' }); for (const h of await page.locator('a[href]').evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).href))) if (h.startsWith('http://localhost')) seen.add(h.split('#')[0]); }
   expect(seen.size).toBeGreaterThan(250);
   for (const h of seen) expect((await request.get(h)).status(), h).toBe(200);

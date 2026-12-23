@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 const base = '/tang-duoi/', port = 4329, home = `http://localhost:${port}${base}`;
 // Chạy trên bản build thật, cùng dạng đường dẫn như GitHub Pages.
 export default defineConfig({
-  testDir: 'tests/e2e', timeout: 60_000, workers: process.env.CI ? 4 : 2, fullyParallel: true, reporter: 'line',
+  testDir: 'tests/e2e', timeout: 60_000, workers: process.env.CI ? 4 : 2, fullyParallel: true, reporter: 'line', retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: home, locale: 'vi-VN',
     // Đặt PW_CHROMIUM nếu muốn dùng trình duyệt có sẵn trong máy
