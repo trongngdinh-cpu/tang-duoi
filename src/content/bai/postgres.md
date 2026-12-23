@@ -30,7 +30,7 @@ API gọi database rồi gọi LLM 10 giây, xong mới trả lại kết nối.
 :::hoi nhac-1 tay
 Nhắc bài Đồng thời. Hai người cùng đọc số dư 100, cùng trừ 30, cùng ghi 70. Lỗi này tên gì?
 - [x] Mất cập nhật (*lost update*) :: Đáng lẽ còn 40. Database cho nhiều cách chặn, bài này dùng ba cách.
-- [ ] Khóa chết :: Khóa chết thì không ai ghi được.
+- [ ] Khóa chết (*deadlock*), hai bên chờ nhau :: Khóa chết thì không ai ghi được.
 - [ ] Tràn số :: Số nhỏ thế này không tràn.
 :::
 
@@ -102,7 +102,7 @@ SELECT chu FROM doan WHERE lop = 'CNTT' ORDER BY v <=> $1 LIMIT 5;
 
 :::hoi vi-sao tay
 Hai máy chủ web, mỗi máy hồ 50 kết nối. PostgreSQL cho tối đa 100. Khi phát hành bản mới, hệ thống bật máy mới trước rồi mới tắt máy cũ. Chuyện gì xảy ra?
-- [ ] Không sao, 2 nhân 50 là 100 :: Trong lúc phát hành có tới 3 hoặc 4 máy.
+- [ ] Không sao, 2 nhân 50 vừa đúng 100 nên vẫn còn đủ chỗ :: Trong lúc phát hành có tới 3 hoặc 4 máy.
 - [x] Máy mới không nối được: "too many connections" :: Tổng của mọi hồ, tính cả lúc phát hành và worker, phải nhỏ hơn giới hạn. Nhiều máy quá thì đặt PgBouncer ở giữa.
 - [ ] PostgreSQL tự tăng giới hạn :: Không, phải khởi động lại mới đổi được.
 :::
@@ -180,7 +180,7 @@ Từ 2 lên 8 thì nhanh hẳn. Từ 16 lên 400 thì **chậm đi**, vì 400 ng
 :::hoi loi-1 tay
 `c = ho.muon(); lam(c); ho.tra(c)`. Thỉnh thoảng `lam` ném lỗi. Sau vài giờ thì sao?
 - [x] Mỗi lần lỗi mất một kết nối. Hết hồ thì mọi request treo :: Dùng `with` hoặc `try/finally`. Đây là lỗi điển hình của kiểu "khởi động lại là hết".
-- [ ] Không sao, Python tự dọn :: Đối tượng còn trong sổ của hồ thì không ai dọn.
+- [ ] Không sao, Python tự dọn biến `c` nên kết nối cũng tự về hồ :: Đối tượng còn trong sổ của hồ thì không ai dọn.
 - [ ] Hồ tự mở thêm :: Hồ có giới hạn, đó là mục đích của nó.
 :::
 
@@ -217,7 +217,7 @@ print(ghi(70, 5), ghi(70, 5), dong["du"])
 
 :::hoi kt-1 tay
 Cần đổi tên cột `ten` thành `ho_ten` khi hệ thống đang chạy, có nhiều máy web. Cách nào?
-- [ ] `ALTER TABLE ... RENAME` rồi phát hành code mới :: Vài phút ở giữa, máy web cũ tìm cột `ten` và báo lỗi hết.
+- [ ] Chạy `ALTER TABLE ... RENAME` trước, rồi phát hành code mới lần lượt lên từng máy web, máy nào chưa kịp đổi thì chờ thêm vài phút :: Vài phút ở giữa, máy web cũ tìm cột `ten` và báo lỗi hết.
 - [x] Thêm `ho_ten`, phát hành code ghi cả hai, chép dữ liệu cũ, phát hành code đọc `ho_ten`, sau cùng mới bỏ `ten` :: Dài hơn nhưng ở mọi thời điểm cả code cũ lẫn mới đều chạy được.
 - [ ] Tắt hệ thống lúc nửa đêm :: Có khách ở múi giờ khác, và bạn cũng cần ngủ.
 :::

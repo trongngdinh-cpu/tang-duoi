@@ -220,7 +220,7 @@ print(ra)
 
 :::hoi loi-2 tay
 Quên dòng `dang.pop()`. Chuyện gì xảy ra?
-- [ ] Báo lỗi ngay :: Không có gì để báo lỗi.
+- [ ] Python báo lỗi ngay ở lần quay lui đầu tiên vì list quá dài :: Không có gì để báo lỗi.
 - [x] Các nhánh sau bị dính phần tử của nhánh trước :: Quay về ngã rẽ mà không trả đồ về chỗ cũ. Kết quả dài dần ra và sai.
 - [ ] Chạy chậm hơn :: Số lần gọi vẫn vậy, chỉ có kết quả sai.
 :::
@@ -246,5 +246,5 @@ Vì sao bước bỏ chọn là bắt buộc trong backtracking?
 Tập có 15 phần tử thì có bao nhiêu tập con, và thêm một phần tử nữa thì sao?
 - [ ] 225, thêm 31 nữa :: Không phải n².
 - [x] 32 768, thêm một phần tử thì gấp đôi :: 2¹⁵ rồi 2¹⁶. Vì vậy cách này chỉ hợp khi n nhỏ hoặc cắt nhánh rất tốt.
-- [ ] 15!, thêm thì nhân 16 :: Đó là số hoán vị.
+- [ ] 15!, thêm một phần tử nữa thì nhân với 16 :: Đó là số hoán vị.
 :::

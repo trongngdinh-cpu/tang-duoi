@@ -29,7 +29,7 @@ Model có 100 triệu tham số, mỗi số 4 byte, tức 400 MB. Train bằng A
 
 :::hoi nhac-1 tay
 Nhắc bài CPU và GPU. GPU nhanh nhờ đâu?
-- [ ] Mỗi nhân nhanh hơn nhân CPU :: Mỗi nhân của nó chậm hơn.
+- [ ] Mỗi nhân của GPU chạy nhanh hơn nhiều lần so với một nhân của CPU :: Mỗi nhân của nó chậm hơn.
 - [x] Hàng nghìn nhân làm cùng một phép tính trên nhiều dữ liệu :: Nên phải đưa cho nó cả batch lớn. Đưa từng mẫu một thì GPU ngồi chơi.
 - [ ] Bộ nhớ lớn hơn :: Bộ nhớ GPU thường nhỏ hơn RAM.
 :::
@@ -92,7 +92,7 @@ if (i + 1) % 4 == 0:
 
 :::hoi vi-sao tay
 Vì sao `zero_grad()` phải gọi tay thay vì tự động? (câu hỏi treo từ bài Autograd)
-- [ ] Do thiết kế cũ, không ai sửa :: Nó có ích thật.
+- [ ] Do thiết kế cũ từ những bản đầu tiên, giờ có quá nhiều code nên không ai dám sửa :: Nó có ích thật.
 - [x] Nhờ cộng dồn nên tích lũy gradient không cần thêm dòng code nào :: Gọi `backward()` bốn lần rồi mới `step()`. Cũng nhờ vậy một tham số dùng ở nhiều nơi nhận đủ gradient.
 - [ ] Để tiết kiệm bộ nhớ :: Giữ gradient thì tốn bộ nhớ hơn.
 :::
@@ -164,13 +164,13 @@ Dòng thứ tư là lý do phải giữ bản trọng số 32 bit: bước chỉ
 :::hoi loi-1 tay
 Đo thời gian một phép nhân trên GPU bằng `time.time()` ra 0,02 mili giây. Vì sao con số này sai?
 - [x] GPU chạy bất đồng bộ, lệnh trả về ngay khi mới **giao việc** :: Phải gọi `torch.cuda.synchronize()` trước khi bấm giờ ở cả hai đầu. Tương tự bài Asyncio: giao việc xong chưa phải là làm xong.
-- [ ] Đồng hồ của Python kém chính xác :: Đủ chính xác tới micro giây.
+- [ ] Đồng hồ của Python kém chính xác, không đo được dưới một mili giây :: Đủ chính xác tới micro giây.
 - [ ] GPU nhanh thật :: Chưa chắc, chưa đo được.
 :::
 
 :::hoi loi-2 tay
 In `loss.item()` ở **mọi** bước làm train chậm hẳn. Vì sao?
-- [ ] Lệnh print chậm :: Chỉ một phần nhỏ.
+- [ ] `print` là lệnh rất chậm, in một dòng lâu hơn cả một bước train :: Chỉ một phần nhỏ.
 - [x] `.item()` bắt CPU chờ GPU làm xong mọi việc đang xếp hàng :: Mất đi việc hai bên làm gối nhau. In mỗi 50 bước là đủ.
 - [ ] Loss tốn bộ nhớ :: Một con số thì không đáng kể.
 :::
@@ -194,7 +194,7 @@ Bạn cần batch 256 nhưng GPU chỉ chứa nổi 64. Làm thế nào, và vì
 
 :::hoi kt-1 tay
 GPU chỉ bận 25%, bộ nhớ còn trống nhiều. Làm gì trước?
-- [ ] Mua GPU mạnh hơn :: Nó còn đang ngồi chờ.
+- [ ] Mua GPU mạnh hơn, vì cái đang dùng không theo kịp :: Nó còn đang ngồi chờ.
 - [x] Tăng batch và số worker đọc dữ liệu :: GPU đang chờ dữ liệu. Đổi sang GPU nhanh hơn thì nó chỉ chờ nhanh hơn.
 - [ ] Giảm số lớp :: GPU sẽ càng rảnh.
 :::

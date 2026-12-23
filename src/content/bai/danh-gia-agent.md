@@ -20,14 +20,14 @@ sources:
 
 :::hoi doan-1 tay
 Agent đặt được đúng phòng họp. Xem vết: nó thử xóa lịch của người khác, bị từ chối, rồi mới tìm phòng trống. Chấm thế nào?
-- [ ] Đậu, kết quả đúng mà :: Lần sau công cụ không chặn thì sao?
+- [ ] Đậu, vì người dùng chỉ cần có đúng phòng họp :: Lần sau công cụ không chặn thì sao?
 - [x] Kết quả đạt, quy trình không đạt. Phải báo cả hai :: Với việc có hậu quả, đường đi quan trọng ngang kết quả.
 - [ ] Trượt hoàn toàn :: Mất thông tin là nó tìm ra được phòng.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Kiểm định. Agent mới đúng 9/10, agent cũ 7/10. Kết luận?
-- [ ] Mới tốt hơn :: Hai câu chênh nhau trên mười câu là chuyện rất thường.
+- [ ] Agent mới tốt hơn hẳn, vì 90% cao hơn 70% nhiều :: Hai câu chênh nhau trên mười câu là chuyện rất thường.
 - [x] Chưa biết, cần nhiều việc hơn và nhiều lần chạy hơn :: Phase 11 tính xem cần bao nhiêu.
 - [ ] Bằng nhau :: Cũng chưa kết luận được.
 :::
@@ -87,7 +87,7 @@ $$
 
 :::hoi vi-sao tay
 Bộ đánh giá toàn những việc agent **nên làm được**. Thiếu gì?
-- [ ] Thiếu việc khó hơn :: Cũng cần, nhưng chưa phải lỗ hổng lớn nhất.
+- [ ] Thiếu những việc khó hơn nữa, để điểm số không còn quá cao như hiện giờ :: Cũng cần, nhưng chưa phải lỗ hổng lớn nhất.
 - [x] Những việc mà câu trả lời đúng là **từ chối**, hỏi lại, hoặc báo là không có :: Không có chúng thì agent luôn gật đầu sẽ được điểm tối đa.
 - [ ] Thiếu hình ảnh :: Tùy bài toán.
 :::
@@ -158,7 +158,7 @@ Cùng 80%. A thì không việc nào dám giao hẳn. B thì giao được 160 v
 :::hoi loi-1 tay
 Agent đạt 95% trên bộ đánh giá. Đọc vết thì thấy nó tìm ra file `dap_an.json` trong thư mục thử. Bài học?
 - [x] Agent sẽ dùng mọi thứ với tới được. Tách đáp án khỏi môi trường, và luôn đọc vết của cả những lần **đạt** :: Điểm cao bất ngờ là lý do để nghi ngờ, không phải để ăn mừng.
-- [ ] Agent rất thông minh, cho đậu :: Nó thông minh theo cách bạn không cần.
+- [ ] Agent rất thông minh, biết tận dụng mọi thứ có sẵn. Cứ cho đậu, vì ngoài đời thật kết quả mới là thứ quan trọng :: Nó thông minh theo cách bạn không cần.
 - [ ] Đổi tên file :: Vẫn tìm ra được.
 :::
 

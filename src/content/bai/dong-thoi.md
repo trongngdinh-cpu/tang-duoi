@@ -99,7 +99,7 @@ Còn **GIL**: CPython có một khóa chung để mỗi lúc chỉ một luồng
 Có GIL rồi thì dùng luồng trong Python được ích gì?
 - [ ] Không ích gì cả :: Vẫn có ích khi chờ mạng, chờ file.
 - [x] Có ích khi các luồng chủ yếu ngồi chờ, vì lúc chờ thì chúng nhả GIL ra :: Còn việc tính toán thuần Python thì nhiều luồng không nhanh hơn một. NumPy cũng nhả GIL khi đang tính.
-- [ ] Nhanh gấp số nhân :: Chỉ đúng với bản Python đặc biệt không có GIL.
+- [ ] Nhanh gấp số nhân của CPU, vì mỗi luồng được giao cho một nhân riêng để tính :: Chỉ đúng với bản Python đặc biệt không có GIL.
 :::
 
 # 4. Xen kẽ thế nào thì mất tiền
@@ -225,14 +225,14 @@ def rut(tien):
         with khoa:
             so_du = hien_co - tien
 ```
-- [ ] Phải dùng hai khóa khác nhau :: Hai khóa khác nhau còn tệ hơn.
+- [ ] Phải dùng hai khóa khác nhau, một khóa không cầm được hai lần :: Hai khóa khác nhau còn tệ hơn.
 - [x] Giữa hai lần cầm khóa, người khác kịp sửa số dư :: Từng bước được bảo vệ nhưng cả nhóm thì không. Phải giữ một khóa từ lúc đọc tới lúc ghi xong.
 - [ ] `with` không nhả khóa :: Nó nhả đúng, và đó chính là vấn đề.
 :::
 
 :::hoi loi-2 tay
 Thêm `print` vào để tìm race condition thì lỗi biến mất. Nên nghĩ gì?
-- [ ] Lỗi đã được sửa :: `print` không sửa gì.
+- [ ] Lỗi đã được sửa, vì `print` bắt các luồng phải chờ nhau theo thứ tự :: `print` không sửa gì.
 - [x] `print` làm đổi nhịp chạy nên hai luồng tình cờ không giẫm nhau nữa :: Loại lỗi này gọi vui là heisenbug. Đừng tin vào "chạy thử thấy ổn", hãy tìm chỗ đọc và ghi không được bảo vệ.
 - [ ] Máy đã đủ RAM :: Không liên quan.
 :::
@@ -258,5 +258,5 @@ Race condition là gì, và khóa giúp thế nào?
 Cách nào tránh được deadlock khi cần nhiều khóa?
 - [ ] Dùng nhiều luồng hơn :: Thêm luồng chỉ dễ kẹt hơn.
 - [x] Mọi nơi đều cầm khóa theo cùng một thứ tự :: Khi đó không thể có vòng người này chờ người kia.
-- [ ] Cầm khóa thật lâu :: Càng giữ lâu càng dễ kẹt và càng chậm.
+- [ ] Cầm hết mọi khóa ngay từ đầu chương trình và giữ tới cuối :: Càng giữ lâu càng dễ kẹt và càng chậm.
 :::

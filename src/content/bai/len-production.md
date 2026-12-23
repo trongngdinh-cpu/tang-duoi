@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bản demo RAG trả lời đúng 9 trên 10 câu trong buổi trình bày. Còn thiếu gì để cho 5 000 người dùng thật?
-- [ ] Gần xong, chỉ cần thuê máy :: Buổi trình bày chỉ hỏi những câu bạn đã thử.
+- [ ] Gần xong rồi: 9 trên 10 là 90%, chỉ cần thuê thêm máy đủ mạnh cho 5 000 người rồi mở cửa :: Buổi trình bày chỉ hỏi những câu bạn đã thử.
 - [x] Gần như mọi thứ của Phase 11 và 12: đo chất lượng, đăng nhập, quyền, giới hạn, hàng đợi, giám sát, cách lùi, người trực :: Demo trả lời câu "có làm được không". Sản phẩm trả lời câu "có dựa vào được không".
 - [ ] Đổi sang model to hơn :: Có thể tăng thêm vài phần trăm, không giải quyết những thứ kia.
 :::
@@ -31,7 +31,7 @@ Bản demo RAG trả lời đúng 9 trên 10 câu trong buổi trình bày. Còn
 Nhắc bài Giám sát. Ngân sách lỗi dùng để làm gì?
 - [x] Biến câu "ổn định hay làm nhanh" thành con số: còn ngân sách thì cứ phát hành, hết thì dừng lại sửa độ ổn định :: Không ai phải cãi nhau bằng cảm giác.
 - [ ] Trả lương cho người trực :: Không phải ngân sách kiểu đó.
-- [ ] Đếm số bug :: Nó đếm phần trải nghiệm hỏng của khách, không đếm bug.
+- [ ] Đếm số bug mỗi người gây ra trong tháng, ai vượt ngân sách thì tháng sau không được phát hành nữa :: Nó đếm phần trải nghiệm hỏng của khách, không đếm bug.
 :::
 
 # 2. Phòng cấp cứu
@@ -85,7 +85,7 @@ Web, database và API LLM đều "khá tốt", cả chuỗi hỏng gần 12 ti�
 
 :::hoi vi-sao tay
 Vì sao không viết tên người gây lỗi như một nguyên nhân?
-- [ ] Để giữ thể diện :: Không phải lý do chính.
+- [ ] Để giữ thể diện cho người đó trước cả công ty. Trong nhóm thì ai cũng biết là ai, nên không ghi ra cũng không mất thông tin gì :: Không phải lý do chính.
 - [x] Vì ai cũng có thể bấm nhầm. Sửa hệ thống thì cả trăm người sau được bảo vệ, còn mắng một người thì lần sau họ giấu :: Lỗi bị giấu là lỗi sẽ quay lại to hơn.
 - [ ] Vì không biết ai làm :: Thường là biết.
 :::
@@ -179,7 +179,7 @@ Tính trung bình cả năm thì chênh chưa tới 1%, trông như không đán
 :::hoi loi-1 tay
 Hệ thống có database dự phòng ở vùng khác, chưa ai từng thử chuyển sang. Đêm sự cố, chuyển sang thì lỗi vì mật khẩu cũ từ 8 tháng trước. Bài học?
 - [x] Thứ không được tập thì không tồn tại. Lên lịch tập mỗi quý, và tập **vào giờ hành chính** :: Tập lúc mọi người tỉnh táo thì hỏng cũng vui, vì vừa tìm ra lỗi mà không mất gì.
-- [ ] Nên đổi hãng cloud :: Hãng nào cũng cần tập.
+- [ ] Nên đổi sang hãng cloud khác, nơi database dự phòng tự cập nhật mật khẩu mà không cần ai để ý :: Hãng nào cũng cần tập.
 - [ ] Đừng dùng dự phòng :: Vấn đề là không tập.
 :::
 
@@ -221,7 +221,7 @@ Người bạn khoe: "Tao làm chatbot RAG xong rồi, mai cho cả trường d�
 
 :::hoi kt-1 tay
 2 giờ sáng, cảnh báo kêu: tỉ lệ lỗi 40%, bắt đầu đúng lúc phát hành 20 phút trước. Việc đầu tiên?
-- [ ] Đọc diff để tìm dòng gây lỗi :: Sẽ làm, sau khi khách hết gặp lỗi.
+- [ ] Đọc diff của bản mới để tìm dòng gây lỗi, sửa xong rồi phát hành lại :: Sẽ làm, sau khi khách hết gặp lỗi.
 - [x] Lùi về bản trước ngay, báo cho mọi người biết, rồi mới tìm nguyên nhân :: Lùi nhầm thì mất 5 phút. Không lùi thì mỗi phút là vài trăm khách.
 - [ ] Gọi người viết đoạn code đó :: Lùi bản không cần đợi ai cả.
 :::

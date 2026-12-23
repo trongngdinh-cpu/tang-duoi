@@ -1,7 +1,7 @@
 ---
 title: Iterator và generator
 phase: 1
-order: 16
+order: 17
 summary: Vòng for thật ra gọi next() liên tục. Và cách xử lý một tỷ dòng mà chỉ giữ một dòng trong bộ nhớ.
 pattern: xử lý theo luồng, lười tính
 needs: [comprehension-lambda, exception]

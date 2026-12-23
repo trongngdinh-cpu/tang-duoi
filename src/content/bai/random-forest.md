@@ -30,7 +30,7 @@ Không ai đoán đúng. Trung bình của 800 lần đoán thì sao?
 :::hoi nhac-1 tay
 Nhắc bài Cây quyết định. Điểm yếu lớn nhất của một cây sâu là gì?
 - [x] Variance cao, đổi vài dòng là ra cây khác :: Lấy trung bình là thuốc trị variance.
-- [ ] Bias cao :: Cây sâu khớp được gần như mọi thứ.
+- [ ] Bias cao, nó quá đơn giản nên không học nổi dữ liệu :: Cây sâu khớp được gần như mọi thứ.
 - [ ] Chạy chậm :: Đi từ gốc tới lá rất nhanh.
 :::
 
@@ -51,13 +51,13 @@ $$
 \text{Var} = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2
 $$
 
-Thêm cây chỉ làm nhỏ số hạng thứ hai. Muốn giảm số hạng đầu thì phải giảm $\rho$, tức là làm các cây **khác nhau** hơn.
+Ở đây $B$ là số cây, và $\rho$ (đọc là "rô") cho biết các cây giống nhau tới đâu: 1 là y hệt, 0 là không liên quan. Thêm cây chỉ làm nhỏ số hạng thứ hai. Muốn giảm số hạng đầu thì phải giảm $\rho$, tức là làm các cây **khác nhau** hơn.
 
 **OOB (out-of-bag)**: mỗi dòng có khoảng 37% số cây chưa từng thấy nó. Cho riêng các cây đó bỏ phiếu thì được một điểm val miễn phí.
 
 :::hoi vi-sao tay
 Tăng số cây từ 100 lên 10 000 có gây overfitting không?
-- [ ] Có, mô hình phức tạp hơn :: Thêm cây chỉ làm trung bình ổn định hơn.
+- [ ] Có, vì 10 000 cây thì phức tạp gấp 100 lần so với 100 cây :: Thêm cây chỉ làm trung bình ổn định hơn.
 - [x] Không, điểm sẽ đi ngang, chỉ tốn thời gian :: Khác với boosting ở bài sau, nơi thêm cây quá nhiều thì hỏng.
 - [ ] Có nếu dữ liệu ít :: Ít dữ liệu thì từng cây overfitting, nhưng thêm cây không làm nặng hơn.
 :::
@@ -143,14 +143,14 @@ for i in np.argsort(-q.importances_mean)[:4]:
 
 :::hoi loi-1 tay
 OOB báo 97%, lên production còn 70%. Mỗi khách hàng có khoảng 20 dòng. Vì sao?
-- [ ] OOB tính sai công thức :: Công thức đúng, giả định thì không.
+- [ ] OOB dùng sai công thức, phải nhân với tỉ lệ dòng được bốc ra :: Công thức đúng, giả định thì không.
 - [x] Dòng "chưa thấy" vẫn có 19 dòng anh em của cùng khách đã thấy :: OOB bốc theo dòng nên rò rỉ theo nhóm. Phải tự chia theo khách hàng.
 - [ ] Cần nhiều cây hơn :: Thêm cây không sửa được rò rỉ.
 :::
 
 :::hoi loi-2 tay
 Dữ liệu có xu hướng tăng đều theo năm, random forest đoán năm tới thấp hơn thực tế. Sửa thế nào?
-- [ ] Thêm cây :: Vẫn bị chặn trên bởi giá trị lớn nhất đã thấy.
+- [ ] Thêm cây, vì càng nhiều cây thì trung bình càng gần giá trị thật :: Vẫn bị chặn trên bởi giá trị lớn nhất đã thấy.
 - [x] Cho nó đoán **mức thay đổi** thay vì giá trị tuyệt đối :: Cây không ngoại suy được. Trừ xu hướng ra trước, hoặc đoán chênh lệch so với năm trước.
 - [ ] Tăng độ sâu :: Lá vẫn chỉ là trung bình của quá khứ.
 :::
@@ -174,7 +174,7 @@ Vì sao nhiều cây tầm thường ghép lại thành một mô hình tốt? C
 
 :::hoi kt-1 tay
 Bỏ bước chọn cột ngẫu nhiên, giữ bootstrap. Rừng sẽ thế nào?
-- [ ] Tốt hơn vì mỗi cây mạnh hơn :: Từng cây mạnh hơn chút, nhưng cả rừng thường kém đi.
+- [ ] Tốt hơn, vì cây nào cũng được dùng cột mạnh nhất :: Từng cây mạnh hơn chút, nhưng cả rừng thường kém đi.
 - [x] Các cây giống nhau hơn, trung bình bớt có ích :: Cột mạnh nhất luôn được chọn ở gốc của mọi cây.
 - [ ] Không chạy được :: Vẫn chạy, tên của nó là bagging.
 :::

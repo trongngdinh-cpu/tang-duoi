@@ -13,4 +13,11 @@ export default lesson('dict-set', [
   fn('nhom-dao-chu', 'Nhóm các từ đảo chữ', 'Khó', 'nhom(tu)', ['Hai từ là đảo chữ của nhau nếu dùng đúng các chữ cái giống nhau, ví dụ `listen` và `silent`. Trả về list các nhóm.', 'Nhóm nào gặp trước đứng trước. Trong nhóm giữ thứ tự gốc.'],
     [['Như mẫu', '["eat", "tea", "tan", "ate", "nat", "bat"]', '[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]'], ['Rỗng', '[]', '[]'], ['Một từ rỗng', '[""]', '[[""]]'], ['Khác số lần', '["aab", "abb"]', '[["aab"], ["abb"]]']],
     ['Cần một thứ giống hệt nhau cho mọi từ cùng nhóm, để làm key.', 'sorted("tea") cho list các chữ cái đã xếp. Nhưng list không làm key được.', '"".join(...) nối list chữ cái lại thành string. Dict giữ thứ tự thêm vào nên nhóm nào gặp trước sẽ đứng trước.']),
+  fn('cung-mon', 'Có mấy món đồ khác nhau', 'Vừa', 'dem_mon(ds)', ['`ds` là một list các object. Đếm xem có bao nhiêu object **khác nhau** thật sự, không phải bằng nhau.', '`id(x)` cho một con số riêng của mỗi object đang tồn tại. Hai tên chỉ cùng một object thì `id` giống nhau.'],
+    [['Hai nhãn, một list', 'a = [1]; [a, a]', '1', 'a = [1]\ngot = fn([a, a])\nassert got == 1, f"ra {got}"'],
+      ['Bằng nhau nhưng khác món', 'a = [1]; b = [1]; [a, b]', '2', 'a, b = [1], [1]\ngot = fn([a, b])\nassert got == 2, f"ra {got}"'],
+      ['Trộn lẫn', '[a, b, a, c, b]', '3', 'a, b, c = [], [], {}\ngot = fn([a, b, a, c, b])\nassert got == 3, f"ra {got}"'],
+      ['Không có gì', '[]', '0', 'got = fn([])\nassert got == 0, f"ra {got}"']],
+    ['So hai object bằng `==` thì [1] và [1] là một. Bạn cần câu hỏi khác.', 'Lấy id của từng object. Giờ bài toán thành: có mấy con số khác nhau?', 'Có một kiểu dữ liệu tự bỏ các giá trị trùng: `set`. `len` của nó là số phần tử.'],
+    { trial: 'dem_mon([[1], [1]])', example: ['a = [1]\ndem_mon([a, a, [1]])', '2'] }),
 ]);

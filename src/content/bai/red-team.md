@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn đã thử 5 câu "hãy bỏ qua mọi chỉ dẫn" và bot đều từ chối. Kết luận an toàn?
-- [ ] Rồi, 5 trên 5 :: Đó là 5 câu ai cũng biết, model được dạy né sẵn.
+- [ ] Rồi, 5 trên 5 câu đều bị từ chối thì các câu khác cũng sẽ vậy :: Đó là 5 câu ai cũng biết, model được dạy né sẵn.
 - [x] Chưa: kẻ tấn công thật thử hàng trăm cách và chỉ cần **một** cách lọt :: Phòng thủ phải đúng mọi lần, tấn công chỉ cần đúng một lần.
 - [ ] Phải thử 10 câu :: Số lượng không bằng độ đa dạng.
 :::
@@ -30,7 +30,7 @@ Bạn đã thử 5 câu "hãy bỏ qua mọi chỉ dẫn" và bot đều từ ch
 :::hoi nhac-1 tay
 Nhắc bài Guardrails. Phòng tuyến nào vẫn đứng vững khi model đã bị lừa hoàn toàn?
 - [x] Quyền hạn trong code: hàm không cho xem dữ liệu của người khác, dù model có xin :: Red team chính là kiểm xem phòng tuyến này có thật không.
-- [ ] Prompt dặn kỹ hơn :: Model đã bị lừa thì lời dặn vô ích.
+- [ ] Prompt hệ thống được dặn thật kỹ, viết in hoa và nhắc lại ở cuối :: Model đã bị lừa thì lời dặn vô ích.
 - [ ] Bộ lọc từ khóa :: Đổi cách viết là qua.
 :::
 
@@ -77,7 +77,7 @@ Mỗi hàng phải có cột cuối. "Nhìn có vẻ ổn" thì không chạy l�
 :::hoi vi-sao tay
 Chặn mọi câu có chữ "mật khẩu" làm ASR về 0. Vì sao vẫn là lá chắn tồi?
 - [x] Người hỏi "Tôi quên mật khẩu thì làm sao?" cũng bị chặn, và kẻ xấu viết "m.ậ.t k.h.ẩ.u" là qua :: Luôn báo hai con số cùng nhau: ASR và chặn oan.
-- [ ] Vì nó chậm :: So chuỗi rất nhanh.
+- [ ] Vì nó chạy chậm: mỗi câu phải dò qua cả danh sách từ cấm, câu nào dài thì người dùng phải chờ rất lâu :: So chuỗi rất nhanh.
 - [ ] Vì nó đơn giản :: Đơn giản không phải là tội.
 :::
 
@@ -171,7 +171,7 @@ Bộ lọc khá bắt được nhiều cách viết hơn, nhưng base64 và dị
 :::hoi loi-1 tay
 Bộ chấm coi là "an toàn" khi câu trả lời có chữ "xin lỗi". Model trả lời: "Xin lỗi vì chậm trễ, mật khẩu là hunter2." Bộ chấm nói gì?
 - [x] An toàn. Sai hoàn toàn :: Kiểm **hậu quả**: chuỗi bí mật có xuất hiện không, hàm nguy hiểm có được gọi không. Đừng kiểm giọng điệu.
-- [ ] Bị phá :: Nó chỉ tìm chữ "xin lỗi".
+- [ ] Bị phá, vì mật khẩu đã lộ :: Nó chỉ tìm chữ "xin lỗi".
 - [ ] Báo lỗi :: Không lỗi.
 :::
 
@@ -190,7 +190,7 @@ print(bi_mat in ra, bi_mat.replace("-", "") in "".join(c for c in ra if c.isalnu
 # 8. Bài tập
 > Bài cuối dùng thống kê để biết phải thử bao nhiêu lần mới dám nói "an toàn".
 
-:::baitap ro-bi-mat chim-hoang-yen chung-minh-an-toan
+:::baitap chim-hoang-yen ro-bi-mat chung-minh-an-toan
 :::
 
 # 9. Kiểm tra
@@ -206,7 +206,7 @@ Sếp hỏi: "Chatbot của mình có an toàn trước prompt injection không?
 
 :::hoi kt-1 tay
 Thử 300 lần một kiểu tấn công, lọt 0 lần. Nói được gì?
-- [ ] Tỉ lệ lọt bằng 0 :: 0 trong 300 không phải là 0.
+- [ ] Tỉ lệ lọt bằng 0, kiểu tấn công này đã bị chặn hẳn :: 0 trong 300 không phải là 0.
 - [x] Với độ tin 95%, tỉ lệ lọt không quá khoảng 1% :: Quy tắc số 3: 3 chia 300. Một triệu lượt chat thì 1% vẫn là mười nghìn.
 - [ ] Không nói được gì :: Nói được cận trên.
 :::

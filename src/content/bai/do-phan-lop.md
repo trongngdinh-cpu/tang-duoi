@@ -46,16 +46,30 @@ Mỗi cái một mình đều gian được. Phải nhìn cả đôi, và kéo *
 # 3. Bốn ô
 > Mọi thước đo phân lớp chỉ là các cách chia bốn con số này.
 
-| | Đoán có | Đoán không |
+## Tính tay một lần
+
+100 email, trong đó 10 thư rác. Bộ lọc báo rác 12 cái, đúng 8 cái. Xếp vào bốn ô:
+
+| | Đoán có rác | Đoán không |
 |---|---|---|
-| **Thật có** | TP, bắt đúng | FN, bỏ sót |
-| **Thật không** | FP, báo nhầm | TN, đúng là không |
+| **Thật là rác** | TP = 8, bắt đúng | FN = 2, bỏ sót |
+| **Thật không** | FP = 4, báo nhầm | TN = 86, đúng là không |
+
+- **Precision**: trong 12 cái đã báo, đúng 8. Ra 8/12 ≈ **0,67**.
+- **Recall**: trong 10 thư rác thật, bắt được 8. Ra 8/10 = **0,8**.
+- **Độ chính xác** (*accuracy*): (8 + 86)/100 = 94%. Nghe hay, nhưng một bộ lọc **không bao giờ báo gì** cũng được 90%. Lớp càng hiếm thì accuracy càng vô nghĩa.
+
+**Mẹo nhớ:** precision có chữ P như **P**hán (trong những cái mình đã phán). Recall là **gọi lại** (gọi về được bao nhiêu trong những cái cần gọi).
+
+## Công thức
 
 $$
 \text{precision} = \frac{TP}{TP + FP} \qquad \text{recall} = \frac{TP}{TP + FN} \qquad F_1 = \frac{2 \cdot P \cdot R}{P + R}
 $$
 
-$F_1$ là trung bình điều hòa: một cái thấp là kéo cả hai xuống. $P = 1, R = 0{,}01$ thì $F_1$ chỉ khoảng 0,02, trong khi trung bình cộng là 0,5.
+Chữ đầu T là đoán đúng, F là đoán sai. Chữ sau P là máy báo "có", N là máy báo "không".
+
+$F_1$ gộp precision ($P$) và recall ($R$) thành một số. Với bộ lọc ở trên: $2 \times 0{,}67 \times 0{,}8 / 1{,}47 \approx 0{,}73$. $F_1$ là trung bình điều hòa: một cái thấp là kéo cả hai xuống. $P = 1, R = 0{,}01$ thì $F_1$ chỉ khoảng 0,02, trong khi trung bình cộng là 0,5.
 
 **ROC**: hạ ngưỡng từ 1 về 0, vẽ tỉ lệ bắt đúng $\frac{TP}{TP+FN}$ theo tỉ lệ báo nhầm $\frac{FP}{FP+TN}$. **AUC** là diện tích bên dưới, và có một nghĩa rất đẹp:
 
@@ -70,22 +84,9 @@ Sàng lọc ung thư bước đầu, ai dương tính sẽ được khám kỹ l
 - [ ] Độ chính xác :: Bệnh hiếm thì con số này vô nghĩa.
 :::
 
-## Tính tay một lần
+## Chọn cái nào quan trọng hơn
 
-100 email, trong đó 10 thư rác. Bộ lọc báo rác 12 cái, đúng 8 cái.
-
-- TP = 8 (báo rác, đúng là rác)
-- FP = 4 (báo rác, thật ra không phải)
-- FN = 2 (rác mà bỏ sót)
-- TN = 86
-
-Precision = 8/12 ≈ **0,67**. Recall = 8/10 = **0,8**. $F_1 = 2 \times 0{,}67 \times 0{,}8 / 1{,}47 \approx$ **0,73**.
-
-**Độ chính xác** (*accuracy*) = (8 + 86)/100 = 94%. Nghe hay. Nhưng một bộ lọc **không bao giờ báo gì** cũng được 90%. Lớp càng hiếm thì accuracy càng vô nghĩa.
-
-**Mẹo nhớ:** precision có chữ P như **P**hán (trong những cái mình đã phán). Recall là **gọi lại** (gọi về được bao nhiêu trong những cái cần gọi).
-
-Chọn cái nào quan trọng hơn thì hỏi: *sai kiểu nào đau hơn?* Lọc ung thư: bỏ sót đau hơn, cần recall. Chặn tài khoản khách hàng: chặn nhầm đau hơn, cần precision.
+Hãy hỏi: *sai kiểu nào đau hơn?* Lọc ung thư: bỏ sót đau hơn, cần recall. Chặn tài khoản khách hàng: chặn nhầm đau hơn, cần precision.
 
 # 4. Hạ ngưỡng từng chút
 > Gặp mẫu "có" thì đi lên. Gặp mẫu "không" thì sang phải.

@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Bộ test có 200 ca, ca nào cũng gọi API LLM thật. Chuyện gì xảy ra sau một tháng?
-- [ ] Rất đáng tin vì mọi thứ đều thật :: Đáng tin, nếu có ai chịu chạy nó.
+- [ ] Rất đáng tin, vì mọi thứ đều chạy thật y như lúc người dùng dùng :: Đáng tin, nếu có ai chịu chạy nó.
 - [x] Chậm 15 phút, tốn tiền, thỉnh thoảng đỏ vô cớ, rồi mọi người bỏ không chạy nữa :: Test không ai chạy thì bằng không có test.
 - [ ] Không vấn đề gì :: Hỏi người trả hóa đơn.
 :::
@@ -28,7 +28,7 @@ Bộ test có 200 ca, ca nào cũng gọi API LLM thật. Chuyện gì xảy ra 
 :::hoi nhac-1 tay
 Nhắc bài SOLID. Làm sao để test một hàm có gọi API mà không gọi API?
 - [x] Đưa hàm gọi vào **từ ngoài**, test thì đưa hàm giả :: Hầu hết bài tập trên web này làm vậy: `model`, `tim`, `nhung` đều là tham số.
-- [ ] Ngắt mạng rồi chạy test :: Nó sẽ báo lỗi chứ không chạy.
+- [ ] Ngắt mạng của máy rồi chạy test, hàm sẽ tự đổi sang dữ liệu có sẵn :: Nó sẽ báo lỗi chứ không chạy.
 - [ ] Không test được :: Được, nếu thiết kế để test được.
 :::
 
@@ -78,7 +78,7 @@ Lúc chạy thật thì đưa hàm thật vào. Lúc test thì đưa một hàm 
 
 :::hoi vi-sao tay
 File băng ghi nên được commit vào git không?
-- [ ] Không, đó là file sinh ra :: Không có nó thì CI phải gọi thật.
+- [ ] Không, đó là file do máy sinh ra, ai cần thì tự ghi lại :: Không có nó thì CI phải gọi thật.
 - [x] Có, sau khi đã xóa khóa API và dữ liệu cá nhân :: Review pull request thấy được cả câu trả lời đã đổi ra sao. Nhưng quên lọc header `Authorization` là lộ khóa.
 - [ ] Chỉ khi file nhỏ :: Cỡ không phải lý do chính.
 :::
@@ -173,7 +173,7 @@ Bốn tình huống mà ngoài đời phải chờ may mắn mới gặp, ở đ
 :::hoi loi-1 tay
 Hàm giả trả về `{"text": "..."}`. API thật trả về `{"content": [{"text": "..."}]}`. Mọi test xanh, chạy thật thì hỏng. Phòng thế nào?
 - [x] Hàm giả phải lấy từ response **thật** đã ghi lại, và có test hợp đồng chạy với API thật mỗi đêm :: Hàm giả do bạn tưởng tượng ra thì test chỉ kiểm được trí tưởng tượng.
-- [ ] Bỏ hàm giả :: Mất tốc độ và mất khả năng thử nhánh lỗi.
+- [ ] Bỏ hết hàm giả, từ nay mọi test đều gọi API thật để không bao giờ lệch nữa :: Mất tốc độ và mất khả năng thử nhánh lỗi.
 - [ ] Viết thêm test đơn vị :: Cùng một hàm giả sai.
 :::
 
@@ -211,6 +211,6 @@ print(a == b, sach(a) == sach(b))
 :::hoi kt-1 tay
 Vừa sửa prompt hệ thống. Chạy test thì 30 test báo thiếu băng. Đây là chuyện tốt hay xấu?
 - [x] Tốt: bộ test nhận ra prompt đã đổi. Ghi lại băng, rồi xem câu trả lời khác đi thế nào trong git diff :: Âm thầm phát lại băng cũ mới là nguy hiểm.
-- [ ] Xấu, phải làm cho khóa bỏ qua prompt :: Khi đó test không còn kiểm prompt nữa.
+- [ ] Xấu: test phải xanh cả khi prompt đổi. Nên bỏ prompt ra khỏi khóa của băng, để lần sau sửa prompt không test nào bị đỏ nữa :: Khi đó test không còn kiểm prompt nữa.
 - [ ] Không liên quan tới prompt :: Khóa băng gồm cả prompt.
 :::

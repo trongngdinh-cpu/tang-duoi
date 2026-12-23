@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn thử gì đầu tiên?
-- [ ] Fine-tune một LLM :: Tốn GPU, tốn ngày, và không biết có hơn cách đơn giản không.
+- [ ] Fine-tune một LLM trên vài nghìn câu đã gắn nhãn khen hoặc chê :: Tốn GPU, tốn ngày, và không biết có hơn cách đơn giản không.
 - [x] Đếm xem từ nào hay có trong câu khen, từ nào hay có trong câu chê :: Naive Bayes, train một triệu câu trong vài giây. Có con số này rồi mới biết LLM đáng giá bao nhiêu.
 - [ ] Tự viết danh sách từ khen chê :: Làm được, nhưng máy đếm thì đầy đủ và khách quan hơn.
 :::
@@ -44,6 +44,26 @@ Giám khảo "tuyệt" gần như luôn viết "khen". Giám khảo "không" th�
 # 3. Đếm và cộng log
 > Toàn bộ "train" là đếm.
 
+## Tính tay một lần
+
+Dữ liệu train: câu khen "phim hay" và "rất hay", câu chê "phim tệ". Chấm câu mới: "phim hay".
+
+Từ điển có 4 từ: phim, hay, rất, tệ. Với mỗi bên, ta nhân ba con số: bên đó chiếm bao nhiêu phần câu, và từng từ của câu mới hay gặp ở bên đó tới đâu.
+
+**Bên khen** chiếm 2/3 số câu, có 4 từ, trong đó "phim" 1 lần, "hay" 2 lần. Đếm bao nhiêu thì cộng thêm 1, để không từ nào bằng 0. Mẫu số vì vậy cộng thêm 4, là số từ trong từ điển:
+
+- "phim": (1 + 1)/(4 + 4) = 0,25. "hay": (2 + 1)/8 = 0,375.
+- Tích: 0,667 × 0,25 × 0,375 = **0,0625**.
+
+**Bên chê** chiếm 1/3 số câu, có 2 từ, "phim" 1 lần, "hay" 0 lần:
+
+- "phim": (1 + 1)/(2 + 4) = 0,333. "hay": (0 + 1)/6 = 0,167.
+- Tích: 0,333 × 0,333 × 0,167 = **0,0185**.
+
+Khen thắng, với xác suất 0,0625 / (0,0625 + 0,0185) ≈ 77%. Nếu không cộng 1 thì "hay" chưa từng có trong câu chê sẽ cho xác suất 0, và cả tích thành 0.
+
+## Công thức
+
 $$
 P(c \mid \text{câu}) \propto P(c) \prod_{t \in \text{câu}} P(t \mid c)
 \quad\Rightarrow\quad
@@ -54,6 +74,8 @@ $$
 P(t \mid c) = \frac{\text{đếm}(t, c) + \alpha}{\text{tổng số từ của } c + \alpha V}
 $$
 
+Dấu $\prod$ là "nhân hết lại", giống $\sum$ là "cộng hết lại". Dấu $\propto$ đọc là "tỉ lệ với". $c$ là một bên (khen hoặc chê), $t$ là một từ. Vế bên phải đổi nhân thành cộng log: nhân hàng nghìn số bé thì máy làm tròn về 0, cộng log thì không.
+
 $V$ là số từ trong từ điển. $\alpha$ (thường là 1) là **Laplace smoothing**: không có nó thì một từ chưa gặp làm cả tích bằng 0, bất kể mọi từ khác nói gì.
 
 **Các biến thể**: đếm số lần (multinomial) cho văn bản, có hay không (Bernoulli) cho câu ngắn, hình chuông (Gaussian) cho đặc trưng là số thực.
@@ -62,36 +84,10 @@ $V$ là số từ trong từ điển. $\alpha$ (thường là 1) là **Laplace s
 
 :::hoi vi-sao tay
 Từ "miễn" và "phí" luôn đi cùng nhau. Naive Bayes sẽ thế nào?
-- [ ] Bỏ qua một từ :: Nó không biết hai từ dính nhau.
+- [ ] Bỏ qua một trong hai từ, vì từ kia đã nói đủ :: Nó không biết hai từ dính nhau.
 - [x] Tính bằng chứng đó hai lần, nên quá tự tin :: Hai giám khảo chép bài nhau mà vẫn được tính hai phiếu.
 - [ ] Báo lỗi :: Không có lỗi nào.
 :::
-
-## Tính tay một lần
-
-Dữ liệu train: câu khen "phim hay" và "rất hay", câu chê "phim tệ". Chấm câu mới: "phim hay".
-
-Từ điển có 4 từ: phim, hay, rất, tệ. Lấy $\alpha = 1$.
-
-**Khen** có 4 từ, trong đó "phim" 1 lần, "hay" 2 lần:
-
-$$
-P(\text{khen}) = \tfrac{2}{3} \quad P(\text{phim} \mid \text{khen}) = \tfrac{1 + 1}{4 + 4} = 0{,}25 \quad P(\text{hay} \mid \text{khen}) = \tfrac{2 + 1}{8} = 0{,}375
-$$
-
-Tích: $0{,}667 \times 0{,}25 \times 0{,}375 = 0{,}0625$.
-
-**Chê** có 2 từ, "phim" 1 lần, "hay" 0 lần:
-
-$$
-P(\text{chê}) = \tfrac{1}{3} \quad P(\text{phim} \mid \text{chê}) = \tfrac{1 + 1}{2 + 4} = 0{,}333 \quad P(\text{hay} \mid \text{chê}) = \tfrac{0 + 1}{6} = 0{,}167
-$$
-
-Tích: $0{,}333 \times 0{,}333 \times 0{,}167 = 0{,}0185$.
-
-Khen thắng, với xác suất $0{,}0625 / (0{,}0625 + 0{,}0185) \approx 77\%$. Nếu không cộng 1 thì "hay" chưa từng có trong câu chê sẽ cho xác suất 0, và cả tích thành 0.
-
-Dấu $\prod$ là "nhân hết lại", giống $\sum$ là "cộng hết lại". Dấu $\propto$ đọc là "tỉ lệ với".
 
 # 4. Từng từ đẩy cán cân
 > Cột cao hơn là lớp đang dẫn điểm.
@@ -183,7 +179,7 @@ print(p)
 Train với 50% thư rác (đã cân bằng cho dễ), nhưng ngoài đời chỉ 5% là rác. Dùng luôn thì sao?
 - [ ] Không sao :: Prior học được là 0,5, sai với thực tế.
 - [x] Báo rác quá nhiều, vì prior sai :: Sửa prior thành 0,05 là xong, không cần train lại. Đây là một ưu điểm của mô hình tách riêng prior và likelihood.
-- [ ] Báo rác quá ít :: Prior cao thì báo nhiều hơn.
+- [ ] Báo rác quá ít, vì ngoài đời thư rác hiếm hơn :: Prior cao thì báo nhiều hơn.
 :::
 
 # 8. Bài tập
@@ -205,7 +201,7 @@ Vì sao gọi là "naive"? Giả định đó sai mà sao vẫn dùng được?
 
 :::hoi kt-1 tay
 α rất lớn, ví dụ 1 000 000. Mô hình sẽ thế nào?
-- [ ] Chính xác hơn :: Số đếm thật bị nhấn chìm.
+- [ ] Chính xác hơn hẳn, vì không còn xác suất nào bằng 0 làm hỏng phép nhân :: Số đếm thật bị nhấn chìm.
 - [x] Mọi từ có xác suất gần như nhau, chỉ còn đoán theo prior :: α là một cái núm regularization: lớn thì underfitting, gần 0 thì overfitting.
 - [ ] Báo lỗi :: Phép tính vẫn hợp lệ.
 :::

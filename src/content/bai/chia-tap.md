@@ -28,7 +28,7 @@ Mô hình đoán bệnh nhân có phải nhập viện không. Trong các cột 
 :::hoi nhac-1 tay
 Nhắc bài ML là gì. Vì sao điểm trên dữ liệu train không đáng tin?
 - [x] Mô hình học thuộc cũng đạt 100% trên đó :: Nên phải giữ riêng một phần dữ liệu mà mô hình chưa bao giờ thấy.
-- [ ] Vì train dùng máy khác :: Không liên quan.
+- [ ] Vì lúc train và lúc chạy thật dùng hai máy khác nhau :: Không liên quan.
 - [ ] Vì dữ liệu train luôn bẩn :: Bẩn hay sạch thì vấn đề vẫn vậy.
 :::
 
@@ -70,7 +70,7 @@ Tỉ lệ hay dùng: 70/15/15 hoặc 80/10/10. Dữ liệu hàng triệu dòng t
 
 :::hoi vi-sao tay
 Đoán giá nhà tuần tới từ dữ liệu 5 năm. Chia ngẫu nhiên thì sai ở đâu?
-- [ ] Không sai :: Mô hình được xem giá hôm thứ ba để đoán giá hôm thứ hai cùng tuần.
+- [ ] Không sai, chia ngẫu nhiên lúc nào cũng công bằng :: Mô hình được xem giá hôm thứ ba để đoán giá hôm thứ hai cùng tuần.
 - [x] Mô hình được xem tương lai trong lúc train :: Điểm sẽ đẹp giả tạo. Phải train trên các năm đầu, test trên đoạn cuối.
 - [ ] Dữ liệu 5 năm là quá ít :: Ít hay nhiều không phải là vấn đề ở đây.
 :::
@@ -177,7 +177,7 @@ Data leakage là gì? Cho một ví dụ và cách phòng.
 
 :::hoi kt-1 tay
 1 000 đoạn chat của 50 khách hàng. Muốn biết mô hình có hiểu **khách mới** không, chia thế nào?
-- [ ] Ngẫu nhiên theo đoạn chat :: Khách nào cũng có mặt ở cả hai bên.
+- [ ] Ngẫu nhiên theo từng đoạn chat, 800 đoạn train và 200 đoạn test :: Khách nào cũng có mặt ở cả hai bên.
 - [x] Theo khách: 40 người vào train, 10 người vào test :: Lúc dùng thật là gặp người lạ, nên test cũng phải là người lạ.
 - [ ] Không cần chia :: Luôn cần.
 :::

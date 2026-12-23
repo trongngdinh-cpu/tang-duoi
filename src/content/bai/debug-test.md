@@ -1,7 +1,7 @@
 ---
 title: Debug và viết test
 phase: 1
-order: 23
+order: 24
 summary: Tìm bug bằng cách thu hẹp, không phải đoán. Và viết test để bug đó không quay lại.
 pattern: chia đôi để tìm lỗi, test ở mép
 needs: [exception, module-venv]
@@ -208,7 +208,7 @@ print("qua")
 
 :::hoi loi-3 tay
 Bạn vừa sửa xong một bug. Việc nào nên làm **trước** khi sửa?
-- [ ] Viết lại cả hàm cho đẹp :: Đổi nhiều thứ cùng lúc thì không biết cái nào đã sửa được lỗi.
+- [ ] Viết lại cả hàm cho gọn và dễ đọc hơn, rồi mới đi tìm chỗ sai :: Đổi nhiều thứ cùng lúc thì không biết cái nào đã sửa được lỗi.
 - [x] Viết một test làm lộ ra đúng bug đó và nhìn nó đỏ :: Thấy test đỏ rồi chuyển xanh thì mới chắc là bạn đã sửa đúng chỗ, và bug không lén quay lại.
 - [ ] Bọc try except quanh chỗ lỗi :: Giấu bug đi không phải là sửa.
 :::
@@ -232,7 +232,7 @@ Bạn sẽ chọn những trường hợp nào để test hàm tìm số lớn n
 
 :::hoi kt-1 tay
 pytest tự tìm thấy test nào?
-- [ ] Mọi hàm trong project :: Khi đó nó sẽ chạy cả code thường của bạn.
+- [ ] Mọi hàm có `assert` ở bên trong, trong mọi file `.py` của project :: Khi đó nó sẽ chạy cả code thường của bạn.
 - [x] Hàm tên `test_...` trong file tên `test_*.py` hoặc `*_test.py` :: Đặt đúng tên là đủ, rồi gõ `pytest` ở thư mục project.
 - [ ] Hàm nào có chữ assert :: pytest nhìn tên, không nhìn ruột hàm.
 :::

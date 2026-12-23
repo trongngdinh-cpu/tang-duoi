@@ -24,13 +24,13 @@ sources:
 Cho bà thử 8 tách, 4 tách mỗi loại, bà đoán đúng hết. Nếu bà chỉ đoán bừa thì khả năng đúng hết là 1/70. Kết luận hợp lý?
 - [ ] Chắc chắn bà nếm được :: Đoán bừa vẫn có cơ hội 1/70.
 - [x] Đoán bừa mà đúng hết thì hiếm lắm, nên nghiêng về việc bà nếm được thật :: Đây là kiểm định đầu tiên trong lịch sử, năm 1935. Lập luận: giả sử không có tài năng gì, rồi hỏi kết quả này lạ tới mức nào.
-- [ ] Không kết luận được gì :: Ta không chắc 100%, nhưng có cơ sở để nghiêng.
+- [ ] Không kết luận được gì cả, vì chỉ có 8 tách trà, và chuyện hiếm tới đâu thì vẫn luôn có thể xảy ra :: Ta không chắc 100%, nhưng có cơ sở để nghiêng.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Lấy mẫu. Khoảng 95% của chênh lệch là [-1%, +6%]. Nghĩa là gì?
 - [x] Chênh lệch thật có thể bằng 0, chưa đủ cơ sở nói bên nào hơn :: Khoảng có chứa 0.
-- [ ] Bên mới chắc chắn hơn 2,5% :: Đó chỉ là điểm giữa của khoảng.
+- [ ] Bên mới chắc chắn hơn 2,5%, vì đó là điểm nằm chính giữa của khoảng :: Đó chỉ là điểm giữa của khoảng.
 - [ ] Bên mới kém hơn :: Khoảng nghiêng về phía dương, nhưng chưa loại được 0.
 :::
 
@@ -154,7 +154,7 @@ Hai mô hình cùng đúng 900 câu thì 900 câu đó không giúp gì cho vi�
 
 :::hoi loi-2 tay
 p = 0,4 khi so mô hình mới với cũ trên 50 câu. Báo cáo viết "hai mô hình tương đương". Sửa thế nào?
-- [ ] Viết đúng rồi :: Không tìm thấy khác với không có.
+- [ ] Viết đúng rồi, p lớn hơn 0,05 chính là bằng chứng cho thấy hai mô hình bằng nhau :: Không tìm thấy khác với không có.
 - [x] "Chưa đủ dữ liệu để kết luận", kèm khoảng tin cậy của chênh lệch :: 50 câu thì chỉ phát hiện được chênh lệch rất lớn. Khoảng tin cậy cho người đọc thấy ta đang mù mờ tới mức nào.
 - [ ] "Mô hình cũ tốt hơn" :: Dữ liệu cũng không nói vậy.
 :::
@@ -178,7 +178,7 @@ p = 0,02 nghĩa chính xác là gì? Nó không cho biết điều gì?
 
 :::hoi kt-1 tay
 Tăng cỡ mẫu lên rất lớn thì điều gì chắc chắn xảy ra?
-- [ ] p-value luôn lớn lên :: Ngược lại, nếu có khác biệt thật.
+- [ ] p-value luôn lớn lên theo số mẫu, nên càng khó kết luận hơn :: Ngược lại, nếu có khác biệt thật.
 - [x] Khác biệt nhỏ xíu cũng thành "có ý nghĩa thống kê" :: Khi đó hãy hỏi câu quan trọng hơn: khác biệt đó có đáng tiền không?
 - [ ] Mẫu hết bị lệch :: Lệch vì cách chọn thì vẫn lệch.
 :::

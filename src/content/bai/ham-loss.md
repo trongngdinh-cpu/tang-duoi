@@ -69,6 +69,8 @@ $$
 L(\theta) = -\frac{1}{n} \sum_{i=1}^{n} \log P_\theta(y_i \mid x_i)
 $$
 
+$\theta$ (đọc là "theta") là toàn bộ trọng số của mô hình. $P_\theta(y_i \mid x_i)$ là xác suất mà mô hình đặt vào đáp án đúng $y_i$ khi nhìn thấy đầu vào $x_i$. $n$ là số mẫu.
+
 **Giả sử sai số hình chuông** với độ lệch cố định, thay công thức Gauss vào, bỏ hằng số, còn lại $\frac{1}{n}\sum (y_i - \hat y_i)^2$. Đó là **MSE**. Dùng MSE là ngầm tin sai số hình chuông, nên nó sợ số lạc loài.
 
 **Giả sử là phân lớp**, $P_\theta(y_i \mid x_i)$ là ô softmax của lớp đúng. Đó là **cross-entropy**:
@@ -77,7 +79,9 @@ $$
 L = -\frac{1}{n} \sum_i \log \text{softmax}(z_i)_{y_i}
 $$
 
-Vài họ hàng:
+$z_i$ là các điểm thô mô hình cho mẫu thứ $i$ (logits). Chỉ số $y_i$ ở cuối nghĩa là: lấy đúng ô của đáp án.
+
+Vài họ hàng, với $p$ là phân phối thật và $q$ là phân phối mô hình đoán:
 
 $$
 \underset{\text{entropy}}{H(p) = -\sum p \log p} \qquad \underset{\text{cross-entropy}}{H(p, q) = -\sum p \log q} \qquad \underset{\text{KL divergence}}{D(p \| q) = H(p, q) - H(p) \ge 0}
@@ -87,7 +91,7 @@ Entropy là mức bất ngờ trung bình không tránh được. KL là phần 
 
 :::hoi vi-sao tay
 LLM có loss 0 trên một token nghĩa là gì?
-- [ ] Mô hình đoán sai :: Sai thì loss lớn.
+- [ ] Nó đoán sai token đó nên không được điểm nào :: Sai thì loss lớn.
 - [x] Nó đặt xác suất 1 vào đúng token đó :: log 1 = 0. Trên dữ liệu thật thì không thể, vì ngôn ngữ vốn có nhiều cách viết tiếp.
 - [ ] Token đó hiếm :: Hiếm hay không không quyết định.
 :::
@@ -170,7 +174,7 @@ print(-np.log(p))
 
 :::hoi loi-2 tay
 Dữ liệu 99% lớp A. Mô hình luôn đoán A đạt 99% đúng. Cross-entropy có bắt được không?
-- [ ] Có, loss sẽ rất cao :: Mô hình đặt 0,99 vào A thì loss khá thấp.
+- [ ] Có, loss sẽ rất cao vì mô hình không đoán trúng một mẫu lớp B nào cả :: Mô hình đặt 0,99 vào A thì loss khá thấp.
 - [x] Không hẳn. Loss thấp vì đa số mẫu là A. Phải nhìn riêng từng lớp :: Loss trung bình cũng bị nhóm đông lấn át như độ chính xác. Phase 5 sẽ dạy precision, recall, và cách đặt trọng số cho lớp hiếm.
 - [ ] Có, vì mô hình tự tin và sai ở lớp B :: Chỉ sai ở 1% số mẫu, phần đóng góp rất nhỏ.
 :::
@@ -194,7 +198,7 @@ Vì sao dùng -log(xác suất của đáp án đúng) làm loss, thay vì đế
 
 :::hoi kt-1 tay
 Bài toán 10 lớp, mô hình chưa train có loss 9,5. Nghi ngờ điều gì?
-- [ ] Bình thường :: Chưa học gì thì phải gần ln 10 ≈ 2,3.
+- [ ] Bình thường, mô hình nào chưa train cũng có loss cỡ đó :: Chưa học gì thì phải gần ln 10 ≈ 2,3.
 - [x] Khởi tạo sai làm mô hình rất tự tin và rất sai :: Trọng số ban đầu quá lớn là thủ phạm thường gặp. Kiểm tra con số này trước khi train là thói quen của người làm lâu năm.
 - [ ] Dữ liệu quá ít :: Loss lúc chưa train không phụ thuộc nhiều vào cỡ dữ liệu.
 :::

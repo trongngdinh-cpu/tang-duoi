@@ -23,7 +23,7 @@ sources:
 :::hoi doan-1 tay
 Làm sao cắt một nhát thẳng mà ra được hình ngôi sao?
 - [x] Gấp giấy nhiều lần trước khi cắt :: Có thật, trò *fold and one cut*. Mạng neural làm như vậy: mỗi lớp gấp không gian một lần, lớp cuối chỉ cắt một đường thẳng.
-- [ ] Không thể :: Với giấy phẳng thì không, nhưng giấy gấp được.
+- [ ] Không thể, một nhát thẳng chỉ cắt ra được cạnh thẳng :: Với giấy phẳng thì không, nhưng giấy gấp được.
 - [ ] Cắt thật nhanh :: Vẫn chỉ là đường thẳng.
 :::
 
@@ -69,7 +69,7 @@ $$
 z^{(l)} = h^{(l-1)} W^{(l)} + b^{(l)} \qquad h^{(l)} = \phi\big(z^{(l)}\big) \qquad h^{(0)} = x
 $$
 
-$W^{(l)}$ có shape (số neuron lớp trước, số neuron lớp này). Số tham số của lớp là vào × ra + ra.
+Chữ nhỏ $(l)$ ở trên không phải mũ, nó là **số thứ tự của lớp**. $h^{(l)}$ là đầu ra của lớp thứ $l$, và lớp số 0 chính là đầu vào $x$. $W^{(l)}$ có shape (số neuron lớp trước, số neuron lớp này). Số tham số của lớp là vào × ra + ra.
 
 **Hàm kích hoạt $\phi$:**
 
@@ -179,7 +179,7 @@ print(int((h > 0).sum()))
 
 :::hoi loi-2 tay
 Đặt ReLU ngay trước softmax ở lớp cuối. Hậu quả?
-- [ ] Không sao :: Mọi điểm số âm thành 0, mất thông tin.
+- [ ] Không sao, vì softmax vẫn đưa mọi số về xác suất :: Mọi điểm số âm thành 0, mất thông tin.
 - [x] Mô hình không thể nói "chắc chắn không phải lớp này" :: Các lớp có điểm âm đều thành 0 như nhau. Lớp cuối phải để trần: đưa thẳng logits vào softmax.
 - [ ] Báo lỗi :: Chạy bình thường, chỉ học kém.
 :::

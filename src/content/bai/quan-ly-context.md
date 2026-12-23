@@ -87,7 +87,7 @@ Quên phần cuối là lỗi hay gặp: nhét đầy đầu vào thì model kh�
 
 :::hoi vi-sao tay
 Tóm tắt mãi có hại gì?
-- [ ] Không, tóm tắt càng nhiều càng gọn :: Mỗi lần tóm tắt lại mất thêm một ít.
+- [ ] Không có hại gì, tóm tắt càng nhiều lần thì phần thừa càng bớt đi, chỉ còn lại đúng những ý quan trọng nhất :: Mỗi lần tóm tắt lại mất thêm một ít.
 - [x] Tóm tắt của tóm tắt của tóm tắt: chi tiết rơi dần, và một lỗi nhỏ được chép lại mãi thành sự thật :: Giữ bản gốc ở ngoài để tra lại, và ghi các con số quan trọng thành trường riêng, đừng để trong văn xuôi.
 - [ ] Tốn tiền hơn là giữ nguyên :: Thường thì rẻ hơn.
 :::
@@ -159,7 +159,7 @@ Các tỉ lệ 5% và 93% là giả định của mô phỏng, trong dự án c�
 
 :::hoi loi-1 tay
 Người dùng nói "tôi ăn chay", ba tháng sau nói "giờ tôi ăn thịt lại rồi". Kho ghi nhớ có cả hai. Model gợi ý gì?
-- [ ] Luôn đúng theo câu mới :: Nó không biết câu nào mới hơn nếu bạn không ghi thời gian.
+- [ ] Luôn đúng theo câu mới, vì câu nào ghi sau thì được ưu tiên :: Nó không biết câu nào mới hơn nếu bạn không ghi thời gian.
 - [x] Lúc đúng lúc sai, tùy câu nào được tìm ra :: Ghi nhớ phải có **cập nhật và xóa**, không chỉ thêm vào. Lưu theo khóa ("chế độ ăn") kèm thời gian, giá trị mới thay giá trị cũ.
 - [ ] Từ chối trả lời :: Hiếm khi.
 :::
@@ -179,7 +179,7 @@ print(con[0])
 # 8. Bài tập
 > Bài cuối là bộ nhớ dài hạn có cập nhật.
 
-:::baitap don-ket-qua cat-theo-cap kho-ghi-nho
+:::baitap cat-theo-cap don-ket-qua kho-ghi-nho
 :::
 
 # 9. Kiểm tra
@@ -195,7 +195,7 @@ print(con[0])
 
 :::hoi kt-1 tay
 Context 32 nghìn, muốn câu trả lời tới 4 nghìn. Đầu vào tối đa?
-- [ ] 32 nghìn :: Không còn chỗ trả lời.
+- [ ] 32 nghìn, vì câu trả lời được tính riêng, không nằm chung với đầu vào :: Không còn chỗ trả lời.
 - [x] 28 nghìn, và nên chừa thêm chút vì đếm token chỉ là ước lượng :: Đếm lệch vài phần trăm là chuyện thường.
 - [ ] 4 nghìn :: Đó là phần trả lời.
 :::

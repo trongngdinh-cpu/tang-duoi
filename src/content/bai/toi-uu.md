@@ -31,7 +31,7 @@ Có 1 triệu mẫu. Cách nào học nhanh hơn trong cùng một phút?
 Nhắc bài Gradient descent. Vì sao thung lũng hẹp khó đi?
 - [x] Hướng dốc đứng ép learning rate phải nhỏ, còn hướng thoải thì cần bước lớn :: Hôm nay có hai cách chữa: thêm đà, và cho mỗi hướng một bước riêng.
 - [ ] Vì gradient bằng 0 :: Gradient vẫn khác 0.
-- [ ] Vì có nhiều đáy :: Thung lũng hẹp chỉ có một đáy.
+- [ ] Vì thung lũng có rất nhiều đáy nhỏ nằm sát nhau, đi tới đâu cũng dễ bị kẹt lại :: Thung lũng hẹp chỉ có một đáy.
 :::
 
 # 2. Hòn bi nặng và đôi giày thông minh
@@ -49,11 +49,26 @@ Nhắc bài Gradient descent. Vì sao thung lũng hẹp khó đi?
 # 3. Bốn dòng công thức
 > $g$ là gradient trên một nhóm mẫu nhỏ (mini-batch).
 
+## Tính tay một bước Adam
+
+Adam nhớ hai con số cho **mỗi** trọng số: $m$ là hướng đi trung bình gần đây, $v$ là độ lớn trung bình (đã bình phương) gần đây. Mỗi bước, cả hai giữ lại phần lớn số cũ và pha thêm một ít từ gradient mới.
+
+Trọng số $w = 1$, gradient $g = 0{,}5$, learning rate $\eta = 0{,}1$. Lúc đầu $m = v = 0$.
+
+1. Pha 10% gradient vào $m$: $m = 0{,}1 \times 0{,}5 = 0{,}05$.
+2. Pha 0,1% bình phương gradient vào $v$: $v = 0{,}001 \times 0{,}25 = 0{,}00025$.
+3. Cả hai vừa bắt đầu từ 0 nên đang quá nhỏ. Chia lại cho đúng phần đã pha: $0{,}05 / 0{,}1 = 0{,}5$ và $0{,}00025/0{,}001 = 0{,}25$.
+4. Bước đi: $0{,}1 \times 0{,}5 / \sqrt{0{,}25} = 0{,}1$. Vậy $w$ mới là 0,9.
+
+Để ý: bước đầu tiên dài đúng bằng $\eta$, **dù gradient là bao nhiêu**. Gradient 0,0005 hay 500 cũng vậy, vì nó bị chia cho độ lớn của chính nó. Đó là lý do Adam ít kén learning rate hơn SGD.
+
+## Công thức của cả ba
+
 **SGD**: $w \leftarrow w - \eta g$.
 
 **Momentum**: $v \leftarrow \beta v + g$, rồi $w \leftarrow w - \eta v$. Thường $\beta = 0{,}9$.
 
-**Adam** giữ hai trung bình động, một của $g$ (đà) và một của $g^2$ (độ gắt):
+**Adam** là bốn bước vừa tính ở trên. $\beta_1 = 0{,}9$ và $\beta_2 = 0{,}999$ là phần số cũ được giữ lại, $t$ là số thứ tự của bước, $\epsilon$ là một số rất nhỏ để khỏi chia cho 0:
 
 $$
 m \leftarrow \beta_1 m + (1 - \beta_1) g \qquad v \leftarrow \beta_2 v + (1 - \beta_2) g^2
@@ -79,14 +94,6 @@ Trong Adam, nhân mọi gradient lên 1 000 lần thì bước đi đổi thế 
 - [x] Gần như không đổi :: Tử gấp 1 000, mẫu cũng gấp 1 000. Bước dài cỡ η bất kể loss tính theo đơn vị nào. Vì vậy learning rate 1e-3 hay dùng được cho nhiều bài toán.
 - [ ] Ngắn đi 1 000 lần :: Hai phần triệt tiêu nhau.
 :::
-
-## Tính tay một bước Adam
-
-Trọng số $w = 1$, gradient lần lượt là $g = 0{,}5$ rồi $g = 0{,}5$. Lấy $\eta = 0{,}1$.
-
-**Bước 1:** $m = 0{,}1 \times 0{,}5 = 0{,}05$ và $v = 0{,}001 \times 0{,}25 = 0{,}00025$. Sửa lệch: $\hat m = 0{,}05 / 0{,}1 = 0{,}5$ và $\hat v = 0{,}00025/0{,}001 = 0{,}25$. Bước đi: $0{,}1 \times 0{,}5 / \sqrt{0{,}25} = 0{,}1$.
-
-Để ý: bước đi đúng bằng $\eta$, **dù gradient là bao nhiêu**. Gradient 0,0005 hay 500 cũng vậy, vì nó bị chia cho độ lớn của chính nó. Đó là lý do Adam ít kén learning rate hơn SGD: $\eta$ gần như là "mỗi bước mỗi trọng số được nhích tối đa bao nhiêu".
 
 ## Mini-batch là gì, và vì sao
 
@@ -181,7 +188,7 @@ print("nhiễu không thể khử là 0.25, nên loss quanh đó là hết cỡ"
 
 :::hoi loi-1 tay
 Dữ liệu xếp sẵn theo lớp, train không xáo. Loss nhấp nhô theo chu kỳ. Vì sao?
-- [ ] Learning rate quá nhỏ :: Nhỏ thì loss phẳng lì, không nhấp nhô theo chu kỳ.
+- [ ] Learning rate quá nhỏ, nên loss cứ lên xuống quanh một chỗ mà không đi tiếp được :: Nhỏ thì loss phẳng lì, không nhấp nhô theo chu kỳ.
 - [x] Mỗi batch chỉ có một lớp, mô hình bị kéo hết về lớp này rồi lớp khác :: Gradient của batch phải là ước lượng của gradient toàn bộ. Muốn vậy batch phải được lấy ngẫu nhiên.
 - [ ] Adam bị lỗi :: SGD cũng gặp y như vậy.
 :::

@@ -21,7 +21,7 @@ sources:
 
 :::hoi doan-1 tay
 Có rất nhiều đường thẳng chia được hai làng. Kẻ đường nào?
-- [ ] Sát làng bên trái cho gần :: Nhà nào mới xây hơi lệch là nằm sai bên.
+- [ ] Sát làng bên trái, để làng bên phải còn nhiều đất trống mà xây thêm nhà :: Nhà nào mới xây hơi lệch là nằm sai bên.
 - [x] Chính giữa, cách nhà gần nhất của mỗi làng xa nhất có thể :: Khoảng trống hai bên gọi là **lề (margin)**. Lề rộng thì nhà mới xây lệch chút vẫn đúng bên.
 - [ ] Đường nào cũng như nhau :: Trên các nhà đã có thì như nhau, với nhà mới thì khác.
 :::
@@ -30,7 +30,7 @@ Có rất nhiều đường thẳng chia được hai làng. Kẻ đường nào
 Nhắc bài Logistic regression. Điểm nằm rất xa ranh giới và đã đúng thì ảnh hưởng tới train ra sao?
 - [x] Vẫn kéo một chút, vì xác suất không bao giờ đúng bằng 1 :: SVM khác ở chỗ này: điểm đã đúng và đủ xa thì hoàn toàn không ảnh hưởng.
 - [ ] Không ảnh hưởng :: Loss của nó rất nhỏ nhưng khác 0.
-- [ ] Ảnh hưởng nhiều nhất :: Điểm sát ranh giới hoặc sai mới kéo mạnh.
+- [ ] Ảnh hưởng nhiều nhất, vì nó cách ranh giới xa nhất :: Điểm sát ranh giới hoặc sai mới kéo mạnh.
 :::
 
 # 2. Bơm phồng quả bóng dài
@@ -63,7 +63,7 @@ $$
 L = \frac{\lambda}{2} \|w\|^2 + \frac{1}{n} \sum_i \max\big(0,\; 1 - y_i(w \cdot x_i + b)\big)
 $$
 
-Phần thứ hai là **hinge loss**: đúng và cách ranh giới từ 1 trở lên thì phạt đúng bằng 0.
+$y_i$ là nhãn, viết bằng 1 và -1 thay cho 1 và 0. $\lambda$ cho biết ta quý lề rộng tới đâu so với việc phân đúng. Phần thứ hai là **hinge loss**: đúng và cách ranh giới từ 1 trở lên thì phạt đúng bằng 0.
 
 **Mẹo kernel.** Dữ liệu vòng tròn không chia được bằng đường thẳng, nhưng thêm cột $x^2 + y^2$ thì chia được. Nâng lên nhiều chiều thì tốn, nhưng SVM chỉ cần **dot product** giữa các điểm, và có những hàm tính thẳng dot product ở chiều cao mà không phải đi lên đó:
 
@@ -78,7 +78,7 @@ Kernel RBF này ứng với vô hạn chiều. Hãy đọc nó là "hai điểm 
 :::hoi vi-sao tay
 Tham số C lớn (tức là λ nhỏ) thì SVM hành xử thế nào?
 - [x] Cố không để điểm nào sai, chấp nhận lề hẹp :: Dễ overfitting. C nhỏ thì lề rộng, chịu vài điểm sai.
-- [ ] Lề rộng ra :: Ngược lại.
+- [ ] Lề rộng ra, chấp nhận cho nhiều điểm nằm sai phía hơn :: Ngược lại.
 - [ ] Không ảnh hưởng :: Đây là núm quan trọng nhất.
 :::
 
@@ -152,7 +152,7 @@ SVM chạy rất lâu và chỉ đúng 55%. Dữ liệu có cột từ 0 tới 1
 
 :::hoi loi-2 tay
 Dùng `decision_function` của SVM ra 2,3 và gọi đó là "xác suất 2,3". Sai ở đâu?
-- [ ] Phải chia cho 100 :: Không có cách chia đơn giản nào.
+- [ ] Phải chia cho 100 mới thành phần trăm, nên đúng ra là 0,023, tức là 2,3% :: Không có cách chia đơn giản nào.
 - [x] Đó là khoảng cách có dấu tới ranh giới, không phải xác suất :: Muốn xác suất thì phải khớp thêm một hàm sigmoid lên con số đó (Platt scaling), hoặc dùng logistic regression.
 - [ ] Phải lấy trị tuyệt đối :: Dấu cho biết thuộc lớp nào.
 :::

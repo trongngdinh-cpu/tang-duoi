@@ -5,7 +5,7 @@ python-crash-course | Chương 5, câu lệnh if | dieu-kien
 python-crash-course | Chương 4, đi qua cả danh sách. Chương 7, vòng while | vong-lap
 python-crash-course | Chương 3 và 4, danh sách | list-tuple
 python-crash-course | Chương 6, dictionary | dict-set
-python-crash-course | Chương 8, hàm | ham-scope
+python-crash-course | Chương 8, hàm | ham-dau-tien ham-scope
 python-crash-course | Chương 10, file và exception | exception file-json
 python-crash-course | Chương 9, class | class-object ke-thua
 python-crash-course | Chương 11, viết test | debug-test

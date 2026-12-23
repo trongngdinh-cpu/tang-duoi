@@ -29,7 +29,7 @@ So với vòng lặp `for` trên list, `mang + 1` của NumPy nhanh hơn khoản
 
 :::hoi nhac-1 tay
 Nhắc bài Bộ nhớ. List một triệu số nguyên của Python cất gì ở các ô liền nhau?
-- [ ] Các số :: Các số nằm rải rác ở chỗ khác.
+- [ ] Các số nguyên, mỗi số chiếm đúng 8 byte :: Các số nằm rải rác ở chỗ khác.
 - [x] Địa chỉ của các object số :: Mỗi lần đọc phải nhảy tới một nơi khác. Mảng NumPy thì cất thẳng các số cạnh nhau.
 - [ ] Tên biến :: Tên không nằm trong list.
 :::
@@ -195,8 +195,8 @@ Trừ hai mảng tưởng là cùng shape. In ra gì?
 ```
 import numpy as np
 that = np.array([1.0, 2.0, 3.0])
-doan = np.array([[1.0], [2.0], [3.0]])
-print((that - doan).shape)
+du_doan = np.array([[1.0], [2.0], [3.0]])
+print((that - du_doan).shape)
 ```
 - [ ] (3,) :: Hai shape là `(3,)` và `(3, 1)`.
 - [x] (3, 3) :: Broadcasting lặng lẽ tạo bảng 3 × 3. Lấy trung bình bình phương của nó ra một loss sai mà không có lỗi nào. Hãy `assert a.shape == b.shape` trước khi tính loss.

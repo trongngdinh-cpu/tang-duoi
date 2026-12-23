@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Chỉ biết quãng đường tại mỗi thời điểm, làm sao ước lượng tốc độ đúng lúc 9:15?
-- [ ] Lấy 100 chia 2 :: Đó là tốc độ trung bình cả chuyến. Lúc 9:15 có thể xe đang kẹt.
+- [ ] Lấy tổng quãng đường cả chuyến chia cho tổng thời gian, vì tốc độ trung bình cũng là tốc độ lúc đó :: Đó là tốc độ trung bình cả chuyến. Lúc 9:15 có thể xe đang kẹt.
 - [x] Đo quãng đường đi được trong một khoảng rất ngắn quanh 9:15 rồi chia cho thời gian đó :: Khoảng càng ngắn càng đúng. Bạn vừa tự nghĩ ra đạo hàm.
 - [ ] Không thể biết :: Biết được gần đúng tới mức nào cũng được.
 :::
@@ -153,7 +153,7 @@ Vì sao `h = 1e-17` cho đạo hàm bằng 0?
 
 :::hoi loi-2 tay
 Hàm ReLU là `max(0, x)`. Đạo hàm tại đúng x = 0 là bao nhiêu?
-- [ ] 0,5 :: Đó chỉ là thứ máy đo ra khi nhích đều hai bên.
+- [ ] 0,5, vì lấy trung bình của độ dốc hai bên :: Đó chỉ là thứ máy đo ra khi nhích đều hai bên.
 - [x] Không có, bên trái dốc 0 còn bên phải dốc 1 :: Trong thực tế người ta quy ước lấy 0. PyTorch cũng vậy. Trọng số rơi đúng vào 0 gần như không xảy ra nên không ai ngại.
 - [ ] Vô cùng :: Độ dốc không hề lớn.
 :::

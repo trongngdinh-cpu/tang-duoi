@@ -1,10 +1,10 @@
 ---
 title: Biến là nhãn dán, không phải cái hộp
 phase: 1
-order: 2
+order: 3
 summary: Gán, gán lại, và vì sao trong Python hai tên có thể cùng chỉ một thứ.
 pattern: tham chiếu
-needs: [python-chay-code]
+needs: [ham-dau-tien]
 mainTask: hoan-doi
 videos:
   - id: khKv-8q7YmY
@@ -148,7 +148,7 @@ Tới bước 2 thì cả hai món đã được giữ sẵn, nên không món n
 # 5. Tự code: hoán đổi hai giá trị
 > Trong C++ bạn cần biến tạm. Python có cách gọn hơn.
 
-Khung `def hoan_doi(a, b):` là một hàm, giống hàm trong C++ nhưng không ghi kiểu. Giá trị vào nằm trong ngoặc, `return` đưa kết quả ra. Bạn chỉ việc thay dấu `...` bằng code của mình. Bài 8 sẽ nói kỹ về hàm.
+Hàm nhận vào hai giá trị và phải đưa ra **hai** giá trị. Bài trước bạn đã thấy `return x, y` đưa ra cả hai cùng lúc.
 
 `a, b = 1, 2` gán hai tên trong một dòng. Python tính hết vế phải trước, rồi mới dán nhãn.
 
@@ -193,7 +193,7 @@ print(len(cu))
 
 :::hoi loi-2
 Vì sao không nên dùng `is` để so sánh hai số hoặc hai string?
-- [ ] Vì `is` chạy chậm hơn `==` :: `is` thật ra rất nhanh. Vấn đề là nó hỏi một câu khác.
+- [ ] Vì `is` phải so từng phần tử một nên chạy chậm hơn `==` rất nhiều với dữ liệu lớn :: `is` thật ra rất nhanh. Vấn đề là nó hỏi một câu khác.
 - [x] Vì `is` hỏi có cùng một món đồ không, chứ không hỏi có bằng nhau không :: Hai số bằng nhau vẫn có thể là hai món khác nhau trong bộ nhớ, tùy Python có dùng lại hay không. Chỉ dùng `is` với `None`, ví dụ `if x is None`.
 - [ ] Vì `is` chỉ dùng được với list :: `is` dùng được với mọi thứ, chỉ là thường không phải câu bạn muốn hỏi.
 :::
@@ -201,7 +201,7 @@ Vì sao không nên dùng `is` để so sánh hai số hoặc hai string?
 # 8. Bài tập
 > Trước khi gõ, vẽ ra giấy các nhãn đang chỉ vào đâu.
 
-:::baitap xoay-ba them-khong-sua cung-mon
+:::baitap xoay-ba them-khong-sua doi-dau-duoi
 :::
 
 # 9. Kể lại bằng lời của bạn

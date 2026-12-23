@@ -23,7 +23,7 @@ sources:
 :::hoi doan-1 tay
 Chiến thuật nào hợp lý nhất?
 - [x] Bước một bước nhỏ theo hướng dốc xuống nhất, dừng lại dò, rồi bước tiếp :: Đó là toàn bộ gradient descent. Khó ở chữ "nhỏ": nhỏ bao nhiêu?
-- [ ] Dò một lần rồi chạy thẳng theo hướng đó :: Dốc đổi hướng liên tục, bạn sẽ đâm vào sườn bên kia.
+- [ ] Dò thật kỹ một lần ở chỗ đang đứng, rồi cứ thế chạy thẳng theo hướng đó tới khi hết dốc :: Dốc đổi hướng liên tục, bạn sẽ đâm vào sườn bên kia.
 - [ ] Nhảy ngẫu nhiên, chỗ nào thấp hơn thì ở lại :: Với một tỉ chiều thì gần như không bao giờ nhảy trúng chỗ thấp hơn.
 :::
 
@@ -35,7 +35,13 @@ Nhắc bài Gradient. Gradient tại chỗ đang đứng là (4, -2). Nên đi h
 :::
 
 # 2. Viên bi trên mặt loss
-> Mỗi điểm trên mặt này là một bộ trọng số. Độ cao là loss.
+> Xuống núi trong sương mù, chỉ thấy được chỗ dưới chân.
+
+Bạn đứng trên sườn núi, sương dày, muốn xuống thung lũng. Không thấy đường, nhưng bàn chân cảm được mặt đất đang nghiêng về phía nào. Vậy cứ bước một bước về phía dốc xuống, dừng lại dò, rồi bước tiếp.
+
+Bước ngắn quá thì tối mịt mới tới. Bước dài quá thì nhảy qua luôn thung lũng, sang sườn bên kia, có khi còn cao hơn chỗ cũ.
+
+Đổi sang máy học: **chỗ bạn đứng** là các trọng số hiện tại, **độ cao** là loss, **độ nghiêng dưới chân** là gradient, **độ dài bước** là learning rate. Mặt dưới đây vẽ đúng như vậy: mỗi điểm là một bộ trọng số, càng cao thì loss càng lớn.
 
 Thử lần lượt: để mặc định rồi chạy. Kéo learning rate xuống 0,01. Bấm "Learning rate quá lớn". Rồi chọn "Hai cái hố" và đổi chỗ xuất phát.
 
@@ -45,11 +51,27 @@ Thử lần lượt: để mặc định rồi chạy. Kéo learning rate xuốn
 # 3. Một dòng công thức
 > Phần còn lại là chọn một con số.
 
+## Tính tay một lần
+
+Lấy loss đơn giản nhất: $L = w^2$. Đáy ở $w = 0$, độ dốc tại mỗi chỗ là $2w$. Bắt đầu ở $w = 4$. Mỗi bước làm đúng một việc: **lấy chỗ đang đứng, trừ đi (độ dốc nhân với một con số tự chọn)**. Con số tự chọn đó là learning rate, viết là $\eta$ (đọc là "eta").
+
+| Bước | $\eta = 0{,}1$ | $\eta = 0{,}9$ | $\eta = 1{,}1$ |
+|---|---|---|---|
+| 0 | 4 | 4 | 4 |
+| 1 | 4 − 0,1 × 8 = 3,2 | 4 − 7,2 = −3,2 | 4 − 8,8 = −4,8 |
+| 2 | 2,56 | 2,56 | 5,76 |
+| 3 | 2,05 | −2,05 | −6,91 |
+| | tiến êm | nhảy hai bên, vẫn vào | xa dần, **nổ** |
+
+Cùng một bài toán, cùng một cách làm, chỉ khác một con số.
+
+## Công thức
+
 $$
 w \leftarrow w - \eta \, \nabla L(w)
 $$
 
-$\eta$ là **learning rate**. Bước đi dài bằng $\eta \times$ độ dốc, nên gần đáy, dốc thoải, bước **tự** ngắn lại.
+Mũi tên $\leftarrow$ nghĩa là "gán lại", như dấu `=` trong Python. $\nabla L(w)$ là gradient của loss tại $w$, và $\eta$ là **learning rate**. Bước đi dài bằng $\eta \times$ độ dốc, nên gần đáy, dốc thoải, bước **tự** ngắn lại.
 
 Với $L = a w^2$ thì mỗi bước là $w \leftarrow (1 - 2a\eta)\, w$. Nhìn số trong ngoặc:
 
@@ -66,21 +88,8 @@ Loss của bạn là `nan` sau 20 bước. Thử điều gì **đầu tiên**?
 - [ ] Train thêm :: `nan` rồi thì mọi bước sau đều là `nan`.
 :::
 
-## Tính tay một lần
+## Nhìn đường loss mà đoán bệnh
 
-$L = w^2$, đạo hàm là $2w$. Bắt đầu ở $w = 4$.
-
-| Bước | $\eta = 0{,}1$ | $\eta = 0{,}9$ | $\eta = 1{,}1$ |
-|---|---|---|---|
-| 0 | 4 | 4 | 4 |
-| 1 | 4 − 0,1 × 8 = 3,2 | 4 − 7,2 = −3,2 | 4 − 8,8 = −4,8 |
-| 2 | 2,56 | 2,56 | 5,76 |
-| 3 | 2,05 | −2,05 | −6,91 |
-| | tiến êm | nhảy hai bên, vẫn vào | xa dần, **nổ** |
-
-Cùng một bài toán, cùng một công thức, chỉ khác một con số.
-
-**Bốn dấu hiệu khi nhìn đường loss:**
 - Giảm đều rồi phẳng: tốt.
 - Giảm rất chậm, gần như thẳng ngang: learning rate quá nhỏ.
 - Răng cưa mạnh: hơi lớn.
@@ -157,14 +166,14 @@ Trị riêng lớn nhất cho biết hướng cong gắt nhất, nên nó quyế
 
 :::hoi loi-1 tay
 Loss giảm rất chậm và đều. Đồng nghiệp bảo "chắc tới đáy rồi". Kiểm tra thế nào?
-- [ ] Tin đồng nghiệp :: Đứng yên và bò rất chậm nhìn giống hệt nhau trên đồ thị.
+- [ ] Tin đồng nghiệp, vì loss giảm chậm và đều là dấu hiệu quen thuộc của đáy :: Đứng yên và bò rất chậm nhìn giống hệt nhau trên đồ thị.
 - [x] Xem độ dài gradient, và thử learning rate lớn gấp 3 tới 10 lần :: Gradient còn lớn mà loss giảm chậm là do bước quá nhỏ.
 - [ ] Vẽ đồ thị to hơn :: Không cho thêm thông tin gì.
 :::
 
 :::hoi loi-2 tay
 Đặc trưng thứ nhất có giá trị khoảng 1 000, đặc trưng thứ hai khoảng 0,01. Gradient descent sẽ thế nào?
-- [ ] Bình thường :: Loss sẽ cong gấp hàng tỉ lần theo một hướng so với hướng kia.
+- [ ] Bình thường, vì gradient descent tự chọn bước riêng cho từng đặc trưng nên đơn vị nào cũng như nhau :: Loss sẽ cong gấp hàng tỉ lần theo một hướng so với hướng kia.
 - [x] Nổ theo hướng thứ nhất nếu bước lớn, đứng yên theo hướng thứ hai nếu bước nhỏ :: Không có learning rate nào vừa cả hai. Chuẩn hóa đặc trưng làm thung lũng tròn lại.
 - [ ] Báo lỗi shape :: Shape không liên quan.
 :::

@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Người dùng tải lên file PDF cần 2 phút xử lý. API nên trả lời gì sau 100 mili giây?
-- [ ] Giữ kết nối 2 phút rồi trả kết quả :: Trình duyệt, proxy, điện thoại đều có thể cắt giữa chừng. Người dùng bấm lại, và giờ có hai việc.
+- [ ] Chưa trả lời gì, giữ kết nối đủ 2 phút rồi trả kết quả :: Trình duyệt, proxy, điện thoại đều có thể cắt giữa chừng. Người dùng bấm lại, và giờ có hai việc.
 - [x] Mã 202 kèm mã việc, và một đường để hỏi "xong chưa" :: 202 nghĩa là "đã nhận, chưa làm xong".
 - [ ] Mã 200 :: 200 là đã xong.
 :::
@@ -28,7 +28,7 @@ Người dùng tải lên file PDF cần 2 phút xử lý. API nên trả lời 
 :::hoi nhac-1 tay
 Nhắc bài Lỗi và thử lại. Vì sao việc có thể bị làm hai lần, và chặn bằng gì?
 - [x] Làm xong nhưng báo xong bị thất lạc nên bị giao lại. Chặn bằng khóa chống trùng :: Hàng đợi nào cũng hứa "**ít nhất** một lần". Đúng một lần là việc của **bạn**.
-- [ ] Do code sai, sửa code là hết :: Mạng rớt đúng lúc báo xong thì code nào cũng dính.
+- [ ] Do code gọi hàm hai lần. Sửa lại chỗ gọi cho đúng là hết, không cần chặn gì thêm :: Mạng rớt đúng lúc báo xong thì code nào cũng dính.
 - [ ] Không bao giờ có chuyện đó :: Chắc chắn sẽ có, vào ngày đông khách nhất.
 :::
 
@@ -79,7 +79,7 @@ RETURNING *;
 :::hoi vi-sao tay
 Hạn ẩn đặt 60 giây, mà việc đọc PDF thường mất 90 giây. Chuyện gì xảy ra?
 - [x] Giây thứ 60 việc được giao cho người thứ hai, trong khi người đầu vẫn đang làm. Rồi người thứ ba... :: Mọi việc bị làm hai lần, tải tăng gấp đôi, càng chậm càng trễ hạn. Gia hạn đều đặn hoặc chia nhỏ việc.
-- [ ] Việc bị hủy :: Không ai hủy nó.
+- [ ] Ở giây thứ 60 việc bị hủy hẳn, người dùng nhận thông báo lỗi và phải tải lại file từ đầu :: Không ai hủy nó.
 - [ ] Hàng đợi tự biết mà chờ :: Nó chỉ biết đồng hồ.
 :::
 
@@ -199,7 +199,7 @@ Một file hỏng không chặn 59 file kia. Một worker chết không làm m�
 :::hoi loi-1 tay
 Tạo đơn hàng trong database, rồi gửi việc "gửi email" vào Redis. Tiến trình chết đúng giữa hai bước. Hậu quả?
 - [x] Có đơn mà không bao giờ có email, và không có lỗi nào được ghi :: Ghi việc vào **bảng trong cùng giao dịch** với đơn hàng, rồi một tiến trình khác chuyển nó ra hàng đợi. Mẫu này tên là *transactional outbox*.
-- [ ] Đơn hàng bị hủy theo :: Database không biết gì về Redis.
+- [ ] Đơn hàng bị hủy theo, vì hai bước nằm trong cùng một hàm Python :: Database không biết gì về Redis.
 - [ ] Email gửi hai lần :: Đó là khi chết ở chỗ khác.
 :::
 
@@ -219,7 +219,7 @@ print(hang, hang / 10 / 60)
 # 8. Bài tập
 > Bài cuối chia công bằng: một khách gửi 10 000 việc không được bắt khách khác chờ.
 
-:::baitap hop-thu-di chia-me cong-bang
+:::baitap chia-me hop-thu-di cong-bang
 :::
 
 # 9. Kiểm tra
@@ -235,7 +235,7 @@ Vì sao việc lâu nên đưa vào hàng đợi? Hàng đợi làm gì để kh
 
 :::hoi kt-1 tay
 Hàng đợi dài 50 000 việc và đang tăng. Thêm worker từ 10 lên 100. Hàng vẫn tăng, database thì đỏ. Vì sao?
-- [ ] 100 vẫn là ít :: Thêm nữa sẽ tệ hơn.
+- [ ] 100 vẫn còn ít so với 50 000 việc. Cứ tăng tiếp lên 1 000 worker thì hàng đợi sẽ ngắn lại :: Thêm nữa sẽ tệ hơn.
 - [x] Chỗ nghẽn không phải worker mà là thứ worker cùng dùng: database, hay hạn mức của LLM :: Tìm chỗ nghẽn trước khi thêm máy. Bài Mở rộng nói kỹ.
 - [ ] Hàng đợi bị hỏng :: Nó đang làm đúng việc của nó.
 :::

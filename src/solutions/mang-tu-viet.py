@@ -23,7 +23,7 @@ class Mang:
         d1 = (d2 @ self.p["W2"].T) * (z > 0)  #: δ của lớp giữa.
         return float(-logp[hang, y].mean()), {"W1": X.T @ d1, "b1": d1.sum(axis=0), "W2": h.T @ d2, "b2": d2.sum(axis=0)}  #: Loss, và gradient cùng tên cùng shape với tham số.
 
-    def doan(self, X):
+    def du_doan(self, X):
         return self._xuoi(X)[2].argmax(axis=1)
 
     def fit(self, X, y, lr, epoch, batch=32):

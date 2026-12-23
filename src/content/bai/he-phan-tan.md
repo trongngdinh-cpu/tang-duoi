@@ -196,7 +196,7 @@ Server quá tải. 10 000 máy khách đều thử lại ngay lập tức, mỗi
 
 :::hoi loi-2 tay
 Sắp xếp sự kiện từ nhiều máy theo giờ đồng hồ của từng máy. Rủi ro là gì?
-- [ ] Giờ địa phương khác nhau :: Dùng UTC là hết chuyện này, nhưng còn chuyện khác.
+- [ ] Giờ địa phương khác nhau, nhưng đổi hết về giờ UTC là thứ tự sẽ đúng hoàn toàn :: Dùng UTC là hết chuyện này, nhưng còn chuyện khác.
 - [x] Đồng hồ các máy lệch nhau, sự kiện xảy ra trước có thể mang giờ muộn hơn :: Lệch vài mili giây tới vài giây là bình thường. Cần thứ tự chắc chắn thì dùng số đếm tăng dần, không dùng đồng hồ.
 - [ ] Tốn bộ nhớ để lưu giờ :: Không đáng kể.
 :::

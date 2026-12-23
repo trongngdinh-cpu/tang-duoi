@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Hai lớp cùng trung bình 7. Chỉ báo cáo con số trung bình thì thiếu điều gì?
-- [ ] Không thiếu gì :: Hai lớp này khác nhau hoàn toàn.
+- [ ] Không thiếu gì, cùng trung bình thì hai lớp học như nhau :: Hai lớp này khác nhau hoàn toàn.
 - [x] Các điểm trải rộng ra sao quanh trung bình :: Đó là phương sai. Lớp A có phương sai 0, lớp B có phương sai 9.
 - [ ] Số học sinh :: Cũng nên biết, nhưng không giải thích được khác biệt này.
 :::
@@ -161,7 +161,7 @@ print(float(np.var(ds)), statistics.variance(ds))
 
 :::hoi loi-2 tay
 Dùng luật "ngoài 3σ là bất thường" cho số tiền giao dịch. Vì sao thường thất bại?
-- [ ] Vì 3 là quá lớn :: Đổi thành 2 hay 4 cũng không giải quyết được gốc.
+- [ ] Vì 3σ là quá rộng. Đổi thành 1σ hoặc 2σ là bắt được hết các giao dịch bất thường, không cần xem hình dạng của dữ liệu :: Đổi thành 2 hay 4 cũng không giải quyết được gốc.
 - [x] Tiền có đuôi dài, không phải hình chuông. Vài giao dịch lớn làm σ phình ra và che luôn chính chúng :: Luật 3σ chỉ đúng với phân phối chuẩn. Hãy vẽ biểu đồ trước, hoặc lấy log, hoặc dùng phân vị.
 - [ ] Vì tiền không âm :: Đó chỉ là một phần của việc nó không phải hình chuông.
 :::

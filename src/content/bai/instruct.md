@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Base model (mới pretrain xong) nhiều khả năng trả về gì?
-- [ ] Một bài thơ về mùa thu :: Đôi khi được, nhưng không đáng tin.
+- [ ] Một bài thơ về mùa thu, đúng thể loại nhưng vần chưa hay lắm vì chưa được chỉnh :: Đôi khi được, nhưng không đáng tin.
 - [x] "Bài thơ dài khoảng 200 chữ, nộp trước thứ Sáu. Cho điểm theo..." :: Trên mạng, câu đó thường nằm trong **đề bài**. Nó viết tiếp đề bài, đúng như được dạy.
 - [ ] "Tôi không biết làm thơ" :: Nó còn chưa có khái niệm "tôi".
 :::
@@ -88,7 +88,7 @@ $A$ là tập các vị trí thuộc câu trả lời.
 Vì sao không tính loss ở câu hỏi của người dùng?
 - [x] Ta không muốn nó học cách đóng vai người hỏi :: Tính cả hai thì nó trả lời xong lại tự viết luôn câu hỏi kế tiếp thay bạn.
 - [ ] Vì câu hỏi có lỗi chính tả :: Có thể có, nhưng không phải lý do chính.
-- [ ] Để train nhanh hơn :: Vẫn phải chạy qua mọi token.
+- [ ] Để train nhanh hơn, vì bỏ qua được một nửa số token :: Vẫn phải chạy qua mọi token.
 :::
 
 # 4. Token nào được học
@@ -171,7 +171,7 @@ Dòng cuối: quên chèn dấu mở lượt trả lời thì nó lại thành b
 
 :::hoi loi-1 tay
 Fine-tune xong, model trả lời đúng nhưng nói mãi không dừng. Vì sao?
-- [ ] Nhiệt độ cao :: Nhiệt độ thấp vẫn vậy.
+- [ ] Nhiệt độ quá cao nên token kết thúc không bao giờ được chọn trúng khi lấy mẫu :: Nhiệt độ thấp vẫn vậy.
 - [x] Dấu kết thúc bị che khỏi loss, hoặc dữ liệu không có dấu kết thúc :: Nó chưa bao giờ được dạy rằng xong thì phải dừng. Kiểm tra bằng cách in token và nhãn của một mẫu ra xem.
 - [ ] Câu hỏi quá dài :: Không liên quan.
 :::
@@ -209,6 +209,6 @@ Base model khác trợ lý ở đâu? Người ta biến nó thành trợ lý b�
 :::hoi kt-1 tay
 Model mới tải về trả lời rất ngớ ngẩn, trong khi trên web của hãng thì tốt. Kiểm tra gì đầu tiên?
 - [x] Có dùng đúng chat template của model đó không :: Lỗi phổ biến nhất. Hầu hết thư viện có sẵn hàm áp template đi kèm tokenizer.
-- [ ] Tải lại file :: File hỏng thì thường báo lỗi ngay.
+- [ ] Tải lại file, vì có thể nó bị hỏng trong lúc tải về :: File hỏng thì thường báo lỗi ngay.
 - [ ] Thêm GPU :: Thiếu GPU thì chậm chứ không ngớ ngẩn.
 :::

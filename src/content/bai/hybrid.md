@@ -21,7 +21,7 @@ sources:
 :::hoi doan-1 tay
 Tìm "lỗi E-4012 khi đăng nhập". Bên nào tìm tốt hơn?
 - [x] Tìm theo chữ: E-4012 xuất hiện đúng một chỗ :: Embedding thấy "một mã lỗi nào đó" và trả về E-4021, E-1204.
-- [ ] Tìm theo nghĩa :: Hợp hơn với câu "không vào được tài khoản".
+- [ ] Tìm theo nghĩa, vì nó hiểu "đăng nhập" là gì :: Hợp hơn với câu "không vào được tài khoản".
 - [ ] Như nhau :: Mỗi bên mù ở một chỗ khác nhau, đó là điều hay.
 :::
 
@@ -29,7 +29,7 @@ Tìm "lỗi E-4012 khi đăng nhập". Bên nào tìm tốt hơn?
 Nhắc bài Xử lý văn bản. BM25 cho điểm cao khi nào?
 - [x] Từ trong câu hỏi xuất hiện nhiều trong đoạn, hiếm trong cả kho, và đoạn không quá dài :: Ba yếu tố: tf, idf, độ dài. Không có chút nghĩa nào trong đó.
 - [ ] Khi hai câu đồng nghĩa :: Nó không biết đồng nghĩa.
-- [ ] Khi đoạn càng dài :: Đoạn dài bị trừ điểm.
+- [ ] Đoạn càng dài thì điểm càng cao, vì đoạn dài chứa được nhiều từ của câu hỏi hơn đoạn ngắn :: Đoạn dài bị trừ điểm.
 :::
 
 # 2. Hai giám khảo khác thang điểm
@@ -71,7 +71,7 @@ $$
 \text{RRF}(d) = \sum_{i} \frac{w_i}{k + \text{hạng}_i(d)}
 $$
 
-$k$ thường là 60. Nó làm phẳng phần đầu: hạng 1 được 1/61, hạng 2 được 1/62, gần như nhau. Nhờ vậy một bên quá tự tin không lấn át được bên kia, còn đoạn **được cả hai bên** xếp khá sẽ vượt lên trên đoạn chỉ một bên xếp nhất.
+$d$ là một đoạn văn, tổng chạy qua từng danh sách $i$, $w_i$ là mức tin vào danh sách đó (ví dụ trên cho cả hai bằng 1), $\text{hạng}_i(d)$ là đoạn đó đứng thứ mấy. $k$ thường là 60. Nó làm phẳng phần đầu: hạng 1 được 1/61, hạng 2 được 1/62, gần như nhau. Nhờ vậy một bên quá tự tin không lấn át được bên kia, còn đoạn **được cả hai bên** xếp khá sẽ vượt lên trên đoạn chỉ một bên xếp nhất.
 
 Không có trong danh sách của một bên thì bên đó góp 0.
 
@@ -81,7 +81,7 @@ Không có trong danh sách của một bên thì bên đó góp 0.
 
 :::hoi vi-sao tay
 Vì sao ghép hai cách tìm gần như luôn tốt hơn từng cách?
-- [ ] Vì chạy hai lần :: Chạy cùng một cách hai lần thì chẳng được gì.
+- [ ] Vì chạy hai lần thì chắc chắn hơn chạy một lần :: Chạy cùng một cách hai lần thì chẳng được gì.
 - [x] Vì chúng sai ở những câu **khác nhau** :: Giống ý tưởng của Random Forest: nhiều người đoán, lỗi độc lập, gộp lại thì khá hơn. Ghép hai cách sai giống nhau thì vô ích.
 - [ ] Vì có nhiều kết quả hơn :: Cuối cùng vẫn chỉ lấy vài đoạn đầu.
 :::
@@ -160,7 +160,7 @@ RRF không phải lúc nào cũng thắng ở **từng** loại câu hỏi, như
 Người dùng gõ "hoc phi", kho ghi "học phí". BM25 trả về rỗng. Cách sửa gọn nhất?
 - [x] Đánh chỉ mục thêm bản bỏ dấu, và bỏ dấu câu hỏi khi nó không có dấu nào :: Giữ cả bản có dấu để "má" và "ma" vẫn phân biệt được khi người dùng gõ đủ dấu.
 - [ ] Bắt người dùng gõ có dấu :: Họ sẽ bỏ đi.
-- [ ] Bỏ dấu toàn bộ kho và câu hỏi :: Mất khả năng phân biệt "bán", "bàn", "bạn".
+- [ ] Bỏ dấu toàn bộ kho và mọi câu hỏi, từ nay chỉ giữ lại đúng một bản không dấu :: Mất khả năng phân biệt "bán", "bàn", "bạn".
 :::
 
 :::hoi loi-2
@@ -194,7 +194,7 @@ Vì sao nên kết hợp tìm theo chữ và tìm theo nghĩa? RRF ghép chúng 
 
 :::hoi kt-1 tay
 Ghép hai mô hình embedding rất giống nhau bằng RRF. Kết quả?
-- [ ] Tốt gấp đôi :: Chúng sai ở cùng những chỗ.
+- [ ] Tốt gấp đôi, vì có hai mô hình cùng kiểm tra cho nhau :: Chúng sai ở cùng những chỗ.
 - [x] Gần như không khá hơn, mà tốn gấp đôi :: Phải ghép những cách tìm **khác kiểu nhau**.
 - [ ] Kém hơn hẳn :: Thường thì ngang nhau.
 :::

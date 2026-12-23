@@ -28,7 +28,7 @@ Agent đã làm: tìm thông tin, viết báo cáo, **gửi email cho khách**, 
 :::hoi nhac-1 tay
 Nhắc bài Hệ phân tán. Hàm *idempotent* là gì?
 - [x] Gọi một lần hay mười lần thì kết quả như nhau :: "Đặt trạng thái là đã giao" là idempotent. "Cộng thêm 100 nghìn" thì không.
-- [ ] Hàm không bao giờ lỗi :: Lỗi vẫn được.
+- [ ] Hàm không bao giờ báo lỗi, dù gọi với đối số nào :: Lỗi vẫn được.
 - [ ] Hàm chạy rất nhanh :: Không liên quan.
 :::
 
@@ -51,14 +51,14 @@ Agent chạy 40 phút, tới bước 27 thì máy chủ khởi động lại. Ch
 **Sống sót qua sự cố** nghĩa là ghi trạng thái ra ngoài (file, database) **sau mỗi bước**, để khởi động lại thì đọc lên và đi tiếp.
 
 :::chay nho_viec_da_lam.py
-so = {}  #: Đóng vai database: còn nguyên khi chương trình chết.
+so_tay = {}  #: Đóng vai database: còn nguyên khi chương trình chết.
 def buoc(ten, f):
-    if ten in so:
+    if ten in so_tay:
         print(f"   {ten}: đã có, không làm lại")
-        return so[ten]
-    so[ten] = f()  #: Làm xong mới ghi.
+        return so_tay[ten]
+    so_tay[ten] = f()  #: Làm xong mới ghi.
     print(f"   {ten}: vừa làm")
-    return so[ten]
+    return so_tay[ten]
 def quy_trinh(chet_sau=None):
     for ten in ("tìm vé", "viết thư", "gửi thư"):  #: Ba bước, chạy theo thứ tự. Có thể ra lệnh "chết" sau một bước.
         buoc(ten, lambda: f"kết quả {ten}")
@@ -94,7 +94,7 @@ Sập rồi chạy lại cùng hàm đó: các bước cũ lướt qua trong ch�
 
 :::hoi vi-sao tay
 Khóa chống trùng nên là gì?
-- [ ] Một số ngẫu nhiên tạo lúc gửi :: Lần chạy lại tạo số khác, bên nhận tưởng việc mới.
+- [ ] Một số ngẫu nhiên mới, tạo ra ở mỗi lần gửi :: Lần chạy lại tạo số khác, bên nhận tưởng việc mới.
 - [ ] Giờ hiện tại :: Cũng khác nhau giữa hai lần.
 - [x] Ghép từ mã phiên chạy và tên bước :: `chay-81/gui`. Chạy lại bao nhiêu lần cũng vẫn là nó.
 :::
@@ -179,7 +179,7 @@ Không có checkpoint thì công sức tăng theo **hàm mũ** của độ dài:
 :::hoi loi-1 tay
 Chạy lại thì báo "bước 3 tên là 'gui_vip' nhưng nhật ký ghi 'gui_thuong'". Vì sao?
 - [x] Có quyết định dựa trên thứ thay đổi giữa hai lần chạy, như giờ hiện tại, mà không nằm trong một bước :: Bọc cả việc đọc giờ, gọi random, gọi model vào bước. Kết quả của chúng khi đó được lấy từ nhật ký.
-- [ ] Nhật ký bị hỏng :: Nhật ký ghi đúng những gì đã xảy ra.
+- [ ] File nhật ký bị hỏng trong lúc ghi, nên tên của bước 3 bị lẫn với tên của một bước khác :: Nhật ký ghi đúng những gì đã xảy ra.
 - [ ] Máy tính khác nhau :: Có thể, nhưng nguyên nhân gốc vẫn là code không cho cùng kết quả.
 :::
 
@@ -217,7 +217,7 @@ Làm sao để một agent chạy dài có thể sập bất cứ lúc nào mà 
 
 :::hoi kt-1 tay
 Bước nào **không** cần khóa chống trùng?
-- [ ] Trừ tiền trong ví :: Trừ hai lần là mất tiền.
+- [ ] Trừ 50 nghìn trong ví của khách sau khi đặt đơn :: Trừ hai lần là mất tiền.
 - [x] Đặt trạng thái đơn hàng thành "đã xác nhận" :: Làm mười lần vẫn là "đã xác nhận".
 - [ ] Thêm một dòng vào bảng bình luận :: Hai dòng giống nhau.
 :::

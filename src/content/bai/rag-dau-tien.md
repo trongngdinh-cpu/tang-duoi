@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Không có tài liệu, nó sẽ trả lời gì?
-- [ ] "Tôi không biết" :: Đôi khi, nếu được dạy tốt.
+- [ ] "Tôi không biết", vì nội quy đó không có trong dữ liệu train :: Đôi khi, nếu được dạy tốt.
 - [x] Một con số nghe rất hợp lý, ví dụ 20% số tiết :: Vì nhiều trường quy định như vậy. Có thể đúng, có thể sai, và bạn không có cách nào biết.
 - [ ] Đúng con số của trường bạn :: Nó chưa từng đọc.
 :::
@@ -31,7 +31,7 @@ Không có tài liệu, nó sẽ trả lời gì?
 Nhắc bài LoRA. Vì sao không fine-tune để model nhớ nội quy?
 - [x] Nó học giọng văn chứ nhớ dữ kiện rất lẫn, và mỗi lần đổi nội quy phải train lại :: Đưa thẳng tài liệu vào prompt thì chính xác hơn, đổi file là xong.
 - [ ] Vì nội quy quá ngắn :: Ngắn hay dài cũng vậy.
-- [ ] Vì LoRA không hỗ trợ tiếng Việt :: Hỗ trợ bình thường.
+- [ ] Vì LoRA chưa hỗ trợ tiếng Việt, train bằng nội quy tiếng Việt thì loss không giảm được :: Hỗ trợ bình thường.
 :::
 
 # 2. Thi mở sách
@@ -102,7 +102,7 @@ Câu hỏi: ...
 
 :::hoi vi-sao tay
 Vì sao phải đánh số từng đoạn và bắt ghi số?
-- [x] Để người đọc kiểm tra lại được, và để code tự kiểm tra câu nào không có nguồn :: Trích dẫn không làm model hết bịa, nhưng làm cho việc bịa **bị phát hiện**.
+- [x] Để model đọc nhanh hơn, vì có số thì nó biết đoạn nào nên đọc trước và đoạn nào bỏ qua được :: Trích dẫn không làm model hết bịa, nhưng làm cho việc bịa **bị phát hiện**.
 - [ ] Để model đọc nhanh hơn :: Không ảnh hưởng tốc độ.
 - [ ] Để prompt đẹp hơn :: Đẹp không phải mục đích.
 :::
@@ -155,7 +155,7 @@ def hoi(cau, k):
 
 :::hoi loi-1 tay
 RAG trả lời sai. Bước gỡ lỗi đầu tiên?
-- [ ] Đổi sang model đắt hơn :: Model giỏi đọc sai trang thì vẫn sai.
+- [ ] Đổi sang model đắt hơn, vì đa số lỗi của RAG là do model không đủ giỏi để hiểu các đoạn văn :: Model giỏi đọc sai trang thì vẫn sai.
 - [x] In ra các đoạn được tìm thấy và tự hỏi: chỉ đọc chừng này, **mình** có trả lời được không? :: Không trả lời được thì sửa khâu tìm hoặc khâu cắt. Trả lời được mà model sai thì mới sửa prompt.
 - [ ] Tăng nhiệt độ :: Càng dễ bịa thêm.
 :::
@@ -174,7 +174,7 @@ print([s[i:i + 15] for i in range(0, 30, 15)])
 # 8. Bài tập
 > Bài cuối đo từng khâu riêng, điều phân biệt nghịch với làm nghề.
 
-:::baitap cat-doan ghep-prompt tach-loi-rag
+:::baitap ghep-prompt cat-doan tach-loi-rag
 :::
 
 # 9. Kiểm tra

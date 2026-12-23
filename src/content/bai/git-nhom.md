@@ -163,7 +163,7 @@ AI viết code nhanh và rất tự tin. Hãy đọc như đọc code của mộ
 
 :::hoi loi-1 tay
 `git push` bị từ chối vì bản trên server mới hơn. Có người mách `git push --force`. Chuyện gì xảy ra?
-- [ ] Hai bản được gộp lại :: `--force` không gộp gì.
+- [ ] Hai bản được gộp lại, chỗ nào đụng nhau thì Git hỏi bạn từng dòng :: `--force` không gộp gì.
 - [x] Bản của bạn đè lên, commit của người khác biến mất khỏi branch :: Đúng ra phải `git pull` rồi gộp. Thật sự cần ghi đè branch **của riêng bạn** thì dùng `--force-with-lease`, nó dừng lại nếu có người khác vừa đẩy.
 - [ ] Không có gì, chỉ chậm hơn :: Đây là cách mất code phổ biến nhất trong nhóm.
 :::
@@ -194,7 +194,7 @@ Vì sao khi gộp hai bản sửa, Git cần cả bản gốc chung?
 
 :::hoi kt-1 tay
 Khi nào **không** nên rebase?
-- [ ] Khi branch chỉ có một commit :: Rebase một commit thì đơn giản nhất.
+- [ ] Khi branch chỉ có một commit, vì không có gì để xếp lại :: Rebase một commit thì đơn giản nhất.
 - [x] Khi người khác cũng đang làm việc trên branch đó :: Rebase tạo commit mới với mã mới, bản của họ thành lịch sử khác hẳn.
 - [ ] Khi `main` có thay đổi mới :: Đó chính là lúc người ta hay rebase branch riêng của mình.
 :::

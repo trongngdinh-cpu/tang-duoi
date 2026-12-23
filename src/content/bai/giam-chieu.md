@@ -30,7 +30,7 @@ Chiếu đèn từ hướng nào thì cái bóng còn nhận ra là con mèo?
 :::hoi nhac-1 tay
 Nhắc bài Trị riêng. Trị riêng của ma trận hiệp phương sai cho biết gì?
 - [x] Dữ liệu trải rộng bao nhiêu theo hướng đó :: Chia cho tổng thì ra tỉ lệ thông tin giữ được.
-- [ ] Số chiều của dữ liệu :: Số chiều là số lượng trị riêng.
+- [ ] Số chiều nên giữ lại sau khi nén dữ liệu :: Số chiều là số lượng trị riêng.
 - [ ] Tâm của dữ liệu :: Tâm là trung bình.
 :::
 
@@ -71,7 +71,7 @@ PCA tự tìm ra đường chéo đó, và khi có 100 cột thì tìm ra vài h
 
 :::hoi vi-sao tay
 Vì sao phải `fit` PCA chỉ trên tập train?
-- [ ] Để nhanh hơn :: Tốc độ không phải lý do.
+- [ ] Để chạy nhanh hơn, vì tập train nhỏ hơn cả tập dữ liệu :: Tốc độ không phải lý do.
 - [x] PCA cũng học từ dữ liệu, fit trên toàn bộ là rò rỉ :: Giống hệt chuẩn hóa. Đưa nó vào Pipeline.
 - [ ] Vì PCA cần nhãn :: PCA không dùng nhãn.
 :::
@@ -146,7 +146,7 @@ Không cần một ví dụ bất thường nào để train. Ý này đi xa t�
 
 :::hoi loi-1 tay
 Giữ 95% phương sai rồi train, mô hình tệ đi hẳn. Vì sao có thể xảy ra?
-- [ ] 95% là quá ít, luôn phải 99% :: Con số nào cũng có thể gặp chuyện này.
+- [ ] 95% luôn là quá ít. Muốn mô hình không tệ đi thì phải giữ ít nhất 99% phương sai :: Con số nào cũng có thể gặp chuyện này.
 - [x] Thông tin phân biệt hai lớp nằm ở một hướng có phương sai nhỏ :: PCA không nhìn nhãn. "Trải rộng" khác với "có ích". Hãy coi số chiều là hyperparameter và chọn bằng cross-validation.
 - [ ] PCA làm hỏng dữ liệu :: Nó chỉ xoay và bỏ bớt trục.
 :::

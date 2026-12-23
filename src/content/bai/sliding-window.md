@@ -51,7 +51,7 @@ Sliding window giống hệt vậy: giữ một **trạng thái** (tổng, bản
 
 :::hoi vi-sao tay
 Tìm đoạn dài nhất có tổng không quá 10, trong dãy có cả **số âm**. Cửa sổ thay đổi kích thước có dùng được không?
-- [ ] Được, chỉ cần cộng trừ như thường :: Tổng tính đúng, nhưng quyết định thu hẹp có thể sai.
+- [ ] Được, số âm cũng là số, chỉ cần cộng vào khi mở rộng và trừ ra khi thu hẹp :: Tổng tính đúng, nhưng quyết định thu hẹp có thể sai.
 - [x] Không, vì tổng đã vượt 10 vẫn có thể giảm xuống khi gặp số âm :: Bỏ đầu trái quá sớm có thể bỏ mất đáp án. Dạng này phải dùng tổng tích lũy.
 - [ ] Không, vì số âm không cộng được :: Cộng được, chỉ là lập luận không còn đúng.
 :::

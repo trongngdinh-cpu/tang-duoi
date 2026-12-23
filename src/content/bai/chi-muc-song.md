@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Quy chế mới được nạp vào tháng trước. Chatbot vẫn trả lời theo quy chế cũ, lúc này lúc khác. Vì sao?
-- [ ] Model nhớ quy chế cũ :: Model chưa từng đọc cái nào.
+- [ ] Model đã học thuộc quy chế cũ lúc train, nên thỉnh thoảng nó trả lời theo trí nhớ thay vì theo tài liệu :: Model chưa từng đọc cái nào.
 - [x] Bản cũ vẫn nằm trong kho, và hai bản gần như giống hệt nhau nên bản nào cũng có thể được tìm ra :: Nạp mới mà không xóa cũ là lỗi vận hành số một của RAG.
 - [ ] Embedding bị hỏng :: Nó làm đúng: hai bản rất giống nhau.
 :::
@@ -28,7 +28,7 @@ Quy chế mới được nạp vào tháng trước. Chatbot vẫn trả lời t
 :::hoi nhac-1 tay
 Nhắc bài Hash table. Làm sao biết một file 10 MB có đổi hay không mà không cần so từng byte với bản cũ?
 - [x] So mã băm đã lưu với mã băm mới :: 64 ký tự thay cho 10 MB. Khác một dấu phẩy là mã băm khác hẳn.
-- [ ] So kích thước file :: Sửa 5 thành 6 thì kích thước y nguyên.
+- [ ] So kích thước file, bằng nhau thì không đổi :: Sửa 5 thành 6 thì kích thước y nguyên.
 - [ ] So ngày sửa :: Chép file là ngày đổi, dù nội dung không đổi.
 :::
 
@@ -81,7 +81,7 @@ $h$ là nửa đời. Tin tức thì vài ngày, quy chế thì không nên gi�
 
 :::hoi vi-sao tay
 Vì sao lọc quyền **sau khi** tìm là chưa đủ?
-- [ ] Vì chậm hơn :: Không phải lý do chính.
+- [ ] Vì lọc sau thì chậm hơn: phải tìm xong hết mọi đoạn rồi mới kiểm tra quyền của từng đoạn một :: Không phải lý do chính.
 - [x] Lấy 10 đoạn, lọc xong còn 0, người dùng tưởng không có tài liệu. Và chỉ cần một chỗ quên lọc là lộ :: Lọc ngay trong truy vấn thì đoạn không được phép chưa bao giờ rời khỏi kho.
 - [ ] Vì tốn RAM :: Không liên quan.
 :::
@@ -177,7 +177,7 @@ Chèn một câu vào đầu tài liệu làm **mọi** đoạn phía sau lệch
 :::hoi loi-1 tay
 Job đồng bộ chạy đêm, API nguồn trả về list rỗng vì hết hạn token. Sáng ra kho trống trơn. Phòng thế nào?
 - [x] Cầu chì: sắp xóa quá 10-20% kho thì dừng và báo người :: Và phân biệt "nguồn trả về rỗng" với "gọi nguồn bị lỗi".
-- [ ] Chạy ban ngày :: Trống trơn ban ngày còn tệ hơn.
+- [ ] Chạy job vào ban ngày để lúc nào cũng có người ngồi canh :: Trống trơn ban ngày còn tệ hơn.
 - [ ] Không bao giờ xóa :: Rồi quy chế 2019 sống mãi.
 :::
 
@@ -212,7 +212,7 @@ Tài liệu thay đổi mỗi ngày. Bạn giữ chỉ mục đúng và rẻ th�
 
 :::hoi kt-1 tay
 Nhân viên bị gỡ khỏi nhóm Kế toán lúc 9 giờ. 9 giờ 01 hỏi chatbot về bảng lương. Hệ thống đúng thì sao?
-- [ ] Vẫn trả lời tới khi chỉ mục được nạp lại đêm nay :: Rò rỉ cả ngày.
+- [ ] Vẫn trả lời bình thường, tới khi chỉ mục được nạp lại vào đêm nay :: Rò rỉ cả ngày.
 - [x] Không thấy gì, vì nhóm của người hỏi được tra **lúc hỏi** :: Đoạn văn lưu "nhóm kế toán được xem". Ai thuộc nhóm nào thì hỏi hệ thống tài khoản ngay lúc đó.
 - [ ] Trả lời kèm cảnh báo :: Vẫn là lộ.
 :::

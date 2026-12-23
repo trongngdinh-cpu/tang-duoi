@@ -28,7 +28,7 @@ Quán nào có cảm giác nhanh hơn?
 :::hoi nhac-1 tay
 Nhắc bài Iterator. Vì sao hàm stream nên là generator?
 - [x] Nó đưa ra từng mảnh ngay khi có, không gom hết vào bộ nhớ :: Trả về list thì phải chờ tới mảnh cuối, mất hết ý nghĩa.
-- [ ] Vì generator chạy nhanh hơn :: Tổng thời gian gần như nhau.
+- [ ] Vì generator chạy nhanh hơn hàm thường nên chữ hiện ra sớm hơn :: Tổng thời gian gần như nhau.
 - [ ] Vì API bắt buộc :: API chỉ gửi byte, bạn đọc thế nào tùy bạn.
 :::
 
@@ -88,7 +88,7 @@ Luật đọc:
 
 :::hoi vi-sao tay
 Stream đang chạy thì đứt mạng ở giữa câu. Nên làm gì?
-- [ ] Nối tiếp từ chỗ đứt như tải file :: Đa số API không cho nối lại đúng chỗ.
+- [ ] Gọi lại API để nối tiếp đúng từ chữ bị đứt, giống như tải tiếp một file :: Đa số API không cho nối lại đúng chỗ.
 - [x] Giữ phần đã có, báo rõ là chưa xong, và cho người dùng thử lại :: Im lặng coi như xong là tệ nhất: người đọc tưởng câu trả lời chỉ có vậy. Chỉ khi thấy sự kiện kết thúc mới được coi là xong.
 - [ ] Xóa hết, không nói gì :: Mất công người dùng vừa đọc.
 :::
@@ -192,6 +192,6 @@ Vì sao phải có bộ đệm khi đọc stream? Làm sao biết câu trả l�
 :::hoi kt-1 tay
 Stream làm giảm chi phí không?
 - [x] Không, số token như nhau. Trừ khi người dùng bấm dừng sớm và bạn hủy request :: Nhớ đóng kết nối khi người dùng rời trang, không thì model vẫn viết tiếp và bạn vẫn trả tiền.
-- [ ] Có, giảm một nửa :: Không có giảm giá cho stream.
+- [ ] Có, giảm một nửa, vì chữ gửi thành từng mảnh nhỏ thì nhà cung cấp tính rẻ hơn :: Không có giảm giá cho stream.
 - [ ] Đắt hơn :: Cũng không.
 :::

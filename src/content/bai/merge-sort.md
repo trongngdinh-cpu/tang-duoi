@@ -166,7 +166,7 @@ print(tron([1, 2, 9], [3, 4]))
 
 :::hoi loi-2 tay
 Đổi `a[i] <= b[j]` thành `a[i] < b[j]` thì sao?
-- [ ] Kết quả sai thứ tự :: Các số vẫn tăng dần.
+- [ ] Kết quả sai thứ tự ở những chỗ có số bằng nhau :: Các số vẫn tăng dần.
 - [x] Vẫn tăng dần, nhưng mất tính ổn định :: Hai phần tử bằng nhau, cái bên phải được lấy trước nên thứ tự ban đầu bị đảo. Với số thì không thấy, với bản ghi có nhiều trường thì hỏng.
 - [ ] Chạy chậm hơn hẳn :: Số lần so sánh gần như không đổi.
 :::

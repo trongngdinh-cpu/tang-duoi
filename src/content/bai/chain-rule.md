@@ -46,6 +46,33 @@ Nhân dọc theo đường, cộng giữa các đường. Hết bài.
 # 3. Hai câu, một thuật toán
 > Câu thứ hai hay bị quên.
 
+## Tính tay một lần
+
+Một mô hình bé xíu: lấy $x$ nhân $w$, cộng $b$, so với đáp án $y$ rồi bình phương phần lệch. Tức là $L = (w x + b - y)^2$. Cho $w = 2$, $x = 3$, $b = 1$, $y = 5$. Câu hỏi: nhích $w$ thì $L$ đổi bao nhiêu?
+
+**Đi xuôi**, tách ra từng phép nhỏ, mỗi phép một tên:
+
+| Nút | Phép | Giá trị |
+|---|---|---|
+| $u$ | $w \cdot x$ | 6 |
+| $v$ | $u + b$ | 7 |
+| $e$ | $v - y$ | 2 |
+| $L$ | $e^2$ | 4 |
+
+**Đi ngược**, từ $L$ về. Ở mỗi nút chỉ hỏi một câu dễ: "nút này nhích một chút thì nút ngay sau nó đổi mấy lần?", rồi nhân với con số đã có ở nút sau.
+
+| Đạo hàm | Cách tính | Kết quả |
+|---|---|---|
+| $dL/de$ | đạo hàm của $e^2$ là $2e$ | 4 |
+| $dL/dv$ | $4 \times 1$ (trừ thì chuyển nguyên) | 4 |
+| $dL/db$ | $4 \times 1$ (cộng thì chuyển nguyên) | 4 |
+| $dL/du$ | $4 \times 1$ | 4 |
+| $dL/dw$ | $4 \times x = 4 \times 3$ (nhân thì đổi chéo) | **12** |
+
+**Thử lại:** tăng $w$ thêm 0,001 thì $v = 7{,}003$, $e = 2{,}003$, $L = 4{,}012$. Tăng 0,012, đúng bằng $12 \times 0{,}001$.
+
+## Hai luật vừa dùng
+
 **Nối tiếp thì nhân.** Nếu $y = f(u)$ và $u = g(x)$:
 
 $$
@@ -67,33 +94,8 @@ Mọi công thức, kể cả một LLM, viết được thành **đồ thị t�
 Vì sao đi ngược từ loss, không đi xuôi từ từng trọng số?
 - [ ] Vì đi xuôi cho kết quả sai :: Đi xuôi vẫn đúng, bài Đạo hàm đã làm với số đôi.
 - [x] Vì loss chỉ có một, còn trọng số thì hàng tỉ :: Đi ngược một lần ra đạo hàm theo mọi trọng số. Đi xuôi thì mỗi trọng số phải đi một lần.
-- [ ] Vì đi ngược tốn ít bộ nhớ hơn :: Ngược lại, đi ngược phải giữ mọi giá trị trung gian. Đây là lý do train tốn RAM hơn chạy.
+- [ ] Vì đi ngược không phải giữ lại các giá trị trung gian nên tốn ít bộ nhớ hơn :: Ngược lại, đi ngược phải giữ mọi giá trị trung gian. Đây là lý do train tốn RAM hơn chạy.
 :::
-
-## Tính tay một lần
-
-$L = (w x + b - y)^2$ với $w = 2$, $x = 3$, $b = 1$, $y = 5$.
-
-**Đi xuôi**, mỗi phép nhỏ một tên:
-
-| Nút | Phép | Giá trị |
-|---|---|---|
-| $u$ | $w \cdot x$ | 6 |
-| $v$ | $u + b$ | 7 |
-| $e$ | $v - y$ | 2 |
-| $L$ | $e^2$ | 4 |
-
-**Đi ngược**, bắt đầu từ $dL/dL = 1$:
-
-| Đạo hàm | Cách tính | Kết quả |
-|---|---|---|
-| $dL/de$ | $1 \times 2e$ | 4 |
-| $dL/dv$ | $4 \times 1$ (trừ thì chuyển nguyên) | 4 |
-| $dL/db$ | $4 \times 1$ (cộng thì chuyển nguyên) | 4 |
-| $dL/du$ | $4 \times 1$ | 4 |
-| $dL/dw$ | $4 \times x = 4 \times 3$ (nhân thì đổi chéo) | **12** |
-
-**Thử lại:** tăng $w$ thêm 0,001 thì $v = 7{,}003$, $e = 2{,}003$, $L = 4{,}012$. Tăng 0,012, đúng bằng $12 \times 0{,}001$.
 
 Vì sao đi ngược chứ không đi xuôi? Vì có rất nhiều trọng số mà chỉ có **một** loss. Đi ngược một lượt là có đạo hàm theo **mọi** trọng số. Đi xuôi thì phải làm lại từ đầu cho từng trọng số.
 
@@ -185,7 +187,7 @@ Tính đạo hàm của `y = x * x` bằng đồ thị. Nút nhân có hai đầ
 
 :::hoi loi-2 tay
 Vòng lặp train trong PyTorch quên gọi `optimizer.zero_grad()`. Chuyện gì xảy ra?
-- [ ] Báo lỗi ở bước thứ hai :: Không có lỗi nào.
+- [ ] PyTorch báo lỗi ở bước thứ hai vì gradient đã có giá trị :: Không có lỗi nào.
 - [x] Gradient của các bước cũ cộng dồn vào bước mới :: PyTorch luôn `+=`, đúng vì lý do ở câu trên. Nên mỗi vòng phải tự xóa về 0.
 - [ ] Gradient bằng 0 mãi :: Ngược lại, nó phình to dần.
 :::

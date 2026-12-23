@@ -15,7 +15,7 @@ sources:
     checked: "2026-12-23"
 ---
 
-Đây là project đầu tiên để đưa vào GitHub của bạn. Nó dùng lại gần hết 24 bài, và quan trọng hơn: bạn làm trên máy mình, từ thư mục trống tới lúc chạy được.
+Đây là project đầu tiên để đưa vào GitHub của bạn. Nó dùng lại gần hết 25 bài, và quan trọng hơn: bạn làm trên máy mình, từ thư mục trống tới lúc chạy được.
 
 Trang này không có lời giải. Bạn có sẵn bộ test để biết mình đúng hay sai.
 

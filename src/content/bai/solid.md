@@ -18,7 +18,7 @@ sources:
 
 :::hoi doan-1 tay
 Code gọi thẳng `openai.chat(...)` ở 14 file. Việc cần làm là gì?
-- [ ] Sửa một file :: Lời gọi nằm rải ở 14 chỗ.
+- [ ] Sửa một file là đủ, vì cả 14 file đều gọi chung một thư viện nên tự nhận thay đổi :: Lời gọi nằm rải ở 14 chỗ.
 - [x] Sửa 14 file, và tháng sau thêm nhà cung cấp thứ ba lại sửa 14 file nữa :: Vấn đề không phải là thêm Anthropic. Vấn đề là 14 file **biết quá nhiều** về OpenAI.
 - [ ] Viết lại từ đầu :: Không cần. Có cách tách ra dần.
 :::
@@ -56,7 +56,7 @@ Phần lớn SOLID chỉ là học cách đặt ổ cắm đúng chỗ.
 
 :::hoi vi-sao tay
 Hàm có 6 nhánh `if loai == ...` để tính phí ship. Khi nào nên tách thành các class?
-- [ ] Luôn luôn, vì SOLID nói vậy :: Ba nhánh ổn định suốt hai năm thì để yên.
+- [ ] Luôn luôn, vì SOLID nói mỗi class chỉ làm một việc nên cứ thấy `if` là phải tách ra :: Ba nhánh ổn định suốt hai năm thì để yên.
 - [x] Khi các nhánh hay được thêm, hoặc cùng dãy `if` đó xuất hiện ở nhiều hàm :: Tách sớm quá cũng là phức tạp thừa. Đợi tới lần thứ ba phải sửa rồi hãy tách.
 - [ ] Không bao giờ :: Có lúc nó cứu cả dự án.
 :::
@@ -182,7 +182,7 @@ Nếu `tom_tat` tự tạo client OpenAI ở bên trong thì không test đượ
 
 :::hoi loi-1 tay
 Junior viết `AbstractUserFactoryProviderInterface` cho một app chỉ có một loại user. Vấn đề là gì?
-- [ ] Tên quá dài :: Tên dài chỉ là triệu chứng.
+- [ ] Tên quá dài, đổi thành tên ngắn hơn là ổn :: Tên dài chỉ là triệu chứng.
 - [x] Trừu tượng hóa cho một thay đổi chưa ai cần :: Mỗi lớp trung gian là một chỗ người đọc phải nhảy qua. Viết thẳng trước, tách khi có trường hợp thứ hai thật sự.
 - [ ] Thiếu decorator :: Thêm nữa chỉ rối hơn.
 :::

@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bàn phím đời cũ biết gợi ý bằng cách nào?
-- [ ] Nó hiểu nghĩa của "chúc mừng" :: Nó không hiểu gì cả.
+- [ ] Nó hiểu "chúc mừng" là lời chúc nên tìm trong từ điển các dịp hay được chúc :: Nó không hiểu gì cả.
 - [x] Nó đếm: sau "chúc mừng" thì từ nào xuất hiện nhiều nhất trong dữ liệu :: Chỉ là một bảng đếm. Điều đáng ngạc nhiên là LLM được train với **đúng một nhiệm vụ đó**: đoán token tiếp theo.
 - [ ] Có người viết sẵn các gợi ý :: Không ai viết nổi hết.
 :::
@@ -73,6 +73,8 @@ $$
 P(w_1, \dots, w_T) = \prod_{t=1}^{T} P(w_t \mid w_1, \dots, w_{t-1})
 $$
 
+Đọc bằng lời: xác suất của cả câu bằng xác suất từ thứ nhất, nhân xác suất từ thứ hai khi đã biết từ thứ nhất, cứ thế tới hết. $w_t$ là từ thứ $t$, dấu gạch đứng là "khi đã biết".
+
 N-gram gian lận một chút: chỉ nhìn $n - 1$ từ gần nhất. Với bigram ($n = 2$):
 
 $$
@@ -93,7 +95,7 @@ $$
 Tăng n từ 2 lên 5 trên dữ liệu ít. Loss train và val thay đổi thế nào?
 - [ ] Cả hai cùng giảm :: Val sẽ đi hướng khác.
 - [x] Train giảm mạnh, val tăng :: n lớn thì mỗi cụm chỉ gặp một lần, model thuộc lòng câu cũ và bí trước câu mới. Vẫn là bias và variance.
-- [ ] Cả hai cùng tăng :: Train chắc chắn giảm.
+- [ ] Cả hai cùng tăng, vì đoán theo 5 từ khó hơn :: Train chắc chắn giảm.
 :::
 
 # 4. Đếm rồi viết tiếp
@@ -189,7 +191,7 @@ print(p)
 
 :::hoi loi-2 tay
 Hai model dùng tokenizer khác nhau. Model A perplexity 12, model B perplexity 20. A tốt hơn?
-- [ ] Đúng, càng thấp càng tốt :: Chỉ khi đo trên cùng một đơn vị.
+- [ ] Đúng, perplexity càng thấp càng tốt, không cần biết gì thêm :: Chỉ khi đo trên cùng một đơn vị.
 - [x] Chưa biết: token của B dài hơn thì mỗi lần đoán khó hơn :: Phải đổi về cùng đơn vị, ví dụ số bit trên mỗi **byte**.
 - [ ] B tốt hơn :: Cũng chưa kết luận được.
 :::

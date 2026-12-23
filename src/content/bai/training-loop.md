@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bài toán 10 lớp, vừa khởi tạo xong, loss bước đầu in ra 28,7. Kết luận?
-- [ ] Bình thường, mới bắt đầu thì phải cao :: Có một con số chuẩn cho lúc mới bắt đầu.
+- [ ] Bình thường, mới bắt đầu thì loss phải cao, train vài epoch là xuống thôi :: Có một con số chuẩn cho lúc mới bắt đầu.
 - [x] Có gì đó sai: mạng chưa học gì thì loss phải gần ln 10 ≈ 2,3 :: 28,7 nghĩa là nó đang **rất tự tin và rất sai**. Thường do trọng số lớp cuối quá lớn hoặc dữ liệu chưa chuẩn hóa.
 - [ ] Learning rate quá lớn :: Chưa bước bước nào thì learning rate chưa tham gia.
 :::
@@ -97,7 +97,7 @@ for xb, yb in loader:
 
 :::hoi vi-sao tay
 Phép khám số 3 cố tình overfit 32 mẫu. Để làm gì?
-- [ ] Để model giỏi hơn :: Model này sẽ bị vứt đi.
+- [ ] Để model giỏi hơn trên 32 mẫu khó nhất, rồi mới chuyển sang phần dữ liệu còn lại :: Model này sẽ bị vứt đi.
 - [x] Để chứng minh đường đi từ dữ liệu tới gradient tới trọng số không bị đứt ở đâu :: Mạng nào cũng đủ sức thuộc lòng 32 mẫu. Không thuộc được thì lỗi nằm ở code, không phải ở dữ liệu.
 - [ ] Để đo độ chính xác :: Độ chính xác trên 32 mẫu đã thuộc không nói lên gì.
 :::
@@ -151,7 +151,7 @@ def train(w, lr, xoa):
 
 :::hoi loi-1 tay
 Loss thành `nan` ở bước 40. Nguyên nhân thường gặp nhất?
-- [ ] Dữ liệu quá ít :: Ít dữ liệu thì overfit, không ra nan.
+- [ ] Dữ liệu quá ít, tới bước 40 thì hết mẫu nên không còn gì để tính :: Ít dữ liệu thì overfit, không ra nan.
 - [x] Learning rate quá lớn làm trọng số nổ tung, hoặc log của 0 :: Giảm learning rate mười lần, thêm gradient clipping, và kiểm tra dữ liệu có sẵn nan không.
 - [ ] Quên `eval()` :: Không gây nan.
 :::

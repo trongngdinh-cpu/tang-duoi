@@ -50,7 +50,7 @@ Tay trái giữ khoảng đang gộp. Tay phải lấy khoảng tiếp theo. Ch�
 :::hoi vi-sao tay
 Vì sao xếp theo điểm đầu thì chỉ cần nhìn khoảng đang gộp, không cần nhìn các khoảng đã đặt xuống?
 - [x] Khoảng đã đặt xuống kết thúc trước khi khoảng hiện tại bắt đầu, nên cũng trước mọi khoảng sau nữa :: Các khoảng sau có điểm đầu không nhỏ hơn. Không ai quay lại chạm được vào phần đã đóng.
-- [ ] Vì chúng ngắn hơn :: Độ dài không liên quan.
+- [ ] Vì các khoảng đã đặt xuống luôn ngắn hơn khoảng đang gộp, nên không thể chạm tới các khoảng còn lại :: Độ dài không liên quan.
 - [ ] Vì đã xóa chúng rồi :: Chúng nằm trong kết quả.
 :::
 
@@ -166,7 +166,7 @@ print(ra)
 :::hoi loi-2 tay
 Khoảng 1–4 và 4–7 có chạm nhau không?
 - [ ] Luôn luôn có :: Với cuộc họp thì không: họp xong lúc 4 giờ, phòng trống cho cuộc 4 giờ.
-- [ ] Luôn luôn không :: Với đoạn văn bản hay dãy số nguyên thì nên gộp.
+- [ ] Luôn luôn không, vì một cái kết thúc đúng lúc cái kia bắt đầu :: Với đoạn văn bản hay dãy số nguyên thì nên gộp.
 - [x] Tùy bài, phải hỏi lại đề :: Khác nhau đúng một dấu bằng: `<=` hay `<`. Trong phỏng vấn, hỏi câu này là điểm cộng.
 :::
 
@@ -189,7 +189,7 @@ Vì sao xếp theo điểm đầu biến bài gộp khoảng từ O(n²) thành 
 
 :::hoi kt-1 tay
 Cần biết một server phải chịu nhiều nhất bao nhiêu yêu cầu cùng lúc, từ log giờ bắt đầu và kết thúc. Dùng cách nào?
-- [ ] Gộp khoảng rồi đếm :: Gộp xong thì mất thông tin có mấy yêu cầu chồng nhau.
+- [ ] Gộp các khoảng chồng nhau lại rồi đếm xem còn bao nhiêu khoảng :: Gộp xong thì mất thông tin có mấy yêu cầu chồng nhau.
 - [x] Tách thành sự kiện cộng 1, trừ 1 rồi cộng dồn :: Con số lớn nhất khi cộng dồn là đáp án.
 - [ ] Tìm khoảng dài nhất :: Độ dài không nói lên số lượng cùng lúc.
 :::

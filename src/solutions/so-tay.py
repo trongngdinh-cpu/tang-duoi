@@ -1,5 +1,5 @@
-def ghi(viec, so=None):
-    if so is None:
-        so = []
-    so.append(viec)
-    return so
+def ghi(viec, so_tay=None):
+    if so_tay is None:
+        so_tay = []
+    so_tay.append(viec)
+    return so_tay

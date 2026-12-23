@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 API trả về lỗi 400 "thiếu trường email". Thử lại 5 lần thì sao?
-- [ ] Lần thứ năm có thể được :: Request vẫn thiếu trường email.
+- [ ] Lần thứ năm có thể được, vì máy chủ lúc đó đã bớt bận hơn :: Request vẫn thiếu trường email.
 - [x] Năm lần cùng một lỗi, phí thời gian và tiền :: Lỗi **của mình** thì sửa request. Chỉ thử lại lỗi **tạm thời** của bên kia: 429, 5xx, quá giờ.
 - [ ] Máy chủ tự điền giúp :: Không bao giờ.
 :::
@@ -28,7 +28,7 @@ API trả về lỗi 400 "thiếu trường email". Thử lại 5 lần thì sao
 :::hoi nhac-1 tay
 Nhắc bài Gọi LLM. Vì sao thời gian chờ giữa các lần thử phải có phần **ngẫu nhiên**?
 - [x] Để 1 000 máy cùng bị lỗi không cùng quay lại đúng một giây :: Quay lại cùng lúc thì đánh sập máy chủ vừa mới sống lại.
-- [ ] Để khó đoán, chống tấn công :: Không phải mục đích.
+- [ ] Để kẻ xấu khó đoán được lúc nào máy của mình gọi lại máy chủ :: Không phải mục đích.
 - [ ] Để chờ ít hơn :: Trung bình có thể ít hơn, nhưng không phải lý do chính.
 :::
 
@@ -79,7 +79,7 @@ lần gọi xuống tầng cuối. Chỉ nên thử lại ở **một** tầng.
 
 :::hoi vi-sao tay
 Hàm `dat_khach_san` quá giờ. Đã đặt được hay chưa?
-- [ ] Chưa, vì có lỗi :: Quá giờ chỉ nói là **bạn** không nhận được câu trả lời.
+- [ ] Chưa đặt được, vì hàm đã báo lỗi quá giờ, nên cứ gọi lại lần nữa là an toàn :: Quá giờ chỉ nói là **bạn** không nhận được câu trả lời.
 - [ ] Rồi :: Cũng không chắc.
 - [x] Không biết. Phải hỏi lại bằng khóa chống trùng, hoặc tra trạng thái đặt phòng :: Đây là lỗi khó nhất. Thử lại mà không có khóa thì có thể thành hai phòng.
 :::

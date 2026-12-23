@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Khách báo: "Hôm qua khoảng 3 giờ, bot bảo tôi được hoàn tiền 100%". Bạn cần gì để điều tra?
-- [ ] Chạy lại câu hỏi đó :: Có thể ra câu trả lời khác, chẳng chứng minh được gì.
+- [ ] Chỉ cần chạy lại đúng câu hỏi đó hôm nay. Model giống nhau thì sẽ trả lời y như lần trước, từ đó thấy ngay lỗi :: Có thể ra câu trả lời khác, chẳng chứng minh được gì.
 - [x] Toàn bộ lần chạy đó: prompt cuối cùng, các đoạn được tìm thấy, lời gọi hàm, phiên bản prompt và model :: Thiếu một thứ là phải đoán. Ghi từ đầu thì mở ra là thấy.
 - [ ] Hỏi model vì sao nó nói vậy :: Nó sẽ bịa ra một lý do nghe hợp lý.
 :::
@@ -88,7 +88,7 @@ Vòng lặp của người làm nghề: đọc trace thật → đặt tên từ
 Vì sao phải ghi cả **phiên bản prompt** trong mỗi trace?
 - [ ] Để tính tiền :: Tiền tính theo token.
 - [x] Để biết câu trả lời dở là của prompt cũ hay mới, và so được hai bản :: Prompt là code. Không biết code nào đã chạy thì không gỡ lỗi được.
-- [ ] Để model đọc :: Trace là cho người đọc.
+- [ ] Để model đọc và biết mình đang dùng bản nào, nhờ vậy trả lời đúng hơn :: Trace là cho người đọc.
 :::
 
 # 4. Từ nhật ký phẳng tới cây
@@ -158,7 +158,7 @@ for n in (20, 100, 400):  #: Mỗi ngày lấy ra bao nhiêu câu trả lời đ
 :::hoi loi-1 tay
 Hệ thống có 200 GB log dạng `print("xong bước 2")`. Vì sao không điều tra được?
 - [x] Không có mã chung để gom các dòng của cùng một request, không có trường để lọc :: Ghi JSON có `trace_id`, tên bước, thời gian, model. Rồi lọc "mọi lần chạy có lỗi hôm qua" chỉ là một câu truy vấn.
-- [ ] Vì log quá ít :: 200 GB là nhiều.
+- [ ] Vì 200 GB vẫn còn quá ít, phải in thêm nhiều dòng nữa thì mới đủ thông tin để tìm :: 200 GB là nhiều.
 - [ ] Vì print chậm :: Chậm không phải vấn đề chính.
 :::
 

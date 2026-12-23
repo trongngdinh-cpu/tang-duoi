@@ -23,14 +23,14 @@ sources:
 :::hoi doan-1 tay
 Nhóm A phát hành mỗi tháng một lần, 80 thay đổi. Nhóm B mỗi ngày 4 lần, mỗi lần một thay đổi. Nhóm nào dễ gặp sự cố kéo dài hơn?
 - [x] Nhóm A: hỏng thì phải tìm thủ phạm trong 80 thay đổi, và lùi là mất cả 80 :: Nhóm B hỏng thì biết ngay là do thay đổi vừa rồi.
-- [ ] Nhóm B, vì phát hành nhiều hơn :: Nhiều lần nhỏ, mỗi lần ít rủi ro và dễ lùi.
+- [ ] Nhóm B: phát hành 4 lần mỗi ngày thì số lần có thể gây ra sự cố nhiều gấp cả trăm lần :: Nhiều lần nhỏ, mỗi lần ít rủi ro và dễ lùi.
 - [ ] Như nhau :: Số liệu của DORA nhiều năm cho thấy phát hành thường xuyên đi cùng với ổn định hơn.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Hồi quy prompt. Trong một dự án AI, cổng CI cần chặn thêm cái gì ngoài test thường?
 - [x] Điểm đánh giá: tiêu chí an toàn hỏng một ca là chặn, chất lượng tụt có bằng chứng là chặn :: Prompt và model cũng là code.
-- [ ] Không cần gì thêm :: Test xanh mà bot trả lời dở thì vẫn là hỏng.
+- [ ] Không cần gì thêm: test thường mà xanh hết thì phần gọi model cũng chạy đúng :: Test xanh mà bot trả lời dở thì vẫn là hỏng.
 - [ ] Số dòng code :: Không nói lên gì.
 :::
 
@@ -87,7 +87,7 @@ push → lint, type (10 giây) → test đơn vị (1 phút) → build image, g�
 
 :::hoi vi-sao tay
 Vì sao phải build image **một lần** rồi dùng cho mọi môi trường, thay vì mỗi nơi build lại?
-- [ ] Cho nhanh :: Nhanh hơn thật, nhưng không phải lý do chính.
+- [ ] Cho nhanh: build một lần mất 5 phút, build ba nơi thì mất 15 phút :: Nhanh hơn thật, nhưng không phải lý do chính.
 - [x] Vì build lại có thể ra thứ khác: một thư viện vừa ra bản mới lúc 3 giờ chiều :: Thứ đã qua test phải đúng là thứ được đem chạy, từng byte một.
 - [ ] Vì Docker bắt buộc :: Docker không cấm.
 :::
@@ -178,7 +178,7 @@ Gom 100 thay đổi thì ít lần phát hành hơn, nhưng gần như lần nà
 :::hoi loi-1 tay
 Bản mới gửi vào hàng đợi việc có dạng `{"file_id": 7}`, bản cũ dùng `{"file": 7}`. Phát hành kiểu cuốn dần. Chuyện gì xảy ra?
 - [x] Worker cũ nhận việc mới và hỏng, worker mới nhận việc cũ và hỏng :: Như đổi cột trong database: bản trung gian phải **đọc được cả hai**, lần sau mới bỏ dạng cũ.
-- [ ] Không sao, chỉ vài phút :: Vài phút là vài nghìn việc vào hàng chết.
+- [ ] Không sao, chỉ lệch nhau vài phút rồi máy nào cũng lên bản mới :: Vài phút là vài nghìn việc vào hàng chết.
 - [ ] CI sẽ bắt được :: CI chỉ chạy một phiên bản mỗi lần.
 :::
 
@@ -217,5 +217,5 @@ Mô tả đường đi của một thay đổi từ lúc bạn push tới lúc n
 Kiểm "sống" của bạn gọi thử database. Database chậm 30 giây lúc sao lưu. Chuyện gì xảy ra?
 - [ ] Không sao :: Hãy nghĩ xem ai đọc kết quả của phép kiểm đó.
 - [x] Mọi máy web bị coi là chết và bị khởi động lại cùng lúc: chậm biến thành sập :: "Sống" chỉ kiểm chính tiến trình. Chuyện database để cho "sẵn sàng".
-- [ ] Database bị khởi động lại :: Máy web mới là thứ bị giết.
+- [ ] Chỉ database bị khởi động lại, vì chính nó là thứ đang chậm :: Máy web mới là thứ bị giết.
 :::

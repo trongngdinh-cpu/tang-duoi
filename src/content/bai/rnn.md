@@ -31,7 +31,7 @@ sources:
 
 :::hoi nhac-1 tay
 Nhắc bài Đường tắt. Nhân nhiều lần với số nhỏ hơn 1 thì mất gradient. RNN gặp chuyện đó ở đâu?
-- [ ] Khi có nhiều lớp :: RNN một lớp cũng bị.
+- [ ] Khi mạng có nhiều lớp chồng lên nhau, còn câu dài hay ngắn thì không ảnh hưởng :: RNN một lớp cũng bị.
 - [x] Khi câu dài: mỗi từ là một lần nhân với **cùng** một ma trận :: Câu 100 từ giống như mạng 100 lớp. LSTM thêm một đường tắt theo thời gian.
 - [ ] Không gặp :: Đây chính là bệnh nặng nhất của RNN.
 :::
@@ -89,6 +89,8 @@ $$
 f, i, o = \sigma(\cdot) \qquad c_t = f \odot c_{t-1} + i \odot \tilde c \qquad h_t = o \odot \tanh(c_t)
 $$
 
+$f$, $i$, $o$ là ba **cổng**: quên, ghi vào, đưa ra. Mỗi cổng là một dãy số từ 0 tới 1, tính từ $x_t$ và $h_{t-1}$ bằng trọng số riêng (dấu chấm trong $\sigma(\cdot)$ thay cho phần đó). $c_t$ là cuốn sổ, $\tilde c$ là nội dung mới muốn ghi, $\odot$ là nhân từng ô.
+
 Nhìn dòng giữa: $c_t = f \cdot c_{t-1} + \dots$ Khi cổng quên $f$ gần 1, sổ được chép nguyên sang bước sau. Đó là đường tắt.
 
 **Vì sao Transformer thay thế?**
@@ -101,7 +103,7 @@ Cái giá của attention là chi phí $O(n^2)$ theo độ dài. Vì vậy các 
 :::hoi vi-sao tay
 Người ta hay đặt độ lệch của cổng quên bằng 1 hoặc 2 lúc khởi tạo. Để làm gì?
 - [x] Để lúc đầu cổng mở, mạng mặc định là **nhớ** :: Sigmoid(2) ≈ 0,88. Nếu bắt đầu ở 0,5 thì sau 10 bước chỉ còn một phần nghìn, gradient chưa kịp dạy nó nhớ.
-- [ ] Để mạng quên nhanh hơn :: Ngược lại.
+- [ ] Để mạng quên nhanh hơn, nhờ vậy câu dài không làm nó bị đầy :: Ngược lại.
 - [ ] Để tránh chia cho 0 :: Không có phép chia nào.
 :::
 
@@ -173,7 +175,7 @@ print(doc([4]), doc([4]))
 
 :::hoi loi-2 tay
 Train RNN, loss đang giảm đều thì vọt lên nan. Việc cần làm đầu tiên?
-- [ ] Thêm dữ liệu :: Không liên quan.
+- [ ] Thêm dữ liệu, vì nan là dấu hiệu mạng đã học hết những gì đang có :: Không liên quan.
 - [x] Cắt gradient theo độ dài: `clip_grad_norm_(params, 1.0)` :: Mặt loss của RNN có vách đứng. Một bước ở mép vách văng đi rất xa. Cắt độ dài giữ nguyên hướng, chỉ không cho bước quá xa.
 - [ ] Đổi tanh thành sigmoid :: Gradient sẽ tắt nhanh hơn.
 :::

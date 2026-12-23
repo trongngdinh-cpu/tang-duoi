@@ -1,7 +1,7 @@
 ---
 title: Decorator
 phase: 1
-order: 17
+order: 18
 summary: Dấu @ chỉ là cách viết gọn của một phép gán. Hiểu closure rồi thì decorator không còn bí ẩn.
 pattern: hàm bọc hàm, memoization
 needs: [comprehension-lambda, exception]

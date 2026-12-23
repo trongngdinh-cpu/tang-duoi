@@ -30,7 +30,7 @@ Bạn chỉ đi khi có bạn đi cùng, hai điều kia thêm chút động l�
 :::hoi nhac-1 tay
 Nhắc bài Logistic regression. Bên trong nó tính gì trước khi qua sigmoid?
 - [x] Dot product của trọng số với đầu vào, cộng độ lệch :: Perceptron tính y hệt, chỉ khác hàm phía sau.
-- [ ] Khoảng cách tới các điểm cũ :: Đó là KNN.
+- [ ] Khoảng cách từ đầu vào tới từng điểm đã thấy lúc train :: Đó là KNN.
 - [ ] Trung bình các đầu vào :: Mỗi đầu vào có trọng số riêng.
 :::
 
@@ -106,11 +106,11 @@ def hoc(mau, lr):
     while sai != 0 and luot < 8:  #= Lặp cho tới khi cả lượt không sai lần nào
         luot, sai = luot + 1, 0
         for i, (a, b, y) in enumerate(mau):  #= Xét từng mẫu
-            doan = 1 if w[0] * a + w[1] * b + b0 >= 0 else 0
-            if doan != y:  #= Sai thì kéo trọng số về phía đáp án  #: Lượt {luot}, mẫu ({a}, {b}): đoán {doan}, đáp án {y}. || Sai, phải sửa. || Đúng, để yên.
+            du_doan = 1 if w[0] * a + w[1] * b + b0 >= 0 else 0
+            if du_doan != y:  #= Sai thì kéo trọng số về phía đáp án  #: Lượt {luot}, mẫu ({a}, {b}): đoán {du_doan}, đáp án {y}. || Sai, phải sửa. || Đúng, để yên.
                 sai += 1
-                w = [round(w[0] + lr * (y - doan) * a, 2), round(w[1] + lr * (y - doan) * b, 2)]
-                b0 = round(b0 + lr * (y - doan), 2)  #: Sửa thành w = {w}, b = {b0}.
+                w = [round(w[0] + lr * (y - du_doan) * a, 2), round(w[1] + lr * (y - du_doan) * b, 2)]
+                b0 = round(b0 + lr * (y - du_doan), 2)  #: Sửa thành w = {w}, b = {b0}.
     i = None
     return w, b0  #: {"Cả lượt không sai lần nào, học xong." if sai == 0 else "Hết 8 lượt mà vẫn còn sai. Không có đường thẳng nào chia được."}
 :::
@@ -157,7 +157,7 @@ print(w @ x >= 0, (100 * w) @ x >= 0)
 
 :::hoi loi-2 tay
 Perceptron chạy mãi không dừng trên dữ liệu thật. Kết luận?
-- [ ] Code có lỗi :: Có thể, nhưng hãy nghĩ tới lý do thường gặp hơn.
+- [ ] Code có lỗi, perceptron đúng thì lúc nào cũng dừng :: Có thể, nhưng hãy nghĩ tới lý do thường gặp hơn.
 - [x] Dữ liệu không chia được bằng đường thẳng :: Chỉ cần một nhãn sai là đủ. Luôn đặt số lượt tối đa, và giữ lại bộ trọng số ít sai nhất.
 - [ ] Learning rate quá nhỏ :: Với perceptron bắt đầu từ 0, learning rate chỉ co giãn mọi thứ, không đổi quyết định.
 :::

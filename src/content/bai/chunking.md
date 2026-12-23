@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 "Sinh viên được nghỉ tối đa 6 buổi. ‖ Trừ trường hợp có giấy bệnh viện." Dao cắt đúng chỗ ‖. Hỏi "ốm thì nghỉ thêm được không?". Chuyện gì xảy ra?
-- [ ] Vẫn trả lời đúng :: Chỉ khi may mắn lấy được cả hai đoạn.
+- [ ] Vẫn trả lời đúng, vì cả hai đoạn đều nằm trong kho :: Chỉ khi may mắn lấy được cả hai đoạn.
 - [x] Tìm ra đoạn đầu, trả lời "không quá 6 buổi", và sai :: Phần ngoại lệ nằm ở đoạn bên kia, mà đoạn đó đứng một mình thì không nói về nghỉ học.
 - [ ] Không tìm thấy gì :: Đoạn đầu rất khớp với câu hỏi.
 :::
@@ -30,7 +30,7 @@ sources:
 :::hoi nhac-1 tay
 Nhắc bài Tìm theo nghĩa. Một đoạn 2 000 từ nói về 8 chủ đề thì vector của nó ra sao?
 - [x] Trung bình của 8 chủ đề, không gần câu hỏi nào cả :: Giống trộn tám màu thành màu nâu. Đoạn càng to càng "nâu".
-- [ ] Có 8 vector :: Mỗi đoạn một vector.
+- [ ] Có 8 vector, mỗi vector lo cho một chủ đề :: Mỗi đoạn một vector.
 - [ ] Vector dài gấp 8 :: Số chiều cố định.
 :::
 
@@ -44,11 +44,13 @@ Hai yêu cầu kéo về hai phía. **Đủ ngữ cảnh** đòi to. **Đúng tr
 # 3. Các cách cắt
 > Từ thô tới tinh.
 
-**Cắt đều**: cứ $N$ token một đoạn, chồng $O$ token. Dễ, dùng làm mốc so sánh. Văn bản $L$ token ra khoảng
+**Cắt đều**: cứ $N$ token một đoạn, chồng $O$ token. Dễ, dùng làm mốc so sánh. Ví dụ mỗi đoạn 300 token, chồng 50: đoạn đầu lấy token 0 tới 300, đoạn hai bắt đầu lại từ 250, đoạn ba từ 500. Mỗi đoạn mới chỉ tiến thêm 250. Văn bản $L$ token ra khoảng
 
 $$
 \left\lceil \frac{L - O}{N - O} \right\rceil \text{ đoạn}
 $$
+
+Dấu $\lceil \, \rceil$ là làm tròn **lên**.
 
 Chồng 50% nghĩa là kho to gấp đôi.
 
@@ -64,7 +66,7 @@ Chồng 50% nghĩa là kho to gấp đôi.
 
 :::hoi vi-sao tay
 Code Python thì nên cắt thế nào?
-- [ ] 300 token một đoạn như văn bản :: Hàm bị cắt đôi, thiếu dòng def.
+- [ ] Cứ 300 token một đoạn, cắt giống hệt như với văn bản thường :: Hàm bị cắt đôi, thiếu dòng def.
 - [x] Theo hàm và class, kèm tên file, tên class và phần import :: Đơn vị ý nghĩa của code là hàm. Hợp đồng thì theo điều khoản, hội thoại thì theo lượt hỏi đáp.
 - [ ] Mỗi dòng một đoạn :: Một dòng code không có ngữ cảnh.
 :::
@@ -172,7 +174,7 @@ Phủ tốt nhất ở cỡ vừa và có chồng. Đoạn càng to thì prompt 
 
 :::hoi loi-1 tay
 Đoạn: "Nó áp dụng từ ngày 1/9 cho mọi đối tượng nói trên." Hỏi "quy định học phí mới áp dụng khi nào" thì không tìm ra. Sửa?
-- [ ] Tăng số đoạn lấy ra lên 50 :: Đoạn này đứng thứ 300.
+- [ ] Tăng số đoạn lấy ra từ 5 lên 50, đoạn đúng kiểu gì cũng nằm đâu đó trong 50 đoạn được đưa vào :: Đoạn này đứng thứ 300.
 - [x] Thêm ngữ cảnh vào đoạn trước khi nhúng: tên tài liệu, đề mục, hoặc một câu giới thiệu :: "Quy định học phí 2026, mục Hiệu lực. Nó áp dụng từ...". Giờ thì tìm ra.
 - [ ] Đổi mô hình embedding :: Không mô hình nào biết "nó" là gì.
 :::

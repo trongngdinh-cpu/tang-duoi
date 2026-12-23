@@ -1,7 +1,7 @@
 ---
 title: Rẽ nhánh với if
 phase: 1
-order: 4
+order: 5
 summary: Thụt lề thay cho ngoặc nhọn, and và or dừng sớm, và cách viết điều kiện cho dễ đọc.
 pattern: rẽ nhánh
 needs: [so-va-chu]
@@ -161,15 +161,18 @@ Lỗi hay gặp là thụt nhầm dòng `print("xong")` vào trong. Python khôn
 > Model chỉ đưa ra con số. Ngưỡng nào thì hành động là do bạn viết if.
 
 :::chay loc_thu_rac.py
-def quyet_dinh(xac_suat_rac, nguong=0.9):  #: `nguong=0.9` là giá trị mặc định: người gọi không nói gì thì dùng 0.9.
-    if xac_suat_rac >= nguong:  #: Câu khó đạt nhất hỏi trước.
+NGUONG = 0.9  #: Con số quyết định, để riêng ở trên cùng cho dễ thấy và dễ đổi. Viết hoa là quy ước báo "đừng gán lại trong lúc chạy".
+
+def quyet_dinh(xac_suat_rac):
+    if xac_suat_rac >= NGUONG:  #: Câu khó đạt nhất hỏi trước.
         return "chặn"  #: `return` làm hai việc: đưa kết quả ra, và **thoát hàm ngay**. Các dòng dưới không chạy nữa.
     if xac_suat_rac >= 0.5:  #: Tới được đây nghĩa là câu trên đã sai. Vì vậy không cần viết lại "nhỏ hơn 0.9".
         return "đưa vào mục nghi ngờ"
     return "cho vào hộp thư"  #: Không câu nào đúng thì rơi xuống đây.
 
-for thu, p in [("Trúng thưởng 1 tỷ", 0.98), ("Hóa đơn tháng 12", 0.61), ("Lịch họp nhóm", 0.03)]:  #: Mỗi món trong list là một cặp (tiêu đề, xác suất). Tách ra hai tên để đọc cho dễ.
-    print(f"{thu:20} {p:.2f} -> {quyet_dinh(p)}")  #: `{thu:20}` in chữ rồi chèn khoảng trắng cho đủ 20 cột, để các dòng thẳng hàng. `{p:.2f}` là hai số lẻ.
+print("Trúng thưởng 1 tỷ  ->", quyet_dinh(0.98))  #: Ba con số này do model đưa ra, ở đây gõ sẵn cho gọn.
+print("Hóa đơn tháng 12   ->", quyet_dinh(0.61))
+print("Lịch họp nhóm      ->", quyet_dinh(0.03))
 :::
 
 Hạ ngưỡng xuống 0.5 thì chặn được nhiều thư rác hơn, nhưng cũng chặn nhầm nhiều hơn. Phase 5 sẽ dạy cách đo để chọn ngưỡng thay vì đoán.

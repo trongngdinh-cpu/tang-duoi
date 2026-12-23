@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Việc nào chia cho năm người thì nhanh gần gấp năm?
-- [ ] Viết một cuốn tiểu thuyết :: Chương 5 phụ thuộc chương 4.
+- [ ] Viết một cuốn tiểu thuyết, mỗi người viết hai chương :: Chương 5 phụ thuộc chương 4.
 - [x] Đọc 50 hồ sơ xin việc theo cùng một bảng tiêu chí :: Hồ sơ này không cần biết hồ sơ kia. Đó là điều kiện quyết định.
 - [ ] Sửa một lỗi khó :: Năm người cùng sửa một file là thảm họa.
 :::
@@ -78,7 +78,7 @@ Chia nhỏ context có thể **rẻ hơn**. Nhưng nếu việc 2 cần kết qu
 
 :::hoi vi-sao tay
 Hai agent phụ: một viết hàm `luu()`, một viết hàm `doc()` cho cùng một file dữ liệu. Ghép lại thì hỏng. Vì sao?
-- [ ] Model kém :: Model giỏi hơn cũng vậy.
+- [ ] Model kém, đổi sang model tốt hơn thì hai hàm sẽ tự khớp với nhau :: Model giỏi hơn cũng vậy.
 - [x] Mỗi bên tự quyết định định dạng file mà không biết bên kia chọn gì :: Mọi hành động đều chứa quyết định ngầm. Việc có chung quyết định thì phải chốt trước, hoặc giao cho **một** agent.
 - [ ] Thiếu bộ nhớ :: Thiếu thông tin, không thiếu bộ nhớ.
 :::
@@ -153,7 +153,7 @@ Bất ngờ nhỏ: khi mọi việc độc lập, nhiều agent có thể **rẻ
 :::hoi loi-1 tay
 Agent A chuyển khách cho B, B thấy không phải việc mình nên chuyển lại A. Chuyện gì xảy ra và phòng thế nào?
 - [x] Chuyền qua lại mãi. Ghi lại các lần chuyền, quá hai ba lần thì chuyển cho người :: Kèm lý do ở mỗi lần chuyền để bên nhận biết vì sao.
-- [ ] Hệ thống tự dừng :: Không ai dừng nếu bạn không viết.
+- [ ] Hệ thống tự dừng, vì agent nào cũng biết là khách đã được chuyển qua chỗ mình rồi :: Không ai dừng nếu bạn không viết.
 - [ ] A sẽ nhận ra :: A không nhớ là mình đã chuyển, trừ khi bạn ghi vào context.
 :::
 
@@ -187,7 +187,7 @@ Khi nào bạn chia việc cho nhiều agent? Khi nào thì không? Giao việc 
 
 :::hoi kt-1 tay
 Ý tưởng: bốn agent đóng vai CEO, thiết kế, lập trình, kiểm thử, họp với nhau để làm một trang web nhỏ. Nhận xét?
-- [ ] Rất hay, giống công ty thật :: Công ty chia vai vì một người không làm hết được. Một model thì làm được cả bốn việc.
+- [ ] Rất hay, vì giống một công ty thật: nhiều người góp ý thì kết quả tốt hơn :: Công ty chia vai vì một người không làm hết được. Một model thì làm được cả bốn việc.
 - [x] Phần lớn token dùng để họp. Một agent có công cụ và test thường làm tốt hơn :: Tách riêng người chấm thì có lý, ba vai còn lại chỉ là đóng kịch.
 - [ ] Không thể làm được :: Làm được, chỉ là phí.
 :::

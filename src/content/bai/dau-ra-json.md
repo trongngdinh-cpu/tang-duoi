@@ -39,7 +39,7 @@ except json.JSONDecodeError:
 :::hoi nhac-1 tay
 Nhắc bài Type hints. Vì sao `def f(x: int)` không đảm bảo x là số nguyên lúc chạy?
 - [x] Python không kiểm tra type hint khi chạy :: Pydantic thì có. Nó đọc chính các type hint đó và kiểm tra dữ liệu thật.
-- [ ] Vì int có thể rất lớn :: Không liên quan.
+- [ ] Vì `int` của Python có thể lớn tùy ý nên không kiểm tra được :: Không liên quan.
 - [ ] Vì phải viết `x = int` :: Đó là giá trị mặc định.
 :::
 
@@ -111,7 +111,7 @@ hoa_don = r.output_parsed        # đã là một object HoaDon
 Trong schema, vì sao nên đặt trường `ly_do` **trước** trường `ket_luan`?
 - [ ] Để đẹp mắt :: Máy không quan tâm đẹp.
 - [x] Model sinh từ trái sang phải: viết lý do trước thì kết luận được dựa trên lý do :: Đặt ngược lại thì nó kết luận vội rồi bịa lý do cho khớp.
-- [ ] JSON bắt buộc theo thứ tự chữ cái :: Không có luật đó.
+- [ ] JSON bắt buộc các trường phải xếp theo thứ tự chữ cái, nên `ly_do` phải đứng sau `ket_luan` :: Không có luật đó.
 :::
 
 # 4. Hỏng, chỉ lỗi, sửa
@@ -184,7 +184,7 @@ print("schema gửi cho model có các trường:", list(PhanHoi.model_json_sche
 
 :::hoi loi-1 tay
 Schema bắt buộc có `ma_so_thue`. Hóa đơn không ghi mã số thuế. Model làm gì?
-- [ ] Để trống :: Schema không cho phép.
+- [ ] Để trống trường đó, vì nó biết hóa đơn không ghi :: Schema không cho phép.
 - [x] Bịa ra một mã trông rất thật :: Bạn đã ép nó phải có câu trả lời. Cho phép `None`, và mô tả rõ "không thấy thì để null".
 - [ ] Báo lỗi :: Với constrained decoding, nó chỉ có thể điền cho đúng hình dạng.
 :::
@@ -223,6 +223,6 @@ Bạn cần LLM trả về dữ liệu cho chương trình dùng. Làm thế nà
 :::hoi kt-1 tay
 Constrained decoding làm gì ở mỗi token?
 - [x] Loại các token làm hỏng schema trước khi rút :: Như top-k, nhưng luật là ngữ pháp thay vì thứ hạng.
-- [ ] Chạy lại từ đầu nếu sai :: Đó là vòng lặp tự sửa.
+- [ ] Sinh hết cả câu, kiểm tra JSON, sai thì chạy lại từ đầu :: Đó là vòng lặp tự sửa.
 - [ ] Dạy lại model :: Trọng số không đổi.
 :::

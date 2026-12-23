@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Agent hỏi xin phép trước **mọi** hành động, 60 lần mỗi giờ. An toàn chứ?
-- [ ] Rất an toàn, không gì xảy ra mà không có phép :: Trên giấy thì vậy.
+- [ ] Rất an toàn, vì không có gì xảy ra mà chưa được phép :: Trên giấy thì vậy.
 - [x] Nguy hiểm: sau chục lần, người ta bấm Đồng ý mà không đọc :: Lần thứ 47 là "xóa thư mục khách hàng", và ngón tay đã bấm rồi. Hỏi ít thì lời hỏi mới có giá trị.
 - [ ] An toàn nhưng chậm :: Chậm thì đúng, an toàn thì không.
 :::
@@ -28,7 +28,7 @@ Agent hỏi xin phép trước **mọi** hành động, 60 lần mỗi giờ. An
 :::hoi nhac-1 tay
 Nhắc bài Trạng thái. Agent chờ người duyệt suốt đêm, máy chủ khởi động lại lúc 3 giờ. Cần gì để sáng ra bấm duyệt là chạy tiếp?
 - [x] Trạng thái đã lưu bền, kèm việc đang chờ :: Chờ người là chờ hàng giờ, không thể giữ một tiến trình đứng im. Lưu lại, thoát, có câu trả lời thì nạp lên chạy tiếp.
-- [ ] Một máy chủ không bao giờ khởi động lại :: Không tồn tại.
+- [ ] Một máy chủ thật tốt, không bao giờ phải khởi động lại :: Không tồn tại.
 - [ ] Bắt người duyệt trong 5 phút :: Người ta còn ngủ.
 :::
 
@@ -70,7 +70,7 @@ Mẹo lớn: **biến việc không quay lại được thành quay lại đư�
 
 :::hoi vi-sao tay
 Hộp thoại hỏi: "Agent muốn dọn dẹp dữ liệu cũ. Đồng ý?". Dở ở đâu?
-- [ ] Thiếu nút hủy :: Có thể có, vẫn dở.
+- [ ] Thiếu nút hủy và thiếu nút hỏi lại sau vài phút :: Có thể có, vẫn dở.
 - [x] Đó là lời kể của model, không phải việc thật sẽ chạy :: Phải hiện `xoa_bang("khach_2023")`, 12 480 dòng, không khôi phục được. Model bị lừa thì lời kể của nó cũng là thứ bị lừa.
 - [ ] Quá dài :: Quá ngắn thì đúng hơn.
 :::
@@ -154,7 +154,7 @@ for ng in (0, 0.2, 0.35, 0.5, 0.65, 0.8, 1.01):
 Người dùng bấm "Luôn cho phép chạy lệnh". Ý họ là `npm test`. Agent bị lừa chạy `rm -rf`. Bài học?
 - [ ] Bỏ nút "Luôn cho phép" :: Người dùng sẽ mệt và bấm bừa.
 - [x] "Luôn cho phép" phải gắn với phạm vi hẹp: đúng lệnh này, thư mục này, phiên này :: Và hiện rõ phạm vi đó ngay trên nút.
-- [ ] Do người dùng bất cẩn :: Giao diện để họ bấm nhầm thì đó là lỗi của giao diện.
+- [ ] Do người dùng bất cẩn. Phải viết hướng dẫn dài hơn để họ đọc trước khi bấm nút :: Giao diện để họ bấm nhầm thì đó là lỗi của giao diện.
 :::
 
 :::hoi loi-2
@@ -190,6 +190,6 @@ Bạn quyết định thế nào việc gì agent được tự làm, việc gì
 :::hoi kt-1 tay
 Agent sửa code trong repo. Cách tổ chức nào ít phải hỏi nhất mà vẫn an toàn?
 - [x] Cho tự do sửa trên một nhánh riêng, người xem bằng pull request trước khi gộp :: Mọi thứ trước lúc gộp đều hoàn tác được, chỉ có **một** điểm duyệt, và người duyệt thấy toàn cảnh.
-- [ ] Hỏi trước mỗi lần sửa file :: 200 lần hỏi, không ai thấy toàn cảnh.
+- [ ] Hỏi trước mỗi lần sửa file, nhưng cho phép người dùng bấm phím tắt để đồng ý :: 200 lần hỏi, không ai thấy toàn cảnh.
 - [ ] Cho sửa thẳng nhánh chính :: Không có điểm duyệt nào.
 :::

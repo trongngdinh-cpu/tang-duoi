@@ -23,14 +23,14 @@ sources:
 :::hoi doan-1 tay
 Chèn SQL và prompt injection giống nhau ở đâu?
 - [x] Cả hai: **dữ liệu** của người ngoài bị trộn vào **lệnh**, và máy không phân biệt được :: Với SQL có cách chữa triệt để là tham số. Với LLM thì chưa có, nên phải giới hạn quyền.
-- [ ] Cả hai chỉ xảy ra với database :: Prompt injection không cần database.
+- [ ] Cả hai chỉ xảy ra khi hệ thống có database, nên bỏ database là hết cả hai lỗi :: Prompt injection không cần database.
 - [ ] Không giống gì nhau :: Cùng một gốc.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Red team. Cách tốt nhất để giới hạn thiệt hại khi bị lọt?
 - [x] Quyền hạn ít nhất có thể: thứ bị chiếm chỉ làm được rất ít việc :: Áp dụng cho agent, cho tài khoản database, cho khóa API, cho mọi thứ.
-- [ ] Mật khẩu dài hơn :: Không liên quan tới việc đã lọt.
+- [ ] Mật khẩu dài hơn và bắt đổi mật khẩu mỗi tháng :: Không liên quan tới việc đã lọt.
 - [ ] Ghi log nhiều hơn :: Giúp điều tra, không giảm thiệt hại.
 :::
 
@@ -78,7 +78,7 @@ Prompt injection là cùng một căn bệnh: dữ liệu bị đọc thành l�
 :::hoi vi-sao tay
 Vì sao kiểm URL phải kiểm **địa chỉ IP** chứ không chỉ kiểm chữ trong tên miền?
 - [x] Ai cũng tạo được tên miền `vo-hai.com` trỏ về `127.0.0.1` :: Và IP viết được bằng nhiều kiểu: `2130706433`, `0x7f000001`, `[::1]` đều là chính máy mình.
-- [ ] Vì kiểm IP nhanh hơn :: Không phải lý do.
+- [ ] Vì kiểm bốn số của IP thì nhanh hơn kiểm một chuỗi chữ dài :: Không phải lý do.
 - [ ] Vì tên miền hay đổi :: Có đổi, nhưng lý do là tên miền không nói lên nó trỏ đi đâu.
 :::
 
@@ -179,7 +179,7 @@ Không có chỗ nào cố đọc hiểu xem câu SQL "có ý xấu" không. Ch�
 :::hoi loi-1 tay
 Khóa OpenAI bị đẩy lên GitHub 3 phút, bạn xóa commit và ép đẩy lại. Xong chưa?
 - [x] Chưa, phải **thu hồi khóa** ngay: 3 phút là quá đủ cho các máy quét, và commit cũ vẫn mở được bằng mã :: Sau đó mới dọn lịch sử, xem hóa đơn, và gắn bộ quét bí mật trước khi commit.
-- [ ] Rồi, repo đã sạch :: Bản sao, fork và bộ nhớ đệm thì chưa.
+- [ ] Rồi, commit đã bị xóa khỏi lịch sử thì không ai còn cách nào lấy lại được khóa, và 3 phút là quá ngắn để có người thấy :: Bản sao, fork và bộ nhớ đệm thì chưa.
 - [ ] Rồi, vì repo ít sao :: Máy quét không quan tâm số sao.
 :::
 
@@ -215,5 +215,5 @@ Agent của bạn đọc web, viết SQL và biết thông tin khách hàng. K�
 Người dùng yêu cầu xóa dữ liệu. Bạn xóa dòng trong bảng `nguoi`. Còn sót ở đâu?
 - [ ] Không sót :: Hãy đếm lại những nơi đã chép nó đi.
 - [x] Cache, kho vector (đoạn văn có tên họ), log, hàng đợi, bản sao lưu, dữ liệu đã gửi cho dịch vụ khác :: Không có bản đồ dữ liệu thì không ai trả lời nổi câu này.
-- [ ] Chỉ còn trong cache :: Cache là nơi dễ dọn nhất.
+- [ ] Chỉ còn trong cache, chờ vài phút hết hạn là tự mất. Bảng `nguoi` đã xóa thì các nơi khác cũng tự xóa theo :: Cache là nơi dễ dọn nhất.
 :::

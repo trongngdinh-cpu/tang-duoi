@@ -28,7 +28,7 @@ Mỗi bước được thêm một chữ, xóa một chữ, hoặc đổi một 
 
 :::hoi nhac-1 tay
 Nhắc bài DP một chiều. Bước đầu tiên khi giải một bài DP là gì?
-- [ ] Vẽ bảng :: Chưa biết mỗi ô nghĩa là gì thì vẽ bảng cũng vô ích.
+- [ ] Vẽ bảng ra giấy, điền trước hàng đầu và cột đầu :: Chưa biết mỗi ô nghĩa là gì thì vẽ bảng cũng vô ích.
 - [x] Viết bằng lời câu hỏi nhỏ: f nghĩa là gì :: Ở bài này câu đó là: f(i, j) là số bước ít nhất để biến i chữ đầu của a thành j chữ đầu của b.
 - [ ] Viết vòng lặp :: Đó là bước cuối.
 :::
@@ -57,7 +57,7 @@ Chi phí: số ô nhân 3, tức O(n × m). Con số tìm được tên là **kh
 
 :::hoi vi-sao tay
 Mỗi ô chỉ nhìn ô trên, ô trái và ô chéo. Vậy có cần giữ cả bảng không?
-- [ ] Cần, luôn luôn :: Chỉ cần nếu muốn lần ngược ra từng bước sửa.
+- [ ] Cần giữ cả bảng, vì ô cuối phụ thuộc vào mọi ô phía trước :: Chỉ cần nếu muốn lần ngược ra từng bước sửa.
 - [x] Chỉ cần hai hàng, nếu chỉ hỏi con số cuối :: Hàng đang tính và hàng ngay trên. Bộ nhớ từ O(n × m) còn O(m).
 - [ ] Chỉ cần một ô :: Ba ô bên cạnh nằm ở hai hàng.
 :::

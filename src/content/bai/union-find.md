@@ -21,14 +21,14 @@ sources:
 
 :::hoi doan-1 tay
 Bạn đã biết DFS đếm cụm. Trả lời một triệu câu hỏi xen kẽ với một triệu lần kết bạn bằng DFS thì sao?
-- [ ] Ổn, mỗi lần O(V + E) :: Nhân với một triệu câu hỏi là quá nhiều.
+- [ ] Ổn, mỗi câu hỏi là một lần loang, mà một lần loang chỉ tốn O(V + E) :: Nhân với một triệu câu hỏi là quá nhiều.
 - [x] Quá chậm, vì mỗi câu hỏi phải loang lại từ đầu :: DFS hợp khi đồ thị đứng yên. Ở đây đồ thị đổi liên tục.
 - [ ] Không trả lời được :: Trả lời được, chỉ là chậm.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Cây. Cây có n nút thì đi từ một lá lên gốc tốn nhiều nhất bao nhiêu bước?
-- [ ] log n, luôn luôn :: Chỉ khi cây cân đối.
+- [ ] Luôn là log n, vì mỗi tầng của cây chứa gấp đôi tầng trên nó :: Chỉ khi cây cân đối.
 - [x] Tới n − 1 bước, nếu cây lệch thành đường thẳng :: Vì vậy bài này phải có cách giữ cho cây thấp.
 - [ ] 1 bước :: Chỉ khi mọi nút nối thẳng vào gốc. Đó là đích đến của bài hôm nay.
 :::
@@ -54,7 +54,7 @@ Dùng cả hai thì mỗi thao tác gần như O(1). Con số chính xác là m�
 
 :::hoi vi-sao tay
 Nén đường có làm thay đổi ai cùng nhóm với ai không?
-- [ ] Có, nên phải cẩn thận :: Trưởng nhóm vẫn là người cũ.
+- [ ] Có, vì cha của các nút thay đổi nên nhóm cũng thay đổi :: Trưởng nhóm vẫn là người cũ.
 - [x] Không, chỉ đổi đường đi tới trưởng nhóm :: Cùng trưởng thì cùng nhóm. Nối thẳng hay đi vòng đều dẫn tới cùng một trưởng.
 - [ ] Có, nó tách nhóm ra :: Không có phép nào tách nhóm. Union-Find chỉ biết gộp.
 :::

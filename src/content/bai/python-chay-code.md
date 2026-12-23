@@ -297,7 +297,7 @@ Gửi file `.exe` của C++ sang máy Windows khác thì thường chạy đư�
 :::hoi kt-2
 Bytecode khác machine code ở chỗ nào?
 - [x] Bytecode là lệnh cho máy ảo của Python, machine code là lệnh cho CPU :: CPU không biết `LOAD_NAME` là gì. Máy ảo đọc lệnh đó rồi chạy đoạn code C tương ứng của nó.
-- [ ] Bytecode ngắn hơn nên chạy nhanh hơn :: Ngược lại, chạy qua máy ảo chậm hơn vì mỗi lệnh phải đi qua thêm một lớp.
+- [ ] Bytecode là machine code đã được nén lại, nên ngắn hơn và chạy nhanh hơn :: Ngược lại, chạy qua máy ảo chậm hơn vì mỗi lệnh phải đi qua thêm một lớp.
 - [ ] Chúng là một, chỉ khác tên :: Nếu là một thì CPU đã chạy được bytecode mà không cần cài Python.
 :::
 

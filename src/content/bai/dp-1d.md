@@ -30,7 +30,7 @@ Biết có 5 cách leo 4 bậc và 3 cách leo 3 bậc. Có mấy cách leo 5 b�
 
 :::hoi nhac-1 tay
 Nhắc bài đệ quy. `fib(40)` viết đệ quy thường mất hàng chục giây, thêm `@cache` thì xong ngay. Vì sao?
-- [ ] `@cache` dịch hàm sang C :: Nó chỉ cất kết quả vào dict.
+- [ ] `@cache` dịch hàm sang C nên mỗi lần gọi nhanh hơn hàng nghìn lần so với trước :: Nó chỉ cất kết quả vào dict.
 - [x] Cùng một `fib(k)` được hỏi hàng triệu lần, giờ chỉ tính một lần :: Chỉ có 41 bài toán khác nhau. Bài hôm nay là ý này, làm cho có hệ thống.
 - [ ] Nó bỏ bớt bước cộng :: Số phép cộng khác nhau vẫn vậy, chỉ bỏ phần lặp lại.
 :::

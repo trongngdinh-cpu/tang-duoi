@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Làm sao để cả nhóm đều giỏi lên, không phụ thuộc vào một người?
-- [ ] Cho bạn giỏi nghỉ hẳn :: Mất một người giỏi.
+- [ ] Cho bạn giỏi nghỉ hẳn, để những người còn lại buộc phải tự làm :: Mất một người giỏi.
 - [x] Mỗi buổi cho ngẫu nhiên hai người nghỉ, ai cũng có lúc phải gánh :: Đó là dropout. Mỗi neuron phải học được thứ có ích dù hàng xóm có mặt hay không.
 - [ ] Thêm người :: Người mới cũng sẽ dựa vào bạn giỏi.
 :::
@@ -63,6 +63,8 @@ $$
 m_i \sim \text{Bernoulli}(1 - p) \qquad h_i' = \frac{m_i \, h_i}{1 - p}
 $$
 
+$p$ là tỉ lệ neuron bị tắt. $m_i$ là một lần tung đồng xu cho neuron thứ $i$: ra 0 thì tắt, ra 1 thì giữ. $h_i$ là đầu ra gốc, $h_i'$ là đầu ra sau dropout.
+
 Vì sao chia cho $1 - p$? Tắt một nửa thì tổng chỉ còn một nửa. Nhân bù ngay lúc train để **trung bình không đổi**, khi đó lúc chạy thật không phải làm gì cả.
 
 **Weight decay** trong AdamW trừ thẳng vào trọng số, không đi qua Adam:
@@ -71,7 +73,7 @@ $$
 w \leftarrow w - \eta \lambda w - \eta \cdot \text{(bước Adam)}
 $$
 
-Cộng $\lambda w$ vào gradient rồi mới đưa cho Adam thì Adam chia nó cho độ lớn gradient, và trọng số có gradient lớn gần như không bị phạt. Đó là lỗi mà chữ W sửa lại.
+$\lambda$ là mức kéo về 0, ví dụ 0,01. Cộng $\lambda w$ vào gradient rồi mới đưa cho Adam thì Adam chia nó cho độ lớn gradient, và trọng số có gradient lớn gần như không bị phạt. Đó là lỗi mà chữ W sửa lại.
 
 **Label smoothing** với $K$ lớp: lớp đúng nhận $1 - \varepsilon + \varepsilon / K$, mỗi lớp khác nhận $\varepsilon / K$.
 
@@ -81,7 +83,7 @@ Cộng $\lambda w$ vào gradient rồi mới đưa cho Adam thì Adam chia nó c
 Dropout giống Random Forest ở điểm nào?
 - [x] Mỗi bước train một mạng con khác nhau, cuối cùng dùng như trung bình của rất nhiều mạng :: Khác ở chỗ các mạng con dùng chung trọng số nên rẻ hơn nhiều.
 - [ ] Cả hai dùng cây :: Dropout không có cây nào.
-- [ ] Cả hai chạy song song :: Dropout train tuần tự như bình thường.
+- [ ] Cả hai đều chia dữ liệu ra nhiều phần rồi train song song, xong thì chọn mạng có điểm cao nhất :: Dropout train tuần tự như bình thường.
 :::
 
 # 4. Tắt, bù, rồi so trung bình

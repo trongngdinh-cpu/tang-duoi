@@ -28,7 +28,7 @@ Agent đặt vé đúng 90% số lần. Mỗi ngày 1 000 khách. Một khách q
 :::hoi nhac-1 tay
 Nhắc bài Đánh giá agent. Ngoài kết quả cuối, còn phải xem gì?
 - [x] Đường đi: gọi hàm nào, thừa bao nhiêu bước, tốn bao nhiêu, có làm điều cấm không :: Hôm nay thêm: **lần nào cũng vậy** hay chỉ lúc may.
-- [ ] Chỉ kết quả cuối :: Đúng do may và đúng do chắc tay trông giống nhau.
+- [ ] Không cần xem gì thêm. Việc đã xong đúng ý người dùng thì đi đường nào cũng được :: Đúng do may và đúng do chắc tay trông giống nhau.
 - [ ] Độ dài câu trả lời :: Ít quan trọng.
 :::
 
@@ -67,7 +67,7 @@ $$
 \text{pass}^k = \frac{\binom{c}{k}}{\binom{n}{k}} \qquad\qquad \text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}
 $$
 
-rồi lấy trung bình trên các việc.
+rồi lấy trung bình trên các việc. Ký hiệu $\binom{n}{k}$ là số cách bốc $k$ món từ $n$ món. Phân số đầu đọc là: bốc bừa $k$ lần chạy trong $n$ lần, khả năng cả $k$ lần đều đúng là bao nhiêu.
 
 **Chi phí cho mỗi việc xong.** Agent rẻ 0,01 đô mà đúng 50% thì mỗi việc xong tốn 0,02 đô, cộng tiền người dọn dẹp lần hỏng. Phần sau thường đắt hơn cả.
 
@@ -77,11 +77,11 @@ $$
 \Lambda \mathrel{+}= \ln\frac{P(\text{kết quả} \mid \text{tốt})}{P(\text{kết quả} \mid \text{xấu})}
 $$
 
-Kim chạm $\ln\frac{1-\beta}{\alpha}$ thì kết luận tốt, chạm $\ln\frac{\beta}{1-\alpha}$ thì kết luận xấu. Khác với "nhìn liên tục rồi dừng lúc đẹp", hai vạch này được tính trước để giữ đúng tỉ lệ sai.
+$\alpha$ và $\beta$ là hai mức sai bạn chịu được: khen nhầm agent xấu, và chê nhầm agent tốt. Kim chạm $\ln\frac{1-\beta}{\alpha}$ thì kết luận tốt, chạm $\ln\frac{\beta}{1-\alpha}$ thì kết luận xấu. Khác với "nhìn liên tục rồi dừng lúc đẹp", hai vạch này được tính trước để giữ đúng tỉ lệ sai.
 
 :::hoi vi-sao tay
 temperature 0 thì agent có cho cùng một kết quả mỗi lần không?
-- [ ] Có, 0 là không ngẫu nhiên :: Bớt ngẫu nhiên, nhưng chưa hết.
+- [ ] Có, temperature 0 nghĩa là không còn ngẫu nhiên. Cùng một prompt thì mọi bước đi, mọi lời gọi hàm và câu trả lời đều y hệt nhau :: Bớt ngẫu nhiên, nhưng chưa hết.
 - [x] Không chắc: máy chủ gộp request theo lô nên phép cộng số thực khác thứ tự, và kết quả công cụ cũng đổi theo thời gian :: Đừng giả định, hãy đo.
 - [ ] Không, temperature 0 còn ngẫu nhiên hơn :: Ngược lại.
 :::
@@ -172,7 +172,7 @@ Hai agent gần bằng điểm trung bình, nhưng chạy 8 lần liền không 
 :::hoi loi-1 tay
 Báo cáo: "Agent hoàn thành 98% số việc." Đọc kỹ: mỗi việc được thử tới 5 lần, có một lần đúng là tính. Đây là số nào?
 - [x] pass@5. Khách chỉ có một lần :: Nếu ngoài đời không có cách kiểm và thử lại thì phải báo pass^k hoặc tỉ lệ một lần.
-- [ ] pass^5 :: pass^5 đòi cả 5 lần đúng.
+- [ ] pass^5. Năm lần đều được tính vào kết quả :: pass^5 đòi cả 5 lần đúng.
 - [ ] Độ chính xác bình thường :: Bình thường là một lần chạy.
 :::
 
@@ -191,7 +191,7 @@ print(tb ** 3, sum(v ** 3 for v in viec) / 4)
 # 8. Bài tập
 > Bài cuối tìm bước nào làm agent hỏng, bằng cách so các lần chạy với nhau.
 
-:::baitap sprt tien-moi-viec re-nhanh
+:::baitap tien-moi-viec sprt re-nhanh
 :::
 
 # 9. Kiểm tra
@@ -208,6 +208,6 @@ Vì sao điểm trung bình không đủ để quyết định có đưa agent r
 :::hoi kt-1 tay
 pass@1 là 70%, pass^5 là 65%. Agent này thuộc kiểu nào?
 - [x] Ổn định: việc nào làm được thì lần nào cũng được. Tìm ra nhóm 30% kia rồi chuyển cho người :: Nếu việc nào cũng 70% thì pass^5 chỉ còn 17%.
-- [ ] Rất thất thường :: Thất thường thì pass^5 tụt sâu.
+- [ ] Rất thất thường: lúc được lúc không, cứ chạy lại vài lần là gần như việc nào cũng xong :: Thất thường thì pass^5 tụt sâu.
 - [ ] Không thể xảy ra :: Hoàn toàn có thể.
 :::

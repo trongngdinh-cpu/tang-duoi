@@ -31,7 +31,7 @@ Công ty làm gì?
 :::hoi nhac-1 tay
 Nhắc bài Self-attention. Vì sao cho câu hỏi và đoạn văn vào **cùng một** Transformer thì hiểu kỹ hơn là nhúng riêng từng bên?
 - [x] Mỗi từ của câu hỏi nhìn thẳng vào từng từ của đoạn văn :: Nhúng riêng thì đoạn văn bị nén thành một vector **trước khi** biết người ta sẽ hỏi gì.
-- [ ] Vì có nhiều tham số hơn :: Có thể cùng cỡ.
+- [ ] Vì mô hình chung có nhiều tham số hơn hai mô hình nhúng riêng :: Có thể cùng cỡ.
 - [ ] Vì chạy nhanh hơn :: Ngược lại, chậm hơn nhiều.
 :::
 
@@ -74,11 +74,13 @@ $$
 \lambda \cdot \text{giống}(d, q) - (1-\lambda) \cdot \max_{s \in \text{đã chọn}} \text{giống}(d, s)
 $$
 
+$q$ là câu hỏi, $d$ là đoạn đang xét, $s$ là các đoạn đã chọn. Vế đầu thưởng cho đoạn hợp câu hỏi, vế sau phạt đoạn giống thứ đã có. $\lambda$ gần 1 thì chỉ quan tâm hợp câu hỏi.
+
 **Dùng LLM làm reranker** cũng được: đưa 20 đoạn, bảo nó xếp thứ tự. Chất lượng tốt, chậm và đắt hơn.
 
 :::hoi vi-sao tay
 Rerank 1 000 đoạn thay vì 100 thì chắc chắn tốt hơn?
-- [ ] Đúng, càng nhiều càng tốt :: Đắt gấp mười, và chưa chắc tốt hơn.
+- [ ] Đúng, càng nhiều đoạn được chấm lại thì càng ít khả năng bỏ sót đoạn đúng, nên luôn tốt hơn :: Đắt gấp mười, và chưa chắc tốt hơn.
 - [x] Không chắc: chậm gấp mười, và thêm nhiều đoạn lạ thì reranker có thêm cơ hội chọn nhầm :: Đo recall ở 50, 100, 200 rồi chọn chỗ đường cong bắt đầu phẳng.
 - [ ] Sai, luôn kém hơn :: Thường nhỉnh hơn một chút rồi phẳng.
 :::
@@ -149,7 +151,7 @@ Cột thứ ba là trần của cột thứ tư: rerank không bao giờ vượt
 :::hoi loi-1 tay
 Thêm rerank, chất lượng tăng nhưng p95 từ 1,2 giây lên 4 giây. Làm gì?
 - [x] Giảm số ứng viên, gộp lô, đặt giới hạn thời gian và dùng thứ tự cũ khi quá giờ :: Đo xem 50 ứng viên mất bao nhiêu chất lượng so với 100. Thường rất ít.
-- [ ] Bỏ rerank :: Mất phần cải thiện lớn nhất.
+- [ ] Bỏ hẳn rerank, vì người dùng thà nhận câu trả lời kém hơn còn hơn phải chờ :: Mất phần cải thiện lớn nhất.
 - [ ] Mặc kệ :: Người dùng bỏ đi ở giây thứ ba.
 :::
 
@@ -184,7 +186,7 @@ Reranker là gì, khác embedding ở đâu, và đặt nó ở chỗ nào trong
 
 :::hoi kt-1 tay
 recall@100 = 62%, recall@5 = 58%. Thêm reranker có đáng không?
-- [ ] Rất đáng :: Nó chỉ có thể kéo từ 58% lên tối đa 62%.
+- [ ] Rất đáng, vì reranker sẽ kéo recall@100 lên theo :: Nó chỉ có thể kéo từ 58% lên tối đa 62%.
 - [x] Chưa, sửa vòng một trước :: 38% câu hỏi không có đoạn đúng trong 100 ứng viên. Thêm tìm theo chữ, sửa cách cắt, viết lại câu hỏi.
 - [ ] Phải fine-tune reranker :: Trần vẫn là 62%.
 :::

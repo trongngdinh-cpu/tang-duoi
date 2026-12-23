@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Chatbot tuyển sinh chạy tốt cả năm. Tháng 7, tỉ lệ trả lời hữu ích tụt từ 85% xuống 60%. Không ai sửa code. Vì sao?
-- [ ] Máy chủ hỏng :: Máy hỏng thì lỗi 500, không phải trả lời kém.
+- [ ] Máy chủ chạy cả năm không khởi động lại nên chậm dần, câu trả lời bị cắt giữa chừng :: Máy hỏng thì lỗi 500, không phải trả lời kém.
 - [x] Mùa tuyển sinh: phụ huynh vào hỏi "điểm chuẩn", "học bổng", kho tài liệu thì toàn quy chế cho sinh viên :: Gọi là trôi dữ liệu (*data drift*): hệ thống vẫn vậy, thế giới đổi.
 - [ ] Model tự quên :: Tham số không tự đổi. Nhưng nhà cung cấp có thể đổi model sau lưng bạn.
 :::
@@ -28,7 +28,7 @@ Chatbot tuyển sinh chạy tốt cả năm. Tháng 7, tỉ lệ trả lời h�
 :::hoi nhac-1 tay
 Nhắc bài Quan sát. Mỗi lượt gọi LLM ghi lại gì?
 - [x] Prompt, câu trả lời, model, token, thời gian, và mã nối các bước của cùng một lượt :: Không có nó thì hôm nay không có gì để canh.
-- [ ] Chỉ ghi khi có lỗi :: Chất lượng tụt thì không có lỗi nào để ghi.
+- [ ] Chỉ ghi khi có lỗi, vì ghi hết mọi lượt thì vừa tốn chỗ vừa khó tìm :: Chất lượng tụt thì không có lỗi nào để ghi.
 - [ ] Chỉ câu trả lời :: Thiếu prompt thì không tái hiện được.
 :::
 
@@ -81,7 +81,7 @@ Kinh nghiệm hay dùng: dưới 0,1 là yên, 0,1 tới 0,25 nên xem, trên 0,
 
 :::hoi vi-sao tay
 So bản mới tuần này với bản cũ tuần trước có được không?
-- [ ] Được, cùng một hệ thống :: Tuần này có thể là tuần thi, khách khác hẳn.
+- [ ] Được, cùng một hệ thống và cùng một loại khách :: Tuần này có thể là tuần thi, khách khác hẳn.
 - [x] Không nên: phải chạy cùng lúc trên khách chia ngẫu nhiên :: Có thế thì khác biệt duy nhất mới là phiên bản.
 - [ ] Được nếu đủ nhiều khách :: Nhiều tới đâu cũng vẫn là hai tuần khác nhau.
 :::
@@ -181,7 +181,7 @@ Nhìn **đầu vào** thấy trước cả khi chất lượng tụt rõ, vì kh
 
 :::hoi loi-1 tay
 Kênh cảnh báo có 200 tin mỗi ngày, 198 tin là vô hại. Hôm có chuyện thật, không ai để ý. Sửa gì?
-- [ ] Yêu cầu mọi người đọc kỹ hơn :: Không ai đọc kỹ 200 tin mỗi ngày.
+- [ ] Họp cả nhóm, yêu cầu mọi người đọc kỹ từng tin, và phân công mỗi ngày một người ngồi xem hết 200 tin đó :: Không ai đọc kỹ 200 tin mỗi ngày.
 - [x] Chỉ gọi người khi **phải làm gì đó ngay**; gộp tin trùng, đòi vượt ngưỡng đủ lâu, còn lại đưa vào báo cáo sáng :: Mỗi cảnh báo phải kèm việc cần làm. Không có việc gì để làm thì xóa cảnh báo.
 - [ ] Tắt hết cảnh báo :: Rồi khách báo cho bạn.
 :::
@@ -218,7 +218,7 @@ Hệ thống AI của bạn đã qua mọi test và vừa lên mạng. Từ mai 
 
 :::hoi kt-1 tay
 PSI của độ dài câu hỏi vọt lên 0,4. Chất lượng chấm mẫu vẫn như cũ. Làm gì?
-- [ ] Bỏ qua, chất lượng vẫn tốt :: Có thể sắp tụt, hoặc bộ chấm không nhìn ra.
+- [ ] Bỏ qua, chất lượng vẫn tốt thì không có gì phải xem :: Có thể sắp tụt, hoặc bộ chấm không nhìn ra.
 - [x] Đi đọc vài chục câu ở ngăn tăng mạnh nhất :: Có thể là một nhóm khách mới, một con bot, hoặc giao diện vừa đổi. Trôi là lời nhắc đi xem, chưa phải là lỗi.
 - [ ] Lùi phiên bản ngay :: Đầu vào đổi do khách, lùi code không giúp gì.
 :::

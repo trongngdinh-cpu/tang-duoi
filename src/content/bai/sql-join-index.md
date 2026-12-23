@@ -24,7 +24,7 @@ sources:
 An có 200 đơn cũ, giờ đổi số điện thoại. Chuyện gì phải làm?
 - [ ] Sửa một chỗ :: Số điện thoại đang nằm ở 200 dòng.
 - [x] Sửa 200 dòng, và nếu sửa sót thì An có hai số điện thoại :: Cùng một sự thật mà ghi nhiều chỗ thì sớm muộn cũng lệch nhau. Tách khách ra một bảng riêng, đơn hàng chỉ giữ **mã khách**.
-- [ ] Không sửa được :: Sửa được, chỉ là dễ sai.
+- [ ] Không phải làm gì, database tự hiểu 200 dòng đó là cùng một khách nên tự cập nhật :: Sửa được, chỉ là dễ sai.
 :::
 
 :::hoi nhac-1 tay
@@ -182,7 +182,7 @@ ORDER BY diem DESC LIMIT 1""", (*hoi, "A")).fetchone())  #: Lấy đoạn giốn
 
 :::hoi loi-1 tay
 Lấy 100 đơn, rồi trong vòng lặp gọi thêm một câu SQL cho mỗi đơn để lấy tên khách. Vấn đề là gì?
-- [ ] Sai kết quả :: Kết quả vẫn đúng.
+- [ ] Tên khách có thể bị gán nhầm giữa các đơn :: Kết quả vẫn đúng.
 - [x] 101 lần đi về database thay vì 1 :: Gọi là lỗi N+1, rất hay gặp khi dùng ORM. Hãy JOIN, hoặc lấy tất cả khách cần thiết bằng một câu `IN (...)`.
 - [ ] Tốn RAM :: RAM không phải vấn đề, thời gian đi về mới là vấn đề.
 :::

@@ -86,7 +86,7 @@ Số 2 vì có cả K và V, $h_k$ là số đầu key. Model 8 tỉ tham số (
 Đặt ngày giờ hiện tại ở **đầu** system prompt làm chi phí tăng. Vì sao?
 - [ ] Ngày giờ tốn nhiều token :: Chỉ vài token.
 - [x] Phần đầu thay đổi mỗi phút nên mọi thứ phía sau không dùng lại cache được :: Cache chỉ khớp theo **tiền tố giống hệt**. Đặt ngày giờ xuống cuối thì phần dài phía trước được dùng lại.
-- [ ] Model phải tính toán với ngày giờ :: Không khác gì chữ thường.
+- [ ] Model phải tính toán với ngày giờ ở mỗi token, nên câu càng dài thì càng tốn thêm nhiều phép tính :: Không khác gì chữ thường.
 :::
 
 # 4. Đếm ô phải tính
@@ -164,7 +164,7 @@ for ten, L, h, dk, T in (("GPT-2 nhỏ, 1 024", 12, 12, 64, 1024), ("8 tỉ, 8 n
 Dùng cache với RoPE. Chữ đầu đúng, các chữ sau càng lúc càng lạ. Nguyên nhân thường gặp?
 - [x] Token mới bị đánh số vị trí 0 thay vì vị trí thật :: Mỗi lần chỉ đưa vào một token nên code tưởng nó là token đầu. Phải truyền `bat_dau` bằng độ dài cache, như bài RoPE.
 - [ ] Cache hết chỗ :: Khi đó sẽ báo lỗi bộ nhớ.
-- [ ] Nhiệt độ quá cao :: Nhiệt độ không tăng dần theo độ dài.
+- [ ] Nhiệt độ quá cao nên càng về sau càng chọn phải token lạ :: Nhiệt độ không tăng dần theo độ dài.
 :::
 
 :::hoi loi-2

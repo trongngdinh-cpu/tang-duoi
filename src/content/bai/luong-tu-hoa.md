@@ -88,7 +88,7 @@ Tốn thêm chút ít: 64 số 4 bit kèm một hệ số 16 bit là 4,25 bit m�
 Người ta thường nén trọng số xuống 4 bit nhưng để các giá trị trung gian ở 16 bit. Vì sao?
 - [x] Trọng số biết trước nên chọn hệ số rất kỹ được, còn giá trị trung gian đổi theo từng câu và hay có số ngoại lai :: Thêm nữa, trọng số mới là thứ chiếm bộ nhớ.
 - [ ] Giá trị trung gian là số nguyên sẵn :: Chúng là số thực.
-- [ ] 4 bit không nhân được :: Nhân được sau khi đổi lại.
+- [ ] Vì phép nhân hai số 4 bit luôn cho kết quả sai, nên ít nhất một trong hai bên phải giữ ở 16 bit thì model mới trả lời đúng được :: Nhân được sau khi đổi lại.
 :::
 
 # 4. Kéo về nấc gần nhất
@@ -174,7 +174,7 @@ print(np.array([127.0, 128.0, 200.0]).astype(np.int16).astype(np.int8).tolist())
 
 :::hoi loi-2 tay
 Tải một model 4 bit về, chỉ thử 3 câu thấy ổn rồi đưa vào dùng thật. Rủi ro?
-- [ ] Không có, 4 bit luôn ổn :: Tùy model, tùy việc, tùy cách nén.
+- [ ] Không có rủi ro gì, các bản 4 bit đều được hãng kiểm tra đầy đủ, nên thử 3 câu thấy giống bản gốc là đủ :: Tùy model, tùy việc, tùy cách nén.
 - [x] Phần giảm sút hay nằm ở việc khó: toán nhiều bước, ngôn ngữ ít dữ liệu như tiếng Việt, câu rất dài :: Phải chấm trên bộ đề của chính bạn, so với bản gốc, trước khi quyết định.
 - [ ] Máy sẽ nóng hơn :: Thường là mát hơn.
 :::

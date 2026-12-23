@@ -79,7 +79,7 @@ $$
 \delta_2 = \frac{p - y}{n} \qquad \nabla W_2 = h^\top \delta_2 \qquad \delta_1 = (\delta_2 W_2^\top) \odot [z_1 > 0] \qquad \nabla W_1 = x^\top \delta_1
 $$
 
-$\odot$ là nhân từng ô. Gradient cho độ lệch là tổng $\delta$ theo các mẫu.
+$\delta$ (đọc là "delta") là gradient của loss theo $z$, tức là theo tổng trước khi qua hàm kích hoạt. $\nabla W$ là gradient theo $W$, $n$ là số mẫu, chữ $\top$ là xoay hàng thành cột. $[z_1 > 0]$ là bảng gồm 1 ở ô dương và 0 ở ô còn lại. $\odot$ là nhân từng ô. Gradient cho độ lệch là tổng $\delta$ theo các mẫu.
 
 Hai điều phải nhớ:
 
@@ -90,7 +90,7 @@ Lượt ngược cần $h$, $z_1$, $x$ của lượt xuôi. Phải giữ chúng 
 
 :::hoi vi-sao tay
 Khởi tạo mọi trọng số bằng 0 thì sao?
-- [ ] Vẫn học được, chỉ chậm hơn :: Các neuron sẽ không bao giờ khác nhau.
+- [ ] Vẫn học được bình thường, chỉ chậm hơn một chút ở vài bước đầu cho tới khi các trọng số tách xa nhau ra :: Các neuron sẽ không bao giờ khác nhau.
 - [x] Mọi neuron trong một lớp tính giống hệt nhau, nhận gradient giống hệt nhau, mãi mãi là bản sao :: Với ReLU thì tệ hơn, gradient bằng 0 hết. Phải khởi tạo ngẫu nhiên để phá đối xứng.
 - [ ] Học nhanh hơn :: Không học được gì.
 :::
@@ -111,21 +111,21 @@ ve: bang [[f"{v:.2f}" for v in h] for h in W1] | hang=["x1", "x2"] | cot=["h1", 
 ve: bang [[f"{v:.2f}" for v in w2]] | hang=["h"] | cot=["h1", "h2"] | ten=w2
 ve: tu so | ten=Các số giữ lại từ lượt xuôi và gradient của lượt ngược
 ve: duong {"loss": loss_qua} | ten=Loss sau từng bước học
-bien: buoc, doan
+bien: buoc, du_doan
 ---
 #%%
 def hoc(x, y, lr):
     W1, w2 = [[0.5, -0.4], [0.3, 0.6]], [0.7, 0.5]
-    so, loss_qua, doan, buoc = {}, [], None, 0
+    so, loss_qua, du_doan, buoc = {}, [], None, 0
     for buoc in range(1, 5):  #= Lặp lại từng bước học
         so = {}
         z = [round(x[0] * W1[0][k] + x[1] * W1[1][k], 3) for k in (0, 1)]
         h = [max(0, v) for v in z]
         so["z"], so["h"] = list(z), list(h)  #= Xuôi: lớp giữa  #: Bước {buoc}, xuôi: z = {z}, qua ReLU được h = {h}.
-        doan = round(h[0] * w2[0] + h[1] * w2[1], 3)
-        loss_qua.append(round((doan - y) ** 2, 3))  #= Xuôi: đầu ra và loss  #: Đoán {doan}, đáp án {y}, loss {loss_qua[-1]}.
-        d2 = round(2 * (doan - y), 3)
-        so["δ2"] = d2  #= Ngược: loss theo đầu ra  #: Ngược: loss theo đầu ra là 2·({doan} - {y}) = {d2}.
+        du_doan = round(h[0] * w2[0] + h[1] * w2[1], 3)
+        loss_qua.append(round((du_doan - y) ** 2, 3))  #= Xuôi: đầu ra và loss  #: Đoán {du_doan}, đáp án {y}, loss {loss_qua[-1]}.
+        d2 = round(2 * (du_doan - y), 3)
+        so["δ2"] = d2  #= Ngược: loss theo đầu ra  #: Ngược: loss theo đầu ra là 2·({du_doan} - {y}) = {d2}.
         gw2 = [round(d2 * v, 3) for v in h]
         so["∇w2"] = list(gw2)  #= Ngược: trọng số lớp sau nhận δ nhân h  #: Gradient của w2 là δ2 nhân từng h: {gw2}.
         d1 = [round(d2 * w2[k], 3) if z[k] > 0 else 0 for k in (0, 1)]
@@ -186,7 +186,7 @@ for epoch in range(1, 21):
 
 :::hoi loi-1 tay
 Quên nhân với `(z1 > 0)` ở dòng tính δ1. Loss vẫn giảm. Làm sao phát hiện?
-- [ ] Nhìn đồ thị loss :: Nó vẫn đi xuống, chỉ chậm hơn mức có thể.
+- [ ] Nhìn đồ thị loss, đường nào không mượt là có lỗi ở lượt ngược :: Nó vẫn đi xuống, chỉ chậm hơn mức có thể.
 - [x] So gradient với máy đo ở vài trọng số :: Gradient check. Luôn làm một lần trước khi train thật. Nhiều người train cả tuần với backprop sai mà không biết.
 - [ ] Đọc lại code nhiều lần :: Mắt rất dễ bỏ qua một phép nhân bị thiếu.
 :::
@@ -206,9 +206,9 @@ print(d1_dung, d1_sai)
 :::
 
 # 8. Bài tập
-> Bài đầu là công cụ bạn sẽ dùng cho mọi mạng tự viết.
+> Bài giữa là công cụ bạn sẽ dùng cho mọi mạng tự viết.
 
-:::baitap kiem-tra-gradient lop-tuyen-tinh hoc-thuoc-mot-batch
+:::baitap lop-tuyen-tinh kiem-tra-gradient hoc-thuoc-mot-batch
 :::
 
 # 9. Kiểm tra

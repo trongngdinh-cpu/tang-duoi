@@ -157,7 +157,7 @@ Train model, `nvidia-smi` báo GPU chỉ bận 15%. Khả năng cao nhất là g
 
 :::hoi loi-2 tay
 Trong vòng lặp train, mỗi bước in `loss.item()`. Vì sao có thể làm chậm hẳn?
-- [ ] `print` tốn GPU :: `print` chạy trên CPU.
+- [ ] `print` cũng dùng GPU nên phải xếp hàng chờ phép tính của model :: `print` chạy trên CPU.
 - [x] `.item()` bắt CPU chờ GPU làm xong rồi chép số về :: Bình thường CPU xếp việc trước cho GPU. Mỗi lần `.item()` là một lần cả hai phải dừng chờ nhau. In mỗi 100 bước là đủ.
 - [ ] Vì loss là số thực :: Kiểu số không liên quan.
 :::

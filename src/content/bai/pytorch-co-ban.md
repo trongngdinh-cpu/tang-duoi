@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Trong ba bài vừa rồi, bạn đã tự viết bao nhiêu phần của PyTorch?
-- [ ] Gần như chưa có gì :: Bạn đã viết autograd, lớp Linear, softmax, cross-entropy và SGD.
+- [ ] Gần như chưa có gì, vì PyTorch viết bằng C++ và chạy trên GPU :: Bạn đã viết autograd, lớp Linear, softmax, cross-entropy và SGD.
 - [x] Phần lõi: tensor có gradient, lớp, loss, optimizer :: PyTorch thêm vào: chạy trên GPU, hàng nghìn phép tính viết sẵn, và tốc độ. Ý tưởng thì bạn đã có đủ.
 - [ ] Toàn bộ :: Còn GPU, chạy song song và biên dịch.
 :::
@@ -117,7 +117,7 @@ $$
 
 :::hoi vi-sao tay
 Vì sao `x.T.view(6)` báo lỗi còn `x.T.reshape(6)` thì không?
-- [ ] reshape là bản mới hơn của view :: Hai hàm có ý định khác nhau.
+- [ ] reshape là bản mới hơn của view, sửa được các lỗi mà view hay gặp với tensor chuyển vị :: Hai hàm có ý định khác nhau.
 - [x] view đòi không chép, mà thứ tự sau khi chuyển vị không còn liền mạch trên kệ :: reshape thì chép ra kệ mới khi cần. Lỗi của view là lời nhắc: "chỗ này phải tốn bộ nhớ, bạn có biết không?"
 - [ ] view chỉ dùng cho tensor hai chiều :: view dùng cho mọi số chiều.
 :::
@@ -172,14 +172,14 @@ Mục 3 của notebook lấy đúng công thức backprop NumPy ở bài trướ
 
 :::hoi loi-1 tay
 `RuntimeError: Expected all tensors to be on the same device, cuda:0 and cpu`. Chuyện gì xảy ra?
-- [ ] GPU hết bộ nhớ :: Lỗi đó ghi "out of memory".
+- [ ] GPU hết bộ nhớ nên một phần dữ liệu bị đẩy sang CPU :: Lỗi đó ghi "out of memory".
 - [x] Model ở GPU, dữ liệu còn ở CPU (hoặc ngược lại) :: Đưa cả hai về cùng chỗ: `model.to(device)` một lần, `x.to(device)` cho từng batch.
 - [ ] Chưa cài CUDA :: Nếu chưa cài thì không có cuda:0.
 :::
 
 :::hoi loi-2 tay
 Model có 10 lớp để trong `self.lop = [nn.Linear(...), ...]`. Loss giảm rất ít rồi đứng. Vì sao?
-- [ ] List quá chậm :: Tốc độ không liên quan.
+- [ ] List của Python quá chậm, nên trong cùng thời gian model chỉ học được rất ít :: Tốc độ không liên quan.
 - [x] Module không nhìn vào list thường, nên optimizer không biết 10 lớp đó tồn tại :: Chúng giữ nguyên trọng số ngẫu nhiên mãi mãi, không có lỗi nào hiện ra. Dùng `nn.ModuleList`, và luôn in ra số tham số để kiểm tra.
 - [ ] Linear cần có tên :: Không cần.
 :::
@@ -187,7 +187,7 @@ Model có 10 lớp để trong `self.lop = [nn.Linear(...), ...]`. Loss giảm r
 # 8. Bài tập
 > Bài giữa giúp bạn đọc được mọi lỗi shape.
 
-:::baitap shape-ra lien-mach state-dict
+:::baitap lien-mach shape-ra state-dict
 :::
 
 # 9. Kiểm tra

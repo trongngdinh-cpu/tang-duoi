@@ -23,7 +23,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn là nhân viên mới. Nhận câu đó thì còn thiếu gì để làm tốt?
-- [ ] Không thiếu gì, cứ làm thôi :: Bạn sẽ đoán, và có thể đoán sai.
+- [ ] Không thiếu gì, "tóm tắt" là việc ai cũng biết làm, cứ làm thôi :: Bạn sẽ đoán, và có thể đoán sai.
 - [x] Cho ai đọc, dài bao nhiêu, cần giữ gì, trông như thế nào là đạt :: LLM ở đúng vị trí đó: rất giỏi, nhưng là ngày đầu đi làm và không hỏi lại.
 - [ ] Thiếu lời khen :: Khen không giúp gì nhiều.
 :::
@@ -87,7 +87,7 @@ Khách vừa khen vừa chê thì chọn lời chê, vì đội cần xử lý t
 :::hoi vi-sao tay
 Vì sao nên nói "hãy làm X" thay vì "đừng làm Y"?
 - [x] Nói rõ cần gì thì chỉ có một cách hiểu, còn cấm một thứ thì vẫn còn vô số cách khác để làm sai :: "Viết thành đoạn văn" rõ hơn "đừng dùng gạch đầu dòng".
-- [ ] Model không hiểu chữ "đừng" :: Nó hiểu, chỉ là kém rõ ràng hơn.
+- [ ] Model không hiểu các chữ phủ định như "đừng" hay "không", nên câu cấm nào cũng bị đọc thành lời yêu cầu làm :: Nó hiểu, chỉ là kém rõ ràng hơn.
 - [ ] Để prompt lịch sự hơn :: Lịch sự hay không ít ảnh hưởng.
 :::
 
@@ -197,7 +197,7 @@ Bạn có một prompt chạy "có vẻ ổn". Làm sao để cải thiện nó 
 
 :::hoi kt-1 tay
 Bản mới sửa 6 câu, làm hỏng 5 câu trên 100. Kết luận?
-- [ ] Bản mới tốt hơn 1% :: Chênh lệch này hoàn toàn có thể do may.
+- [ ] Bản mới tốt hơn 1%, có thể thay bản cũ ngay :: Chênh lệch này hoàn toàn có thể do may.
 - [x] Chưa kết luận được, và phải đọc 5 câu bị hỏng :: 6 so với 5 gần như tung đồng xu. Nếu 5 câu hỏng đều cùng một kiểu thì đó mới là thông tin quý.
 - [ ] Bản cũ tốt hơn :: Cũng không có căn cứ.
 :::

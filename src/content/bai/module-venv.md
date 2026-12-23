@@ -1,7 +1,7 @@
 ---
 title: Module, package và môi trường ảo
 phase: 1
-order: 13
+order: 14
 summary: import thật ra làm gì, vì sao mỗi project cần một môi trường riêng, và pip chọn phiên bản thế nào.
 pattern: đồ thị phụ thuộc
 needs: [ham-scope]
@@ -206,7 +206,7 @@ from may import dem
 may.dem = 5
 print(dem)
 ```
-- [x] 0 :: `from may import dem` tạo thêm một nhãn `dem` ở file này, chỉ tới số 0. Sau đó gán lại nhãn bên trong module thì nhãn của bạn không đổi. Vẫn là chuyện nhãn dán của bài 2.
+- [x] 0 :: `from may import dem` tạo thêm một nhãn `dem` ở file này, chỉ tới số 0. Sau đó gán lại nhãn bên trong module thì nhãn của bạn không đổi. Vẫn là chuyện nhãn dán của bài Biến là nhãn dán.
 - [ ] 5 :: `may.dem` là 5, nhưng `dem` là một nhãn khác.
 - [ ] Báo lỗi :: Gán lại tên trong module là được phép, chỉ là không nên.
 :::

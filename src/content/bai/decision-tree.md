@@ -29,7 +29,7 @@ Câu hỏi đầu tiên nên là gì?
 :::hoi nhac-1 tay
 Nhắc bài Hàm loss. Entropy bằng 0 khi nào?
 - [x] Khi chắc chắn, mọi mẫu cùng một loại :: Cây sẽ chia tới khi các nhóm gần như vậy.
-- [ ] Khi mọi loại bằng nhau :: Khi đó entropy lớn nhất.
+- [ ] Khi mọi loại có số mẫu bằng nhau, vì chúng triệt tiêu nhau :: Khi đó entropy lớn nhất.
 - [ ] Không bao giờ :: Một nhóm thuần thì đúng bằng 0.
 :::
 
@@ -41,19 +41,41 @@ Mỗi câu trả lời dẫn sang một câu hỏi khác. Tới cuối đường
 # 3. Đo độ lẫn lộn
 > Chọn câu hỏi làm hai bên "sạch" nhất.
 
+## Tính tay một lần
+
+10 người, 6 mua, 4 không mua. Ta đo "độ lẫn lộn" của nhóm bằng: 1 trừ đi tổng bình phương các tỉ lệ. Lúc đầu: $1 - (0{,}6^2 + 0{,}4^2) = 0{,}48$. Nhóm toàn một loại thì ra 0.
+
+**Câu A: "tuổi ≤ 30?"**
+
+- Trái 5 người, 4 mua 1 không: $1 - (0{,}8^2 + 0{,}2^2) = 0{,}32$.
+- Phải 5 người, 2 mua 3 không: $1 - (0{,}4^2 + 0{,}6^2) = 0{,}48$.
+- Trung bình theo số người: $0{,}5 \times 0{,}32 + 0{,}5 \times 0{,}48 = 0{,}40$. Giảm được 0,08.
+
+**Câu B: "có con?"**
+
+- Trái 4 người, cả 4 mua: ra 0.
+- Phải 6 người, 2 mua 4 không: $1 - (0{,}333^2 + 0{,}667^2) = 0{,}444$.
+- Trung bình: $0{,}4 \times 0 + 0{,}6 \times 0{,}444 = 0{,}267$. Giảm được **0,213**.
+
+Câu B tốt hơn hẳn, vì nó tách ra được một nhóm sạch hoàn toàn. Máy làm đúng phép tính này cho **mọi cột và mọi chỗ cắt**, rồi chọn câu giảm nhiều nhất.
+
+## Công thức
+
 Trong một nhóm, $p_c$ là tỉ lệ của lớp $c$. **Gini** là xác suất bốc hai mẫu mà chúng khác lớp:
 
 $$
 G = 1 - \sum_c p_c^2 \qquad H = -\sum_c p_c \log_2 p_c
 $$
 
-Cả hai bằng 0 khi nhóm thuần. Kết quả gần như nhau, Gini nhanh hơn vì không có log.
+$H$ là **entropy**, cách đo thứ hai. Cả hai bằng 0 khi nhóm thuần. Kết quả gần như nhau, Gini nhanh hơn vì không có log.
 
 Mỗi câu hỏi có dạng "cột $j$ nhỏ hơn hoặc bằng $t$?". Chọn câu có **mức giảm** lớn nhất:
 
 $$
 \Delta = G(\text{cha}) - \frac{n_L}{n} G(\text{trái}) - \frac{n_R}{n} G(\text{phải})
 $$
+
+$n$ là số mẫu của nhóm cha, $n_L$ và $n_R$ là số mẫu rơi sang trái và phải.
 
 Rồi lặp lại cho từng bên. Đây là thuật toán **tham lam**: chọn câu tốt nhất ngay lúc này, không đảm bảo cả cây tốt nhất.
 
@@ -63,32 +85,10 @@ Rồi lặp lại cho từng bên. Đây là thuật toán **tham lam**: chọn 
 
 :::hoi vi-sao tay
 Vì sao cây không cần chuẩn hóa dữ liệu?
-- [ ] Vì cây tự chuẩn hóa :: Nó không làm vậy.
+- [ ] Vì cây tự chuẩn hóa từng cột về khoảng từ 0 tới 1 trước khi cắt lần đầu :: Nó không làm vậy.
 - [x] Vì nó chỉ hỏi "lớn hơn ngưỡng không", đổi đơn vị thì ngưỡng đổi theo :: Thứ tự các mẫu trong cột không đổi nên cây không đổi.
 - [ ] Vì cây chỉ dùng số nguyên :: Dùng được cả số thực.
 :::
-
-## Tính tay một lần
-
-10 người, 6 mua, 4 không mua. Độ lẫn lộn ban đầu:
-
-$$
-G = 1 - (0{,}6^2 + 0{,}4^2) = 0{,}48
-$$
-
-**Câu A: "tuổi ≤ 30?"** Trái: 5 người, 4 mua 1 không. Phải: 5 người, 2 mua 3 không.
-
-$$
-G_L = 1 - (0{,}8^2 + 0{,}2^2) = 0{,}32 \qquad G_R = 1 - (0{,}4^2 + 0{,}6^2) = 0{,}48
-$$
-
-Trung bình có trọng số: $0{,}5 \times 0{,}32 + 0{,}5 \times 0{,}48 = 0{,}40$. Mức giảm: 0,08.
-
-**Câu B: "có con?"** Trái: 4 người, cả 4 mua. Phải: 6 người, 2 mua 4 không.
-
-$G_L = 0$ và $G_R = 1 - (0{,}333^2 + 0{,}667^2) = 0{,}444$. Trung bình: $0{,}4 \times 0 + 0{,}6 \times 0{,}444 = 0{,}267$. Mức giảm: **0,213**.
-
-Câu B tốt hơn hẳn, vì nó tách ra được một nhóm sạch hoàn toàn. Máy làm đúng phép tính này cho **mọi cột và mọi chỗ cắt**, rồi chọn câu có mức giảm lớn nhất.
 
 # 4. Thử từng chỗ cắt
 > Vùng sáng là nhánh trái.
@@ -186,14 +186,14 @@ print(export_text(cay, feature_names=list(d.feature_names)))  #: In cây thành 
 
 :::hoi loi-1 tay
 Bảng có cột `ma_khach_hang`, mỗi người một mã. Cây không chặn độ sâu nói đây là đặc trưng quan trọng nhất. Tin không?
-- [ ] Tin, mã khách hàng chứa thông tin :: Với khách mới thì mã đó chưa từng xuất hiện.
+- [ ] Tin, vì mỗi mã gắn với đúng một người nên chứa nhiều thông tin nhất :: Với khách mới thì mã đó chưa từng xuất hiện.
 - [x] Không. Cột nhiều giá trị cho cây nhiều chỗ cắt để học thuộc :: Độ quan trọng kiểu Gini thiên vị cột nhiều giá trị. Bỏ cột mã đi, và đo bằng permutation importance trên tập val.
 - [ ] Tin một nửa :: Hãy bỏ cột đó ra rồi đo lại.
 :::
 
 :::hoi loi-2 tay
 Cây học giá nhà trên các căn từ 1 tới 10 tỉ. Gặp căn 50 tỉ, nó đoán bao nhiêu?
-- [ ] Khoảng 50 tỉ :: Cây không kéo dài được xu hướng.
+- [ ] Khoảng 50 tỉ, vì nó suy ra từ xu hướng tăng :: Cây không kéo dài được xu hướng.
 - [x] Nhiều nhất khoảng 10 tỉ :: Lá chỉ trả về trung bình của những căn đã thấy. Cây và mọi mô hình ghép từ cây đều không ngoại suy được, rất nguy hiểm với dữ liệu có xu hướng tăng theo thời gian.
 - [ ] Báo lỗi :: Nó vẫn trả lời rất tự tin.
 :::

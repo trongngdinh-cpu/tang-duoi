@@ -31,6 +31,6 @@ def log_odds(X, y, so_cay=100, lr=0.3):
         cay.append((j, t, a, b))
         F = F + lr * np.where(L, a, b)
 
-    def doan(Z):
+    def du_doan(Z):
         return sig(dau + lr * sum((np.where(Z[:, j] <= t, a, b) for j, t, a, b in cay), np.zeros(len(Z))))
-    return doan
+    return du_doan

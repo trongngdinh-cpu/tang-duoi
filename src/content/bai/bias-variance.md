@@ -30,7 +30,7 @@ Bạn A chỉ nhớ "đáp án C hay đúng". Bạn B thuộc lòng cả 20 đ�
 :::hoi nhac-1 tay
 Nhắc bài Tối ưu. Phạt L2 làm gì?
 - [x] Kéo trọng số nhỏ lại, giúp mô hình bớt chạy theo nhiễu :: Hôm nay sẽ thấy nó là một cái núm chỉnh giữa hai cực underfitting và overfitting.
-- [ ] Làm train nhanh hơn :: Không phải mục đích chính.
+- [ ] Làm train nhanh hơn, vì trọng số nhỏ thì phép nhân chạy nhanh hơn :: Không phải mục đích chính.
 - [ ] Xóa bớt dữ liệu :: Dữ liệu giữ nguyên.
 :::
 
@@ -58,6 +58,8 @@ Mỗi "mũi tên" là một mô hình train trên một bộ dữ liệu khác n
 $$
 \underbrace{E\big[(y - \hat f(x))^2\big]}_{\text{sai số trên dữ liệu mới}} = \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\text{Var}\big(\hat f(x)\big)}_{\text{variance}} + \underbrace{\sigma^2}_{\text{nhiễu}}
 $$
+
+Đọc từng chữ: $f(x)$ là quy luật thật mà không ai biết, $\hat f(x)$ là mô hình bạn train được, $y$ là đáp án quan sát được (có nhiễu). $E$ là lấy trung bình khi train lại rất nhiều lần, mỗi lần một bộ dữ liệu khác. Bias là trung bình các mô hình lệch khỏi quy luật bao xa. Variance là các mô hình khác nhau tới đâu.
 
 **Chẩn đoán bằng hai con số:**
 
@@ -163,7 +165,7 @@ Loss train giảm đều, loss val giảm tới epoch 8 rồi tăng lại. Bạn
 
 :::hoi loi-2 tay
 Sai số val **thấp hơn** train. Điều gì có thể xảy ra?
-- [ ] Không thể xảy ra :: Có, và khá thường gặp.
+- [ ] Không thể xảy ra, sai số val lúc nào cũng phải cao hơn train. Chắc chắn code có lỗi :: Có, và khá thường gặp.
 - [x] Dropout hoặc phạt chỉ tính lúc train, hoặc val dễ hơn, hoặc có rò rỉ :: Kiểm tra lần lượt: loss train có cộng phần phạt không, hai tập có cùng độ khó không, có dòng nào của val nằm trong train không.
 - [ ] Mô hình xuất sắc :: Đừng vội mừng, hãy tìm lý do trước.
 :::
@@ -187,7 +189,7 @@ Làm sao biết mô hình đang overfitting hay underfitting, và chữa thế n
 
 :::hoi kt-1 tay
 Train 2%, val 14%, người giỏi sai 1%. Việc nên làm trước?
-- [ ] Mô hình to hơn :: Train đã sát mức người, sức mô hình không thiếu.
+- [ ] Đổi sang mô hình to hơn để sai số train về 0 :: Train đã sát mức người, sức mô hình không thiếu.
 - [x] Thêm dữ liệu hoặc tăng regularization :: Khoảng cách 12% giữa train và val là vấn đề lớn nhất.
 - [ ] Train lâu hơn :: Khoảng cách sẽ còn rộng thêm.
 :::

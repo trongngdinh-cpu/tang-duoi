@@ -71,7 +71,7 @@ $$
 \text{Xavier: } \sigma_W = \frac{1}{\sqrt{n}} \qquad \text{He: } \sigma_W = \sqrt{\frac{2}{n}}
 $$
 
-He dành cho ReLU: nó tắt một nửa số neuron nên phải bù bằng số 2.
+$\sigma_W$ là độ lệch chuẩn dùng để bốc trọng số ngẫu nhiên lúc đầu. He dành cho ReLU: nó tắt một nửa số neuron nên phải bù bằng số 2.
 
 **Chuẩn hóa**, với $\mu$ và $\sigma$ tính từ dữ liệu, $\gamma$ và $\beta$ là tham số học được:
 
@@ -91,7 +91,7 @@ LLM dùng LayerNorm hoặc RMSNorm: kết quả của một câu không được
 
 :::hoi vi-sao tay
 Chuẩn hóa xong rồi lại nhân γ cộng β. Chẳng phải làm hỏng công sức vừa rồi sao?
-- [ ] Đúng, nó thừa :: Nó có ích.
+- [ ] Đúng là thừa, giữ lại chỉ vì công thức gốc viết như vậy :: Nó có ích.
 - [x] Để mạng tự chọn mức phù hợp, kể cả bỏ chuẩn hóa nếu cần :: Khác biệt là: giờ độ lớn do **hai con số** điều khiển, thay vì bị cả đống trọng số phía trước đẩy qua đẩy lại.
 - [ ] Để tránh chia cho 0 :: Việc đó là của ε.
 :::
@@ -185,7 +185,7 @@ for he_so in (0.5, 1.41):
 :::hoi loi-1 tay
 Model có BatchNorm. Chấm từng ảnh một (batch bằng 1) mà quên `eval()`. Hậu quả?
 - [x] Mọi đặc trưng thành 0, model đoán lung tung :: Một mẫu thì trung bình chính là nó, trừ đi còn 0. PyTorch báo lỗi trong trường hợp này, nhưng batch bằng 2 thì im lặng cho kết quả sai.
-- [ ] Chỉ chậm hơn :: Kết quả sai hẳn.
+- [ ] Chỉ chạy chậm hơn, vì phải tính trung bình cho từng ảnh một :: Kết quả sai hẳn.
 - [ ] Không sao :: Chế độ train dùng số liệu của batch hiện tại.
 :::
 

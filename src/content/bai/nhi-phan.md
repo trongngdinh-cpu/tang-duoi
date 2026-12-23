@@ -91,7 +91,7 @@ Vấn đề là 0,1 viết trong hệ nhị phân thì dài vô tận: 0,0001100
 Vì sao bfloat16 được ưa dùng khi train model hơn float16, dù ít chính xác hơn?
 - [ ] Vì nó nhẹ hơn :: Cả hai đều 16 bit.
 - [x] Vì nó chứa được số lớn và số nhỏ như float32, đỡ bị tràn :: Gradient có thể rất nhỏ hoặc rất lớn. float16 quá 65 504 là thành vô cực, quá nhỏ thì thành 0.
-- [ ] Vì nó chính xác hơn :: Ngược lại, nó dành bớt bit của phần số cho phần mũ.
+- [ ] Vì nó chính xác hơn float16 ở các chữ số sau dấu phẩy, nên loss mượt hơn :: Ngược lại, nó dành bớt bit của phần số cho phần mũ.
 :::
 
 # 4. Chia đôi liên tục

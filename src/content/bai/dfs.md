@@ -29,7 +29,7 @@ Cách nào chỉ cần nhớ ít nhất?
 :::hoi nhac-1 tay
 Nhắc bài BFS. Vì sao BFS không cần so sánh các đường đi với nhau?
 - [x] Vì lần đầu gặp một đỉnh đã là đường ít bước nhất :: Đó là nhờ thứ tự của queue. DFS hôm nay dùng stack nên **không** có tính chất này.
-- [ ] Vì nó chỉ tìm một đường :: Nó tìm đường tới mọi đỉnh.
+- [ ] Vì nó chỉ tìm đúng một đường rồi dừng, không có gì để so :: Nó tìm đường tới mọi đỉnh.
 - [ ] Vì đồ thị không có vòng :: BFS chạy được cả khi có vòng.
 :::
 
@@ -62,7 +62,7 @@ Gặp hàng xóm **xám** là có vòng. Gặp hàng xóm **đen** thì bỏ qua
 
 :::hoi vi-sao tay
 Chỉ dùng hai trạng thái, đã gặp và chưa gặp, thì sai ở đâu?
-- [ ] Chạy vô hạn :: Vẫn dừng, vì mỗi đỉnh chỉ thăm một lần.
+- [ ] Chạy vô hạn khi đồ thị có hai đường cùng tới một đỉnh :: Vẫn dừng, vì mỗi đỉnh chỉ thăm một lần.
 - [x] Báo có vòng ở đồ thị A → B → D, A → C → D :: Lần thứ hai tới D thì thấy đã gặp, tưởng là vòng. Thật ra D đã xong từ lâu.
 - [ ] Bỏ sót vòng :: Nó báo thừa chứ không bỏ sót.
 :::

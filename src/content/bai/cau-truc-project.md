@@ -1,7 +1,7 @@
 ---
 title: Cấu trúc project và clean code
 phase: 1
-order: 24
+order: 25
 summary: Tách phần tính toán khỏi phần đọc ghi, đưa phụ thuộc vào từ ngoài, và xếp thư mục cho người khác đọc được.
 pattern: hàm thuần, dependency injection
 needs: [type-hints, debug-test]
@@ -24,7 +24,7 @@ sources:
 
 :::hoi doan-1 tay
 Hàm A nhận tên file, tự đọc file, tính trung bình rồi in ra. Hàm B nhận một list số và trả về trung bình. Hàm nào dễ test hơn?
-- [ ] A, vì gọi một phát là xong :: Muốn test A phải tạo file thật và bắt chữ in ra màn hình.
+- [ ] A, vì gọi một phát là xong hết, không phải tự chuẩn bị dữ liệu :: Muốn test A phải tạo file thật và bắt chữ in ra màn hình.
 - [x] B, vì chỉ cần đưa list vào và so kết quả :: B không đụng tới thế giới bên ngoài. Cùng đầu vào thì luôn cùng đầu ra. Người ta gọi là hàm thuần (pure function).
 - [ ] Như nhau :: Thử viết test cho cả hai, bạn sẽ thấy A dài gấp nhiều lần.
 :::
@@ -193,14 +193,14 @@ Phần khó của app LLM là xử lý những câu trả lời lạ. Với mode
 
 :::hoi loi-1 tay
 File `a.py` import `b.py`, và `b.py` lại import `a.py`. Cách sửa tốt nhất?
-- [ ] Đặt import vào trong hàm :: Chạy được, nhưng chỉ che đi. Hai file vẫn dính chặt vào nhau.
+- [ ] Đặt dòng import vào bên trong hàm để nó chạy muộn hơn :: Chạy được, nhưng chỉ che đi. Hai file vẫn dính chặt vào nhau.
 - [x] Tách phần cả hai cùng cần ra file thứ ba :: Import vòng tròn là dấu hiệu chia file sai. Bài tập cuối sẽ viết công cụ tìm ra nó.
 - [ ] Gộp mọi thứ vào một file :: Hết vòng tròn, nhưng có thêm một file 2000 dòng.
 :::
 
 :::hoi loi-2 tay
 Hai đoạn code giống nhau 3 dòng, nằm ở hai chỗ không liên quan. Nên làm gì?
-- [ ] Gộp ngay thành một hàm chung :: Nếu hai chỗ đó sau này đổi theo hai hướng khác nhau, hàm chung sẽ đầy if.
+- [ ] Gộp ngay thành một hàm chung, vì code lặp lại lúc nào cũng xấu :: Nếu hai chỗ đó sau này đổi theo hai hướng khác nhau, hàm chung sẽ đầy if.
 - [x] Để yên, tới lần thứ ba thì hãy nghĩ tới việc gộp :: Giống nhau tình cờ không phải là trùng lặp. Gộp sai còn khó sửa hơn chép lại.
 - [ ] Tạo một class cha :: Quá nhiều máy móc cho 3 dòng code.
 :::

@@ -23,14 +23,14 @@ sources:
 :::hoi doan-1 tay
 Căn 70 m² khoảng bao nhiêu? Bạn vừa dùng mô hình gì trong đầu?
 - [x] 2,8 tỉ. Một đường thẳng: giá = 0,04 × diện tích :: Hai điểm thì kẻ được đúng một đường thẳng. Có một nghìn căn nằm lộn xộn thì kẻ đường nào? Đó là linear regression.
-- [ ] 3 tỉ, lấy trung bình :: Trung bình bỏ qua chuyện căn này nhỏ hơn mức giữa.
+- [ ] 3 tỉ. Lấy trung bình giá của mọi căn đã biết rồi làm tròn :: Trung bình bỏ qua chuyện căn này nhỏ hơn mức giữa.
 - [ ] Không đoán được :: Bạn đoán được, chỉ là chưa chắc chắn.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Hàm loss. Dùng MSE là ngầm tin điều gì về sai số?
 - [x] Sai số có hình chuông với độ rộng như nhau ở mọi chỗ :: Vì vậy vài căn biệt thự giá trên trời có thể kéo lệch cả đường thẳng.
-- [ ] Không có sai số :: Khi đó không cần loss.
+- [ ] Mọi sai số đều bằng 0 nếu có đủ dữ liệu để train thật lâu :: Khi đó không cần loss.
 - [ ] Sai số luôn dương :: Có căn đắt hơn dự đoán, có căn rẻ hơn.
 :::
 
@@ -73,7 +73,7 @@ $$
 \hat y = w_1 x_1 + \dots + w_d x_d + b = Xw \qquad L(w) = \frac{1}{n} \|Xw - y\|^2
 $$
 
-(thêm một cột toàn số 1 vào $X$ thì $b$ cũng thành một trọng số).
+$X$ là bảng dữ liệu: mỗi dòng một căn nhà, mỗi cột một đặc trưng. $w$ là các trọng số, $n$ là số dòng (thêm một cột toàn số 1 vào $X$ thì $b$ cũng thành một trọng số).
 
 **Cách 1, công thức.** Đặt gradient bằng 0, ra **phương trình chuẩn**:
 
@@ -176,9 +176,9 @@ Mô hình train trên căn từ 30 tới 150 m². Dùng nó đoán giá biệt t
 :::
 
 # 8. Bài tập
-> Bài giữa cho thấy "tuyến tính" không có nghĩa là đường thẳng.
+> Bài đầu cho thấy "tuyến tính" không có nghĩa là đường thẳng.
 
-:::baitap phan-du duong-cong ridge
+:::baitap duong-cong phan-du ridge
 :::
 
 # 9. Kiểm tra
@@ -194,7 +194,7 @@ Linear regression tìm cái gì, và tìm bằng cách nào?
 
 :::hoi kt-1 tay
 Phần dư (sai số) vẽ theo x có hình chữ U. Điều đó nói gì?
-- [ ] Mô hình rất tốt :: Phần dư của mô hình tốt trông như nhiễu, không có hình gì.
+- [ ] Mô hình rất tốt, vì sai số nằm theo một hình đều đặn :: Phần dư của mô hình tốt trông như nhiễu, không có hình gì.
 - [x] Quan hệ thật cong, đường thẳng chưa đủ :: Thêm cột x², hoặc dùng mô hình khác. Vẽ phần dư là cách rẻ nhất để biết mô hình còn thiếu gì.
 - [ ] Cần thêm dữ liệu :: Thêm dữ liệu thì đường thẳng vẫn thẳng.
 :::

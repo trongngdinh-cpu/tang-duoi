@@ -166,7 +166,7 @@ Phải xử lý `tich` xong rồi mới tới `a`, vì `a` nhận gradient từ 
 
 :::hoi loi-2 tay
 Quên bước so `len(ra)` với số việc ở cuối. Đồ thị có vòng thì hàm trả về gì?
-- [ ] Chạy mãi không dừng :: Queue sẽ rỗng nên vòng lặp vẫn kết thúc.
+- [ ] Hàm chạy mãi không dừng vì queue không bao giờ rỗng :: Queue sẽ rỗng nên vòng lặp vẫn kết thúc.
 - [x] Một danh sách thiếu việc, không báo gì :: Các việc trong vòng và các việc chờ chúng bị bỏ im lặng. Đây là lỗi rất khó phát hiện trong pipeline thật.
 - [ ] Báo KeyError :: Không có key nào bị thiếu.
 :::

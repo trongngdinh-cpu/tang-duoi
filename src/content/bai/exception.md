@@ -1,7 +1,7 @@
 ---
 title: Lỗi và exception
 phase: 1
-order: 11
+order: 12
 summary: Lỗi đi ngược lên các hàm đang gọi thế nào, bắt ở đâu, và vì sao except trống là nguy hiểm.
 pattern: xử lý lỗi, thử lại
 needs: [ham-scope]
@@ -234,7 +234,7 @@ print(n)
 
 :::hoi loi-3 tay
 Nên để bao nhiêu code trong khối `try`?
-- [ ] Càng nhiều càng tốt cho chắc :: Khi đó bạn không biết dòng nào gây lỗi, và dễ bắt nhầm lỗi của dòng khác.
+- [ ] Càng nhiều càng tốt, để không dòng nào làm chương trình dừng lại :: Khi đó bạn không biết dòng nào gây lỗi, và dễ bắt nhầm lỗi của dòng khác.
 - [x] Chỉ những dòng có thể gây ra đúng lỗi bạn định bắt :: Phần chạy tiếp khi không có lỗi thì đặt vào `else`.
 - [ ] Cả chương trình :: Đó là cách nhanh nhất để che hết mọi bug.
 :::

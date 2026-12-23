@@ -28,7 +28,7 @@ Một quầy phục vụ được 60 khách mỗi giờ. Có 54 khách tới m�
 :::hoi nhac-1 tay
 Nhắc bài Hàng đợi. Thêm 90 worker mà hàng vẫn dài, database thì đỏ. Bài học?
 - [x] Thêm máy ở chỗ không nghẽn thì chỉ đẩy đám đông tới chỗ nghẽn nhanh hơn :: Hôm nay học cách tìm ra chỗ nghẽn bằng phép tính.
-- [ ] Cần thêm 900 worker :: Database sẽ chết hẳn.
+- [ ] 90 worker là chưa đủ, phải thêm cỡ 900 worker nữa thì hàng mới ngắn lại :: Database sẽ chết hẳn.
 - [ ] Database lúc nào cũng là chỗ nghẽn :: Với ứng dụng AI, thường là hạn mức LLM hoặc GPU.
 :::
 
@@ -82,7 +82,7 @@ Bận 50% thì mất gấp 2 lần $S$. 80%: gấp 5. 90%: gấp 10. 95%: gấp 
 
 :::hoi vi-sao tay
 Người dùng thấy lỗi thì ứng dụng tự gọi lại 3 lần. Lúc hệ thống quá tải, chuyện gì xảy ra?
-- [ ] Giúp người dùng đỡ phải bấm lại :: Lúc bình thường thì đúng.
+- [ ] Người dùng đỡ phải bấm lại, và vì đã tự thử lại nên tỉ lệ thành công luôn tăng :: Lúc bình thường thì đúng.
 - [x] Tải tăng gấp bốn đúng vào lúc yếu nhất, và hệ thống không tự gượng dậy được nữa :: Gọi là bão thử lại. Chữa bằng chờ tăng dần có ngẫu nhiên, hạn mức thử lại, và cầu dao.
 - [ ] Không ảnh hưởng :: Mỗi lần gọi lại là một request thật.
 :::
@@ -167,7 +167,7 @@ Hai điều cần nhớ. Gần đầy thì thời gian chờ dựng đứng. Và
 :::hoi loi-1 tay
 Bạn thử tải bằng 10 luồng, mỗi luồng gửi, chờ trả lời, rồi mới gửi tiếp. Hệ thống bị treo 5 giây. Báo cáo cho thấy p99 vẫn đẹp. Vì sao?
 - [x] Lúc hệ thống treo thì 10 luồng cũng ngừng gửi, nên chỉ ghi nhận 10 lượt chậm thay vì hàng trăm khách thật bị kẹt :: Khách thật không lịch sự chờ nhau. Phải gửi theo **đồng hồ**, bất kể đã trả lời chưa.
-- [ ] Hệ thống thật sự tốt :: Nó vừa treo 5 giây.
+- [ ] Hệ thống thật sự tốt: p99 đẹp nghĩa là 99% số khách không bị ảnh hưởng, 5 giây treo đó chỉ rơi vào vài người :: Nó vừa treo 5 giây.
 - [ ] p99 không dùng được :: Dùng được, nhưng đo sai cách.
 :::
 
@@ -204,7 +204,7 @@ Tuần sau có sự kiện, dự kiến khách đông gấp năm. Bạn chuẩn 
 
 :::hoi kt-1 tay
 GPU bận 92%, p95 là 14 giây. Sếp muốn p95 dưới 5 giây mà không giảm khách. Hướng nào hợp lý?
-- [ ] Tối ưu cho GPU bận 99% :: Hàng chờ sẽ dài thêm nhiều lần.
+- [ ] Tối ưu để GPU bận tới 99%, vì mỗi phần trăm rảnh rỗi là một phần sức mạnh đang bị bỏ phí :: Hàng chờ sẽ dài thêm nhiều lần.
 - [x] Đưa mức bận xuống khoảng 70%: thêm GPU, hoặc rút ngắn mỗi câu trả lời, hoặc cache bớt :: Phần lớn 14 giây đó là đứng xếp hàng, không phải tính toán.
 - [ ] Tăng thời gian chờ tối đa ở phía khách :: Con số p95 vẫn vậy, chỉ là khách phải chịu đựng lâu hơn.
 :::

@@ -22,14 +22,14 @@ sources:
 
 :::hoi doan-1 tay
 Vì sao một model viết được luận văn lại đếm sai chữ cái?
-- [ ] Nó chưa học đếm :: Nó đếm được nhiều thứ khác.
+- [ ] Nó giỏi viết nhưng chưa được dạy đếm. Thêm vài nghìn bài tập đếm chữ cái vào dữ liệu train là hết sai :: Nó đếm được nhiều thứ khác.
 - [x] Nó chưa từng **nhìn thấy** chữ cái, chỉ thấy vài số hiệu ứng với các mảnh như "str", "aw", "berry" :: Giống như hỏi bạn: từ "mèo" có bao nhiêu nét bút? Bạn đọc nó như một khối.
 - [ ] Từ đó quá hiếm :: Đây là từ thông dụng.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Embedding. Bảng có một hàng cho mỗi token. Nếu mỗi từ tiếng Anh, tiếng Việt, tên riêng, lỗi chính tả đều là một token thì sao?
-- [ ] Rất tốt, model hiểu mọi từ :: Từ mới xuất hiện ngày mai thì chịu.
+- [ ] Rất tốt, vì mỗi từ có một vector riêng nên model hiểu được mọi từ, kể cả từ mới :: Từ mới xuất hiện ngày mai thì chịu.
 - [x] Bảng khổng lồ, từ hiếm hầu như không được học, từ mới thì không có số hiệu :: Vì vậy cần đơn vị nhỏ hơn từ.
 - [ ] Không khác gì :: Bảng tăng từ 50 nghìn lên hàng triệu hàng.
 :::
@@ -81,7 +81,7 @@ Bắt đầu từ byte nên **không bao giờ có ký tự lạ**: emoji, chữ
 
 :::hoi vi-sao tay
 Vì sao " hello" (có khoảng trắng phía trước) và "hello" thường là hai token khác nhau?
-- [ ] Lỗi của tokenizer :: Cố ý.
+- [ ] Đó là lỗi của tokenizer, các bản mới đã sửa để hai chữ này cho ra cùng một số hiệu :: Cố ý.
 - [x] Khoảng trắng được gắn vào đầu từ, để ghép lại không mất gì và không tốn token riêng cho nó :: Hệ quả: prompt có dấu cách thừa ở cuối làm model bối rối, vì token tiếp theo thường **bắt đầu** bằng dấu cách.
 - [ ] Vì chữ hoa chữ thường :: Ở đây cả hai đều viết thường.
 :::
@@ -185,7 +185,7 @@ print(b.decode(), b[:2].decode(errors="replace") + b[2:].decode(errors="replace"
 
 :::hoi loi-2 tay
 Fine-tune model A nhưng dùng tokenizer của model B, cỡ bảng bằng nhau nên không báo lỗi. Kết quả?
-- [ ] Hơi kém đi một chút :: Kém hoàn toàn.
+- [ ] Hơi kém đi một chút, vì hai tokenizer cắt từ khác nhau ở vài chỗ :: Kém hoàn toàn.
 - [x] Model đọc ra toàn từ vô nghĩa vì số hiệu trỏ tới các mảnh khác :: Tokenizer và trọng số là một cặp. Luôn lưu và nạp chúng cùng nhau.
 - [ ] Tự thích nghi sau vài bước :: Coi như phải train lại từ đầu.
 :::
@@ -210,6 +210,6 @@ BPE được train thế nào? Vì sao nó không bao giờ gặp từ lạ?
 :::hoi kt-1 tay
 Vì sao phải lưu **thứ tự** các luật gộp chứ không chỉ danh sách token?
 - [x] Cùng một chuỗi có nhiều cách cắt, thứ tự quyết định cách nào, và model đã học theo đúng cách đó :: Cắt khác đi thì vẫn giải mã ra đúng chữ, nhưng model nhìn thấy một câu lạ.
-- [ ] Để giải mã được :: Giải mã chỉ cần bảng token.
+- [ ] Để giải mã được: không có thứ tự thì từ số hiệu token không ghép lại thành chữ ban đầu được nữa :: Giải mã chỉ cần bảng token.
 - [ ] Để tiết kiệm bộ nhớ :: Lưu thêm thứ tự thì tốn thêm.
 :::

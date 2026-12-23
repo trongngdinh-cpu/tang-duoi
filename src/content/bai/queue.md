@@ -35,7 +35,7 @@ print(q.popleft())
 
 :::hoi nhac-1 tay
 Nhắc bài Stack. Server LLM xử lý yêu cầu theo kiểu stack thì chuyện gì xảy ra khi đông khách?
-- [ ] Vẫn ổn, ai rồi cũng tới lượt :: Khi yêu cầu mới tới liên tục, yêu cầu cũ bị đè mãi ở dưới.
+- [ ] Vẫn ổn, vì server xử lý hết mọi yêu cầu nên ai rồi cũng tới lượt :: Khi yêu cầu mới tới liên tục, yêu cầu cũ bị đè mãi ở dưới.
 - [x] Người gửi đầu tiên có thể không bao giờ được trả lời :: Stack luôn phục vụ cái mới nhất. Vì vậy hàng chờ công bằng phải dùng queue.
 - [ ] Nhanh gấp đôi :: Thứ tự phục vụ không đổi tổng khối lượng việc.
 :::
@@ -175,7 +175,7 @@ print(list(q))
 
 :::hoi loi-2 tay
 Trong ring buffer chỉ lưu `dau` và `cuoi`, không lưu số phần tử. Khi `dau == cuoi` thì hàng đang thế nào?
-- [ ] Chắc chắn rỗng :: Lúc đầy, `cuoi` cũng vòng lại đúng chỗ `dau`.
+- [ ] Chắc chắn đang rỗng, vì hai đầu gặp nhau :: Lúc đầy, `cuoi` cũng vòng lại đúng chỗ `dau`.
 - [ ] Chắc chắn đầy :: Lúc mới tạo, cả hai cùng bằng 0 mà hàng rỗng.
 - [x] Không phân biệt được rỗng với đầy :: Vì vậy phải lưu thêm số phần tử, hoặc luôn chừa một ô trống.
 :::

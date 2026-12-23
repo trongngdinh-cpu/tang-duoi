@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Khách rất giàu, mô hình trả về 1,3. Khách khác ra -0,2. Vấn đề?
-- [ ] Không sao, cứ làm tròn :: Làm tròn thì được nhãn nhưng mất hẳn ý nghĩa xác suất.
+- [ ] Không sao, số nào trên 1 thì làm tròn về 1, số nào dưới 0 thì làm tròn về 0 :: Làm tròn thì được nhãn nhưng mất hẳn ý nghĩa xác suất.
 - [x] Xác suất phải nằm từ 0 tới 1, đường thẳng thì chạy ra vô cùng :: Cần một hàm bóp mọi số về khoảng (0, 1). Đó là sigmoid.
 - [ ] Cần thêm dữ liệu :: Đường thẳng nào cũng vượt ra ngoài nếu đi đủ xa.
 :::
@@ -166,7 +166,7 @@ except OverflowError as e:
 
 :::hoi loi-2 tay
 Bệnh hiếm 2%. Mô hình trả xác suất, bạn lấy ngưỡng 0,5 và nó không bao giờ báo bệnh. Mô hình hỏng à?
-- [ ] Hỏng, phải đổi mô hình :: Xem xác suất trước đã, có thể người bệnh được 0,3 còn người khỏe 0,01.
+- [ ] Hỏng, mô hình tốt thì phải báo bệnh ít nhất một lần :: Xem xác suất trước đã, có thể người bệnh được 0,3 còn người khỏe 0,01.
 - [x] Chưa chắc, ngưỡng 0,5 không hợp với lớp hiếm :: Mô hình cho **xác suất**, còn ngưỡng là quyết định của bạn, tùy cái giá của báo nhầm và bỏ sót. Bài sau học cách chọn.
 - [ ] Hỏng, phải train lâu hơn :: Train lâu hơn không đổi chuyện lớp hiếm.
 :::

@@ -83,17 +83,42 @@ print(p.round(2), (p @ V).round(1))  #: Trung bình có trọng số của các 
 :::
 
 
-$X$ có $T$ hàng (token), $d$ cột.
+## Q, K, V lấy từ đâu ra
+
+Ở ví dụ trên, query, key và value được cho sẵn. Trong model thật thì không ai cho cả. Mỗi từ chỉ có **một** vector duy nhất là embedding của nó. Ba vector kia được làm ra từ vector đó, bằng cách nhân với ba bảng số:
 
 $$
 Q = X W_Q \qquad K = X W_K \qquad V = X W_V
 $$
 
+- $X$ là bảng embedding của câu: $T$ hàng, mỗi hàng là một token có $d$ số.
+- $W_Q$, $W_K$, $W_V$ là ba ma trận **trọng số**, mỗi cái $d$ hàng, $d_k$ cột. Chúng thuộc về model, dùng chung cho mọi từ và mọi câu.
+- $Q$, $K$, $V$ là ba bảng kết quả, mỗi bảng $T$ hàng, $d_k$ cột: hàng thứ $i$ là query, key, value của từ thứ $i$.
+
+**Các con số trong $W_Q$, $W_K$, $W_V$ do đâu mà có?** Lúc mới tạo model, chúng là số ngẫu nhiên, nên bảng chú ý cũng lung tung. Rồi model đoán từ tiếp theo, sai, tính loss, và gradient descent chỉnh chúng từng chút, y như trọng số của mọi mạng bạn đã train. Sau hàng triệu lần chỉnh, $W_Q$ học được cách đổi chữ "nó" thành một câu hỏi có ích, $W_K$ học được cách đổi chữ "mèo" thành tấm biển khớp với câu hỏi đó. Không ai dạy chúng nghĩa của "danh từ".
+
+:::chay qkv_tu_dau.py
+import numpy as np
+rng = np.random.default_rng(0)
+T, d, dk = 3, 4, 2
+X = rng.normal(size=(T, d))  #: 3 token, mỗi token một vector 4 số. Đây là thứ duy nhất ta có lúc đầu.
+W_Q = rng.normal(size=(d, dk))  #: Ba bảng trọng số, lúc mới tạo thì ngẫu nhiên. Train là chỉnh các con số **trong ba bảng này**.
+W_K = rng.normal(size=(d, dk))
+W_V = rng.normal(size=(d, dk))
+Q, K, V = X @ W_Q, X @ W_K, X @ W_V  #: Shape (3, 4) nhân (4, 2) ra (3, 2): mỗi token giờ có một query, một key, một value, mỗi cái 2 số.
+print("Q:", Q.shape, "K:", K.shape, "V:", V.shape)
+print("query của token 0:", Q[0].round(2))
+print("tính riêng token 0:", (X[0] @ W_Q).round(2))  #: Giống hệt. Mỗi token được đổi **riêng**, chưa ai nhìn ai. Việc nhìn nhau xảy ra ở bước Q nhân K.
+print("số trọng số phải học:", W_Q.size + W_K.size + W_V.size)  #: Không phụ thuộc câu dài bao nhiêu token.
+:::
+
+## Công thức đầy đủ
+
 $$
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V
 $$
 
-Đọc từng mảnh:
+Trong đó $K^\top$ là bảng $K$ xoay hàng thành cột, $d_k$ là số chiều của mỗi key, $M$ là mặt nạ (giải thích ở dưới). Đọc từng mảnh:
 
 - $Q K^\top$ là bảng $T \times T$: hàng $i$ là điểm của từ $i$ với mọi từ.
 - Chia $\sqrt{d_k}$: dot product của hai vector $d_k$ chiều có độ lệch chuẩn cỡ $\sqrt{d_k}$. Không chia thì softmax bão hòa, một ô nhận hết, gradient tắt.
@@ -106,7 +131,7 @@ $$
 
 :::hoi vi-sao tay
 Vì sao cần ba ma trận Q, K, V riêng, không dùng thẳng X?
-- [ ] Để có nhiều tham số hơn :: Nhiều hơn không phải là mục đích.
+- [ ] Để có nhiều tham số hơn. Ba ma trận thì học được gấp ba lần so với một ma trận, nên bảng chú ý chính xác hơn :: Nhiều hơn không phải là mục đích.
 - [x] Điều một từ **đang tìm**, điều nó **tự giới thiệu** và điều nó **đưa ra** là ba thứ khác nhau :: Dùng thẳng X thì từ nào cũng giống chính nó nhất, và bảng luôn đối xứng: A chú ý B bao nhiêu thì B phải chú ý A bấy nhiêu.
 - [ ] Để tính nhanh hơn :: Thêm ba phép nhân thì chậm hơn.
 :::
@@ -179,7 +204,7 @@ Chiều càng lớn, không chia thì một ô ăn hết và gradient tắt dầ
 
 :::hoi loi-1 tay
 Train model đoán từ tiếp theo, loss tụt về 0,01 sau vài phút. Lúc sinh chữ thì ra rác. Vì sao?
-- [ ] Overfit :: Overfit thì nhanh cũng không tới mức đó.
+- [ ] Overfit, model đã học thuộc hết dữ liệu train nên gặp câu mới là hỏng :: Overfit thì nhanh cũng không tới mức đó.
 - [x] Quên mặt nạ nhân quả: nó nhìn thẳng vào đáp án ở vị trí kế bên :: Lúc sinh chữ thì không có tương lai để chép. Loss thấp bất thường thì nghi rò rỉ trước, mừng sau.
 - [ ] Learning rate quá nhỏ :: Loss đang giảm rất nhanh cơ mà.
 :::

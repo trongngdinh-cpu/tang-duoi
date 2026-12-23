@@ -1,7 +1,7 @@
 ---
 title: Context manager
 phase: 1
-order: 18
+order: 19
 summary: with làm gì phía sau, và vì sao mượn thứ gì thì phải chắc chắn trả lại, kể cả khi có lỗi.
 pattern: mở và đóng tài nguyên
 needs: [iterator-generator, decorator, class-object]

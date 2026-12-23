@@ -78,7 +78,7 @@ $$
 L = -\log \frac{e^{q_i \cdot d_i / \tau}}{\sum_j e^{q_i \cdot d_j / \tau}}
 $$
 
-Chính là cross-entropy với "lớp đúng" là đoạn của mình. Cả batch làm ví dụ sai cho nhau, không tốn thêm gì.
+$q_i$ là vector câu hỏi thứ $i$, $d_j$ là vector đoạn văn thứ $j$, $\tau$ là nhiệt độ: nhỏ thì phạt gắt hơn. Chính là cross-entropy với "lớp đúng" là đoạn của mình. Cả batch làm ví dụ sai cho nhau, không tốn thêm gì.
 
 **Bốn điều cần biết khi dùng:**
 
@@ -89,7 +89,7 @@ Chính là cross-entropy với "lớp đúng" là đoạn của mình. Cả batc
 
 :::hoi vi-sao tay
 Điểm cosine cao nhất là 0,43. Kết luận tài liệu không liên quan?
-- [ ] Đúng, dưới 0,5 là không liên quan :: Không có mốc chung nào cả.
+- [ ] Đúng, dưới 0,5 nghĩa là chưa giống tới một nửa nên không liên quan :: Không có mốc chung nào cả.
 - [x] Chưa biết: mỗi mô hình có thang điểm riêng, phải đo trên dữ liệu của bạn :: Có mô hình cho mọi cặp trên 0,7, kể cả không liên quan. Chọn ngưỡng bằng một tập có nhãn.
 - [ ] Phải là 1 mới dùng được :: Chỉ hai câu giống hệt mới gần 1.
 :::
@@ -183,7 +183,7 @@ Không cặp nào có từ chung. Mô hình học được rằng chúng đi v�
 :::hoi loi-1 tay
 Người dùng tìm "mã đơn DH-20931". Tìm theo nghĩa trả về các đơn DH-20913, DH-20391. Vì sao?
 - [x] Embedding bắt được "đây là mã đơn hàng" chứ không phân biệt nổi từng chữ số :: Mã số, tên riêng, lỗi kỹ thuật thì tìm theo chữ (BM25) tốt hơn. Vì vậy hệ thống thật dùng **cả hai**, gọi là hybrid search.
-- [ ] Mô hình bị hỏng :: Nó làm đúng việc được dạy.
+- [ ] Mô hình embedding bị hỏng, vì hai chuỗi khác nhau thì vector bắt buộc phải nằm rất xa nhau :: Nó làm đúng việc được dạy.
 - [ ] Thiếu dữ liệu :: Thêm dữ liệu cũng không giúp mấy.
 :::
 

@@ -23,7 +23,7 @@ sources:
 Bạn cần biết điều gì để tìm ra lý do?
 - [ ] Chỉ cần code :: Code có thể vẫn vậy, mà dữ liệu hoặc hạt giống đã khác.
 - [x] Phiên bản code, dữ liệu, cấu hình, hạt giống, phiên bản thư viện :: Thiếu một thứ là không dựng lại được. Người làm nghề không tin trí nhớ, họ tin sổ ghi.
-- [ ] Chạy lại vài lần tới khi được 91% :: Đó là chọn hạt giống may mắn.
+- [ ] Chạy lại vài lần với hạt giống khác nhau cho tới khi được 91% thì thôi :: Đó là chọn hạt giống may mắn.
 :::
 
 :::hoi nhac-1 tay
@@ -78,7 +78,7 @@ Bảng này nói: đi sửa nhãn và thêm dữ liệu tiếng lóng, đừng m
 Ablation: tháo A tụt 0,1 điểm, tháo B tụt 0,1 điểm, tháo cả hai tụt 5 điểm. Hiểu thế nào?
 - [ ] Đo sai :: Có thể hoàn toàn đúng.
 - [x] A và B làm cùng một việc, có cái này thì thừa cái kia :: Tháo từng cái thì cái còn lại gánh thay. Vì vậy đôi khi cần thử thêm từng phần vào từ con số 0, không chỉ tháo ra.
-- [ ] Cả hai đều vô ích :: Nếu vậy tháo cả hai cũng không tụt.
+- [ ] Cả hai đều gần như vô ích, vì tháo cái nào cũng chỉ tụt 0,1 điểm :: Nếu vậy tháo cả hai cũng không tụt.
 :::
 
 # 4. Tháo từng phần
@@ -165,15 +165,15 @@ print(a == b)
 
 :::hoi loi-2 tay
 So mô hình mới (chỉnh hyperparameter 3 ngày) với baseline (dùng mặc định). Mới hơn 2 điểm. Vấn đề?
-- [ ] Không có vấn đề :: Hai bên không được đối xử như nhau.
+- [ ] Không có vấn đề, vì cả hai được chấm trên cùng một tập test :: Hai bên không được đối xử như nhau.
 - [x] Có thể 2 điểm đó đến từ công chỉnh, không phải từ ý tưởng mới :: Cho baseline cùng số lần thử. Rất nhiều "tiến bộ" trong các bài báo biến mất khi baseline được chỉnh tử tế.
 - [ ] Phải hơn 5 điểm mới tính :: Độ lớn không giải quyết được so sánh không công bằng.
 :::
 
 # 8. Bài tập
-> Bài đầu quyết định sáng thứ hai làm gì.
+> Bài giữa quyết định sáng thứ hai làm gì.
 
-:::baitap tran-cai-thien ma-bam-du-lieu bang-ablation
+:::baitap ma-bam-du-lieu tran-cai-thien bang-ablation
 :::
 
 # 9. Kiểm tra

@@ -1,7 +1,7 @@
 ---
 title: Kế thừa, đa hình và dataclass
 phase: 1
-order: 15
+order: 16
 summary: Python đi tìm method ở đâu, super() gọi ai, và khi nào thì đừng kế thừa.
 pattern: đa hình, interface chung
 needs: [class-object]

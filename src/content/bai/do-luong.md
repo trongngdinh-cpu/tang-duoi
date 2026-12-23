@@ -30,7 +30,7 @@ sources:
 :::hoi nhac-1 tay
 Nhắc bài Quan sát. Mã nối các bước của cùng một lượt chat dùng để làm gì?
 - [x] Từ một lời phàn nàn lần ra đúng chuỗi việc đã xảy ra: tìm gì, gọi model nào, mất bao lâu :: Hôm nay mã đó đi xuyên qua **nhiều dịch vụ**: web, worker, database.
-- [ ] Để tính tiền :: Tiện thể thì được, nhưng không phải lý do chính.
+- [ ] Để cuối tháng cộng số token của từng lượt, tính ra tiền cho mỗi khách rồi gửi hóa đơn :: Tiện thể thì được, nhưng không phải lý do chính.
 - [ ] Để xếp thứ tự log :: Giờ giấc cũng xếp được, nhưng không tách được hai lượt chạy xen kẽ.
 :::
 
@@ -88,7 +88,7 @@ Mỗi dịch vụ giữ nguyên mã chuyến đi, thay mã bước bằng của 
 Vì sao cần metric khi đã có log đầy đủ, đếm từ log cũng ra?
 - [x] Đếm từ hàng tỉ dòng log thì chậm và đắt, còn metric thì luôn sẵn và rẻ như nhau dù khách đông gấp trăm :: Cảnh báo phải dựa trên thứ có ngay lập tức.
 - [ ] Log hay sai :: Log không sai hơn metric.
-- [ ] Không cần, log là đủ :: Hôm đông khách nhất, hệ thống log thường là thứ trễ nhất.
+- [ ] Không cần thật. Có log đầy đủ thì muốn con số nào cũng đếm ra được, thêm metric chỉ tốn chỗ lưu và tốn công giữ :: Hôm đông khách nhất, hệ thống log thường là thứ trễ nhất.
 :::
 
 # 4. Từ bảng đếm ra p95
@@ -104,10 +104,10 @@ mau: Trung vị | q=0.5
 mau: Ngăn quá rộng | vach=[1, 10]
 kiem: 1 <= len(ds) <= 20 and vach == sorted(set(vach)) and 1 <= len(vach) <= 8 and max(ds) <= vach[-1] and 0 < q < 1 :: Tới 20 số không vượt vạch cuối, vạch tăng dần, phân vị giữa 0 và 1.
 ve: bang [[f"tới {v}", n[j], luy[j] if luy[j] is not None else ""] for j, v in enumerate(vach)] | cot=["ngăn", "đếm", "cộng dồn"] | o=(o, 1) if o is not None else None | ten=Bảng đếm, thứ duy nhất được giữ lại
-ve: tu {"đang xét": x, "cần người thứ": can, "đoán": doan, "đúng ra": that} | ten=Phân vị
+ve: tu {"đang xét": x, "cần người thứ": can, "đoán": du_doan, "đúng ra": that} | ten=Phân vị
 ---
 def p(ds, vach, q):
-    n, luy, o, x, can, doan = [0] * len(vach), [None] * len(vach), None, None, "?", "?"
+    n, luy, o, x, can, du_doan = [0] * len(vach), [None] * len(vach), None, None, "?", "?"
     that = "?"
     for x in ds:
         o = next(j for j, v in enumerate(vach) if x <= v)
@@ -120,9 +120,9 @@ def p(ds, vach, q):
         if tong >= can:  #= Tới người cần tìm chưa  #: || Người đó nằm trong ngăn này. || Chưa tới.
             break
     duoi = vach[o - 1] if o else 0
-    doan = round(duoi + (vach[o] - duoi) * (can - (tong - n[o])) / n[o], 2)
+    du_doan = round(duoi + (vach[o] - duoi) * (can - (tong - n[o])) / n[o], 2)
     that = sorted(ds)[max(0, -int(-can // 1) - 1)]
-    return doan  #= Chia đều bên trong ngăn  #: Ngăn từ {duoi} tới {vach[o]} giây có {n[o]} người, đoán {doan} giây. Số thật là {that}. {'Lệch vì ngăn rộng: chỉ biết là nằm đâu đó bên trong.' if abs(doan - that) > 0.5 else 'Khá sát.'}
+    return du_doan  #= Chia đều bên trong ngăn  #: Ngăn từ {duoi} tới {vach[o]} giây có {n[o]} người, đoán {du_doan} giây. Số thật là {that}. {'Lệch vì ngăn rộng: chỉ biết là nằm đâu đó bên trong.' if abs(du_doan - that) > 0.5 else 'Khá sát.'}
 :::
 
 # 5. Tự code: histogram cộng được
@@ -174,7 +174,7 @@ Lấy trung bình các p95 cho ra con số gấp đôi sự thật, vì máy ch�
 Bạn đo thời gian từ lúc hàm bắt đầu chạy tới lúc xong: 50 mili giây. Khách vẫn thấy 6 giây. Thời gian mất ở đâu?
 - [x] Trong hàng chờ **trước khi** hàm chạy: hàng chờ kết nối, hàng chờ của máy chủ :: Đo ở chỗ gần khách nhất. Đồng hồ đặt sau hàng chờ thì không bao giờ thấy hàng chờ.
 - [ ] Đồng hồ sai :: Đồng hồ đúng, đặt sai chỗ.
-- [ ] Máy của khách chậm :: Có thể một ít, không phải 6 giây.
+- [ ] Máy của khách quá chậm, mất gần 6 giây chỉ để vẽ kết quả lên màn hình :: Có thể một ít, không phải 6 giây.
 :::
 
 :::hoi loi-2
@@ -214,7 +214,7 @@ Khách báo "hôm nay bot chậm". Bạn dùng metric, trace và log theo thứ 
 
 :::hoi kt-1 tay
 Bạn muốn thêm nhãn `ma_nguoi_dung` vào metric để xem ai bị chậm. Có nên không?
-- [ ] Nên, càng chi tiết càng tốt :: Mỗi người một dãy số, một triệu người là một triệu dãy, nhân với số ngăn.
+- [ ] Nên, nhãn càng chi tiết thì tìm ra người bị chậm càng nhanh :: Mỗi người một dãy số, một triệu người là một triệu dãy, nhân với số ngăn.
 - [x] Không: để mã người dùng trong log và trace, metric chỉ có nhãn ít giá trị :: Tìm người bị chậm bằng cách lọc trace chậm.
 - [ ] Nên, nhưng chỉ ban đêm :: Vẫn là một triệu dãy.
 :::

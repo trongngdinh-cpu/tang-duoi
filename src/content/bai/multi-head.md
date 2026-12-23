@@ -25,7 +25,7 @@ sources:
 Để hiểu "cô ấy", bạn cần tìm những gì trong câu?
 - [ ] Chỉ cần tìm một từ :: Phải trả lời nhiều câu hỏi khác nhau.
 - [x] Nhiều thứ cùng lúc: ai là nữ, ai làm chủ hành động, từ nào đứng gần :: Một hàng softmax cộng lại bằng 1 nên một đầu khó nhìn kỹ nhiều nơi vì nhiều lý do. Cho nhiều đầu, mỗi đầu một lý do.
-- [ ] Chỉ cần từ đứng ngay trước :: "mà" không cho biết gì.
+- [ ] Chỉ cần nhìn từ đứng ngay trước, vì đại từ luôn chỉ người vừa được nhắc :: "mà" không cho biết gì.
 :::
 
 :::hoi nhac-1 tay
@@ -81,19 +81,23 @@ $$
 \text{MultiHead}(X) = [\text{head}_1; \dots; \text{head}_h]\, W_O
 $$
 
+- $W_Q^{(i)}$, $W_K^{(i)}$, $W_V^{(i)}$ là ba ma trận trọng số **riêng của đầu thứ $i$**, mỗi cái 64 hàng, 16 cột. Vẫn là các con số ngẫu nhiên lúc đầu rồi được train, như bài Self-attention. Mỗi đầu xuất phát từ số ngẫu nhiên khác nhau nên học ra kiểu nhìn khác nhau.
+- Dấu $[\,;\,]$ là đặt kết quả các đầu cạnh nhau: 4 đầu × 16 số = 64 số.
+- $W_O$ (chữ O là *output*) là ma trận trọng số thứ tư, 64 hàng 64 cột, cũng được train.
+
 Trong code không ai viết vòng lặp. Nhân một lần với ma trận $(64, 64)$, rồi đổi shape:
 
 `(T, 64)` → `(T, 4, 16)` → `(4, T, 16)`: giờ "đầu" thành chiều batch, attention bài trước chạy nguyên xi.
 
 Ghép lại thì đi ngược: `(4, T, 16)` → `(T, 4, 16)` → `(T, 64)`, rồi nhân $W_O$ để các đầu **trộn** kết quả với nhau.
 
-**Tham số**: bốn ma trận $d \times d$, tức $4 d^2$, không phụ thuộc số đầu.
+**Tham số**: gộp các đầu lại thì $W_Q$, $W_K$, $W_V$ mỗi cái đủ $d \times d$, thêm $W_O$ là bốn ma trận $d \times d$, tức $4 d^2$, không phụ thuộc số đầu.
 
 **Biến thể trong LLM ngày nay**: các đầu query dùng chung key và value theo nhóm (*grouped-query attention*). Lúc sinh chữ phải giữ mọi K, V trong bộ nhớ, dùng chung thì nhẹ đi nhiều lần mà chất lượng gần như cũ.
 
 :::hoi vi-sao tay
 Quên `W_O` ở cuối thì mất gì?
-- [ ] Shape sẽ sai :: Ghép lại đã đủ 64 số.
+- [ ] Shape đầu ra sẽ sai nên khối sau không nhận được :: Ghép lại đã đủ 64 số.
 - [x] Mỗi đầu chỉ ghi được vào 16 số của riêng nó :: `W_O` cho phép kết quả của đầu 1 ảnh hưởng tới mọi chiều, và các đầu phối hợp với nhau.
 - [ ] Không mất gì :: Vẫn chạy nhưng yếu hơn.
 :::
@@ -176,7 +180,7 @@ print(dung[0].ravel().tolist(), sai[0].ravel().tolist())
 
 :::hoi loi-2 tay
 d = 100, 8 đầu. Chuyện gì xảy ra?
-- [ ] Mỗi đầu 12,5 số :: Không có nửa con số.
+- [ ] Mỗi đầu nhận 12,5 số, phần lẻ được làm tròn :: Không có nửa con số.
 - [x] Lỗi, vì 100 không chia hết cho 8 :: Nên d thường là 128, 256, 768, 4096: chia được cho nhiều số đầu, và hợp với GPU.
 - [ ] Bỏ đi 4 số cuối :: Không ai tự bỏ hộ bạn.
 :::

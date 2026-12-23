@@ -1,7 +1,7 @@
 ---
 title: Asyncio
 phase: 1
-order: 20
+order: 21
 summary: Một luồng, nhiều việc cùng chờ. Vì sao gọi 20 API một lúc mà không cần 20 luồng.
 pattern: chờ đồng thời, giới hạn số việc
 needs: [context-manager]
@@ -176,7 +176,7 @@ async def main():
 ```
 - [ ] 5 :: Thiếu `await`. Gọi hàm async chỉ tạo ra coroutine, thân hàm chưa chạy, y như generator.
 - [x] `<coroutine object lay ...>`, kèm cảnh báo "never awaited" :: Phải viết `x = await lay()`. Thấy chữ "coroutine object" thì tìm chỗ thiếu `await`.
-- [ ] None :: Bạn nhận được một object, không phải None.
+- [ ] `None`, vì hàm async phải gọi thêm một lần nữa mới có kết quả :: Bạn nhận được một object, không phải None.
 :::
 
 :::hoi loi-2 tay
@@ -222,7 +222,7 @@ Vì sao asyncio giúp gọi 20 API nhanh hơn nhiều, nhưng không giúp gì k
 
 :::hoi kt-1 tay
 Khi nào event loop được phép chuyển từ việc này sang việc khác?
-- [ ] Bất cứ lúc nào, sau vài mili giây :: Đó là cách của luồng, do hệ điều hành quyết định.
+- [ ] Bất cứ lúc nào, cứ sau vài mili giây thì hệ điều hành chuyển sang việc khác :: Đó là cách của luồng, do hệ điều hành quyết định.
 - [x] Chỉ khi việc đang chạy gặp `await` thật sự phải chờ, hoặc chạy xong :: Vì vậy giữa hai `await`, code của bạn không bị ai chen vào.
 - [ ] Khi gọi một hàm khác :: Gọi hàm thường thì không nhường quyền cho ai.
 :::

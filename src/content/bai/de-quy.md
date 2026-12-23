@@ -1,7 +1,7 @@
 ---
 title: Đệ quy
 phase: 1
-order: 9
+order: 10
 summary: Hàm gọi chính nó. Nhìn các lần gọi chồng lên nhau rồi lần lượt trả kết quả về.
 pattern: đệ quy, ghi nhớ
 needs: [ham-scope]
@@ -226,5 +226,5 @@ Khi `gt(4)` chạy, vì sao phép nhân đầu tiên được thực hiện lạ
 Hàm đệ quy bắt buộc phải có gì để không chạy mãi?
 - [ ] Một vòng lặp ở bên trong :: Không cần. Nhiều hàm đệ quy không có vòng lặp nào.
 - [x] Trường hợp dừng, và mỗi lần gọi phải tiến gần tới nó :: Thiếu vế nào cũng hỏng. Câu loi-1 có trường hợp dừng nhưng lại nhảy qua nó.
-- [ ] Một biến toàn cục để đếm :: Không cần và cũng không nên. Tham số đã mang đủ thông tin.
+- [ ] Một biến toàn cục để đếm số lần gọi, quá nhiều thì tự dừng lại :: Không cần và cũng không nên. Tham số đã mang đủ thông tin.
 :::

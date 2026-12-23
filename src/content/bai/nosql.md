@@ -79,7 +79,7 @@ Lời khuyên cho 95% dự án: **bắt đầu bằng PostgreSQL**. Nó có cộ
 
 :::hoi vi-sao tay
 App mới có 200 người dùng. Bạn chọn Cassandra "để sau này dễ mở rộng". Vấn đề là gì?
-- [ ] Cassandra chưa đủ nhanh :: Nó rất nhanh, ở việc của nó.
+- [ ] Cassandra chưa đủ nhanh cho 200 người, nên app sẽ chậm ngay từ những ngày đầu tiên :: Nó rất nhanh, ở việc của nó.
 - [x] Trả giá phức tạp ngay hôm nay cho một vấn đề có thể không bao giờ tới :: Mất JOIN, mất transaction thoải mái, thêm việc vận hành. Một máy PostgreSQL phục vụ tốt hàng triệu người dùng.
 - [ ] Không có vấn đề gì :: Đây là một lỗi thiết kế rất phổ biến.
 :::
@@ -164,7 +164,7 @@ print(sum(n["tuoi"] for n in kho))
 
 :::hoi loi-2 tay
 Dùng Redis làm nơi **duy nhất** giữ đơn hàng. Rủi ro là gì?
-- [ ] Đọc chậm :: Redis rất nhanh.
+- [ ] Đọc chậm dần khi có nhiều đơn, vì Redis phải quét lại toàn bộ dữ liệu ở mỗi lần tìm một đơn hàng :: Redis rất nhanh.
 - [x] Dữ liệu chính nằm trong RAM, mất điện có thể mất vài giây cuối hoặc nhiều hơn, tùy cấu hình :: Redis có ghi ra đĩa, nhưng hãy coi nó là cache: mất thì dựng lại được từ database chính.
 - [ ] Không lưu được chuỗi :: Lưu được.
 :::
@@ -172,7 +172,7 @@ Dùng Redis làm nơi **duy nhất** giữ đơn hàng. Rủi ro là gì?
 # 8. Bài tập
 > Tự làm những việc mà Redis và MongoDB làm giúp.
 
-:::baitap kho-co-han truy-van-long chia-manh
+:::baitap truy-van-long kho-co-han chia-manh
 :::
 
 # 9. Kiểm tra
@@ -188,7 +188,7 @@ Một nhóm sinh viên làm app đặt đồ ăn hỏi nên dùng database nào.
 
 :::hoi kt-1 tay
 Cần trả lời "bạn của bạn của An thích món gì" trên 50 triệu người. Loại nào hợp?
-- [ ] Key-value :: Không đi theo quan hệ được.
+- [ ] Key-value, vì chỉ cần tra tên An là ra ngay danh sách bạn của mọi người bạn :: Không đi theo quan hệ được.
 - [x] Đồ thị, hoặc SQL với vài lần tự JOIN nếu chỉ đi 2 bước :: Càng đi nhiều bước, database đồ thị càng có lợi.
 - [ ] Cột rộng :: Giỏi ghi nhiều, không giỏi đi theo quan hệ.
 :::

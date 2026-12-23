@@ -1,7 +1,7 @@
 ---
 title: Type hints
 phase: 1
-order: 19
+order: 20
 summary: Ghi kiểu để người đọc và công cụ hiểu code. Python không kiểm tra giúp bạn lúc chạy.
 pattern: hợp đồng giữa các hàm
 needs: [ke-thua]
@@ -213,7 +213,7 @@ Type hint của Python khác khai báo kiểu của C++ ở đâu, và vẫn có
 
 :::hoi kt-1 tay
 `Callable[[str, int], bool]` mô tả thứ gì?
-- [ ] Một list có chữ, số và bool :: `Callable` nói về thứ gọi được, tức là hàm.
+- [ ] Một list ba phần tử, theo thứ tự là chữ, số nguyên, rồi True hoặc False :: `Callable` nói về thứ gọi được, tức là hàm.
 - [x] Một hàm nhận một chữ và một số, trả về True hoặc False :: Phần trong ngoặc vuông là các tham số, phần sau là kết quả.
 - [ ] Một hàm trả về list chữ và số :: Kết quả là phần đứng cuối cùng, `bool`.
 :::

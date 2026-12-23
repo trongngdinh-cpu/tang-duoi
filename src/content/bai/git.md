@@ -1,7 +1,7 @@
 ---
 title: Git từ bên trong
 phase: 1
-order: 22
+order: 23
 summary: Commit là một ảnh chụp trỏ về ảnh trước đó. Branch chỉ là một cái nhãn. Tự viết một Git bé xíu.
 pattern: đồ thị, địa chỉ theo nội dung
 needs: [class-object]
@@ -52,7 +52,7 @@ Bạn chụp ảnh căn phòng mỗi khi dọn xong một góc. Sau lưng mỗi 
 - **HEAD**: bạn đang cầm tờ giấy nhớ nào.
 - **Merge**: tấm ảnh có **hai** tấm trước.
 
-Nghe quen không? Vẫn là nhãn dán và object của bài 2.
+Nghe quen không? Vẫn là nhãn dán và object của bài Biến là nhãn dán.
 
 # 3. Vì sao cần, và hai chỗ dễ nhầm
 > Ba khu vực: bàn làm việc, giỏ chờ, album.

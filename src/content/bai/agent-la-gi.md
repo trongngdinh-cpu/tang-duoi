@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Công thức ghi "cho 2 thìa đường". Hôm nay me chua hơn mọi khi. Ai xử lý được?
-- [ ] Công thức :: Nó không nếm được.
+- [ ] Công thức, vì nó đã được thử nhiều lần nên lúc nào cũng đúng :: Nó không nếm được.
 - [x] Người nấu: nếm, thấy chua, thêm đường, nếm lại :: Quan sát kết quả rồi mới quyết định bước kế. Đó là agent. Công thức là một *workflow*: các bước định sẵn.
 - [ ] Như nhau :: Chỉ như nhau khi nguyên liệu luôn giống hệt.
 :::
@@ -75,7 +75,7 @@ Ba cách kéo con số đó lên: **ít bước hơn**, **kiểm tra được gi
 :::hoi vi-sao tay
 Việc: nhận email, phân loại, trả lời theo mẫu. Agent hay workflow?
 - [x] Workflow: ba bước cố định, mỗi bước một lần gọi :: Dễ test, rẻ, nhanh, đoán trước được. Luôn chọn thứ đơn giản nhất làm được việc.
-- [ ] Agent, vì hiện đại hơn :: Thêm tự do là thêm chỗ sai.
+- [ ] Agent, vì nó tự quyết định được nên trả lời thông minh hơn :: Thêm tự do là thêm chỗ sai.
 - [ ] Không dùng LLM được :: Phân loại và viết là việc LLM làm tốt.
 :::
 
@@ -189,7 +189,7 @@ Kết quả chạy sẵn, cùng một model 3 tỉ tham số: đưa bộ hàm th
 :::hoi loi-1 tay
 Agent gọi `tim("giá vàng")` 14 lần liền, lần nào cũng nhận "không có kết quả". Vì sao và sửa thế nào?
 - [x] Kết quả không cho nó biết phải làm gì khác. Trả về gợi ý, và phát hiện lặp để dừng hoặc nhắc :: Ví dụ "không có kết quả, thử từ khóa ngắn hơn hoặc dùng hàm tra_gia". Kèm phanh cứng sau 3 lần giống hệt.
-- [ ] Tăng số bước tối đa :: Thành 50 lần gọi giống nhau.
+- [ ] Nó chưa đủ bước để tìm ra. Tăng số bước tối đa lên 50 thì tới lần nào đó sẽ có kết quả :: Thành 50 lần gọi giống nhau.
 - [ ] Hạ nhiệt độ xuống 0 :: Càng dễ lặp y hệt.
 :::
 
@@ -222,7 +222,7 @@ Agent khác workflow ở đâu? Kể lại từng bước trong một vòng củ
 
 :::hoi kt-1 tay
 Việc nào hợp với agent nhất?
-- [ ] Đổi 1 000 file CSV sang JSON :: Viết một vòng for.
+- [ ] Đổi 1 000 file CSV sang JSON theo cùng một khuôn :: Viết một vòng for.
 - [x] Tìm và sửa lỗi trong một repo lạ, có bộ test :: Không biết trước phải mở file nào, và có test để tự kiểm tra.
 - [ ] Trả lời câu hỏi từ một trang nội quy :: Một lần gọi là đủ.
 :::

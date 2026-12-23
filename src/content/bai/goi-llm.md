@@ -30,7 +30,7 @@ Lượt gọi thứ hai chỉ gửi câu "Tôi tên gì?". Model trả lời sao
 Nhắc bài Từ máy viết tiếp thành trợ lý. Danh sách tin nhắn bạn gửi được đổi thành gì trước khi vào model?
 - [x] Một dãy token theo chat template :: `role` và `content` chỉ là cách viết cho người đọc. Bên trong vẫn là đoán token tiếp theo.
 - [ ] Một vector :: Vector là bước sau, trong model.
-- [ ] Giữ nguyên JSON :: Model không đọc JSON của request.
+- [ ] Giữ nguyên JSON, model đọc thẳng được :: Model không đọc JSON của request.
 :::
 
 # 2. Gửi thư cho một người mất trí nhớ
@@ -99,7 +99,7 @@ Với OpenAI: `client.responses.create(model=..., input=[...])`, chữ nằm tro
 
 :::hoi vi-sao tay
 Vì sao phải đặt `max_tokens`?
-- [ ] Để model viết ngắn gọn hơn :: Nó không biết con số này khi viết, chỉ bị cắt khi chạm trần.
+- [ ] Để model viết ngắn gọn hơn và tự biết dừng đúng chỗ hết ý :: Nó không biết con số này khi viết, chỉ bị cắt khi chạm trần.
 - [x] Để chặn trần chi phí và thời gian nếu nó viết mãi :: Muốn ngắn thì phải **dặn** trong prompt. Trần chỉ là cầu chì.
 - [ ] Để tăng độ chính xác :: Không liên quan.
 :::
@@ -154,7 +154,7 @@ def hoi(ma):
 
 :::hoi loi-1 tay
 Code lấy `r.content[0].text` chạy tốt cả tháng, rồi một hôm báo lỗi `has no attribute 'text'`. Vì sao?
-- [ ] SDK bị hỏng :: SDK không đổi.
+- [ ] SDK tự cập nhật nên cách lấy chữ đã đổi sang tên khác :: SDK không đổi.
 - [x] Khối đầu tiên hôm đó không phải khối chữ :: `content` là danh sách khối, có thể là khối suy nghĩ hoặc khối gọi hàm. Luôn lọc theo `type == "text"`.
 - [ ] Hết tiền :: Hết tiền thì báo lỗi HTTP.
 :::
@@ -188,7 +188,7 @@ Khi bạn gõ câu thứ ba trong một ứng dụng chat, ứng dụng gửi g�
 
 :::hoi kt-1 tay
 Nhận lỗi 429 liên tục. Cách xử lý đúng?
-- [ ] Gọi lại ngay lập tức, thật nhanh :: Càng làm tình hình tệ hơn.
+- [ ] Gọi lại ngay lập tức nhiều lần liên tiếp, vì thế nào cũng có một lần lọt qua được giới hạn :: Càng làm tình hình tệ hơn.
 - [x] Chờ lâu dần có thêm ngẫu nhiên, tôn trọng header retry-after nếu có :: Ngẫu nhiên để nhiều máy không cùng gọi lại một lúc.
 - [ ] Đổi khóa API khác :: Né giới hạn thì có thể vi phạm điều khoản.
 :::

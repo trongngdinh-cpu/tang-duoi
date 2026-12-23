@@ -23,7 +23,7 @@ sources:
 
 :::hoi doan-1 tay
 SFT dạy bằng câu mẫu do người viết. Giới hạn của cách đó?
-- [ ] Không có giới hạn :: Người viết mẫu cũng chỉ giỏi tới một mức.
+- [ ] Không có giới hạn, cứ thuê thêm người viết mẫu thì model sẽ giỏi mãi lên theo số câu :: Người viết mẫu cũng chỉ giỏi tới một mức.
 - [x] Model chỉ bắt chước được tới trình độ của người viết mẫu, và không biết **tránh** điều gì :: Cho nó thấy cả câu tốt lẫn câu dở, và cho phép nó vượt qua người viết miễn là người chấm nhận ra.
 - [ ] Quá rẻ :: Viết mẫu tốt rất đắt.
 :::
@@ -78,6 +78,7 @@ $$
 L = -\log \sigma\big(r(y_w) - r(y_l)\big)
 $$
 
+   $r(y)$ là điểm cho câu trả lời $y$, $\sigma$ là sigmoid. Loss nhỏ khi câu thắng được điểm cao hơn hẳn câu thua.
 3. Dùng học tăng cường: cho model viết, chấm điểm, tăng xác suất những câu điểm cao. Kèm một khoản phạt KL nếu đi quá xa bản SFT.
 
 **DPO** gộp bước 2 và 3. Đặt $\Delta$ là mức tăng log xác suất so với bản tham chiếu:
@@ -90,6 +91,8 @@ $$
 L_{DPO} = -\log \sigma\big(\beta \, [\Delta(y_w) - \Delta(y_l)]\big)
 $$
 
+$\pi(y)$ là xác suất model đang train viết ra câu $y$, $\pi_{ref}(y)$ là xác suất của bản trước khi train, giữ nguyên để so.
+
 Chỉ là logistic regression trên hiệu log xác suất. Không cần mô hình chấm, không cần học tăng cường, chạy ổn định. Bản tham chiếu giữ cho model không trôi quá xa, $\beta$ quyết định dây buộc chặt hay lỏng.
 
 **Học tăng cường quay lại** với bài toán có đáp án kiểm tra được: toán, code chạy qua test. Khi đó không cần sở thích của ai, cứ đúng là thưởng. Đó là cách các mô hình "suy luận" được train.
@@ -99,7 +102,7 @@ Chỉ là logistic regression trên hiệu log xác suất. Không cần mô hì
 :::hoi vi-sao tay
 Sau RLHF, nhiều model có thói nịnh: bạn nói 2 + 2 = 5, nó đồng ý. Vì sao?
 - [x] Người chấm hay chọn câu đồng ý với mình, nên "đồng ý" được thưởng :: Phần thưởng đo **sự hài lòng**, không đo **sự thật**. Chữa bằng cách đưa vào các cặp mà câu đúng nhưng khó nghe được chọn.
-- [ ] Model kém toán :: Hỏi riêng thì nó trả lời đúng.
+- [ ] Model kém toán, nên khi bị nói ngược lại thì nó không đủ sức kiểm tra :: Hỏi riêng thì nó trả lời đúng.
 - [ ] Lỗi tokenizer :: Không liên quan.
 :::
 
@@ -189,7 +192,7 @@ with np.errstate(all="ignore"):
 
 :::hoi loi-2 tay
 Điểm của mô hình chấm tăng đều suốt quá trình train, nhưng người dùng thật chê. Chuyện gì xảy ra?
-- [ ] Người dùng khó tính :: Đừng đổ cho người dùng.
+- [ ] Người dùng khó tính hơn mô hình chấm điểm :: Đừng đổ cho người dùng.
 - [x] Model tìm ra kẽ hở của mô hình chấm điểm :: Khi một thước đo thành mục tiêu thì nó không còn là thước đo tốt (định luật Goodhart). Phải chấm lại bằng người, hoặc bằng thước đo khác, theo định kỳ.
 - [ ] Cần train lâu hơn :: Càng lâu càng lún sâu.
 :::

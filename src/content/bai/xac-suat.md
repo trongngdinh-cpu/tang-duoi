@@ -49,9 +49,25 @@ Hỏi "xác suất đeo kính" thì là 30/100. Hỏi "xác suất đeo kính **
 # 3. Đảo câu hỏi
 > Bayes đổi "nếu bệnh thì dương tính" thành "nếu dương tính thì bệnh".
 
+## Tính tay một lần
+
+Bệnh hiếm: 1% dân số mắc. Xét nghiệm phát hiện đúng 90% người bệnh, và báo nhầm 9% người khỏe. Bạn dương tính. Khả năng bị bệnh là bao nhiêu?
+
+Chưa cần công thức. Tưởng tượng **1 000 người**:
+
+- 10 người bệnh. 90% trong đó dương tính: **9 người**.
+- 990 người khỏe. 9% trong đó dương tính nhầm: **89 người**.
+- Tổng cộng 98 người dương tính, chỉ 9 người thật sự bệnh: 9/98 ≈ **9%**.
+
+Trực giác sai vì ta quên mất người khỏe **đông hơn hẳn**.
+
+## Công thức
+
 $$
 P(A \mid B) = \frac{P(A \text{ và } B)}{P(B)}
 $$
+
+$P(A \mid B)$ đọc là "xác suất của A **khi đã biết** B xảy ra". Trong ví dụ, 98 người dương tính là B, còn 9 người vừa bệnh vừa dương tính là "A và B".
 
 Viết cho cả hai chiều rồi ghép lại, được định lý Bayes:
 
@@ -72,23 +88,15 @@ Một LLM viết từng chữ. "P(chữ tiếp theo | các chữ trước)" là 
 - [ ] Prior :: Prior là khi chưa đọc gì cả.
 :::
 
-## Tính tay một lần
+## Thay số vào công thức
 
-Bệnh hiếm: 1% dân số mắc. Xét nghiệm phát hiện đúng 90% người bệnh, và báo nhầm 9% người khỏe. Bạn dương tính. Khả năng bị bệnh là bao nhiêu?
-
-Đừng dùng công thức vội. Tưởng tượng **1 000 người**:
-
-- 10 người bệnh. 90% trong đó dương tính: **9 người**.
-- 990 người khỏe. 9% trong đó dương tính nhầm: **89 người**.
-- Tổng cộng 98 người dương tính, chỉ 9 người thật sự bệnh: 9/98 ≈ **9%**.
-
-Giờ thay vào công thức để thấy nó nói cùng một điều:
+Cùng ví dụ ở trên, để thấy công thức nói đúng một điều:
 
 $$
 P(\text{bệnh} \mid +) = \frac{0{,}9 \times 0{,}01}{0{,}9 \times 0{,}01 + 0{,}09 \times 0{,}99} = \frac{0{,}009}{0{,}0981} \approx 0{,}092
 $$
 
-Mẫu số $P(+)$ là tổng mọi cách để dương tính: bệnh và dương tính, cộng khỏe và dương tính. Trực giác sai vì ta quên mất người khỏe **đông hơn hẳn**.
+Mẫu số $P(+)$ là tổng mọi cách để dương tính: bệnh và dương tính, cộng khỏe và dương tính.
 
 # 4. Đếm trong 10 000 người
 > Kéo tỉ lệ bệnh lên, xem câu trả lời đổi nhanh thế nào.
@@ -142,7 +150,7 @@ dem = {  #: Với mỗi loại thư, đếm mỗi từ xuất hiện mấy lần
 }
 tu_vung = len(set(dem["rác"]) | set(dem["thật"]))  #: Số từ khác nhau trong cả hai loại.
 prior = {"rác": len(rac) / 7, "thật": len(that) / 7}  #: Chưa đọc chữ nào thì tin 3/7 là rác.
-def doan(thu):
+def du_doan(thu):
     log = {}
     for lop, c in dem.items():
         tong = sum(c.values())
@@ -154,7 +162,7 @@ def doan(thu):
     e = {k: math.exp(v - m) for k, v in log.items()}
     return {k: round(v / sum(e.values()), 3) for k, v in e.items()}  #: Chia cho tổng để hai xác suất cộng lại bằng 1.
 for t in ("nhận iphone miễn phí", "họp lúc mười giờ", "nhận tiền họp nhóm"):
-    print(t, "→", doan(t))
+    print(t, "→", du_doan(t))
 :::
 
 "Naive" (ngây thơ) vì nó giả vờ các từ độc lập với nhau. Giả vờ sai, nhưng kết quả vẫn dùng được.
@@ -164,7 +172,7 @@ for t in ("nhận iphone miễn phí", "họp lúc mười giờ", "nhận tiề
 
 :::hoi loi-1 tay
 "90% người giàu dậy sớm. Vậy dậy sớm thì sẽ giàu." Sai ở đâu?
-- [ ] Con số 90% không chính xác :: Cho là đúng đi nữa thì lập luận vẫn sai.
+- [ ] Con số 90% được khảo sát trên quá ít người nên chưa chính xác :: Cho là đúng đi nữa thì lập luận vẫn sai.
 - [x] Nhầm P(dậy sớm | giàu) với P(giàu | dậy sớm) :: Rất nhiều người không giàu cũng dậy sớm. Ngoài ra, đi cùng nhau chưa phải là nguyên nhân.
 - [ ] Không sai :: Thử thay "giàu" bằng "tổng thống" xem.
 :::

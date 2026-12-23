@@ -30,7 +30,7 @@ sources:
 :::hoi nhac-1 tay
 Nhắc bài Giảm chiều. Vector 300 số vẽ được lên màn hình bằng cách nào?
 - [x] PCA hoặc t-SNE đưa về 2 hay 3 chiều :: Đó cũng là cách người ta nhìn vào không gian embedding.
-- [ ] Lấy hai số đầu :: Hai số đầu không có gì đặc biệt.
+- [ ] Lấy hai số đầu tiên làm tọa độ ngang và dọc :: Hai số đầu không có gì đặc biệt.
 - [ ] Không thể :: Vẽ được, chỉ mất bớt thông tin.
 :::
 
@@ -78,7 +78,7 @@ Nhân one-hot với ma trận chính là lấy ra một hàng. Vậy embedding l
 Vì sao embedding không chỉ dùng cho từ?
 - [ ] Vì từ có quá nhiều :: Số lượng không phải lý do.
 - [x] Mọi thứ có số hiệu mà không có thứ tự đều cần: người dùng, sản phẩm, bài hát, mã bưu chính :: YouTube nhúng cả video lẫn người xem vào một không gian, rồi gợi ý video ở gần bạn.
-- [ ] Vì ảnh cũng là chữ :: Ảnh đã là các con số có ý nghĩa sẵn.
+- [ ] Vì ảnh, âm thanh và mọi loại dữ liệu khác đều được đổi thành chữ trước khi đưa vào mạng neural :: Ảnh đã là các con số có ý nghĩa sẵn.
 :::
 
 # 4. Xuôi là lấy hàng, ngược là sửa hàng
@@ -144,8 +144,8 @@ for _ in range(1500):
     P -= 0.005 * (gP + 0.5 * P)
 an = np.ones((60, 6), bool)
 an[u, p] = False  #: Những ô chưa từng thấy, dùng để chấm.
-doan = tb + U @ P.T
-print(f"sai số trên phim CHƯA chấm: {np.abs(doan - that)[an].mean():.2f} sao, đoán bừa trung bình: {np.abs(tb - that)[an].mean():.2f}")
+du_doan = tb + U @ P.T
+print(f"sai số trên phim CHƯA chấm: {np.abs(du_doan - that)[an].mean():.2f} sao, đoán bừa trung bình: {np.abs(tb - that)[an].mean():.2f}")
 N = P / np.linalg.norm(P, axis=1, keepdims=True)
 S = N @ N.T  #: Độ giống cosine giữa mọi cặp phim.
 for i in (0, 1):
@@ -173,7 +173,7 @@ print(E.tolist())
 
 :::hoi loi-2 tay
 `IndexError: index out of range in self` khi chạy `nn.Embedding(50257, 768)`. Vì sao?
-- [ ] Hết bộ nhớ :: Lỗi hết bộ nhớ có thông báo khác.
+- [ ] Hết bộ nhớ nên bảng chỉ được tạo một phần :: Lỗi hết bộ nhớ có thông báo khác.
 - [x] Có số hiệu token từ 50 257 trở lên :: Thường do tokenizer và model không cùng một cặp, hoặc vừa thêm token đặc biệt mà quên nới bảng. Trên GPU lỗi này hiện ra rất khó hiểu, hãy chạy thử trên CPU.
 - [ ] Vector quá dài :: 768 là số cột, không liên quan.
 :::

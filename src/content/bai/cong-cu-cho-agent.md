@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Agent của bạn có hàm `get_data(id, flag)`, mô tả "lấy dữ liệu". Nó hay gọi sai. Sửa gì trước?
-- [ ] Đổi model đắt hơn :: Model đắt hơn cũng phải đoán `flag` là gì.
+- [ ] Đổi sang model đắt hơn để nó tự đoán ra ý của bạn :: Model đắt hơn cũng phải đoán `flag` là gì.
 - [x] Đổi tên, viết mô tả, đặt tên tham số cho rõ :: `tim_don_hang(ma_khach, chi_chua_giao)`. Với model, tên và mô tả là **tất cả** những gì nó biết về hàm.
 - [ ] Thêm nhiều hàm nữa :: Càng nhiều thứ giống nhau càng dễ chọn nhầm.
 :::
@@ -28,7 +28,7 @@ Agent của bạn có hàm `get_data(id, flag)`, mô tả "lấy dữ liệu". N
 :::hoi nhac-1 tay
 Nhắc bài Quản lý context. Hàm trả về 3 000 dòng JSON thì sao?
 - [x] Chiếm chỗ trong context ở **mọi** lượt sau, vừa đắt vừa làm loãng :: Trả đúng thứ cần, và cho cách lấy thêm.
-- [ ] Không sao, model đọc nhanh :: Đọc nhanh nhưng bạn trả tiền lại ở từng bước.
+- [ ] Không sao, model đọc nhanh nên vài nghìn dòng chẳng đáng là bao :: Đọc nhanh nhưng bạn trả tiền lại ở từng bước.
 - [ ] API tự cắt bớt :: Không ai cắt hộ.
 :::
 
@@ -77,7 +77,7 @@ Bốn bước thành một. Nhớ luật nhân ở bài trước: mỗi bước 
 
 :::hoi vi-sao tay
 Hàm `xoa_file(duong_dan)` nhận đường dẫn tương đối. Agent chuyển thư mục giữa chừng rồi xóa nhầm. Bài học?
-- [ ] Dặn agent cẩn thận hơn :: Dặn thì có lúc quên.
+- [ ] Dặn agent cẩn thận hơn, và nhắc lại lời dặn đó ở đầu mỗi lượt :: Dặn thì có lúc quên.
 - [x] Bắt buộc đường dẫn tuyệt đối, sai thì từ chối kèm giải thích :: Thiết kế để lỗi **không xảy ra được**, giống ổ cắm chỉ cắm được một chiều.
 - [ ] Bỏ hàm xóa :: Đôi khi đúng, nhưng thường vẫn cần.
 :::
@@ -158,7 +158,7 @@ Các tỉ lệ mò mẫm là giả định, nhưng hướng thì thật: thêm m
 :::hoi loi-1 tay
 Mô tả hàm: "Tìm kiếm. Trả về kết quả." Có ba hàm tìm: tài liệu, email, web. Model hay chọn web cho mọi thứ. Sửa?
 - [x] Ghi rõ tìm ở đâu, dùng khi nào, và **không** dùng khi nào :: "Tìm trong tài liệu nội bộ công ty. Dùng trước tiên cho câu hỏi về quy định. Không có tin tức bên ngoài."
-- [ ] Bỏ bớt hai hàm :: Mất khả năng.
+- [ ] Bỏ bớt hai hàm kia, chỉ giữ lại hàm tìm trên web cho gọn :: Mất khả năng.
 - [ ] Đảo thứ tự các hàm :: Có thể đổi chút ít, không giải quyết gốc.
 :::
 
@@ -196,7 +196,7 @@ Thế nào là một công cụ tốt cho agent? Nêu vài điều bạn sẽ l�
 
 :::hoi kt-1 tay
 Làm sao biết bộ công cụ mới tốt hơn bộ cũ?
-- [ ] Đọc thấy rõ ràng hơn :: Rõ với bạn chưa chắc rõ với model.
+- [ ] Đọc lại cả hai bộ, bộ nào có tên và mô tả rõ ràng, dễ hiểu hơn đối với người đọc thì bộ đó tốt hơn :: Rõ với bạn chưa chắc rõ với model.
 - [x] Chạy cùng vài chục nhiệm vụ, so tỉ lệ xong, số bước, số token, rồi đọc các vết hỏng :: Đọc vết thường thấy ngay chỗ model hiểu lầm.
 - [ ] Hỏi model thích bộ nào :: Nghe thú vị, nhưng không phải phép đo.
 :::

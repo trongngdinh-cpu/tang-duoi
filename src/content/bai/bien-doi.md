@@ -30,7 +30,7 @@ Một phép biến đổi giữ các đường thẳng vẫn thẳng, gốc đ�
 :::hoi nhac-1 tay
 Nhắc bài Ma trận. Nhìn theo cột, `A @ x` là gì?
 - [x] Tổ hợp các cột của A, với hệ số là các số trong x :: Đúng thứ vừa dùng ở câu trên.
-- [ ] Nhân từng ô của A với x :: Đó là `A * x`.
+- [ ] Nhân từng ô của A với ô tương ứng của x, rồi giữ nguyên shape :: Đó là `A * x`.
 - [ ] Cột đầu tiên của A :: Chỉ khi x là (1, 0, 0...).
 :::
 
@@ -96,7 +96,7 @@ $$
 
 :::hoi vi-sao tay
 Vì sao `B @ A @ x` là làm A **trước**, B sau?
-- [ ] Vì Python tính từ phải sang trái :: Python tính từ trái sang, nhưng phép nhân ma trận gộp nhóm nào cũng ra như nhau.
+- [ ] Vì Python luôn tính các phép `@` từ phải sang trái, viết ngôn ngữ khác thì thứ tự có thể khác :: Python tính từ trái sang, nhưng phép nhân ma trận gộp nhóm nào cũng ra như nhau.
 - [x] Vì x đứng cạnh A, nên A tác động vào x trước, B nhận kết quả đó :: Đọc biến đổi từ phải sang trái, giống f(g(x)).
 - [ ] Vì B lớn hơn :: Kích thước không liên quan.
 :::
@@ -159,7 +159,7 @@ Ma trận chỉ biết kéo thẳng tấm cao su. Muốn bẻ cong không gian �
 
 :::hoi loi-1 tay
 Hai cột dữ liệu gần như trùng nhau (chiều cao theo cm và theo inch). Lấy nghịch đảo ma trận thì sao?
-- [ ] Luôn báo lỗi :: Chỉ báo khi định thức đúng bằng 0. Làm tròn nhỏ làm nó thành 0,0000001.
+- [ ] Luôn báo lỗi `Singular matrix`, vì hai cột phụ thuộc nhau :: Chỉ báo khi định thức đúng bằng 0. Làm tròn nhỏ làm nó thành 0,0000001.
 - [x] Chạy được, nhưng ra các số khổng lồ và rung lắc :: Đảo ngược một phép gần như ép dẹt thì mọi sai số nhỏ bị phóng to lên rất nhiều. Bỏ bớt cột trùng, hoặc thêm regularization.
 - [ ] Không vấn đề gì :: Đây là nguyên nhân kinh điển của mô hình hồi quy có hệ số vô lý.
 :::

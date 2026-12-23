@@ -21,7 +21,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn hỏi ông tổ: "Nhà ta có bao nhiêu người?" Ông trả lời nhanh nhất bằng cách nào?
-- [ ] Đi gõ cửa từng nhà rồi đếm :: Được, nhưng phải tự nhớ nhà nào đã đi.
+- [ ] Đi gõ cửa từng nhà trong họ, đếm từng người một, vừa đếm vừa ghi tên ra giấy để khỏi trùng :: Được, nhưng phải tự nhớ nhà nào đã đi.
 - [x] Hỏi từng người con "nhánh của con có bao nhiêu người", cộng lại, rồi cộng thêm mình :: Mỗi người con lại hỏi y như vậy. Đó là đệ quy trên cây.
 - [ ] Đếm số tầng rồi nhân lên :: Không phải ai cũng có đủ hai con.
 :::
@@ -247,15 +247,15 @@ cay = {  #: Mỗi nút hỏi "cột này có lớn hơn ngưỡng không". Trả
     "khong": {"hoi": ("viet_hoa", 0.6), "co": "spam", "khong": "thường"},
 }
 
-def doan(nut, thu, sau=0):  #: `thu` là một email, `sau` chỉ để in thụt vào cho đẹp.
+def du_doan(nut, thu, sau=0):  #: `thu` là một email, `sau` chỉ để in thụt vào cho đẹp.
     if isinstance(nut, str):  #: Gặp chuỗi nghĩa là tới lá.
         return nut
     ten, nguong = nut["hoi"]  #: Lấy câu hỏi của nút này.
     re = "co" if thu[ten] > nguong else "khong"  #: So với ngưỡng để chọn nhánh.
     print("  " * sau + f"{ten} = {thu[ten]} > {nguong}? {re}")
-    return doan(nut[re], thu, sau + 1)  #: Đi xuống **một** nhánh duy nhất. Nhánh kia không bao giờ được xem tới.
+    return du_doan(nut[re], thu, sau + 1)  #: Đi xuống **một** nhánh duy nhất. Nhánh kia không bao giờ được xem tới.
 
-print("→", doan(cay, {"so_tu": 40, "co_link": 1, "viet_hoa": 0.9}))
+print("→", du_doan(cay, {"so_tu": 40, "co_link": 1, "viet_hoa": 0.9}))
 :::
 
 Dự đoán là đi từ gốc xuống lá, O(chiều cao). Phase 5 sẽ dạy cách máy tự tìm ra các câu hỏi đó. Random Forest và XGBoost là hàng trăm cây như vậy.

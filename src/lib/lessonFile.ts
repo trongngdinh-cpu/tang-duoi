@@ -13,7 +13,7 @@
  *                                   Dòng "#%%" trong code: phần phía trên vẫn chạy nhưng không hiện ra Cách viết chú thích: src/lib/py/algo_trace.py
  */
 import type { AlgoSpec } from './algoTypes';
-import { tachGiang, type Giang } from './giang';
+import { tachGiang, type Giang } from './giang.ts';
 export interface Option { t: string; ok?: boolean; why: string }
 export interface Choice { type: 'hoi'; id: string; q: string; code?: string; options: Option[]; after?: string; tay?: boolean }
 export interface Ask { line: number; nth?: number; name?: string; next?: boolean; q?: string; wrong: string[] }

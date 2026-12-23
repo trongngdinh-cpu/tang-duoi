@@ -1,7 +1,7 @@
 ---
 title: Comprehension và lambda
 phase: 1
-order: 10
+order: 11
 summary: Biến một list thành list khác trong một dòng, và khi nào thì đừng làm vậy.
 pattern: map, filter, sort theo key
 needs: [dict-set, ham-scope]
@@ -165,7 +165,7 @@ Người viết muốn in từng tên. Chỗ nào không ổn?
 ```
 [print(t) for t in ["An", "Bình"]]
 ```
-- [ ] Không in được gì :: Vẫn in ra đủ hai tên.
+- [ ] Không in được gì, vì comprehension chỉ tạo list chứ không chạy hàm bên trong :: Vẫn in ra đủ hai tên.
 - [x] Tạo ra list `[None, None]` rồi vứt đi, và làm người đọc hiểu nhầm :: Comprehension là để tạo dữ liệu. Muốn làm một việc cho từng phần tử thì viết vòng `for` bình thường.
 - [ ] Báo lỗi cú pháp :: Cú pháp hợp lệ, chỉ là dùng sai chỗ.
 :::

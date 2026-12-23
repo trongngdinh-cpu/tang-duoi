@@ -153,7 +153,7 @@ Dữ liệu xếp sẵn theo lớp: 50 mẫu lớp A rồi 50 mẫu lớp B. K-f
 
 :::hoi loi-2 tay
 Thử 500 cấu hình trên 100 mẫu, lấy cái có điểm CV cao nhất là 91% và báo cáo 91%. Vấn đề?
-- [ ] Không có, CV rất đáng tin :: Đáng tin cho **một** cấu hình định trước.
+- [ ] Không có, CV chia dữ liệu nhiều lần nên điểm của nó luôn đáng tin :: Đáng tin cho **một** cấu hình định trước.
 - [x] Con số cao nhất trong 500 con số dao động thì luôn đẹp hơn sự thật :: Cần tập test chưa đụng tới, hoặc nested CV.
 - [ ] Phải thử 5 000 cấu hình :: Càng thử nhiều càng lạc quan hơn.
 :::

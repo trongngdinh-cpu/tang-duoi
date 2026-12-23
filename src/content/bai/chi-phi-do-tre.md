@@ -22,13 +22,13 @@ sources:
 Hóa đơn API tăng gấp ba. Bước đầu tiên?
 - [ ] Đổi sang model rẻ nhất :: Có khi thủ phạm là một vòng lặp gọi nhầm 50 lần.
 - [x] Chia tiền theo tính năng, theo token vào và ra, theo người dùng :: Thường một hai chỗ chiếm 80%. Không đo thì sẽ mất công tối ưu chỗ chẳng đáng.
-- [ ] Rút ngắn mọi prompt :: Tốn công, và có thể làm kém chất lượng.
+- [ ] Rút ngắn mọi prompt đi một nửa, rồi xem hóa đơn tháng sau :: Tốn công, và có thể làm kém chất lượng.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài KV cache. Prompt caching của nhà cung cấp dùng lại cái gì?
 - [x] Key và value đã tính cho phần **đầu** giống hệt nhau :: Khác một token ở đầu là mọi thứ phía sau phải tính lại. Vì vậy ngày giờ, tên người dùng phải để cuối.
-- [ ] Câu trả lời cũ :: Đó là cache câu trả lời, chuyện khác.
+- [ ] Câu trả lời cũ, nếu câu hỏi mới giống hệt câu hỏi cũ :: Đó là cache câu trả lời, chuyện khác.
 - [ ] Trọng số model :: Trọng số luôn có sẵn.
 :::
 
@@ -84,7 +84,7 @@ Theo thứ tự nên làm:
 Dùng cache theo nghĩa: câu hỏi mới có cosine trên 0,95 với câu cũ thì trả lời cũ. Nguy hiểm ở đâu?
 - [ ] Tốn bộ nhớ :: Không đáng kể.
 - [x] "Đơn 123 đâu" và "đơn 124 đâu" gần như trùng nghĩa, nhưng câu trả lời khác hẳn :: Tệ hơn: trả nhầm thông tin của người này cho người khác. Chỉ dùng cho câu hỏi chung, và khóa cache phải gồm cả người dùng hoặc quyền xem.
-- [ ] Cosine tính chậm :: Vài mili giây.
+- [ ] Tính cosine với mọi câu cũ rất chậm, nên trả lời từ cache còn lâu hơn là gọi model lại từ đầu :: Vài mili giây.
 :::
 
 # 4. Xô token
@@ -164,7 +164,7 @@ for ten, k in cach:
 Bật prompt caching nhưng tỉ lệ trúng là 0%. Prompt bắt đầu bằng "Bây giờ là 08:31:07. Bạn là...". Vì sao?
 - [x] Giây thay đổi nên phần đầu không bao giờ giống nhau :: Chuyển ngày giờ xuống cuối, hoặc chỉ ghi ngày. Luôn đọc số token trúng cache trong `usage` thay vì tin là nó chạy.
 - [ ] Prompt quá dài :: Càng dài càng có lợi.
-- [ ] Model không hỗ trợ :: Có thể, nhưng ở đây lý do nằm ngay chữ đầu.
+- [ ] Model đó không hỗ trợ prompt caching nên không bao giờ trúng :: Có thể, nhưng ở đây lý do nằm ngay chữ đầu.
 :::
 
 :::hoi loi-2

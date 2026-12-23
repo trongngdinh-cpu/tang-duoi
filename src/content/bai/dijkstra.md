@@ -156,7 +156,7 @@ Rẻ nhất chưa chắc đã tốt nhất. Phần chất lượng phải đo b�
 
 :::hoi loi-2 tay
 Quên dòng `if u in chot: continue`. Kết quả ra sao?
-- [ ] Sai khoảng cách :: Phép so `d + w < kc[v]` vẫn chặn được số xấu hơn.
+- [ ] Sai khoảng cách, vì đỉnh đã chốt bị ghi đè bằng số lớn hơn :: Phép so `d + w < kc[v]` vẫn chặn được số xấu hơn.
 - [x] Vẫn đúng, nhưng làm thừa rất nhiều :: Mỗi bản cũ của một đỉnh lại duyệt hết hàng xóm lần nữa. Đồ thị dày thì chậm hẳn.
 - [ ] Lặp vô hạn :: Heap vẫn cạn dần vì chỉ thêm khi tìm được số nhỏ hơn.
 :::

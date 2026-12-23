@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Chatbot nội bộ, 300 lượt mỗi ngày, ban đêm không ai dùng. Thuê gì cho đỡ tốn?
-- [ ] Một máy chủ có GPU chạy 24 giờ :: Trả tiền cho 23 giờ ngồi không.
+- [ ] Một máy chủ có GPU chạy 24 giờ mỗi ngày, để tự chạy model và không phải trả tiền theo token :: Trả tiền cho 23 giờ ngồi không.
 - [x] Kiểu trả tiền theo lượt (serverless) cho phần web, và gọi API LLM trả theo token :: Không ai dùng thì gần như không tốn gì.
 - [ ] Mười máy nhỏ cho chắc :: 300 lượt mỗi ngày là vài phút một lượt.
 :::
@@ -29,7 +29,7 @@ Chatbot nội bộ, 300 lượt mỗi ngày, ban đêm không ai dùng. Thuê g�
 Nhắc bài Mở rộng. Ứng dụng phải thế nào thì mới thêm bớt máy thoải mái được?
 - [x] Không giữ trạng thái trong máy: phiên ở Redis, file ở kho riêng, dữ liệu ở database :: Đây cũng là điều kiện để chạy được trên hầu hết dịch vụ cloud.
 - [ ] Viết bằng Go :: Ngôn ngữ nào cũng được.
-- [ ] Có Kubernetes :: Kubernetes không sửa hộ ứng dụng giữ trạng thái.
+- [ ] Chạy trên Kubernetes, vì chỉ có Kubernetes mới tự thêm bớt máy được :: Kubernetes không sửa hộ ứng dụng giữ trạng thái.
 :::
 
 # 2. Công thức nấu ăn và tủ lạnh
@@ -84,7 +84,7 @@ Mọi dịch vụ có tên lạ đều là ba thứ đó, cộng thêm phần **
 Serverless tính tiền theo lượt. Khi nào nó **đắt hơn** thuê máy?
 - [x] Khi tải đều và lớn: máy thuê được dùng gần hết công suất :: Có một điểm hòa vốn, bài tập đầu tiên tính nó.
 - [ ] Không bao giờ :: Giá mỗi giây tính toán của nó cao hơn nhiều.
-- [ ] Khi tải rất ít :: Lúc đó nó rẻ nhất.
+- [ ] Khi tải rất ít, vì mỗi lượt lẻ thì giá cao hơn :: Lúc đó nó rẻ nhất.
 :::
 
 # 4. Tính ra kế hoạch
@@ -160,7 +160,7 @@ Phần lớn sản phẩm nằm ở mấy dòng đầu, nơi gọi API rẻ hơn
 Khóa cloud có toàn quyền bị lộ lên GitHub tối thứ bảy. Sáng thứ hai có gì?
 - [x] Hàng trăm máy GPU đào tiền ảo ở mọi vùng, hóa đơn rất lớn :: Phòng: khóa chỉ có quyền ít nhất, cảnh báo ngân sách, hạn mức số máy, và không dùng khóa dài hạn.
 - [ ] Không có gì, cuối tuần không ai để ý :: Máy quét không nghỉ cuối tuần.
-- [ ] Cloud tự chặn :: Đôi khi họ phát hiện, đừng trông vào đó.
+- [ ] Không có gì, vì cloud tự phát hiện rồi khóa lại ngay :: Đôi khi họ phát hiện, đừng trông vào đó.
 :::
 
 :::hoi loi-2
@@ -197,7 +197,7 @@ Bạn đưa chatbot của nhóm lên cloud lần đầu. Chọn gì, và phòng 
 
 :::hoi kt-1 tay
 Kế hoạch in ra: "db: phá và làm lại, vì đổi tên". Bạn đang vội. Làm gì?
-- [ ] Đồng ý, nó sẽ tạo lại ngay :: Tạo lại một database **trống**.
+- [ ] Đồng ý, vì công cụ tự tạo lại database với tên mới ngay sau đó, dữ liệu bên trong sẽ được chép sang :: Tạo lại một database **trống**.
 - [x] Dừng. Đổi tên trong file thì phải báo cho công cụ biết đó là cùng một thứ, và bật khóa chống xóa cho database :: Đây là cách mất dữ liệu kinh điển của nghề này.
 - [ ] Tự vào trang quản trị sửa tay :: File và thực tế sẽ lệch nhau, lần sau còn rối hơn.
 :::

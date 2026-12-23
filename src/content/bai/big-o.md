@@ -41,7 +41,7 @@ def dem_cap(ds):
 Nhắc bài dict và set. Kiểm tra `x in a` với `a` là list một triệu phần tử và với `a` là set một triệu phần tử khác nhau thế nào?
 - [ ] Như nhau :: Cú pháp giống nhau nhưng bên trong khác hẳn.
 - [x] List phải dò từng ô, set nhảy thẳng tới chỗ cần xem :: Set tính ra vị trí từ chính giá trị `x`. Bài Hash table sẽ mở nó ra xem.
-- [ ] List nhanh hơn vì có thứ tự :: `in` không biết list có xếp hay không nên vẫn dò từ đầu.
+- [ ] List nhanh hơn vì các phần tử nằm theo thứ tự, còn set thì xáo trộn :: `in` không biết list có xếp hay không nên vẫn dò từ đầu.
 :::
 
 # 2. Hai cách tìm người trong phòng
@@ -209,7 +209,7 @@ Thêm n phần tử vào **đầu** list bằng `ds.insert(0, x)` tốn tổng c
 # 8. Bài tập
 > Trước khi viết, nói ra Big O của cách bạn định làm.
 
-:::baitap tong-doan-truoc phan-tu-thieu cap-tong
+:::baitap phan-tu-thieu tong-doan-truoc cap-tong
 :::
 
 # 9. Kiểm tra

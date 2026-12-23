@@ -62,7 +62,7 @@ $$
 F_0(x) = \bar y \qquad F_{m}(x) = F_{m-1}(x) + \eta \, h_m(x)
 $$
 
-$h_m$ là một cây nhỏ, train để đoán **phần dư** $r_i = y_i - F_{m-1}(x_i)$.
+$F_m$ là cả mô hình sau khi đã có $m$ cây, bắt đầu từ $F_0$ là cứ đoán trung bình. $\eta$ là learning rate. $h_m$ là một cây nhỏ, train để đoán **phần dư** $r_i = y_i - F_{m-1}(x_i)$.
 
 Vì sao gọi là gradient? Với loss $\frac{1}{2}(y - F)^2$, đạo hàm theo $F$ là $-(y - F)$. Phần dư chính là **ngược dấu gradient**. Đổi loss khác thì chỉ cần đổi công thức này: phân lớp thì khớp $y - p$.
 
@@ -75,6 +75,7 @@ $$
 \text{gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma
 $$
 
+   $G$ và $H$ là tổng các $g_i$ và $h_i$ của những mẫu rơi sang trái ($L$) hoặc phải ($R$). $\lambda$ và $\gamma$ là hai mức phạt bạn tự đặt: lớn thì cây ngại chia thêm.
 3. Kỹ thuật: gom giá trị thành các ngăn, tự học nhánh mặc định cho ô thiếu, chạy song song.
 
 **Ba núm quan trọng**: learning rate nhỏ (0,03 tới 0,1), số cây chọn bằng early stopping, độ sâu 3 tới 8.
@@ -82,7 +83,7 @@ $$
 :::hoi vi-sao tay
 Giảm learning rate 10 lần thì phải đổi gì theo?
 - [x] Tăng số cây khoảng 10 lần :: Bước ngắn thì cần nhiều bước. Đổi lại kết quả thường tốt hơn một chút. Để early stopping tự tìm số cây.
-- [ ] Giảm số cây :: Mô hình sẽ underfitting.
+- [ ] Giảm số cây xuống khoảng 10 lần cho cân :: Mô hình sẽ underfitting.
 - [ ] Không cần đổi gì :: Cùng số cây thì mô hình mới đi được một phần mười đường.
 :::
 
@@ -164,14 +165,14 @@ Muốn dùng XGBoost thật thì chạy trên máy hoặc Colab: `pip install xg
 
 :::hoi loi-1 tay
 Train 5 000 cây với learning rate 0,3, không early stopping. Loss train gần 0, val tăng dần. Vì sao khác random forest?
-- [ ] Vì cây của boosting sâu hơn :: Thường nông hơn.
+- [ ] Vì cây của boosting sâu hơn nhiều, mà cây càng sâu thì càng dễ học thuộc từng dòng dữ liệu :: Thường nông hơn.
 - [x] Mỗi cây sửa lỗi của cây trước, tới lúc chỉ còn nhiễu để sửa thì nó học luôn nhiễu :: Thêm cây ở boosting là tăng độ phức tạp. Luôn dùng tập val và early stopping.
 - [ ] Vì dữ liệu quá ít :: Nhiều dữ liệu thì chậm hỏng hơn, nhưng vẫn hỏng.
 :::
 
 :::hoi loi-2 tay
 XGBoost cho xác suất, bạn đặt `scale_pos_weight=50` vì lớp hiếm. Xác suất 0,7 có nghĩa là 70% không?
-- [ ] Có :: Trọng số đã làm lệch xác suất.
+- [ ] Có, đã là xác suất do mô hình trả ra thì đọc thẳng như vậy :: Trọng số đã làm lệch xác suất.
 - [x] Không, đặt trọng số lớp làm xác suất bị đẩy lên :: Thứ hạng vẫn dùng được. Cần xác suất đúng thì đừng đặt trọng số mà chỉnh ngưỡng, hoặc hiệu chỉnh (calibration) lại sau.
 - [ ] Có nếu AUC cao :: AUC chỉ nói về thứ hạng.
 :::

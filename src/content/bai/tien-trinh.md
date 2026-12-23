@@ -24,7 +24,7 @@ sources:
 
 :::hoi doan-1 tay
 Một nhân làm nhiều việc cùng lúc bằng cách nào?
-- [ ] Nó thật sự làm cùng lúc :: Một nhân tại một thời điểm chỉ chạy một chương trình.
+- [ ] Nó thật sự làm mọi việc cùng lúc, mỗi việc dùng một phần nhỏ của nhân đó, nên việc nào cũng chậm đi một chút :: Một nhân tại một thời điểm chỉ chạy một chương trình.
 - [x] Mỗi việc được chạy vài mili giây rồi nhường việc khác, đổi nhanh tới mức bạn tưởng là cùng lúc :: Như phim chỉ là 24 tấm ảnh mỗi giây.
 - [ ] Nó gộp các chương trình thành một :: Mỗi chương trình vẫn riêng biệt.
 :::
@@ -63,7 +63,7 @@ Mỗi lần đổi từ tiến trình này sang tiến trình khác phải cất
 
 :::hoi vi-sao tay
 Mỗi lượt ngắn quá hoặc dài quá thì sao?
-- [ ] Ngắn luôn tốt hơn vì công bằng hơn :: Mỗi lần đổi đều tốn phí.
+- [ ] Ngắn luôn tốt hơn, vì ai cũng được chạy và công bằng hơn :: Mỗi lần đổi đều tốn phí.
 - [x] Ngắn quá thì tốn công đổi, dài quá thì bấm phím phải chờ :: Linux thường cho mỗi lượt vài mili giây, tùy số tiến trình đang chờ.
 - [ ] Không khác gì :: Tổng việc như nhau nhưng thời gian chờ khác hẳn.
 :::
@@ -162,7 +162,7 @@ Chương trình tạo một tiến trình con bằng `multiprocessing`, tiến t
 
 :::hoi loi-2 tay
 Mở 64 tiến trình trên máy 8 nhân để tính cho nhanh. Kết quả?
-- [ ] Nhanh gấp 64 lần :: Chỉ có 8 nhân làm việc thật.
+- [ ] Nhanh gấp khoảng 64 lần, vì mỗi tiến trình có bộ nhớ riêng nên không phải chờ nhau :: Chỉ có 8 nhân làm việc thật.
 - [x] Không nhanh hơn 8 tiến trình, có khi còn chậm hơn vì chuyển ngữ cảnh và tốn RAM :: Việc nặng tính toán thì số tiến trình nên bằng số nhân. Việc chủ yếu ngồi chờ mạng thì dùng asyncio.
 - [ ] Máy sẽ từ chối :: Hệ điều hành vẫn cho, chỉ là phải chia lượt.
 :::
@@ -170,7 +170,7 @@ Mở 64 tiến trình trên máy 8 nhân để tính cho nhanh. Kết quả?
 # 8. Bài tập
 > Bài khó là cách chia lượt gần với hệ điều hành thật.
 
-:::baitap viec-ngan-truoc dich-dia-chi uu-tien-nhieu-tang
+:::baitap dich-dia-chi viec-ngan-truoc uu-tien-nhieu-tang
 :::
 
 # 9. Kiểm tra
@@ -186,7 +186,7 @@ Tiến trình và luồng khác nhau thế nào, và khi nào chọn cái nào?
 
 :::hoi kt-1 tay
 Chuyển ngữ cảnh là gì?
-- [ ] Đổi từ cửa sổ này sang cửa sổ khác trên màn hình :: Đó là việc của giao diện.
+- [ ] Đổi từ cửa sổ này sang cửa sổ khác trên màn hình, chương trình ở cửa sổ cũ thì tạm dừng :: Đó là việc của giao diện.
 - [x] Cất trạng thái của tiến trình đang chạy và nạp trạng thái của tiến trình khác :: Phần này không làm được việc gì có ích cho chương trình, nên càng ít càng tốt.
 - [ ] Chép chương trình từ ổ đĩa vào RAM :: Đó là lúc khởi động chương trình.
 :::

@@ -181,7 +181,7 @@ print(tong)
 
 :::hoi loi-2 tay
 Bạn nghĩ ra một quy tắc tham lam và nó qua 5 ví dụ. Bước tiếp theo nên là gì?
-- [ ] Viết code và nộp :: Bộ tiền 1, 3, 4 cũng qua 5 ví dụ đầu.
+- [ ] Viết code cho gọn rồi nộp, vì 5 ví dụ khác nhau đều đúng thì khó mà còn trường hợp nào sai nữa :: Bộ tiền 1, 3, 4 cũng qua 5 ví dụ đầu.
 - [x] Viết một bản thử hết chậm mà chắc, so hai bản trên hàng trăm dữ liệu nhỏ ngẫu nhiên :: Tìm phản ví dụ bằng máy nhanh hơn nghĩ. Các bài tập trên web này cũng chấm bằng cách đó. Sau đó mới cố chứng minh.
 - [ ] Hỏi LLM xem có đúng không :: Nó cũng có thể tự tin mà sai. Phản ví dụ thì không cãi được.
 :::

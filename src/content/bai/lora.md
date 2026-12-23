@@ -75,7 +75,7 @@ $$
 y = x W + \frac{\alpha}{r} \, x A^\top B^\top
 $$
 
-$W$ là $(d, d)$, $A$ là $(r, d)$, $B$ là $(d, r)$, với $r$ thường từ 8 tới 64.
+$W$ là trọng số gốc, bị đóng băng. $A$ và $B$ là hai ma trận mỏng, chỉ chúng được train. $r$ là hạng, $\alpha$ là một con số tự chọn để chỉnh phần thêm vào mạnh hay nhẹ. $W$ là $(d, d)$, $A$ là $(r, d)$, $B$ là $(d, r)$, với $r$ thường từ 8 tới 64.
 
 - Tham số học: $2 d r$ thay vì $d^2$. Với $d = 4096$, $r = 16$: 131 nghìn thay vì 16,8 triệu.
 - **B bắt đầu bằng 0**, nên lúc đầu model y hệt bản gốc. A ngẫu nhiên, vì nếu cả hai bằng 0 thì gradient cũng bằng 0 mãi mãi.
@@ -98,7 +98,7 @@ $W$ là $(d, d)$, $A$ là $(r, d)$, $B$ là $(d, r)$, với $r$ thường từ 8
 Fine-tune để model "nhớ" nội quy công ty. Vì sao thường là ý tồi?
 - [x] Nó học được giọng văn của nội quy, còn chi tiết thì nhớ lẫn lộn mà vẫn nói rất tự tin. Nội quy đổi thì phải train lại :: Kiến thức cần chính xác và hay đổi thì đưa vào prompt lúc hỏi. Fine-tune hợp với **cách làm**, không hợp với **dữ kiện**.
 - [ ] LoRA không học được chữ :: Học được, nhưng không đáng tin về chi tiết.
-- [ ] Nội quy quá ngắn :: Ngắn thì càng nên để thẳng vào prompt.
+- [ ] Nội quy quá ngắn. Phải viết thêm cho đủ vài nghìn trang thì LoRA mới có đủ dữ liệu để nhớ, còn ít hơn thế thì loss không giảm được :: Ngắn thì càng nên để thẳng vào prompt.
 :::
 
 # 4. Bao nhiêu cặp vector là đủ
@@ -175,7 +175,7 @@ print(np.abs(dA).sum(), np.abs(dB).sum())
 
 :::hoi loi-2 tay
 Train LoRA mà loss không giảm chút nào. Kiểm tra gì trước?
-- [ ] Tăng hạng lên 256 :: Hạng 2 cũng phải giảm được chút ít.
+- [ ] Tăng hạng lên 256, vì hạng nhỏ quá thì hai ma trận gầy không đủ sức học được gì :: Hạng 2 cũng phải giảm được chút ít.
 - [x] In số tham số có `requires_grad`, và optimizer có nhận đúng chúng không :: Hay gặp: đóng băng **sau khi** gắn LoRA nên đóng băng luôn A và B.
 - [ ] Đổi dữ liệu :: Chưa vội.
 :::

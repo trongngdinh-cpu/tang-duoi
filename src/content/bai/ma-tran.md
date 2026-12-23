@@ -164,7 +164,7 @@ print((A * I).tolist(), (A @ I).tolist())
 
 :::hoi loi-2 tay
 `matmul: ... size 10 is different from 784`. Nhiều người thêm `.T` vào đâu đó cho hết lỗi. Vì sao đó là thói quen xấu?
-- [ ] `.T` rất chậm :: `.T` gần như miễn phí, chỉ đổi cách đọc.
+- [ ] `.T` rất chậm với ma trận lớn, vì phải chép lại toàn bộ các số sang một vùng nhớ mới :: `.T` gần như miễn phí, chỉ đổi cách đọc.
 - [x] Hết lỗi không có nghĩa là đúng, nhất là khi các chiều tình cờ bằng nhau :: Viết shape của từng mảng ra, đặt tên cho từng chiều (batch, đặc trưng), rồi mới quyết định chuyển vị cái nào.
 - [ ] `.T` làm mất dữ liệu :: Không mất gì.
 :::

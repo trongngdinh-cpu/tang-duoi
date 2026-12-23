@@ -25,7 +25,7 @@ sources:
 "trăm năm trong cõi người ta" cho ra bao nhiêu bài tập "đoán từ tiếp theo"?
 - [ ] 1, đoán từ cuối :: Ở mỗi vị trí model đều đoán được.
 - [x] 5, một bài cho mỗi vị trí, tính trong cùng một lượt :: Nhờ mặt nạ nhân quả, vị trí nào cũng chỉ thấy phần trước nó. Một câu 1 000 token là 999 bài tập chỉ với một lượt xuôi. Đây là một lý do Transformer train hiệu quả.
-- [ ] 15, mọi cặp từ :: Mỗi vị trí chỉ đoán một từ kế tiếp.
+- [ ] 15, vì ghép mọi cặp từ trong câu với nhau thì ra 15 cặp :: Mỗi vị trí chỉ đoán một từ kế tiếp.
 :::
 
 :::hoi nhac-1 tay
@@ -106,7 +106,7 @@ Khác biệt giữa mini GPT này và GPT-2 chỉ là các con số:
 
 :::hoi vi-sao tay
 Mini GPT này có 350 nghìn tham số mà chỉ có 96 nghìn ký tự để học. Nguy cơ lớn nhất?
-- [ ] Underfit :: Nó thừa sức.
+- [ ] Underfit, vì 350 nghìn tham số là quá ít để hiểu được thơ :: Nó thừa sức.
 - [x] Học thuộc lòng Truyện Kiều thay vì học tiếng Việt :: Nên cần dropout, weight decay, và giữ bản có loss val thấp nhất. LLM thật thì ngược lại: dữ liệu nhiều hơn tham số rất nhiều.
 - [ ] Gradient nổ :: Có chuẩn hóa và đường tắt nên ít khi.
 :::
@@ -175,7 +175,7 @@ print(list(zip(x, y)))
 
 :::hoi loi-2 tay
 Sinh chữ thì cứ lặp "ta ta ta ta ta" mãi. Loss val vẫn tốt. Nguyên nhân thường gặp?
-- [ ] Model hỏng hẳn :: Loss val tốt nên model không hỏng.
+- [ ] Model hỏng hẳn, phải train lại từ đầu với dữ liệu khác :: Loss val tốt nên model không hỏng.
 - [x] Luôn lấy token có xác suất cao nhất :: Lặp lại một lần thì xác suất lặp tiếp càng cao, thành vòng luẩn quẩn. Rút ngẫu nhiên có kiểm soát thì hết, đó là bài sau nữa.
 - [ ] Context quá dài :: Context dài giúp tránh lặp thì có.
 :::

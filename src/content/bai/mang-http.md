@@ -23,14 +23,14 @@ sources:
 
 :::hoi doan-1 tay
 Việc đầu tiên trình duyệt phải làm với `example.com` là gì?
-- [ ] Gửi yêu cầu HTTP :: Chưa biết gửi tới đâu.
+- [ ] Gửi yêu cầu HTTP tới `example.com`, rồi chờ server trả lời :: Chưa biết gửi tới đâu.
 - [x] Hỏi xem tên đó ứng với địa chỉ IP nào :: Mạng chỉ biết số, không biết tên. Danh bạ đổi tên thành số gọi là **DNS**.
 - [ ] Tải file ảnh :: Còn lâu mới tới lượt.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài HTTP và API. Server trả về mã 503 nghĩa là gì, và nên làm gì?
-- [ ] Địa chỉ sai, sửa lại rồi gửi :: Đó là 404.
+- [ ] Địa chỉ sai hoặc trang đã bị xóa, phải sửa lại rồi mới gửi :: Đó là 404.
 - [x] Server đang quá tải, chờ một chút rồi thử lại :: Mã 5xx là lỗi phía server. Chờ lâu dần sau mỗi lần thử.
 - [ ] Thành công :: Đó là 2xx.
 :::
@@ -67,7 +67,7 @@ Cộng lại gần một giây trước khi thấy chữ đầu tiên. Vì vậy
 
 :::hoi vi-sao tay
 Gọi API 100 lần, mỗi lần `requests.get(...)` riêng. Đổi sang dùng chung một `Session` thì được gì?
-- [ ] Gửi ít byte hơn hẳn :: Nội dung gửi đi vẫn vậy.
+- [ ] Gửi ít byte hơn hẳn, vì `Session` nén các yêu cầu lại với nhau :: Nội dung gửi đi vẫn vậy.
 - [x] Bỏ được khoảng 99 lần bắt tay TCP và TLS :: Với server ở xa, đó là phần tốn thời gian nhất.
 - [ ] Không được gì :: Đo thử sẽ thấy nhanh hơn vài lần.
 :::
@@ -180,7 +180,7 @@ Gọi API không đặt `timeout`. Server nhận yêu cầu rồi im lặng mãi
 Đổi địa chỉ IP của server, cập nhật DNS xong, nhưng nhiều người vẫn vào server cũ. Vì sao?
 - [ ] DNS bị hỏng :: Nó đang làm đúng việc.
 - [x] Kết quả DNS được cất lại trong một thời gian :: Mỗi bản ghi có hạn dùng gọi là TTL. Trước khi chuyển server, giảm TTL xuống vài phút, và giữ server cũ chạy tới khi hết hạn.
-- [ ] Trình duyệt của họ quá cũ :: Không liên quan.
+- [ ] Trình duyệt của họ quá cũ nên không hiểu địa chỉ IP mới :: Không liên quan.
 :::
 
 # 8. Bài tập
@@ -204,5 +204,5 @@ Kể các bước từ lúc gõ `https://example.com` tới lúc nhận được
 IP không hứa gói tin tới nơi. Vậy vì sao tải file 1 GB vẫn đúng từng byte?
 - [ ] Vì mạng ngày nay không mất gói :: Vẫn mất, nhất là Wi-Fi.
 - [x] Vì TCP đánh số, xác nhận và gửi lại những gói bị thiếu :: Mỗi tầng bù đắp cho điểm yếu của tầng dưới.
-- [ ] Vì HTTP kiểm tra từng byte :: HTTP giao hẳn việc đó cho TCP.
+- [ ] Vì HTTP tính lại tổng của cả file, sai thì tự tải lại từ đầu :: HTTP giao hẳn việc đó cho TCP.
 :::

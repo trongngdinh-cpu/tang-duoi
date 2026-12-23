@@ -78,7 +78,7 @@ $N$ là số văn bản, $\text{df}$ là số văn bản có từ đó. Từ có
 
 :::hoi vi-sao tay
 Có nên luôn bỏ dấu và viết thường hết cho gọn?
-- [ ] Có, càng gọn càng tốt :: "Bán" và "bạn" thành một.
+- [ ] Có, càng gọn thì bảng từ càng nhỏ, model càng dễ học, và tiếng Việt không dấu thì người đọc vẫn hiểu :: "Bán" và "bạn" thành một.
 - [x] Tùy việc: tìm kiếm thì nên giữ thêm một bản không dấu, còn để hiểu nghĩa thì không :: "bo" có thể là bò, bơ, bỏ, bộ, bố. LLM thì giữ nguyên mọi thứ, kể cả chữ hoa và khoảng trắng.
 - [ ] Không bao giờ :: Người dùng hay gõ tìm kiếm không dấu.
 :::
@@ -163,7 +163,7 @@ print("ngon" in cau.split())
 :::hoi loi-2 tay
 Tính IDF trên toàn bộ dữ liệu rồi mới chia train và test. Vấn đề?
 - [x] Rò rỉ: thông tin về tập test đã lọt vào con số IDF :: Chỉ `fit` trên train, rồi `transform` cho test. Cùng một lỗi với chuẩn hóa ở Phase 5.
-- [ ] Không sao vì không dùng nhãn :: Vẫn là rò rỉ, dù nhẹ hơn.
+- [ ] Không sao, vì IDF chỉ đếm từ chứ không nhìn vào nhãn của mẫu nào :: Vẫn là rò rỉ, dù nhẹ hơn.
 - [ ] Chạy chậm hơn :: Tốc độ không phải vấn đề.
 :::
 

@@ -6,6 +6,7 @@ import { choicesOf, parseSteps } from './lessonFile';
 import { checksOf, parseProject } from './projectFile';
 import { stepUrl, url, type LessonInfo } from './lessons';
 import { TASKS } from './tasks';
+import { DAU } from './tuDien';
 import { phutTungBuoc } from './thoiGian';
 
 /** Đọc mọi bài và kiểm tra chéo: bài tập phải tồn tại, câu hỏi không trùng tên */
@@ -68,6 +69,7 @@ const md = new Marked({ gfm: true }, { extensions: [
   { name: 'chuToan', level: 'inline', start: (s) => s.indexOf('$') < 0 ? undefined : s.indexOf('$'), tokenizer(s) { const m = s.match(/^\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/); return m ? { type: 'chuToan', raw: m[0], tex: m[1] } : undefined; }, renderer: (t) => tex(t.tex, false) },
 ] });
 /** Code và bảng rộng hơn màn hình thì cuộn riêng trong khung của nó, và cuộn được bằng bàn phím */
-export const html = (text: string) => md.parse(text, { async: false }).replace(/<pre>/g, '<pre tabindex="0">').replace(/<table>/g, '<div class="cuon" tabindex="0" role="group" aria-label="Bảng"><table>').replace(/<\/table>/g, '</table></div>');
+const nutTu = (s: string) => s.replace(new RegExp(DAU, 'g'), (_, chu: string, ma: string) => `<button type="button" class="tn" data-tn="${ma}" aria-expanded="false">${chu}</button>`);
+export const html = (text: string) => nutTu(md.parse(text, { async: false })).replace(/<pre>/g, '<pre tabindex="0">').replace(/<table>/g, '<div class="cuon" tabindex="0" role="group" aria-label="Bảng"><table>').replace(/<\/table>/g, '</table></div>');
 /** Một dòng chữ: có code, chữ đậm, công thức, không bọc thành đoạn */
 export const htmlDong = (text: string) => md.parseInline(text, { async: false });

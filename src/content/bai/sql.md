@@ -65,7 +65,7 @@ Nhóm lệnh đi cùng nhau gọi là một **transaction**. File JSON không ch
 :::hoi vi-sao tay
 Khi nào thì file JSON vẫn đủ tốt?
 - [x] Dữ liệu nhỏ, một chương trình dùng, đọc hết một lần :: File cấu hình, kết quả một lần chạy. Đừng dựng database chỉ để cho có.
-- [ ] Khi có nhiều người cùng ghi :: Đó là lúc file hỏng nhanh nhất.
+- [ ] Khi có nhiều người cùng ghi vào một lúc, vì JSON không cần khóa :: Đó là lúc file hỏng nhanh nhất.
 - [ ] Không bao giờ :: Công cụ nào cũng có chỗ của nó.
 :::
 
@@ -226,5 +226,5 @@ print(db.execute("SELECT COUNT(*) FROM t WHERE x != 1").fetchone()[0])
 Vì sao phải dùng `?` thay vì f-string khi đưa dữ liệu vào câu SQL?
 - [ ] Cho code ngắn hơn :: Ngắn hay dài không quan trọng ở đây.
 - [x] Để database luôn coi nó là dữ liệu, không bao giờ là một phần của câu lệnh :: Dù người dùng gõ gì, nó cũng chỉ là một chuỗi.
-- [ ] Vì f-string không chạy được với SQL :: Vẫn chạy, và đó là vấn đề.
+- [ ] Vì f-string không chạy được với SQL, database sẽ báo lỗi cú pháp ngay khi nhận câu lệnh :: Vẫn chạy, và đó là vấn đề.
 :::

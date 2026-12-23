@@ -1,7 +1,7 @@
 ---
 title: Dict và set
 phase: 1
-order: 7
+order: 8
 summary: Tra một key trong một triệu key mà không phải tìm. Bên dưới là hash table.
 pattern: hash map, đếm tần suất
 needs: [list-tuple]
@@ -26,7 +26,7 @@ sources:
 :::hoi doan-1 tay
 Bạn có một triệu cái tên và phải kiểm tra 10.000 lần xem một tên có trong đó không. `ten in ds` với `ds` là **list** và `ten in s` với `s` là **set** khác nhau ra sao?
 - [ ] Như nhau, vì cùng là `in` :: Viết giống nhau nhưng bên dưới làm việc khác hẳn. List phải nhìn từng phần tử.
-- [ ] Set nhanh hơn khoảng 2 lần :: Khoảng cách lớn hơn thế rất nhiều, và càng nhiều phần tử thì càng xa.
+- [ ] Set nhanh hơn khoảng 2 lần, vì nó bỏ bớt các phần tử trùng nhau trước khi tìm :: Khoảng cách lớn hơn thế rất nhiều, và càng nhiều phần tử thì càng xa.
 - [x] List nhìn tới một triệu phần tử mỗi lần, set chỉ nhìn vài chỗ :: Set tính ra chỗ cần nhìn từ chính giá trị, nên gần như không phụ thuộc số phần tử. Bước 6 cho bạn tự đo.
 :::
 
@@ -208,7 +208,7 @@ print(d)
 # 8. Bài tập
 > Two Sum là bài số 1 trên LeetCode.
 
-:::baitap phan-chung two-sum nhom-dao-chu
+:::baitap phan-chung cung-mon two-sum nhom-dao-chu
 :::
 
 # 9. Kiểm tra

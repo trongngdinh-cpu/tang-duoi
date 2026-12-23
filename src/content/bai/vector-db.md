@@ -31,7 +31,7 @@ So câu hỏi với tất cả cần bao nhiêu phép nhân?
 :::hoi nhac-1 tay
 Nhắc bài K-Means. Nó chia dữ liệu thành gì?
 - [x] K nhóm, mỗi điểm thuộc về tâm gần nhất :: Chính là cách chia thành phố thành quận hôm nay.
-- [ ] Hai nửa bằng nhau :: Kích thước các nhóm khác nhau.
+- [ ] Hai nửa bằng nhau, mỗi nửa lại chia đôi tiếp :: Kích thước các nhóm khác nhau.
 - [ ] Các hàng theo thứ tự :: Không có thứ tự.
 :::
 
@@ -82,7 +82,7 @@ $n$ = 1 triệu, $k$ = 1 000, $p$ = 10: khoảng 11 nghìn thay vì 1 triệu.
 
 :::hoi vi-sao tay
 Vì sao pgvector thường là lựa chọn đầu tiên hợp lý?
-- [ ] Nó nhanh nhất :: Các hệ chuyên dụng thường nhanh hơn ở cỡ rất lớn.
+- [ ] Nó nhanh nhất trong mọi cơ sở dữ liệu vector, dù có vài nghìn hay vài tỉ vector cũng vậy :: Các hệ chuyên dụng thường nhanh hơn ở cỡ rất lớn.
 - [x] Dữ liệu và vector nằm chung một giao dịch, lọc bằng SQL, không phải đồng bộ hai hệ thống :: Xóa một bài viết thì vector của nó cũng biến mất. Hai hệ tách rời thì sớm muộn cũng lệch nhau.
 - [ ] Nó không cần chỉ mục :: Vẫn cần khi dữ liệu lớn.
 :::
@@ -180,7 +180,7 @@ Lấy 10 vector gần nhất rồi mới lọc theo "chỉ tài liệu của ph�
 
 :::hoi loi-2 tay
 Xây chỉ mục IVF khi bảng mới có 100 dòng, sau đó thêm 1 triệu dòng. Recall rất kém. Vì sao?
-- [ ] IVF không cho thêm dữ liệu :: Cho thêm được.
+- [ ] IVF không cho thêm dữ liệu sau khi đã xây, nên một triệu dòng mới không được lưu :: Cho thêm được.
 - [x] Các tâm vùng được học từ 100 dòng đầu, không đại diện cho dữ liệu sau này :: Dữ liệu dồn hết vào vài vùng. Xây lại chỉ mục sau khi nạp xong dữ liệu. HNSW không gặp chuyện này vì không có bước học tâm.
 - [ ] Vector quá dài :: Không liên quan.
 :::

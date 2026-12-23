@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Prompt cũ đúng 82/100, prompt mới đúng 84/100. Có nên đổi sang prompt mới vì nó tốt hơn?
-- [ ] Có, 84 lớn hơn 82 :: Chạy lại lần nữa có thể thành 81 và 83, hoặc ngược lại.
+- [ ] Có, 84 lớn hơn 82 thì prompt mới tốt hơn :: Chạy lại lần nữa có thể thành 81 và 83, hoặc ngược lại.
 - [x] Chưa biết: chênh 2 câu hoàn toàn có thể do may :: Với 100 câu, mỗi con số có sai số cỡ 7 tới 8 điểm phần trăm.
 - [ ] Không, vì 84 dưới 90 :: 90 là ngưỡng nào vậy?
 :::
@@ -30,7 +30,7 @@ Prompt cũ đúng 82/100, prompt mới đúng 84/100. Có nên đổi sang promp
 :::hoi nhac-1 tay
 Nhắc bài Kiểm định. p-value = 0,03 nghĩa là gì?
 - [x] Nếu thật ra không có khác biệt, thì chỉ 3% khả năng thấy chênh lớn cỡ này :: Nhỏ thì khó tin là do may.
-- [ ] 97% khả năng bản mới tốt hơn :: Hiểu sai hay gặp nhất.
+- [ ] Có 97% khả năng bản mới thật sự tốt hơn bản cũ, chỉ còn 3% là do may :: Hiểu sai hay gặp nhất.
 - [ ] Bản mới hơn 3% :: Đó là độ lớn chênh lệch, chuyện khác.
 :::
 
@@ -84,7 +84,7 @@ Từ 80% lên 85%: khoảng 900 câu mỗi bên. Từ 80% lên 90%: khoảng 200
 
 :::hoi vi-sao tay
 Chạy 20 prompt khác nhau trên cùng 100 câu, lấy cái cao nhất: 88%. Dùng thật có được 88% không?
-- [ ] Có, đã đo rồi :: Đã đo và đã **chọn cái may nhất**.
+- [ ] Có, vì con số đó đã được đo trên 100 câu thật :: Đã đo và đã **chọn cái may nhất**.
 - [x] Thường thấp hơn: cái cao nhất trong 20 cái có phần là do may :: Đo lại cái thắng trên bộ để dành.
 - [ ] Cao hơn :: Không có lý do gì.
 :::
@@ -175,7 +175,7 @@ Với 100 câu, cứ năm lần so hai thứ giống hệt nhau thì có một l
 :::hoi loi-1 tay
 Chạy 50 câu, chưa có ý nghĩa thống kê. Thêm 50 câu, vẫn chưa. Thêm 50 nữa, p = 0,04, dừng và công bố. Vấn đề?
 - [x] Cứ nhìn nhiều lần và dừng lúc đẹp thì tỉ lệ kêu nhầm cao hơn 5% nhiều :: Chốt cỡ mẫu từ trước, hoặc dùng kiểm định tuần tự, bài về agent có dạy.
-- [ ] Không vấn đề, p dưới 0,05 :: p đó tính với giả định chỉ nhìn một lần.
+- [ ] Không vấn đề gì, p đã dưới 0,05 thì dừng lúc nào kết quả cũng đáng tin :: p đó tính với giả định chỉ nhìn một lần.
 - [ ] Phải dừng ở 100 câu :: Con số không quan trọng, chốt trước mới quan trọng.
 :::
 
@@ -212,7 +212,7 @@ print(round(p - s, 2), round(p + s, 2))
 
 :::hoi kt-1 tay
 p = 0,4 khi so prompt mới với prompt cũ. Kết luận nào đúng?
-- [ ] Hai prompt tốt như nhau :: Không tìm thấy bằng chứng khác với có bằng chứng là không.
+- [ ] Hai prompt tốt như nhau, vì p lớn hơn 0,05 đã chứng minh là không có khác biệt nào. Chọn cái nào ngắn hơn cho rẻ :: Không tìm thấy bằng chứng khác với có bằng chứng là không.
 - [x] Chưa đủ dữ liệu để nói ai hơn. Xem khoảng tin cậy của **mức chênh** để biết có thể lệch tối đa bao nhiêu :: Nếu khoảng đó là từ -1 tới +2 điểm thì coi như ngang. Nếu từ -8 tới +12 thì chưa biết gì cả.
 - [ ] Prompt cũ tốt hơn :: Không có cơ sở.
 :::

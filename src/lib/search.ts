@@ -1,6 +1,6 @@
 /** Tìm kiếm toàn web. Chỉ mục dựng sẵn lúc build (pages/tim.json.ts), tải về khi mở ô tìm lần đầu. */
-export type Kind = 'bai' | 'buoc' | 'project' | 'thi-nghiem' | 'sach' | 'trang';
-export const KINDS: Record<Kind, string> = { bai: 'Bài học', buoc: 'Trong bài', project: 'Project', 'thi-nghiem': 'Minh họa', sach: 'Sách', trang: 'Trang' };
+export type Kind = 'bai' | 'buoc' | 'project' | 'thi-nghiem' | 'sach' | 'trang' | 'tu';
+export const KINDS: Record<Kind, string> = { bai: 'Bài học', buoc: 'Trong bài', project: 'Project', 'thi-nghiem': 'Minh họa', sach: 'Sách', trang: 'Trang', tu: 'Từ điển' };
 /** `more` là chữ tìm được nhưng không hiện ra, ví dụ pattern và câu tóm tắt */
 export interface Entry { kind: Kind; title: string; sub: string; href: string; more?: string; /** Tên bài, để mở lại bài đang học dở */ id?: string }
 export interface Hit extends Entry { score: number }
@@ -23,7 +23,7 @@ export const SAME: [string, string][] = [
   ['hồi quy tuyến tính', 'linear regression'], ['hồi quy logistic', 'logistic regression'], ['cây quyết định', 'decision tree'], ['rừng ngẫu nhiên', 'random forest'], ['quá khớp', 'overfitting'], ['chưa khớp', 'underfitting'], ['hàm mất mát', 'loss'], ['rò rỉ dữ liệu', 'data leakage'], ['ma trận nhầm lẫn', 'confusion matrix'], ['phân cụm', 'k-means'], ['kiểm chứng chéo', 'cross-validation'],
   ['mạng nơ ron', 'perceptron'], ['lan truyền ngược', 'backpropagation'], ['hàm kích hoạt', 'activation'], ['tốc độ học', 'learning rate'], ['chuẩn hóa', 'normalization'], ['tích chập', 'cnn'], ['cơ chế chú ý', 'attention'], ['nhúng từ', 'word embedding'], ['tinh chỉnh', 'fine-tuning'], ['lượng tử hóa', 'quantization'], ['ảo giác', 'hallucination'], ['truy xuất', 'retrieval'], ['gọi hàm', 'function calling'], ['bộ nhớ đệm', 'cache'], ['triển khai', 'deploy'],
 ];
-const BONUS: Record<Kind, number> = { trang: 24, bai: 30, buoc: 0, project: 4, 'thi-nghiem': 2, sach: 1 };
+const BONUS: Record<Kind, number> = { trang: 24, bai: 30, buoc: 0, project: 4, 'thi-nghiem': 2, sach: 1, tu: 6 };
 export function search(list: Ready[], query: string, limit = 24): Hit[] {
   const q = plain(query);
   if (!q) return [];

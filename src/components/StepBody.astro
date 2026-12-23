@@ -3,6 +3,9 @@ import type { Step } from '../lib/lessonFile';
 import { choicesOf } from '../lib/lessonFile';
 import { html } from '../lib/content';
 import { TASKS } from '../lib/tasks';
+import { stepUrl } from '../lib/lessons';
+import { chuaDay, danhDau } from '../lib/tuDien';
+import { TU_DIEN } from '../data/tu-dien';
 import BinarySearchLab from './BinarySearchLab.tsx';
 import BytecodeLab from './BytecodeLab.tsx';
 import Choice from './Choice.tsx';
@@ -21,19 +24,24 @@ import MemoryLab from './MemoryLab.tsx';
 import Notebook from './Notebook.astro';
 import Paths from './Paths.astro';
 import RunSnippet from './RunSnippet.tsx';
-interface Props { lesson: string; step: Step; labOffset: number; algoOffset: number }
-const { lesson, step, labOffset, algoOffset } = Astro.props;
+interface Props { thu: Map<string, number>; ten: Map<string, string>; lesson: string; step: Step; labOffset: number; algoOffset: number }
+const { lesson, step, labOffset, algoOffset, thu, ten } = Astro.props;
 // Bước đoán và bước lỗi hay gặp chỉ xong khi trả lời đủ các câu
 const needs = choicesOf([step]).map((c) => c.id), finishes = needs.length && (step.step === 1 || step.step === 7) ? step.step : undefined;
 let lab = labOffset, algo = algoOffset;
+// Thuật ngữ chưa dạy: gạch chân ở lần đầu xuất hiện trong bước, bấm vào là thấy nghĩa
+const dau = danhDau(chuaDay(lesson, thu));
+const blocks = step.blocks.map((b) => (b.type === 'md' ? { ...b, text: dau(b.text) } : b.type === 'chay' ? { ...b, giang: b.giang.map((g) => ({ ...g, loi: dau(g.loi) })) } : b));
+const de = Object.fromEntries(step.blocks.flatMap((b) => (b.type === 'code' ? [b.task] : b.type === 'baitap' ? b.ids : [])).filter((id) => TASKS[id]).map((id) => [id, { ...TASKS[id], statement: TASKS[id].statement.map(dau) }]));
+const nghia = Object.fromEntries(TU_DIEN.filter((t) => dau.da.has(t.ma)).map((t) => [t.ma, [t.ten, t.nghia, ten.get(t.bai), stepUrl(t.bai, 1)]]));
 ---
-{step.blocks.map((b) => {
+{blocks.map((b) => {
   if (b.type === 'md') return <Fragment set:html={html(b.text)} />;
   if (b.type === 'hoi') return <Choice client:load lesson={lesson} id={b.id} q={b.q} code={b.code} options={b.options} after={b.after} finishes={finishes} needs={needs} />;
   if (b.type === 'lab') return <MemoryLab client:load lesson={lesson} index={lab++} count={b.programs.length} />;
   if (b.type === 'thuat') return <AlgoLab client:load lesson={lesson} index={algo++} names={b.programs.map((p) => p.name)} lock={b.lock} />;
-  if (b.type === 'code') return <CodeLab client:load task={TASKS[b.task]} finishes={step.step} />;
-  if (b.type === 'baitap') return <ExerciseSet client:load lesson={lesson} list={b.ids.map((id) => TASKS[id] ?? PUZZLE)} />;
+  if (b.type === 'code') return <CodeLab client:load task={de[b.task]} finishes={step.step} />;
+  if (b.type === 'baitap') return <ExerciseSet client:load lesson={lesson} list={b.ids.map((id) => de[id] ?? PUZZLE)} />;
   if (b.type === 'chay') return <RunSnippet client:visible title={b.title} code={b.code} giang={b.giang} />;
   if (b.type === 'giaithich') return <Explain client:load lesson={lesson} id={b.id} q={b.q} points={b.points} finishes={step.step} />;
   if (b.type === 'notebook') return <Notebook ten={b.ten} />;
@@ -49,3 +57,4 @@ let lab = labOffset, algo = algoOffset;
   if (b.name === 'Paths') return <Paths />;
   throw new Error(`Không có khung ${b.name}`);
 })}
+{dau.da.size > 0 && <><script is:inline type="application/json" id="tu-dien" set:html={JSON.stringify(nghia).replace(/</g, '\\u003c')} /><script>import '../scripts/tu-dien';</script></>}

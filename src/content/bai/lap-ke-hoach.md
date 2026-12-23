@@ -30,7 +30,7 @@ Làm xong từng món rồi mới nghĩ món kế tiếp. Mất bao lâu?
 Nhắc bài Topological Sort. Việc nào được chạy trước?
 - [x] Việc có số phụ thuộc còn lại bằng 0 :: Xong một việc thì giảm bộ đếm của những việc chờ nó. Hôm nay dùng lại y hệt.
 - [ ] Việc ngắn nhất :: Ngắn mà chưa đủ nguyên liệu thì vẫn phải chờ.
-- [ ] Việc được viết ra đầu tiên :: Thứ tự viết không nói gì về phụ thuộc.
+- [ ] Việc được viết ra đầu tiên trong danh sách :: Thứ tự viết không nói gì về phụ thuộc.
 :::
 
 # 2. Đi chợ có danh sách và không có
@@ -82,7 +82,7 @@ Một mẹo đơn giản và rất hiệu quả: cho agent một **file việc c
 :::hoi vi-sao tay
 Kế hoạch có 12 việc, việc thứ 3 trả về kết quả khác hẳn dự đoán. Nên làm gì?
 - [ ] Làm tiếp 9 việc còn lại cho đủ :: Đổ công vào một kế hoạch đã sai.
-- [ ] Bỏ hết làm lại từ đầu :: Phí những gì đã đúng.
+- [ ] Bỏ hết kết quả đang có, lập kế hoạch mới từ đầu :: Phí những gì đã đúng.
 - [x] Giữ kết quả đã có, hỏi model lập lại phần còn lại :: Nhưng phải giới hạn số lần lập lại, không thì nó ngồi lập kế hoạch cả ngày.
 :::
 

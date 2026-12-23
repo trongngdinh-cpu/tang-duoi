@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 RAG của bạn đúng 64%. Bước tiếp theo?
-- [ ] Đổi model lớn hơn :: Nếu lỗi ở khâu tìm thì vô ích.
+- [ ] Đổi sang model lớn hơn, vì 64% nghĩa là model hiện tại không đủ sức :: Nếu lỗi ở khâu tìm thì vô ích.
 - [x] Tách 36% câu sai xem hỏng ở khâu nào: tìm thiếu, đọc sai, hay kho không có :: Mỗi loại sửa một cách khác hẳn. "Đồ ăn dở" phải thành "canh mặn" thì mới sửa được.
 - [ ] Viết lại prompt :: Có thể đúng, có thể vô ích, chưa biết.
 :::
@@ -28,7 +28,7 @@ RAG của bạn đúng 64%. Bước tiếp theo?
 :::hoi nhac-1 tay
 Nhắc bài Metric cho phân loại. Precision và recall của khâu tìm nghĩa là gì?
 - [x] Precision: trong các đoạn lấy ra, bao nhiêu đoạn có ích. Recall: trong các đoạn cần thiết, lấy được bao nhiêu :: Với RAG, recall thường quan trọng hơn: thiếu thì không cứu được, thừa thì chỉ tốn.
-- [ ] Precision là tốc độ :: Không phải.
+- [ ] Precision là tốc độ tìm, còn recall là số lần phải tìm lại cho tới khi ra được đoạn đúng :: Không phải.
 - [ ] Hai thứ như nhau :: Lấy cả kho thì recall 100%, precision gần 0.
 :::
 
@@ -96,7 +96,7 @@ $$
 
 :::hoi vi-sao tay
 Faithfulness 100% có nghĩa là câu trả lời đúng?
-- [ ] Đúng, vì mọi ý đều có nguồn :: Nguồn cũng có thể sai, cũ, hoặc lạc đề.
+- [ ] Đúng, vì mọi ý trong câu trả lời đều có nguồn trong tài liệu :: Nguồn cũng có thể sai, cũ, hoặc lạc đề.
 - [x] Không, chỉ nghĩa là nó không thêm thắt gì so với tài liệu được đưa :: Đưa nhầm quy chế 2019, nó chép lại rất trung thành. Trung thành và đúng là hai chuyện.
 - [ ] Đúng, nếu dùng model lớn :: Không liên quan tới cỡ model.
 :::
@@ -159,7 +159,7 @@ Và một cái bẫy: giám khảo cho qua câu "KV cache tiết kiệm bộ nh�
 :::hoi loi-1 tay
 Bộ câu hỏi thử được LLM sinh ra từ chính các đoạn văn trong kho. Recall 97%. Ra thật còn 60%. Vì sao?
 - [x] Câu hỏi sinh ra dùng lại đúng từ ngữ của đoạn văn, dễ hơn câu hỏi của người thật nhiều :: Dùng để khởi động thì được. Rồi phải thay dần bằng câu hỏi thật từ log, nhất là những câu đã trả lời sai.
-- [ ] Người dùng hỏi dở :: Họ hỏi như họ vẫn hỏi.
+- [ ] Người dùng thật hỏi dở, hỏi thiếu chữ, nên phải hướng dẫn họ cách đặt câu hỏi cho đúng :: Họ hỏi như họ vẫn hỏi.
 - [ ] Máy chủ thật chậm hơn :: Không ảnh hưởng tới recall.
 :::
 
@@ -194,7 +194,7 @@ RAG của bạn trả lời sai 30% câu hỏi. Bạn đo những gì để bi�
 
 :::hoi kt-1 tay
 Tắt rerank: đúng 78% xuống 77% (trên 300 câu), nhanh hơn 0,8 giây. Quyết định?
-- [ ] Giữ, vì 78 lớn hơn 77 :: Ba câu trên 300, nằm trong nhiễu.
+- [ ] Giữ rerank, vì 78 lớn hơn 77 và chất lượng luôn quan trọng hơn tốc độ :: Ba câu trên 300, nằm trong nhiễu.
 - [x] Bỏ rerank, trừ khi đo với nhiều câu hơn cho thấy khác :: Nhanh hơn, rẻ hơn, ít chỗ hỏng hơn. Đó là kết quả tốt của một phép bỏ thử.
 - [ ] Tắt hết mọi thứ :: Mới chỉ thử một thứ.
 :::

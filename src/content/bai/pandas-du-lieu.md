@@ -75,7 +75,7 @@ Người thu nhập cao hay bỏ trống ô thu nhập. Khi đó "thiếu" tự 
 
 :::hoi vi-sao tay
 Vì sao nên thêm cột "từng thiếu" khi điền trung vị?
-- [ ] Để bảng đẹp hơn :: Bảng rộng hơn chứ không đẹp hơn.
+- [ ] Để bảng đủ số cột như lúc đầu, vì điền trung vị làm mất đi một cột :: Bảng rộng hơn chứ không đẹp hơn.
 - [x] Để mô hình vẫn biết chỗ nào là số thật, chỗ nào là số điền vào :: Điền xong mà không ghi lại thì thông tin "người này không khai" mất vĩnh viễn.
 - [ ] Vì pandas bắt buộc :: Không có luật nào như vậy.
 :::
@@ -161,7 +161,7 @@ print(b["x"].tolist())
 
 :::hoi loi-2 tay
 Điền ô thiếu bằng trung bình của **cả bảng**, rồi mới chia train và test. Sai ở đâu?
-- [ ] Không sai :: Con số trung bình đó đã nhìn thấy dữ liệu test.
+- [ ] Không sai, trung bình của cả bảng chính xác hơn :: Con số trung bình đó đã nhìn thấy dữ liệu test.
 - [x] Thông tin của test lọt vào train :: Gọi là data leakage. Bài sau dành trọn cho chuyện này. Chia trước, tính trung bình trên train, rồi dùng con số đó cho cả hai.
 - [ ] Phải điền bằng 0 :: Số 0 còn là một giá trị có nghĩa, thường tệ hơn.
 :::

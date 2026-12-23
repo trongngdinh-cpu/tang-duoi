@@ -30,7 +30,7 @@ Bạn chưa từng nghe từ này. Nó là gì?
 
 :::hoi nhac-1 tay
 Nhắc bài N-gram. Bảng đếm không giúp được gì khi nào?
-- [ ] Khi văn bản quá dài :: Dài thì đếm càng tốt.
+- [ ] Khi văn bản quá dài, bảng đếm không chứa nổi hết các cụm :: Dài thì đếm càng tốt.
 - [x] Khi gặp cụm chưa từng thấy, dù nó rất giống cụm đã thấy :: Bảng đếm coi "mèo" và "chó" không liên quan. Vector thì biết chúng gần nhau.
 - [ ] Khi có số :: Số cũng là token.
 :::
@@ -81,7 +81,7 @@ $$
 L = -\log \sigma(u_c \cdot v_o) - \sum_{n} \log \sigma(-u_c \cdot v_n)
 $$
 
-Cặp thật thì kéo lại gần, cặp giả thì đẩy ra xa. Người ta chứng minh được hai con đường gần như tính cùng một thứ.
+$c$ là từ ở giữa, $o$ là từ đứng cạnh nó, $\sigma$ là sigmoid: đổi dot product thành xác suất "hai từ này có đi cùng nhau không". Cặp thật thì kéo lại gần, cặp giả thì đẩy ra xa. Người ta chứng minh được hai con đường gần như tính cùng một thứ.
 
 **Phép tính trên nghĩa**: vua − đàn ông + phụ nữ ≈ nữ hoàng. Đúng một phần. Nó hay được trích dẫn, nhưng thường phải loại ba từ đầu vào khỏi kết quả thì mới ra đẹp như vậy.
 
@@ -91,7 +91,7 @@ Cặp thật thì kéo lại gần, cặp giả thì đẩy ra xa. Người ta c
 Embedding học từ báo chí thì "y tá" gần "phụ nữ" hơn "đàn ông". Vì sao?
 - [ ] Thuật toán có lỗi :: Thuật toán làm đúng việc của nó.
 - [x] Nó học đúng những gì có trong dữ liệu, kể cả định kiến :: Dùng nó để lọc hồ sơ xin việc thì định kiến thành quyết định thật. Phải đo và xử lý, sẽ gặp lại ở phase đánh giá.
-- [ ] Do từ tiếng Việt có hai âm tiết :: Tiếng Anh cũng vậy.
+- [ ] Do từ tiếng Việt có hai âm tiết nên vector bị lệch về một phía :: Tiếng Anh cũng vậy.
 :::
 
 # 4. Kéo và đẩy
@@ -185,7 +185,7 @@ print(meo @ cho > meo @ la)
 
 :::hoi loi-2 tay
 "Tốt" và "xấu" có cosine rất cao. Embedding hỏng rồi?
-- [ ] Đúng, hai từ trái nghĩa phải ngược hướng :: Chúng đứng ở những chỗ giống hệt nhau.
+- [ ] Đúng, hai từ trái nghĩa phải có vector ngược hướng, tức là cosine gần -1 :: Chúng đứng ở những chỗ giống hệt nhau.
 - [x] Không hỏng: hai từ xuất hiện trong cùng ngữ cảnh ("phim này rất ...") :: Embedding kiểu này đo **cùng chủ đề, cùng vai trò**, không đo cùng nghĩa. Muốn phân biệt khen chê thì phải train thêm cho việc đó.
 - [ ] Do ít dữ liệu :: Nhiều dữ liệu vẫn vậy.
 :::

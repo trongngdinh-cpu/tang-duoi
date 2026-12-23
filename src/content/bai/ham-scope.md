@@ -1,15 +1,15 @@
 ---
 title: Hàm và scope
 phase: 1
-order: 8
+order: 9
 summary: Tên trong hàm sống ở đâu, Python tìm một tên theo thứ tự nào, và cái bẫy tham số mặc định.
 pattern: call stack, closure
-needs: [list-tuple]
+needs: [list-tuple, ham-dau-tien]
 mainTask: tinh-tien
 videos:
   - id: 9Os0o3wzS_I
     title: "Python Tutorial for Beginners 8: Functions"
-    range: Dài 21:48, xem cả video
+    range: Dài 21:48, xem từ đoạn nói về *args
     why: Giải thích tham số, *args và **kwargs bằng ví dụ ngắn.
     ask: "*args trong hàm có kiểu gì?"
   - id: QVdf0LgmICw
@@ -80,7 +80,9 @@ Python cho gọi hàm rất linh hoạt:
 
 Không viết `return` thì hàm trả về `None`.
 
-## Một hàm gồm những gì
+## Nhắc lại hàm, thêm vài thứ mới
+
+Bạn đã viết hàm từ bài 2. Bài này thêm ba thứ: giá trị mặc định, gọi kèm tên tham số, và docstring.
 
 :::chay ham_dau_tien.py
 def chao(ten, loi="Xin chào"):  #: `def` tạo hàm. `ten` và `loi` là **tham số** (*parameter*): chỗ trống chờ người gọi điền. `loi` có sẵn giá trị mặc định nên không điền cũng được.
@@ -93,14 +95,7 @@ print(chao("Linh", loi="Chào buổi sáng"))  #: Ghi rõ tên tham số thì ng
 print(chao)  #: Không có ngoặc thì **không** gọi. Đây là bản thân cái hàm, cũng là một object.
 :::
 
-## `return` khác `print`
-
-Đây là chỗ người mới nhầm nhiều nhất:
-
-- `print` đưa chữ ra **màn hình** cho người xem. Chương trình không dùng lại được chữ đó.
-- `return` đưa giá trị cho **đoạn code đã gọi**. Có thể cất, tính tiếp, hoặc in.
-
-Hàm chỉ có `print` thì `x = ham()` sẽ cho `x` là `None`. Quy tắc: hàm tính toán thì `return`, để người gọi tự quyết định có in hay không.
+Giữ quy tắc của bài 2: hàm tính toán thì `return`, để người gọi tự quyết định có in hay không.
 
 # 4. Nhìn các căn phòng
 > Cột Tên có nhiều khung. Khung dưới cùng là hàm đang chạy.
@@ -201,14 +196,14 @@ Trong Python, hàm cũng là một object: gán cho tên khác, cất vào list,
 :::hoi loi-1
 In ra gì?
 ```
-def ghi(x, so=[]):
-    so.append(x)
-    return so
+def ghi(x, so_tay=[]):
+    so_tay.append(x)
+    return so_tay
 ghi("a")
 print(ghi("b"))
 ```
 - [ ] ['b'] :: Bạn nghĩ mỗi lần gọi có list mới. Thật ra `[]` chỉ được tạo **một lần**, lúc định nghĩa hàm.
-- [x] ['a', 'b'] :: Hai lần gọi dùng chung một list. Cách viết đúng: `so=None`, rồi trong hàm `if so is None: so = []`.
+- [x] ['a', 'b'] :: Hai lần gọi dùng chung một list. Cách viết đúng: `so_tay=None`, rồi trong hàm `if so_tay is None: so_tay = []`.
 - [ ] ['b', 'a'] :: Thứ tự thêm vào là a trước, b sau.
 :::
 

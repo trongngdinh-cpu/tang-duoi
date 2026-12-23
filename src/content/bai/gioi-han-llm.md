@@ -30,7 +30,7 @@ Sai không bị trừ điểm. Học sinh khôn ngoan làm gì?
 
 :::hoi nhac-1 tay
 Nhắc bài Sampling. Model gán xác suất 40% cho token đúng, 35% cho một token sai. Nhiệt độ 1 thì sao?
-- [ ] Luôn chọn đúng :: Chỉ khi nhiệt độ bằng 0.
+- [ ] Luôn chọn token đúng, vì 40% là xác suất cao nhất trong tất cả các token đang có :: Chỉ khi nhiệt độ bằng 0.
 - [x] Khoảng một phần ba số lần nó nói sai, với giọng y hệt lúc nói đúng :: Chữ viết ra không mang theo con số 35%. Người đọc không thấy được sự phân vân.
 - [ ] Nó sẽ nói "tôi không chắc" :: Chỉ khi được dạy làm vậy.
 :::
@@ -77,13 +77,13 @@ $$
 \text{ECE} = \sum_{k} \frac{n_k}{n} \, \big| \text{đúng}_k - \text{tự tin}_k \big|
 $$
 
-Chia các câu theo độ tự tin thành nhóm, so tỉ lệ đúng thật của mỗi nhóm.
+Chia các câu theo độ tự tin thành nhóm, so tỉ lệ đúng thật của mỗi nhóm với độ tự tin của nhóm đó. $n_k$ là số câu trong nhóm thứ $k$, $n$ là tổng số câu, nên nhóm đông thì tính nặng hơn. ECE bằng 0 là nói chắc bao nhiêu đúng bấy nhiêu.
 
 :::hoi vi-sao tay
 Vì sao hỏi thẳng model "bạn có chắc không?" không phải cách kiểm tra tốt?
 - [ ] Nó sẽ giận :: Nó không giận.
 - [x] Câu trả lời đó cũng do nó **viết ra** theo thói quen, và nhiều model đổi ý chỉ vì bị hỏi lại :: Nó hay xin lỗi rồi đổi đáp án đúng thành sai. Kiểm tra bằng nguồn bên ngoài, bằng cách hỏi nhiều lần độc lập, hoặc nhìn xác suất.
-- [ ] Vì nó luôn nói có :: Thường thì ngược lại.
+- [ ] Vì nó luôn nói "có" trong mọi trường hợp, nên câu trả lời lúc nào cũng giống nhau và không cho thêm thông tin :: Thường thì ngược lại.
 :::
 
 # 4. Vẽ biểu đồ tin cậy
@@ -155,7 +155,7 @@ Bỏ phiếu giúp nhiều khi các lần sai **khác nhau**. Lỗi có hệ th�
 LLM trả lời kèm link bài báo trông rất thật. Nên làm gì?
 - [ ] Tin, vì có nguồn :: Link cũng do nó viết ra từng token.
 - [x] Mở link ra xem có tồn tại và có nói đúng điều đó không :: Tên tác giả, tên tạp chí, mã số đều có thể bịa rất khớp. Chỉ tin nguồn do **công cụ tìm kiếm** trả về, và vẫn nên mở ra.
-- [ ] Bảo nó kiểm tra lại link :: Không có công cụ thì nó không mở được link nào.
+- [ ] Bảo nó tự kiểm tra lại link đó thêm một lần nữa cho chắc :: Không có công cụ thì nó không mở được link nào.
 :::
 
 :::hoi loi-2
@@ -187,7 +187,7 @@ Vì sao LLM bịa ra thông tin nghe rất thật? Bạn sẽ làm gì để h�
 
 :::hoi kt-1 tay
 Trong 200 câu model nói chắc 90%, có 130 câu đúng. Nhận xét?
-- [ ] Rất tốt :: 130/200 là 65%.
+- [ ] Rất tốt, đúng hơn một nửa số câu mà vẫn giữ được giọng chắc chắn :: 130/200 là 65%.
 - [x] Tự tin quá mức: nói 90% nhưng chỉ đúng 65% :: Con số tự tin của nó phải được hiệu chỉnh trước khi dùng để quyết định.
 - [ ] Quá khiêm tốn :: Khiêm tốn là khi đúng nhiều hơn mức nó nói.
 :::

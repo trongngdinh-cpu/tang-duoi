@@ -7,7 +7,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/global.css';
 import { url } from '../lib/lessons';
-interface Props { title: string; description?: string; section?: 'map' | 'lab' | 'review' | 'progress' | 'books' | 'news' }
+interface Props { title: string; description?: string; section?: 'map' | 'lab' | 'review' | 'progress' | 'books' | 'news' | 'dict' }
 const { title, description = 'Web tự học AI Engineering bằng tiếng Việt: nhìn thuật toán chạy, tự code, tự kiểm tra.', section } = Astro.props;
 // Chân trang hiện tên trang đúng như máy lưu: mỗi chữ kèm các byte UTF-8 của nó
 const byte = [...title.split(',')[0]].map((c) => ({ c, b: [...new TextEncoder().encode(c)].map((x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' ') }));
@@ -43,6 +43,7 @@ const byte = [...title.split(',')[0]].map((c) => ({ c, b: [...new TextEncoder().
         <a href={url('on-tap/')} aria-current={section === 'review' ? 'true' : undefined}>Ôn tập<span id="toi-han" class="so" hidden></span></a>
         <a href={url('tien-do/')} aria-current={section === 'progress' ? 'true' : undefined}>Tiến độ</a>
         <a href={url('sach/')} aria-current={section === 'books' ? 'true' : undefined}>Sách</a>
+        <a href={url('tu-dien/')} aria-current={section === 'dict' ? 'true' : undefined}>Từ điển</a>
         <a href={url('tin-moi/')} aria-current={section === 'news' ? 'true' : undefined}>Tin mới</a>
       </nav>
       <div class="top-nut">

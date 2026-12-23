@@ -22,13 +22,13 @@ sources:
 Khách phàn nàn bot quá dài dòng. Bạn thêm "Trả lời ngắn gọn". Bot ngắn hẳn. Hai tuần sau phát hiện nó bỏ luôn câu cảnh báo an toàn. Thiếu bước nào?
 - [ ] Viết prompt cẩn thận hơn :: Bạn không thể đoán hết hậu quả của một câu.
 - [x] Chạy lại **toàn bộ** các ca cũ sau mỗi lần sửa prompt :: Gọi là test hồi quy: bảo đảm cái đang đúng vẫn đúng.
-- [ ] Dùng model to hơn :: Model to cũng nghe lời "ngắn gọn".
+- [ ] Dùng model to hơn, vì model to không bao giờ bỏ sót câu cảnh báo :: Model to cũng nghe lời "ngắn gọn".
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Thống kê. Bản mới 81%, bản cũ 82% trên 100 câu. Chặn hay cho qua?
 - [x] Chênh này nằm trong sai số, chặn thì sẽ chặn oan liên tục :: Cổng tốt phải tính tới sai số, bài này làm điều đó.
-- [ ] Chặn, vì thấp hơn :: Một nửa số thay đổi vô hại sẽ bị chặn.
+- [ ] Chặn, vì bản mới thấp hơn bản cũ thì không có lý do gì để thay :: Một nửa số thay đổi vô hại sẽ bị chặn.
 - [ ] Cho qua, vì gần bằng :: "Gần" là bao nhiêu? Phải nói rõ bằng số.
 :::
 
@@ -61,7 +61,7 @@ Với code thường, test bắt được. Với prompt cũng vậy, nhưng khá
 
 :::hoi vi-sao tay
 So với bản đang chạy, hay so với một mức cố định như "phải trên 80%"?
-- [ ] Mức cố định là đủ :: Tụt từ 92% xuống 81% vẫn "đạt".
+- [ ] Mức cố định là đủ: trên 80% thì cho qua, dưới 80% thì chặn, không cần biết bản đang chạy được bao nhiêu :: Tụt từ 92% xuống 81% vẫn "đạt".
 - [x] Cả hai: so với bản đang chạy để bắt tụt dốc, mức cố định để bắt tụt **từ từ** :: Mỗi lần tụt 1% trong mức cho phép, 10 lần là mất 10%.
 - [ ] Chỉ so với bản đang chạy :: Sẽ trượt dần mà không ai thấy.
 :::
@@ -147,7 +147,7 @@ Cổng ngây thơ chặn oan gần nửa số thay đổi vô hại, và ngườ
 
 :::hoi loi-1 tay
 Cổng hay báo đỏ vô cớ vì model trả lời hơi khác mỗi lần chạy. Cả nhóm quen bấm "bỏ qua". Sửa thế nào?
-- [ ] Cấm bấm bỏ qua :: Rồi họ sẽ ghét cổng và tìm cách khác.
+- [ ] Cấm bấm "bỏ qua", ai muốn gộp thì phải chạy lại cổng tới khi nào nó xanh mới thôi :: Rồi họ sẽ ghét cổng và tìm cách khác.
 - [x] Giảm báo oan: temperature 0, chạy ca khó 3 lần lấy đa số, so theo cặp, sửa các ca chập chờn :: Cổng chỉ có tác dụng khi đỏ nghĩa là thật sự có chuyện.
 - [ ] Bỏ cổng, kiểm tay :: Người mệt, máy không mệt.
 :::
@@ -187,7 +187,7 @@ Quy trình sửa một dòng prompt trong một sản phẩm đang chạy nên n
 
 :::hoi kt-1 tay
 Điểm trung bình tăng từ 80% lên 84%. Nhưng 6 ca trước đúng nay sai, 10 ca trước sai nay đúng. Làm gì trước khi gộp?
-- [ ] Gộp luôn, tổng là tăng :: 6 ca vừa hỏng có thể cùng một kiểu, và kiểu đó có thể quan trọng.
+- [ ] Gộp luôn: 10 ca tốt lên trừ 6 ca xấu đi thì vẫn lời 4 ca :: 6 ca vừa hỏng có thể cùng một kiểu, và kiểu đó có thể quan trọng.
 - [x] Đọc 6 ca vừa hỏng: rời rạc hay cùng một nguyên nhân? :: Cùng một kiểu thì thường sửa được mà vẫn giữ 10 ca kia.
 - [ ] Bỏ thay đổi :: Phí 10 ca vừa sửa được.
 :::

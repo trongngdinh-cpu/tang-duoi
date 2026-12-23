@@ -7,7 +7,7 @@ def xep(xu_ly, lop):
     return f
 
 
-def do_gio(dong_ho, so):
+def do_gio(dong_ho, so_tay):
     def lop(yeu_cau, tiep):
         dau, ok = dong_ho(), False
         try:
@@ -15,5 +15,5 @@ def do_gio(dong_ho, so):
             ok = True
             return ra
         finally:
-            so.append((yeu_cau["duong"], dong_ho() - dau, ok))
+            so_tay.append((yeu_cau["duong"], dong_ho() - dau, ok))
     return lop

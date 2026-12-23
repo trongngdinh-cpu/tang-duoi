@@ -31,7 +31,7 @@ sources:
 
 :::hoi nhac-1 tay
 Nhắc bài Big O. Hai đoạn code cùng O(n) mà một đoạn chạy nhanh hơn 10 lần. Big O sai à?
-- [ ] Sai, phải đo lại :: Big O không hứa hai đoạn cùng loại thì nhanh như nhau.
+- [ ] Sai, hai đoạn cùng O(n) thì thời gian phải gần bằng nhau :: Big O không hứa hai đoạn cùng loại thì nhanh như nhau.
 - [x] Không sai, Big O bỏ qua hằng số :: Hôm nay bạn sẽ thấy cái hằng số đó đến từ đâu.
 - [ ] Không thể xảy ra :: Rất hay xảy ra.
 :::
@@ -72,7 +72,7 @@ Vì vậy mảng thắng danh sách liên kết khi duyệt, dù cùng O(n): cá
 
 :::hoi vi-sao tay
 Vì sao list của Python không hưởng lợi nhiều từ cache như mảng NumPy?
-- [ ] Vì list không nằm liền nhau :: Các ô của list nằm liền nhau, nhưng mỗi ô chỉ chứa một mũi tên.
+- [ ] Vì ô của list nằm rải rác khắp bộ nhớ, không ô nào cạnh ô nào :: Các ô của list nằm liền nhau, nhưng mỗi ô chỉ chứa một mũi tên.
 - [x] Vì ô của list chỉ là mũi tên tới object nằm rải rác :: Đọc giá trị phải đi theo mũi tên. Mảng NumPy cất thẳng các con số cạnh nhau.
 - [ ] Vì Python không dùng cache :: Mọi chương trình đều đi qua cache.
 :::
@@ -186,14 +186,14 @@ Con số này không nhắc gì tới tốc độ tính của chip. Với một 
 
 :::hoi loi-1 tay
 Bạn đọc 1 triệu dòng từ file, mỗi lần đọc **một byte** từ ổ đĩa. Vấn đề là gì?
-- [ ] Tốn RAM :: Đọc từng byte thì gần như không tốn RAM.
+- [ ] Tốn RAM, vì mỗi byte đọc lên đều được giữ lại thành một object riêng :: Đọc từng byte thì gần như không tốn RAM.
 - [x] Mỗi lần gọi ra ổ đĩa đều đắt, nên phải đọc cả khối lớn một lần :: Đó là lý do `open()` của Python tự đọc sẵn vài KB vào bộ đệm, dù bạn chỉ xin một dòng.
 - [ ] Không có vấn đề gì :: Chênh lệch có thể tới hàng nghìn lần.
 :::
 
 :::hoi loi-2 tay
 Chương trình dùng nhiều RAM hơn máy có. Nó không báo lỗi mà chậm đi cả nghìn lần. Vì sao?
-- [ ] CPU bị nóng :: Không liên quan.
+- [ ] CPU nóng lên vì làm việc liên tục nên máy tự giảm tốc độ xuống :: Không liên quan.
 - [x] Hệ điều hành đang chuyển bớt dữ liệu ra ổ đĩa rồi lại đọc vào :: Gọi là swap. SSD chậm hơn RAM khoảng nghìn lần nên mọi thứ như đứng hình. Mở trình quản lý tác vụ xem RAM trước khi nghi code.
 - [ ] Python đang dọn rác :: Dọn rác không chậm tới mức đó.
 :::

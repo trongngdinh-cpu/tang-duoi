@@ -24,7 +24,7 @@ sources:
 :::hoi doan-1 tay
 Sau khi dồn xong, còn chưa xếp hai bên. Bạn biết chắc điều gì về số 5?
 - [x] Nó đã đứng đúng chỗ cuối cùng của nó :: Bên trái toàn số nhỏ hơn, bên phải toàn số lớn hơn. Dù hai bên xếp lại thế nào, 5 vẫn ở ô đó.
-- [ ] Nó đứng chính giữa :: Tình cờ thôi. Nếu mốc là 1 thì nó đứng ở đầu.
+- [ ] Nó đang đứng chính giữa dãy, vì hai bên luôn dài bằng nhau :: Tình cờ thôi. Nếu mốc là 1 thì nó đứng ở đầu.
 - [ ] Chưa biết gì :: Đã biết có đúng hai số nhỏ hơn 5, nên 5 phải ở ô thứ 2.
 :::
 
@@ -56,7 +56,7 @@ Cách chữa: **chọn mốc ngẫu nhiên**. Khi đó không có dãy cụ th�
 :::hoi vi-sao tay
 Merge sort luôn O(n log n), quick sort có thể O(n²). Vì sao quick sort vẫn hay được dùng?
 - [x] Nó xếp tại chỗ, và các ô nó đọc nằm sát nhau nên thực tế chạy nhanh :: Hằng số nhỏ hơn. Với mốc ngẫu nhiên, trường hợp xấu gần như không xảy ra.
-- [ ] Vì nó ổn định :: Ngược lại, quick sort thường không ổn định.
+- [ ] Vì nó ổn định, tức là giữ nguyên thứ tự của các phần tử bằng nhau, còn merge sort thì không :: Ngược lại, quick sort thường không ổn định.
 - [ ] Vì code ngắn hơn :: Code ngắn không phải lý do các thư viện chọn nó.
 :::
 
@@ -160,14 +160,14 @@ Phân hoạch xong mà chỉ đi tiếp vào **một** bên thì tổng chi phí
 
 :::hoi loi-1 tay
 Sau khi `chia` trả về vị trí `m`, gọi tiếp `sap(ds, lo, m)` thay vì `sap(ds, lo, m - 1)`. Chuyện gì xảy ra?
-- [ ] Chậm hơn một chút :: Tệ hơn vậy.
+- [ ] Chậm hơn một chút vì số 5 bị xếp lại lần nữa :: Tệ hơn vậy.
 - [x] Có thể đệ quy mãi, báo RecursionError :: Nếu mốc là số lớn nhất thì `m = hi`, và lần gọi sau y hệt lần gọi trước. Mốc đã đúng chỗ, phải loại nó ra.
 - [ ] Kết quả sai thứ tự :: Nó thường chết trước khi kịp cho kết quả.
 :::
 
 :::hoi loi-2 tay
 Trang web xếp sản phẩm bằng quick sort, mốc là phần tử cuối. Dữ liệu 50 000 sản phẩm **đã xếp sẵn** theo giá. Bấm "Xếp theo giá" thì sao?
-- [ ] Nhanh nhất có thể vì đã xếp sẵn :: Với insertion sort thì đúng, với cách chọn mốc này thì ngược lại.
+- [ ] Nhanh nhất có thể, vì đã xếp sẵn nên không phải đổi chỗ phần tử nào :: Với insertion sort thì đúng, với cách chọn mốc này thì ngược lại.
 - [x] Khoảng 1,25 tỷ phép so sánh, và đệ quy sâu 50 000 tầng :: Python báo RecursionError trước khi kịp chậm. Chọn mốc ngẫu nhiên thì hết chuyện.
 - [ ] Bình thường, vẫn n log n :: Mốc luôn là số lớn nhất nên một bên luôn rỗng.
 :::

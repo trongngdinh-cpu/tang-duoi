@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Code chạy tốt trên máy bạn, lên máy chủ thì lỗi. Code giống hệt. Khác cái gì?
-- [ ] Không thể xảy ra :: Rất hay xảy ra.
+- [ ] Không thể xảy ra: code giống hệt nhau thì máy nào cũng phải cho ra cùng một kết quả :: Rất hay xảy ra.
 - [x] Mọi thứ quanh code: bản Python, bản thư viện, thư viện hệ thống, biến môi trường, đường dẫn :: venv chỉ giữ được thư viện Python. Docker giữ hết, trừ nhân hệ điều hành.
 - [ ] Tốc độ mạng :: Gây chậm, ít khi gây lỗi import.
 :::
@@ -30,7 +30,7 @@ Code chạy tốt trên máy bạn, lên máy chủ thì lỗi. Code giống h�
 :::hoi nhac-1 tay
 Nhắc bài Tiến trình. Container có phải một máy ảo không?
 - [x] Không, nó là một **tiến trình bình thường** bị nhân hệ điều hành che mắt :: Nó chỉ thấy file, mạng, tiến trình của riêng nó. Vì vậy khởi động mất chưa tới một giây.
-- [ ] Có, có hệ điều hành riêng bên trong :: Máy ảo mới có nhân riêng. Container dùng chung nhân với máy chủ.
+- [ ] Có, bên trong là một máy tính đầy đủ với nhân và hệ điều hành riêng :: Máy ảo mới có nhân riêng. Container dùng chung nhân với máy chủ.
 - [ ] Là một thư mục nén :: Đó là image, thứ để tạo ra container.
 :::
 
@@ -94,7 +94,7 @@ CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 :::hoi vi-sao tay
 `depends_on: [db]` nghĩa là web khởi động sau khi database **sẵn sàng**?
-- [ ] Đúng vậy :: Mặc định nó chỉ chờ database **bắt đầu**, chưa chắc đã nhận kết nối.
+- [ ] Đúng vậy, Docker tự thử kết nối vào database, được rồi mới cho web khởi động, nên code không phải chờ hay thử lại :: Mặc định nó chỉ chờ database **bắt đầu**, chưa chắc đã nhận kết nối.
 - [x] Không, chỉ sau khi database bắt đầu. Muốn chờ sẵn sàng thì cần healthcheck và `condition: service_healthy` :: Và ứng dụng vẫn nên tự thử lại khi chưa nối được.
 - [ ] Nghĩa là web nằm chung container với db :: Hai container riêng.
 :::
@@ -176,7 +176,7 @@ Cùng một nội dung image, chỉ đổi thứ tự lệnh. Người phải ch
 
 :::hoi loi-1 tay
 Dòng 5: `COPY .env .` Dòng 9: `RUN rm .env`. Khóa API trong đó có an toàn không?
-- [ ] An toàn, đã xóa :: Xóa ở lớp 9 chỉ là **che** nó đi.
+- [ ] An toàn, dòng 9 đã xóa file nên image cuối cùng không còn nó :: Xóa ở lớp 9 chỉ là **che** nó đi.
 - [x] Không, lớp 5 vẫn chứa nguyên file, ai tải image cũng lấy ra được :: Đưa bí mật vào lúc **chạy** bằng biến môi trường hoặc kho bí mật. Lỡ đẩy lên rồi thì phải đổi khóa ngay.
 - [ ] An toàn nếu image để riêng tư :: Riêng tư hôm nay, mai ai đó chép sang chỗ khác.
 :::
@@ -212,6 +212,6 @@ Image, lớp và container là gì? Viết Dockerfile thế nào cho build nhanh
 :::hoi kt-1 tay
 Khởi động lại container web thì ảnh người dùng tải lên biến mất. Vì sao?
 - [x] Ảnh được ghi vào lớp mỏng của container, container mới thì lớp đó mới :: Ghi vào volume, hoặc tốt hơn là kho file riêng như S3, vì sau này sẽ có nhiều container web.
-- [ ] Docker bị lỗi :: Nó được thiết kế như vậy.
+- [ ] Docker dọn các file lớn mỗi khi khởi động lại để đỡ tốn chỗ :: Nó được thiết kế như vậy.
 - [ ] Image quá nhỏ :: Không liên quan.
 :::

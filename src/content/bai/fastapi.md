@@ -22,14 +22,14 @@ sources:
 Hàm `don(id: int)` được gọi từ địa chỉ `/don/abc`. Ai nên phát hiện "abc" không phải số?
 - [ ] Hàm `don`, bằng một câu if ở dòng đầu :: Rồi 50 hàm viết 50 câu if, có cái quên.
 - [x] Tầng ở trước hàm, dựa vào chính chữ `int` bạn đã viết :: Hàm chỉ chạy khi đầu vào đã sạch. Đó là ý tưởng chính của FastAPI.
-- [ ] Database, khi tra không ra :: Muộn quá, và thông báo lỗi sẽ rất khó hiểu.
+- [ ] Database, khi tra mã đơn "abc" mà không ra dòng nào :: Muộn quá, và thông báo lỗi sẽ rất khó hiểu.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài HTTP. Mã 422 khác 500 thế nào?
 - [x] 422 là lỗi của người gọi, gửi dữ liệu sai. 500 là lỗi của mình :: Trả 500 cho đầu vào sai thì người gọi sẽ thử lại mãi, và bạn bị gọi dậy lúc nửa đêm.
 - [ ] Giống nhau, đều là lỗi :: Người nhận phải làm hai việc khác nhau.
-- [ ] 422 nặng hơn :: Không có nặng nhẹ, chỉ có lỗi của ai.
+- [ ] 422 là lỗi nặng hơn 500, vì máy chủ không hiểu nổi yêu cầu :: Không có nặng nhẹ, chỉ có lỗi của ai.
 :::
 
 # 2. Phòng khám có quy trình
@@ -79,7 +79,7 @@ async def app(scope, receive, send): ...
 
 :::hoi vi-sao tay
 Vì sao FastAPI biết tự vẽ ra trang tài liệu `/docs`?
-- [ ] Nó đọc comment trong code :: Docstring chỉ là phần mô tả thêm.
+- [ ] Nó đọc các dòng comment và docstring bạn viết ở đầu mỗi hàm, rồi ghép lại thành trang :: Docstring chỉ là phần mô tả thêm.
 - [x] Chữ ký hàm đã nói đủ: đường nào, tham số nào, kiểu gì. Nó xuất ra JSON theo chuẩn OpenAPI :: Một nguồn duy nhất cho việc kiểm đầu vào và viết tài liệu nên hai thứ không bao giờ lệch nhau.
 - [ ] Có người viết sẵn :: Không ai viết cho API của bạn.
 :::
@@ -199,7 +199,7 @@ Một dòng `ge=0, le=2` vừa chặn đầu vào sai, vừa hiện trong tài l
 
 :::hoi loi-1 tay
 `async def tom_tat(): return requests.post(LLM_URL, ...).json()` mất 10 giây. Một người chờ 10 giây. Người thứ hai vào cùng lúc thì sao?
-- [ ] Cũng 10 giây, vì async chạy cùng lúc :: Chỉ khi bên trong có `await`.
+- [ ] Cũng chờ đúng 10 giây, vì hàm `async` thì mọi người chạy cùng lúc, không ai phải đợi ai :: Chỉ khi bên trong có `await`.
 - [x] Phải chờ người thứ nhất xong rồi mới bắt đầu: 20 giây. Cả trang chủ cũng đứng :: `requests` giữ chặt vòng lặp sự kiện. Dùng `httpx.AsyncClient`, hoặc bỏ chữ `async` đi.
 - [ ] Báo lỗi 503 :: Không có gì báo lỗi, chỉ thấy chậm. Vì thế mới khó tìm.
 :::
@@ -238,7 +238,7 @@ Từ lúc request tới cho đến khi hàm của bạn chạy, FastAPI làm nh�
 
 :::hoi kt-1 tay
 Hàm xử lý chỉ đọc file PDF 200 trang rồi trả chữ, mất 8 giây tính toán bằng CPU. Khai báo thế nào?
-- [ ] `async def`, cho hiện đại :: 8 giây đó cả máy chủ đứng im.
+- [ ] `async def`, vì hàm async thì việc nặng tới đâu cũng không làm máy chủ phải đứng chờ :: 8 giây đó cả máy chủ đứng im.
 - [x] Đừng làm trong request: nhận file, trả mã việc ngay, để một tiến trình khác đọc :: `def` thường thì đỡ hơn `async def`, nhưng 8 giây CPU vẫn tranh GIL. Bài Hàng đợi nói về cách này.
 - [ ] Tăng thời gian chờ lên :: Người dùng thì không tăng kiên nhẫn được.
 :::

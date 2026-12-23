@@ -249,7 +249,7 @@ test('dán token trước khi trang tải xong vẫn dùng được', async ({ b
 
 test('bản đồ: đổi phase, sơ đồ có mũi tên, bấm vào nút thì tới bài', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('.map li')).toHaveCount(24); expect(await page.locator('.map path').count()).toBeGreaterThan(23);
+  await expect(page.locator('.map li')).toHaveCount(25); expect(await page.locator('.map path').count()).toBeGreaterThan(23);
   await expect(page.locator('.map li.next')).toContainText('học tiếp ở đây');
   await toiKhoi(page); await page.locator('.strata').getByRole('button', { name: 'DSA' }).click(); await expect(page.locator('#lessons-h')).toHaveText('Phase 3: DSA');
   await page.locator('.map').locator('a[href$="/bai/binary-search/1/"]').click(); await page.waitForURL(/binary-search\/1\/$/);
@@ -330,10 +330,10 @@ test('tìm kiếm khi mất mạng: báo rõ, có mạng lại thì dùng đư�
   await page.getByRole('combobox', { name: /Tìm bài/ }).fill('self attention'); await expect(page.getByRole('option').first()).toContainText('Self-attention');
 });
 
-test('điện thoại: menu mở ra đủ sáu trang, số thẻ tới hạn đúng', async ({ page }) => {
+test('điện thoại: menu mở ra đủ bảy trang, số thẻ tới hạn đúng', async ({ page }) => {
   await seed(page); await page.setViewportSize({ width: 360, height: 740 }); await page.goto('tien-do/');
   const nav = page.getByRole('navigation', { name: 'Trang chính' }); await expect(nav).toBeHidden();
-  await page.getByRole('button', { name: 'Menu' }).click(); await expect(nav.getByRole('link')).toHaveCount(6); for (const l of await nav.getByRole('link').all()) await expect(l).toBeInViewport();
+  await page.getByRole('button', { name: 'Menu' }).click(); await expect(nav.getByRole('link')).toHaveCount(7); for (const l of await nav.getByRole('link').all()) await expect(l).toBeInViewport();
   await expect(nav.getByRole('link', { name: /Ôn tập/ })).toHaveText(/2 thẻ tới hạn/);
   await nav.getByRole('link', { name: 'Tin mới' }).click(); await page.waitForURL(/tin-moi/);
 });
@@ -483,4 +483,12 @@ test('minh họa: ở màn hình 1366x690, hình, lời kể và nút điều kh
     await page.goto(u); await expect(page.locator('.dock').first()).toBeVisible(); const cao = await page.locator('.dock').first().evaluate((d) => { const v = d.parentElement!.querySelector('.stage-view, .vm, .mem')!; scrollTo({ top: v.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' }); const r = d.getBoundingClientRect(); return { duoi: r.bottom, hinh: r.top }; });
     expect(cao.duoi, u).toBeLessThanOrEqual(691); expect(cao.hinh, u).toBeGreaterThan(300);
   }
+});
+
+test('từ chưa dạy: bấm vào gạch chân thì hiện nghĩa, Esc đóng, từ điển lọc được', async ({ page }) => {
+  await page.goto('bai/ham-dau-tien/6/'); await ready(page);
+  const tu = page.locator('.tn').first(), hop = page.locator('.tn-hop'); await expect(tu).toHaveText('model');
+  await tu.click(); await expect(hop).toContainText('Một hàm có nhiều con số chỉnh được'); await expect(hop.getByRole('link')).toHaveAttribute('href', /ml-la-gi\/1\/$/);
+  await page.keyboard.press('Escape'); await expect(hop).toBeHidden(); await expect(tu).toBeFocused();
+  await page.goto('tu-dien/'); await page.getByLabel('Lọc theo từ hoặc nghĩa').fill('hoc vet'); await expect(page.locator('#td-noi')).toHaveText('Có 1 từ'); await expect(page.locator('.td dt:visible')).toContainText('overfitting');
 });

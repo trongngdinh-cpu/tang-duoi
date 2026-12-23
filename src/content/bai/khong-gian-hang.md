@@ -21,7 +21,7 @@ sources:
 
 :::hoi doan-1 tay
 Có thêm tờ hóa đơn thứ ba: 4 trà và 2 bánh hết 80 nghìn. Nó giúp thêm được gì?
-- [ ] Tìm ra giá chính xác hơn :: Hai tờ đầu đã đủ ra giá chính xác.
+- [ ] Tìm ra giá chính xác hơn, vì càng nhiều hóa đơn càng tốt :: Hai tờ đầu đã đủ ra giá chính xác.
 - [x] Không giúp gì, nó chỉ là tờ đầu nhân đôi :: Ba tờ hóa đơn nhưng chỉ có hai thông tin khác nhau. Con số "hai" đó gọi là **hạng**.
 - [ ] Mâu thuẫn với hai tờ kia :: 40 nhân đôi là 80, khớp.
 :::
@@ -77,7 +77,7 @@ Hạng tính theo hàng hay theo cột cũng ra cùng một số.
 
 :::hoi vi-sao tay
 Ma trận 1000 × 1000 có hạng 8. Cất nó thế nào cho gọn?
-- [ ] Phải cất đủ một triệu số :: Phần lớn các hàng lặp lại thông tin của nhau.
+- [ ] Phải cất đủ một triệu số, hạng chỉ cho biết nó có đảo ngược được không :: Phần lớn các hàng lặp lại thông tin của nhau.
 - [x] Thành tích của (1000 × 8) với (8 × 1000), chỉ 16 000 số :: Đây chính là ý của LoRA: phần cần chỉnh khi fine-tune có hạng thấp, nên chỉ học hai ma trận gầy.
 - [ ] Chỉ cất đường chéo :: Chỉ đúng với ma trận chéo.
 :::
@@ -170,7 +170,7 @@ print(a == 0, abs(a) < 1e-9)
 
 :::hoi loi-2 tay
 Có 5 mẫu dữ liệu và 20 cột đặc trưng. Giải hệ tìm trọng số khớp hoàn hảo cả 5 mẫu. Nên tin mô hình này không?
-- [ ] Nên, sai số bằng 0 :: Sai số bằng 0 trên dữ liệu đã thấy thì chưa nói lên gì.
+- [ ] Nên, sai số bằng 0 nghĩa là mô hình đã tìm ra đúng quy luật của dữ liệu :: Sai số bằng 0 trên dữ liệu đã thấy thì chưa nói lên gì.
 - [x] Không. Ít phương trình hơn ẩn nên có vô số bộ trọng số khớp hoàn hảo :: Chọn bừa một bộ thì gần như chắc chắn đoán sai mẫu mới. Phase 5 gọi đây là overfitting.
 - [ ] Không, vì hệ vô nghiệm :: Ngược lại, có quá nhiều nghiệm.
 :::

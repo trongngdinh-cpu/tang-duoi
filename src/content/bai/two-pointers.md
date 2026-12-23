@@ -191,7 +191,7 @@ print(hai_so([1, 5, 9], 10))
 :::hoi loi-2 tay
 Chạy two pointers ngược chiều để tìm tổng k trên dãy **chưa xếp** thì sao?
 - [ ] Báo lỗi :: Không có gì để báo lỗi. Đó mới là chỗ nguy hiểm.
-- [ ] Vẫn đúng, chỉ chậm hơn :: Nó vẫn O(n), nhưng lý do để bỏ một số không còn đúng.
+- [ ] Vẫn đúng, chỉ chậm hơn vì phải đi lại nhiều lượt :: Nó vẫn O(n), nhưng lý do để bỏ một số không còn đúng.
 - [x] Có thể bỏ lỡ đáp án mà không báo gì :: Lập luận "đi với số lớn nhất còn lại mà vẫn thiếu" chỉ đúng khi dãy đã xếp.
 :::
 
@@ -214,6 +214,6 @@ Trên dãy tăng dần, khi `ds[trai] + ds[phai] < k`, vì sao được phép b�
 :::hoi kt-1 tay
 Vì sao two pointers ngược chiều là O(n) dù có thể có vòng `while` lồng bên trong để bỏ qua ký tự?
 - [x] Mỗi bước có ít nhất một con trỏ tiến vào, và chúng không bao giờ quay lại :: Tổng số bước của cả hai không quá n, bất kể viết bằng mấy vòng while.
-- [ ] Vì vòng while bên trong chỉ chạy một lần :: Nó có thể chạy nhiều lần, nhưng mỗi lần đều tiêu bớt một phần tử.
+- [ ] Vì vòng `while` bên trong chỉ chạy đúng một lần cho mỗi lượt của vòng bên ngoài :: Nó có thể chạy nhiều lần, nhưng mỗi lần đều tiêu bớt một phần tử.
 - [ ] Vì dãy đã được xếp :: Đã xếp giúp lập luận đúng, không phải lý do của O(n).
 :::

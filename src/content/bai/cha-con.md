@@ -23,14 +23,14 @@ sources:
 :::hoi doan-1 tay
 Vì sao mục lục cuối sách chỉ ghi từ khóa ngắn, còn bạn thì đọc cả trang?
 - [x] Từ khóa ngắn thì dễ tra trúng, cả trang thì mới đủ ngữ cảnh để hiểu :: Hai việc khác nhau cần hai cỡ khác nhau. RAG cũng vậy.
-- [ ] Để tiết kiệm giấy :: Một phần, nhưng không phải ý chính.
+- [ ] Để tiết kiệm giấy, vì in cả trang vào mục lục thì sách dày gấp đôi :: Một phần, nhưng không phải ý chính.
 - [ ] Vì tác giả lười :: Làm mục lục rất mất công.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Cắt đoạn. Đoạn nhỏ và đoạn to, mỗi bên mạnh ở đâu?
 - [x] Nhỏ thì vector sắc nét, dễ tìm trúng. To thì đủ ngữ cảnh để trả lời :: Hôm nay không phải chọn nữa: lấy cả hai.
-- [ ] To thì tìm trúng hơn :: Vector của đoạn to bị loãng.
+- [ ] To thì dễ tìm trúng hơn vì chứa nhiều từ. Nhỏ thì trả lời gọn hơn :: Vector của đoạn to bị loãng.
 - [ ] Nhỏ thì trả lời đầy đủ hơn :: Thường thiếu ngoại lệ, thiếu chủ thể.
 :::
 
@@ -69,7 +69,7 @@ Cắt theo câu, câu cuối thành một đoạn riêng: *"Trừ khi có giấy
 :::hoi vi-sao tay
 Mỗi cha 2 000 token. Tìm ra 8 con thuộc 8 cha khác nhau. Vấn đề và cách xử lý?
 - [x] 16 nghìn token, phần lớn thừa. Đặt ngân sách: lấy cha theo thứ tự điểm tới khi đủ, cha quá to thì chỉ lấy vùng quanh con :: Luôn có giới hạn token cho phần tài liệu, không phải giới hạn số đoạn.
-- [ ] Không vấn đề gì, model đọc được :: Đọc được, chậm hơn, đắt hơn, và dễ bỏ sót hơn.
+- [ ] Không vấn đề gì. Model bây giờ đọc được cả trăm nghìn token, đưa càng nhiều thì câu trả lời càng đầy đủ, không phải lo chọn lọc :: Đọc được, chậm hơn, đắt hơn, và dễ bỏ sót hơn.
 - [ ] Bỏ cách cha con :: Chỉ cần thêm ngân sách.
 :::
 
@@ -154,7 +154,7 @@ Không đổi mô hình, không đổi thuật toán. Chỉ là mỗi đoạn t�
 :::hoi loi-1 tay
 Bật cha con xong, trích dẫn trỏ tới cả một mục dài ba trang. Người dùng phàn nàn không tìm thấy câu gốc. Sửa?
 - [x] Đưa cha cho model đọc, nhưng nhớ con nào đã trúng để trích dẫn và tô sáng đúng câu đó :: Giữ cả hai id trong suốt đường đi.
-- [ ] Quay lại đoạn nhỏ :: Mất ngữ cảnh.
+- [ ] Quay lại cắt đoạn nhỏ như cũ. Cách cha con không dùng được cho hệ thống nào cần trích dẫn :: Mất ngữ cảnh.
 - [ ] Bỏ trích dẫn :: Mất khả năng kiểm chứng.
 :::
 
@@ -188,7 +188,7 @@ Vì sao tách đoạn dùng để tìm khỏi đoạn đưa cho model? Kể vài
 
 :::hoi kt-1 tay
 Kho là 10 nghìn câu hỏi thường gặp, mỗi câu trả lời 50 từ. Cần cha con không?
-- [ ] Cần, cách này luôn tốt hơn :: Ở đây không có gì để đi lên.
+- [ ] Cần, vì cách cha con luôn cho kết quả tốt hơn cắt thường :: Ở đây không có gì để đi lên.
 - [x] Không, mỗi mục đã đủ nhỏ để tìm và đủ trọn để đọc :: Thêm kỹ thuật khi có vấn đề, không phải vì nó hay.
 - [ ] Cần cây tóm tắt :: Càng không.
 :::

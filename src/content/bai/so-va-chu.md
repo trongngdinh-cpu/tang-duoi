@@ -1,7 +1,7 @@
 ---
 title: Số, chữ và đúng sai
 phase: 1
-order: 3
+order: 4
 summary: Vì sao 0.1 + 0.2 không bằng 0.3, và string trong Python khác char[] ở đâu.
 pattern: kiểu dữ liệu, sai số
 needs: [bien]
@@ -161,12 +161,13 @@ String **không sửa được**. `ten[0] = "X"` sẽ báo lỗi. Muốn đổi 
 import math  #: Hộp dụng cụ toán, trong đó có hàm so hai số thực.
 import struct  #: Hộp dụng cụ đổi giữa số và các byte thật trong máy.
 
-def cat(x, kieu):  #: Tạo hàm tên `cat`, nhận số `x` và kiểu muốn lưu.
-    """Lưu x bằng ít byte hơn rồi đọc lại. e: 2 byte, f: 4 byte, d: 8 byte"""  #: Chữ trong ba dấu nháy ngay dưới `def` là phần mô tả hàm, gọi là *docstring*. Máy không làm gì với nó, chỉ để người đọc hiểu.
-    return struct.unpack(kieu, struct.pack(kieu, x))[0]  #: Đọc từ trong ra: `pack` ép `x` vào đúng số byte của kiểu đó, phần thừa bị cắt. `unpack` đọc các byte đó ngược lại thành số. `[0]` vì `unpack` luôn trả về một tuple, dù chỉ có một số.
+def cat(x, kieu):  #: Hàm nhận số `x` và kiểu muốn lưu: `"d"` là 8 byte, `"f"` là 4 byte, `"e"` là 2 byte.
+    cac_byte = struct.pack(kieu, x)  #: `pack` ép `x` vào đúng số byte của kiểu đó. Phần không vừa bị cắt bỏ.
+    return struct.unpack(kieu, cac_byte)[0]  #: `unpack` đọc các byte đó ngược lại thành số. `[0]` là lấy món đầu tiên, vì `unpack` luôn đưa ra một gói, dù trong gói chỉ có một số.
 
-for ten, kieu in [("float64", "d"), ("float32", "f"), ("float16", "e")]:  #: Mỗi món trong list là một cặp. `ten, kieu` tách cặp đó ra hai tên.
-    print(f"{ten}: 0.1 thành {cat(0.1, kieu):.20f}")  #: `:.20f` in 20 chữ số lẻ để lộ ra phần sai. Càng ít byte, sai càng sớm.
+print(f"float64: 0.1 thành {cat(0.1, 'd'):.20f}")  #: `:.20f` in 20 chữ số lẻ để lộ ra phần sai.
+print(f"float32: 0.1 thành {cat(0.1, 'f'):.20f}")
+print(f"float16: 0.1 thành {cat(0.1, 'e'):.20f}")  #: Càng ít byte, sai càng sớm.
 
 tong = sum([0.1] * 10)  #: `[0.1] * 10` là list có mười số 0.1. Mỗi số lệch một tí, cộng mười lần thì thấy được.
 print("Cộng 0.1 mười lần:", tong)
@@ -203,15 +204,14 @@ print(len(s))
 :::
 
 :::hoi loi-3
-Cái nào bị coi là sai khi đứng trong `if`?
+Người dùng gõ số 0. In ra gì?
 ```
-for x in ["0", 0, " "]:
-    if not x:
-        print(repr(x))
+so_con = "0"
+print(bool(so_con), bool(int(so_con)))
 ```
-- [ ] '0' :: Chuỗi `"0"` có một ký tự, không rỗng, nên được coi là đúng.
-- [x] 0 :: Số 0, string rỗng, list rỗng và `None` bị coi là sai. `"0"` và `" "` đều có ký tự nên là đúng.
-- [ ] '0', 0, ' ' :: Chỉ có số 0. Hai cái kia là string có ký tự bên trong.
+- [ ] False False :: Chuỗi `"0"` có một ký tự, không rỗng, nên được coi là đúng.
+- [x] True False :: Chữ `"0"` không rỗng nên là đúng. Đổi sang số 0 rồi thì mới bị coi là sai. Quên `int()` là hiểu ngược ý người dùng mà không có lỗi nào hiện ra.
+- [ ] False True :: Ngược lại. Số 0 bị coi là sai, còn chữ thì chỉ sai khi rỗng.
 :::
 
 # 8. Bài tập

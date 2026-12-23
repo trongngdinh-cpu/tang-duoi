@@ -24,7 +24,7 @@ sources:
 
 :::hoi doan-1 tay
 Attention chỉ lấy **trung bình có trọng số** của các vector. Chồng 100 lớp attention, không thêm gì khác, thì được gì?
-- [ ] Model rất mạnh :: Trung bình của trung bình.
+- [ ] Model rất mạnh, vì mỗi lớp nhìn được xa hơn lớp trước :: Trung bình của trung bình.
 - [x] Mọi vector dần giống hệt nhau :: Trộn mãi thì thành một màu. Cần thêm chỗ để **mỗi token tự xử lý** những gì vừa nghe, và đường tắt để không quên mình là ai.
 - [ ] Vẫn như một lớp :: Có softmax nên không gộp gọn được, nhưng cũng không khá hơn mấy.
 :::
@@ -80,7 +80,7 @@ $$
 x = x + \text{MLP}(\text{norm}(x)) \qquad \text{MLP}(z) = \phi(z W_1) W_2
 $$
 
-$W_1$ phình ra gấp 4, $W_2$ thu lại. Vào $(T, d)$, ra $(T, d)$, nên xếp chồng bao nhiêu khối cũng được.
+Dấu bằng ở đây là gán lại, như trong Python: lấy $x$ cũ cộng thêm phần mới. $T$ là số token, $d$ là số chiều của mỗi vector, $\phi$ là hàm kích hoạt như GELU. $W_1$ và $W_2$ là hai ma trận trọng số của MLP. $W_1$ phình ra gấp 4, $W_2$ thu lại. Vào $(T, d)$, ra $(T, d)$, nên xếp chồng bao nhiêu khối cũng được.
 
 **Tham số của một khối**, bỏ qua số lẻ: attention $4d^2$, MLP $8d^2$. Hai phần ba nằm ở MLP. Cả model có $L$ khối:
 
@@ -88,7 +88,7 @@ $$
 \text{tham số} \approx 12 L d^2 + V d
 $$
 
-GPT-2 nhỏ: 12 khối, $d = 768$: $12 \cdot 12 \cdot 768^2 \approx 85$ triệu, cộng bảng từ 38,6 triệu, ra khoảng 124 triệu. Khớp với con số thật.
+$V$ là số token trong bảng từ. GPT-2 nhỏ: 12 khối, $d = 768$: $12 \cdot 12 \cdot 768^2 \approx 85$ triệu, cộng bảng từ 38,6 triệu, ra khoảng 124 triệu. Khớp với con số thật.
 
 **Encoder và decoder:**
 
@@ -104,7 +104,7 @@ GPT-2 nhỏ: 12 khối, $d = 768$: $12 \cdot 12 \cdot 768^2 \approx 85$ triệu,
 Lớp cuối của GPT dùng lại bảng embedding (weight tying). Vì sao hợp lý?
 - [ ] Chỉ để tiết kiệm tham số :: Tiết kiệm là một lợi ích, còn một lý do sâu hơn.
 - [x] Đầu vào đổi từ thành vector, đầu ra hỏi "vector này giống từ nào nhất": cùng một không gian :: Dot product với từng hàng của bảng chính là câu hỏi đó. Model lớn thì thường tách riêng hai bảng.
-- [ ] Vì hai bảng phải cùng shape :: Cùng shape không có nghĩa là phải dùng chung.
+- [ ] Vì hai bảng bắt buộc phải cùng shape, nên dùng lại một bảng thì code ngắn hơn và không bao giờ bị lỗi kích thước :: Cùng shape không có nghĩa là phải dùng chung.
 :::
 
 # 4. Một token, hai nhánh
@@ -178,7 +178,7 @@ for ten, cau_hinh, that in model:
 
 :::hoi loi-1 tay
 Quên chuẩn hóa cuối cùng trước lớp ra. Triệu chứng?
-- [ ] Báo lỗi shape :: Shape không đổi.
+- [ ] Báo lỗi shape ở lớp ra, vì lớp đó chỉ nhận vector đã chuẩn hóa về độ dài 1 :: Shape không đổi.
 - [x] Loss lúc đầu rất cao và train kém ổn định, nhất là khi nhiều khối :: Đường chính được cộng dồn qua mọi khối nên độ lớn tăng dần. Lớp ra cần một đầu vào cỡ chuẩn.
 - [ ] Không khác gì :: Với 1, 2 khối thì khó thấy, với 32 khối thì thấy ngay.
 :::

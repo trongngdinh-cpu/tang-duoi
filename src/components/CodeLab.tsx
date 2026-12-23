@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MIN_THINKING, TU_NGHI, canOpenSolution, duocVietLai, soLanThu, thieuTu } from '../lib/progress';
 import { khungSuon } from '../lib/khung';
+import { chiaDe, tachY } from '../lib/de';
 import { TimeoutError, runPython } from '../lib/py/client';
 import { loadSolution } from '../lib/solutions';
 import type { Graded, PyError, TaskSpec, TestResult } from '../lib/types';
@@ -19,10 +20,10 @@ const Problem = ({ e }: { e: PyError }) => (
 
 /** Đề dài thì câu đầu là việc phải làm, các đoạn sau là luật, đánh số để đối chiếu từng cái */
 const De = ({ task }: { task: TaskSpec }) => {
-  const dai = task.statement.length > 2 && task.statement.join(' ').split(/\s+/).length > 70, dau = dai ? task.statement.slice(0, 1) : task.statement;
+  const { dau, luat } = chiaDe(task.statement);
   return (
     <>{dau.map((s) => <p key={s}><Rich text={s} /></p>)}
-      {dai && <ol className="luat">{task.statement.slice(1).map((s) => <li key={s}><Rich text={s} /></li>)}</ol>}
+      {luat.length > 0 && <ol className="luat">{luat.map(tachY).map((l) => <li key={l.dau + l.y[0]}><Rich text={l.dau} />{l.y.length > 0 && <ul>{l.y.map((t) => <li key={t}><Rich text={t} /></li>)}</ul>}</li>)}</ol>}
       {(task.dong ?? 0) >= 18 && <p className="cach-lam"><b>Bài dài, đừng viết hết một lượt.</b> Lời giải mẫu khoảng {task.dong} dòng. Viết vừa đủ cho test "{task.tests[0].name}" qua, nộp, rồi mới tới test kế.</p>}</>
   );
 };

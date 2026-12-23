@@ -1,7 +1,7 @@
 ---
 title: Class và object
 phase: 1
-order: 14
+order: 15
 summary: self là gì, thuộc tính nằm ở đâu, và vì sao a + b chạy được với kiểu do bạn tự viết.
 pattern: đóng gói trạng thái
 needs: [ham-scope, dict-set]

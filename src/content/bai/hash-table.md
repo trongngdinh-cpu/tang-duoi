@@ -25,7 +25,7 @@ sources:
 :::hoi doan-1 tay
 Python tìm key `"an"` ra sao?
 - [ ] So với từng key cho tới khi gặp :: Vậy thì một triệu key sẽ chậm gấp nghìn lần một nghìn key. Thực tế gần như bằng nhau.
-- [ ] Binary Search theo thứ tự chữ cái :: Dict giữ thứ tự thêm vào, không xếp theo chữ cái.
+- [ ] Binary Search theo thứ tự chữ cái, vì dict luôn giữ các key đã xếp sẵn :: Dict giữ thứ tự thêm vào, không xếp theo chữ cái.
 - [x] Tính từ chính chữ "an" ra một số ô, rồi nhảy tới ô đó :: Phép tính này tên là hash. Nhờ nó, dict dùng lại được cách nhảy thẳng tới ô của mảng.
 :::
 
@@ -188,7 +188,7 @@ print(p in s)
 
 :::hoi loi-2 tay
 Bạn cần duyệt các key **theo thứ tự tăng dần** rất nhiều lần, xen kẽ với thêm key mới. Dùng dict một mình thì sao?
-- [ ] Được, dict tự xếp theo key :: Dict giữ thứ tự lúc thêm vào, không phải thứ tự lớn nhỏ.
+- [ ] Được, dict luôn tự xếp theo key nên cứ duyệt thẳng là đúng thứ tự :: Dict giữ thứ tự lúc thêm vào, không phải thứ tự lớn nhỏ.
 - [x] Mỗi lần duyệt phải `sorted(d)` lại, tốn O(n log n) :: Hash làm mất thứ tự lớn nhỏ. Nếu cần thứ tự liên tục thì nghĩ tới heap, cây, hoặc module `bisect`.
 - [ ] Không thể duyệt dict :: Duyệt được, chỉ là theo thứ tự thêm vào.
 :::
@@ -213,6 +213,6 @@ Vì sao tìm trong hash table nhanh, và khi nào thì nó chậm lại?
 :::hoi kt-1 tay
 Vì sao khi tăng số ngăn phải tính lại chỗ cho mọi key?
 - [x] Vì số ngăn của key là hash chia lấy dư cho số ngăn, số chia đổi thì chỗ đổi :: Giữ nguyên chỗ cũ thì lần sau tìm sẽ mở nhầm ngăn.
-- [ ] Vì hash của key thay đổi :: Hash không đổi, chỉ có số chia đổi.
+- [ ] Vì hash của key được tính lại từ đầu với một công thức khác mỗi khi bảng to ra :: Hash không đổi, chỉ có số chia đổi.
 - [ ] Để các key nằm theo thứ tự :: Hash table không giữ thứ tự lớn nhỏ.
 :::

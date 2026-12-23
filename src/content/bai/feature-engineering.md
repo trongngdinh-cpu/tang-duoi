@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Với linear regression, cột `gio` để nguyên như vậy có vấn đề gì?
-- [ ] Không vấn đề gì, đã là số rồi :: Là số, nhưng là số nói sai sự thật.
+- [ ] Không vấn đề gì, vì `gio` đã là số rồi nên mô hình cộng trừ được ngay :: Là số, nhưng là số nói sai sự thật.
 - [x] 23 giờ và 0 giờ chỉ cách nhau một tiếng, nhưng con số lại cách xa nhất :: Phải biểu diễn giờ như kim đồng hồ: `sin(2π·giờ/24)` và `cos(2π·giờ/24)`.
 - [ ] Phải đổi sang phút :: Đổi sang phút thì 1439 với 0 vẫn xa như vậy.
 :::
@@ -30,7 +30,7 @@ Với linear regression, cột `gio` để nguyên như vậy có vấn đề g�
 :::hoi nhac-1 tay
 Nhắc bài Logistic regression. Vì sao nó không giải được XOR?
 - [x] Nó chỉ cắt được một đường thẳng :: Nhưng nếu ta **thêm cột** x₁·x₂ thì lại cắt được. Đặc trưng tốt làm mô hình đơn giản thành đủ mạnh.
-- [ ] Vì thiếu dữ liệu :: Bao nhiêu dữ liệu cũng không được.
+- [ ] Vì XOR chỉ có bốn điểm, quá ít dữ liệu để học :: Bao nhiêu dữ liệu cũng không được.
 - [ ] Vì sigmoid bị lỗi :: Không liên quan.
 :::
 
@@ -69,7 +69,7 @@ $$
 \text{mã}(c) = \frac{n_c \cdot \bar y_c + m \cdot \bar y}{n_c + m}
 $$
 
-$m$ là mức thận trọng: loại chỉ có 1 dòng thì đừng tin trung bình của nó.
+$n_c$ là số dòng thuộc loại $c$, $\bar y_c$ là trung bình nhãn của riêng loại đó, $\bar y$ là trung bình nhãn của cả tập train. $m$ là mức thận trọng: loại chỉ có 1 dòng thì đừng tin trung bình của nó.
 
 **Kết hợp**: tỉ số (nợ / thu nhập), hiệu (giá hôm nay - hôm qua), tích, gộp theo nhóm (trung bình chi tiêu 30 ngày qua).
 
@@ -146,14 +146,14 @@ print(f"thêm cuối tuần, log của mưa:     {cham(np.c_[vong, thu >= 5, np.
 
 :::hoi loi-1 tay
 One-hot trên train có 5 thành phố. Dữ liệu mới có thành phố thứ 6. Code sập. Phòng thế nào?
-- [ ] Train lại mỗi lần gặp thành phố mới :: Không kịp, người dùng đang đợi.
+- [ ] Train lại từ đầu mỗi khi có một thành phố mới, để bảng luôn đủ cột :: Không kịp, người dùng đang đợi.
 - [x] Quyết định trước: loại lạ thành toàn 0, hoặc dồn vào cột "khác" :: `OneHotEncoder(handle_unknown="ignore")`. Danh sách cột phải được lưu cùng mô hình.
 - [ ] Bỏ cột thành phố :: Mất thông tin có ích.
 :::
 
 :::hoi loi-2 tay
 "Chi tiêu trung bình 30 ngày" lúc train tính bằng SQL trên kho dữ liệu, lúc chạy thật tính bằng code khác, lệch múi giờ. Hiện tượng gì?
-- [ ] Không sao, lệch chút xíu :: Lệch này làm mô hình thấy một thế giới khác lúc học.
+- [ ] Không sao, chỉ lệch chút xíu về giờ thì mô hình vẫn hiểu, điểm sẽ không đổi :: Lệch này làm mô hình thấy một thế giới khác lúc học.
 - [x] Training-serving skew: điểm trên máy đẹp, production tụt mà không có lỗi nào :: Dùng chung một đoạn code tính đặc trưng cho cả hai nơi, và so sánh phân phối giữa hai bên.
 - [ ] Rò rỉ dữ liệu :: Gần giống, nhưng đây là hai cách tính khác nhau chứ không phải nhìn trộm đáp án.
 :::

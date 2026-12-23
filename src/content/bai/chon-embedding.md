@@ -21,7 +21,7 @@ sources:
 
 :::hoi doan-1 tay
 Mô hình đứng đầu bảng xếp hạng tiếng Anh. Kho của bạn là nội quy tiếng Việt. Chọn luôn?
-- [ ] Có, đứng đầu là tốt nhất :: Tốt nhất ở việc người ta đo.
+- [ ] Có, đứng đầu bảng thì ngôn ngữ nào cũng làm tốt nhất :: Tốt nhất ở việc người ta đo.
 - [x] Phải thử: lấy 50 câu hỏi thật, đo recall của 3 ứng viên :: Mất một buổi. Mô hình hạng mười có tiếng Việt tử tế rất dễ thắng.
 - [ ] Không bao giờ dùng bảng xếp hạng :: Dùng để lọc ra ứng viên thì tốt.
 :::
@@ -82,7 +82,7 @@ Chỉ làm vậy với mô hình được dạy cho việc này. Mô hình thư�
 :::hoi vi-sao tay
 Vì sao lưu **tên và phiên bản mô hình** cạnh mỗi vector?
 - [x] Vector của hai mô hình khác nhau không so được, và một ngày nào đó bạn sẽ đổi :: Không ghi thì tới lúc đó không biết cái nào cũ cái nào mới. Trộn lẫn là hỏng mà không có lỗi nào hiện ra.
-- [ ] Để tính tiền :: Có thể, nhưng không phải lý do chính.
+- [ ] Để cuối tháng tính tiền cho đúng, vì mỗi mô hình có một giá riêng cho từng token :: Có thể, nhưng không phải lý do chính.
 - [ ] Luật bắt buộc :: Không có luật nào.
 :::
 
@@ -162,7 +162,7 @@ Con số là tỉ lệ trùng với 10 kết quả tốt nhất khi dùng đủ 
 
 :::hoi loi-1 tay
 Đổi mô hình embedding, nhúng lại dần dần trong nền. Trong hai ngày đó kết quả tìm rất kỳ lạ. Vì sao?
-- [ ] Mô hình mới kém :: Hai ngày sau lại tốt.
+- [ ] Mô hình mới kém hơn mô hình cũ, nên càng nhúng lại nhiều thì kết quả tìm càng tệ đi :: Hai ngày sau lại tốt.
 - [x] Kho lẫn vector của hai mô hình, câu hỏi chỉ được nhúng bằng một :: Phải dựng kho mới **song song**, xong hết rồi chuyển một lần. Bài Chỉ mục sống sẽ làm.
 - [ ] Máy chủ quá tải :: Sẽ chậm, không phải sai.
 :::
@@ -199,7 +199,7 @@ Bạn chọn mô hình embedding cho kho tài liệu tiếng Việt thế nào?
 
 :::hoi kt-1 tay
 Hai mô hình: A recall 86%, B recall 84%, đo trên 40 câu hỏi. Chọn A?
-- [ ] Chắc chắn :: 2% của 40 câu chưa tới một câu.
+- [ ] Chắc chắn rồi, hơn 2% trên cùng một bộ câu hỏi :: 2% của 40 câu chưa tới một câu.
 - [x] Coi như ngang nhau, chọn theo giá, tốc độ, số chiều :: Hoặc thu thêm câu hỏi nếu thật sự cần biết.
 - [ ] Chọn B vì ít hơn :: Không có lý do gì.
 :::

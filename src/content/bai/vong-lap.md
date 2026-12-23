@@ -1,7 +1,7 @@
 ---
 title: Vòng lặp
 phase: 1
-order: 5
+order: 6
 summary: for đi qua từng phần tử, while chờ tới khi điều kiện sai, và khi nào dừng sớm.
 pattern: lặp, tích lũy
 needs: [dieu-kien]
@@ -160,8 +160,8 @@ Vòng lặp Python có một phần lạ: `for ... else`. Khối `else` chạy k
 # Tìm w sao cho w * 3 gần 12 nhất. Đáp án là 4, nhưng máy không biết.
 w = 0.0  #: Điểm bắt đầu. Máy đoán bừa là 0, rồi sửa dần.
 for buoc in range(1, 101):  #: `range(1, 101)` là 1 tới 100. Đặt giới hạn để dù không bao giờ đủ tốt thì cũng dừng.
-    doan = w * 3  #: Model của ta: lấy đầu vào 3 nhân với `w`. Đây là lời đoán.
-    sai = doan - 12  #: Lệch bao nhiêu so với đáp án 12. Số âm là đoán thấp, số dương là đoán cao.
+    du_doan = w * 3  #: Model của ta: lấy đầu vào 3 nhân với `w`. Đây là lời đoán.
+    sai = du_doan - 12  #: Lệch bao nhiêu so với đáp án 12. Số âm là đoán thấp, số dương là đoán cao.
     loss = sai ** 2  #: Bình phương để lệch bên nào cũng thành số dương, và lệch nhiều bị phạt nặng. **Loss** là con số đo độ tệ, càng nhỏ càng tốt.
     if buoc <= 4 or loss < 0.01:  #: In 4 bước đầu và bước cuối, để khỏi tràn màn hình.
         print(f"bước {buoc}: w = {w:.3f}, loss = {loss:.4f}")

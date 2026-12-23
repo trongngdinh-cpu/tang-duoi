@@ -23,7 +23,7 @@ sources:
 
 :::hoi doan-1 tay
 Vì sao web này bắt bạn tự viết RAG trước khi cho đụng tới LangChain?
-- [ ] Vì LangChain dở :: Rất nhiều người dùng nó chạy thật.
+- [ ] Vì LangChain viết dở, không ai dùng cho việc thật :: Rất nhiều người dùng nó chạy thật.
 - [x] Để khi nó hỏng, bạn biết hỏng ở khâu nào :: Framework giấu prompt, giấu số lần gọi, giấu cách cắt đoạn. Chưa từng tự làm thì không biết phải mở nắp ở đâu.
 - [ ] Để tiết kiệm bộ nhớ :: Không liên quan.
 :::
@@ -100,7 +100,7 @@ Các thư viện này đổi API rất nhanh. Ví dụ trên mạng cách đây 
 
 :::hoi vi-sao tay
 Dấu hiệu nào cho thấy framework đang cản đường bạn?
-- [ ] Phải viết thêm vài dòng cấu hình :: Bình thường.
+- [ ] Phải viết thêm vài dòng cấu hình lúc cài đặt, và tài liệu của nó thì dài hơn một trang :: Bình thường.
 - [x] Muốn đổi một câu trong prompt mà phải kế thừa ba lớp và đọc mã nguồn cả buổi :: Lúc đó hãy thay riêng khối ấy bằng code của mình. Khối nào cũng chỉ là một hàm nhận vào và trả ra.
 - [ ] Nó chạy chậm hơn 1 mili giây :: Không ai nhận ra bên cạnh 2 giây chờ model.
 :::
@@ -194,7 +194,7 @@ Dòng cuối là thói quen quý nhất khi dùng framework: **luôn tìm cách 
 :::hoi loi-1 tay
 Dùng "agent dựng sẵn" của một framework. Hỏi một câu đơn giản mà tốn 40 nghìn token. Việc đầu tiên?
 - [x] Bật nhật ký, xem nó gọi model mấy lần và mỗi lần gửi gì :: Hay gặp: prompt mẫu rất dài, lịch sử gửi lại toàn bộ, hoặc nó âm thầm thử lại khi đọc JSON lỗi.
-- [ ] Đổi framework :: Có thể gặp lại đúng vấn đề đó.
+- [ ] Đổi ngay sang framework khác, vì cái này viết quá tốn token :: Có thể gặp lại đúng vấn đề đó.
 - [ ] Tăng ngân sách :: Chưa biết tiền đi đâu.
 :::
 
@@ -229,6 +229,6 @@ LangChain hay LlamaIndex thật ra làm gì? Khi nào bạn dùng, khi nào bạ
 :::hoi kt-1 tay
 Người mới hỏi: "Học LangChain trước hay học API trước?". Trả lời?
 - [x] API trước, một hai tuần là đủ, rồi đọc LangChain như đọc code của người khác :: Biết bên dưới rồi thì học framework nào cũng nhanh, và biết khi nào không cần nó.
-- [ ] LangChain trước vì tuyển dụng hỏi :: Phỏng vấn tốt sẽ hỏi bên dưới nó là gì.
+- [ ] LangChain trước, vì nó đã gói sẵn API ở bên trong nên học một được hai :: Phỏng vấn tốt sẽ hỏi bên dưới nó là gì.
 - [ ] Không cần học cái nào :: Thực tế sẽ gặp cả hai.
 :::

@@ -29,7 +29,7 @@ Cách đoán tự nhiên nhất?
 :::hoi nhac-1 tay
 Nhắc bài Vector. Một cột tính bằng đồng, một cột tính bằng tuổi. Khoảng cách Euclid sẽ thế nào?
 - [x] Chỉ còn là chênh lệch tiền :: KNN sống bằng khoảng cách nên **phải** chuẩn hóa trước.
-- [ ] Cân bằng cả hai :: Số lớn lấn át số nhỏ.
+- [ ] Cân bằng cả hai, mỗi cột góp một nửa :: Số lớn lấn át số nhỏ.
 - [ ] Không tính được :: Vẫn tính được, chỉ là vô nghĩa.
 :::
 
@@ -55,7 +55,7 @@ Lúc "train" nó chỉ cất dữ liệu, mất 0 giây. Lúc dự đoán nó m�
 
 :::hoi vi-sao tay
 Vì sao RAG được gọi là "KNN cho văn bản"?
-- [ ] Vì cả hai đều dùng mạng neural :: KNN không dùng.
+- [ ] Vì cả hai đều dùng mạng neural để đổi câu hỏi thành câu trả lời mà không cần tìm kiếm :: KNN không dùng.
 - [x] Vì nó tìm k đoạn văn có embedding gần câu hỏi nhất rồi dùng chúng để trả lời :: Chỉ khác ở bước cuối: thay vì bỏ phiếu thì đưa cho LLM đọc.
 - [ ] Vì cả hai đều có tên ba chữ cái :: Không phải vậy.
 :::
@@ -81,7 +81,7 @@ Với $k = 1$: đỏ. Với $k = 3$: hai xanh, một đỏ, nên **xanh**. Đổ
 
 :::thuat khoa=knn
 ## Tìm k hàng xóm
-goi: doan(diem, moi, k)
+goi: du_doan(diem, moi, k)
 nhap: diem = [[1, 1, "ồn"], [2, 1.5, "ồn"], [1.5, 3, "ồn"], [4, 4, "yên"], [5, 3, "yên"], [4.5, 5, "yên"], [2.8, 2.6, "yên"]] :: Các nhà đã biết (x, y, loại)
 nhap: moi = [2.5, 2.2] :: Nhà mới
 nhap: k = 3 :: Số hàng xóm
@@ -95,7 +95,7 @@ bien: ket_qua
 ---
 import math
 #%%
-def doan(diem, moi, k):
+def du_doan(diem, moi, k):
     kc, gan, phieu, i, ket_qua = {}, [], {}, None, None
     for i, (x, y, loai) in enumerate(diem):  #= Tính khoảng cách tới từng điểm
         kc[i] = round(math.hypot(x - moi[0], y - moi[1]), 2)  #: Nhà {i} ({loai}) cách {kc[i]}.  #+ phép tính khoảng cách
@@ -155,7 +155,7 @@ Thêm một ý định mới chỉ là thêm vài câu mẫu, không phải trai
 
 :::hoi loi-1 tay
 Chọn k bằng cách đo độ chính xác **trên chính dữ liệu train**. Kết quả luôn là k = 1, đúng 100%. Vì sao?
-- [ ] k = 1 thật sự tốt nhất :: Nó chỉ tốt vì được hỏi bài đã biết đáp án.
+- [ ] k = 1 thật sự là lựa chọn tốt nhất cho dữ liệu này :: Nó chỉ tốt vì được hỏi bài đã biết đáp án.
 - [x] Hàng xóm gần nhất của một điểm là chính nó :: Phải bỏ chính điểm đó ra, hoặc dùng cross-validation.
 - [ ] Vì dữ liệu ít :: Nhiều dữ liệu thì vẫn vậy.
 :::

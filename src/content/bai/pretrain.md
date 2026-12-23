@@ -101,7 +101,7 @@ Trước năm 2022 người ta làm model quá to và cho đọc quá ít. Ngày
 :::hoi vi-sao tay
 Vì sao học rate lại tăng dần lúc đầu (warmup) rồi giảm dần?
 - [x] Lúc đầu trọng số ngẫu nhiên và Adam chưa có số liệu tin cậy, bước lớn thì văng. Về cuối thì cần bước nhỏ để hạ xuống đáy :: Hai lý do khác nhau cho hai đầu. Bỏ warmup là một cách nhanh để loss nổ ở những bước đầu tiên.
-- [ ] Để tiết kiệm điện :: Bước nhỏ hay lớn tốn điện như nhau.
+- [ ] Để tiết kiệm điện: lúc đầu GPU còn nguội nên chạy nhẹ, giữa chừng chạy hết công suất, tới gần cuối thì giảm dần cho máy nghỉ :: Bước nhỏ hay lớn tốn điện như nhau.
 - [ ] Để GPU nóng máy dần :: Tên gọi nghe giống nhưng không phải vậy.
 :::
 
@@ -167,7 +167,7 @@ Giá thuê và hiệu suất thay đổi theo thời gian, hãy thay số của 
 :::hoi loi-1 tay
 Model mới đạt 95% ở một bộ đề công khai, hơn hẳn mọi model khác. Nghi ngờ đầu tiên?
 - [x] Đề thi đã lọt vào dữ liệu train :: Bộ đề nằm đầy trên web. Phải tìm các đoạn trùng giữa đề và dữ liệu, và chấm thêm bằng đề mới viết. Lỗi này gọi là *contamination*.
-- [ ] Bộ đề quá dễ :: Các model khác cũng làm đề đó.
+- [ ] Bộ đề đó quá dễ so với các model bây giờ :: Các model khác cũng làm đề đó.
 - [ ] Không có gì để nghi :: Tốt bất thường thì phải nghi trước.
 :::
 

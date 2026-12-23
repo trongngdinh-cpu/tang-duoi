@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 Bảo LLM kể chuyện, mỗi bước lấy đúng từ có xác suất cao nhất. Kết quả thường thế nào?
-- [ ] Câu chuyện hay nhất có thể :: Con người không viết như vậy.
+- [ ] Câu chuyện hay nhất có thể, vì từ nào cũng là từ tốt nhất ở vị trí đó :: Con người không viết như vậy.
 - [x] Nhạt, và sau vài câu thì lặp đi lặp lại một đoạn :: Người viết thật thường xuyên chọn từ ít ngờ tới. Lúc nào cũng chọn từ dễ đoán nhất thì ra văn không ai muốn đọc.
 - [ ] Nói nhảm :: Nói nhảm là khi rút quá ngẫu nhiên.
 :::
@@ -29,7 +29,7 @@ Bảo LLM kể chuyện, mỗi bước lấy đúng từ có xác suất cao nh�
 Nhắc bài Hàm loss. Nhân mọi logits với 2 rồi mới softmax thì phân phối thay đổi thế nào?
 - [x] Nhọn hơn: lớp cao càng cao :: Chia cho nhiệt độ 0,5 chính là nhân với 2.
 - [ ] Không đổi :: Cộng hằng số mới không đổi, nhân thì đổi.
-- [ ] Phẳng hơn :: Phẳng hơn là khi chia nhỏ đi.
+- [ ] Phẳng hơn: các lớp thấp được kéo lên gần lớp cao :: Phẳng hơn là khi chia nhỏ đi.
 :::
 
 # 2. Chọn món ở quán quen
@@ -68,7 +68,7 @@ $$
 p_i = \frac{e^{z_i / \tau}}{\sum_j e^{z_j / \tau}}
 $$
 
-$\tau \to 0$ là luôn lấy cao nhất. $\tau = 1$ là đúng những gì model nghĩ. $\tau > 1$ là liều hơn.
+$z_i$ là điểm thô (logit) của token thứ $i$, $p_i$ là xác suất được chọn. $\tau \to 0$ là luôn lấy cao nhất. $\tau = 1$ là đúng những gì model nghĩ. $\tau > 1$ là liều hơn.
 
 **2. Top-k**: chỉ giữ $k$ token cao nhất. Vấn đề: sau "Thủ đô của Pháp là" thì $k = 50$ quá rộng, sau "Tôi thích" thì $k = 50$ quá hẹp.
 
@@ -90,7 +90,7 @@ $\tau \to 0$ là luôn lấy cao nhất. $\tau = 1$ là đúng những gì model
 Đặt nhiệt độ bằng 0, gọi API hai lần với cùng prompt, vẫn ra hai câu hơi khác nhau. Vì sao?
 - [ ] API cố tình thêm ngẫu nhiên :: Không phải.
 - [x] Phép cộng số thực song song trên GPU cho kết quả lệch ở chữ số cuối, hai token gần bằng điểm thì đổi chỗ :: Thêm nữa, yêu cầu của bạn được gộp batch với người khác nên thứ tự cộng mỗi lần một khác. Đừng xây hệ thống dựa trên giả định "nhiệt độ 0 thì luôn giống nhau".
-- [ ] Model học thêm giữa hai lần gọi :: Trọng số không đổi khi chạy.
+- [ ] Model học thêm một chút từ lần gọi thứ nhất, nên tới lần gọi thứ hai thì các xác suất đã hơi khác đi so với lúc trước :: Trọng số không đổi khi chạy.
 :::
 
 # 4. Bóp, cắt, chuẩn hóa lại

@@ -79,11 +79,15 @@ $$
 \text{ra}[i, j] = \sum_{a} \sum_{b} \text{ảnh}[i + a,\; j + b] \cdot K[a, b]
 $$
 
+$K$ là bộ lọc, $a$ và $b$ chạy qua từng ô của bộ lọc. Đọc bằng lời: đặt bộ lọc lên góc $(i, j)$ của ảnh, nhân từng ô chồng nhau, cộng hết lại.
+
 Kích thước đầu ra với ảnh $n$, bộ lọc $k$, viền $p$, bước $s$:
 
 $$
 \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
 $$
+
+Dấu $\lfloor \, \rfloor$ là làm tròn xuống. Ảnh 28, bộ lọc 3, không viền, bước 1 thì ra $28 - 3 + 1 = 26$.
 
 - **Padding**: thêm viền 0 để giữ kích thước. $k = 3$ thì $p = 1$.
 - **Stride**: nhảy 2 ô một lần, ảnh nhỏ đi một nửa.
@@ -96,7 +100,7 @@ Số tham số: $k^2 \cdot C_{vào} \cdot C_{ra} + C_{ra}$, **không** phụ thu
 
 :::hoi vi-sao tay
 CNN là MLP bị trói tay: ô xa không được nối, trọng số phải dùng chung. Vì sao bị trói mà lại giỏi hơn?
-- [ ] Vì tính nhanh hơn :: Nhanh là lợi thế thêm.
+- [ ] Vì ít phép tính hơn nên trong cùng một khoảng thời gian nó train được nhiều epoch hơn hẳn MLP :: Nhanh là lợi thế thêm.
 - [x] Hai sợi dây trói đúng với bản chất của ảnh, nên nó cần ít dữ liệu hơn để học :: Điểm ảnh gần nhau thì liên quan, vật thể ở đâu cũng là nó. Giả định đúng gọi là *inductive bias*. Với dữ liệu khổng lồ thì Vision Transformer ít giả định hơn lại đuổi kịp.
 - [ ] Vì nó sâu hơn :: Sâu bằng nhau thì CNN vẫn thắng trên ảnh.
 :::
@@ -169,7 +173,7 @@ print((n + 2 * p - k) // s + 1)
 
 :::hoi loi-2 tay
 Đọc ảnh bằng Pillow hay OpenCV được mảng (cao, rộng, 3), đưa thẳng vào `nn.Conv2d(3, 64, 3)`. Chuyện gì xảy ra?
-- [ ] Chạy đúng :: PyTorch muốn kênh đứng trước.
+- [ ] Chạy đúng, PyTorch tự nhận ra đâu là kênh màu :: PyTorch muốn kênh đứng trước.
 - [x] Lỗi số kênh, hoặc tệ hơn là chạy mà sai :: PyTorch cần (batch, kênh, cao, rộng). Dùng `permute(2, 0, 1)`, đừng dùng `reshape`: reshape cho đúng shape nhưng xáo trộn hết điểm ảnh.
 - [ ] Ảnh bị xoay :: Không tự xoay.
 :::
@@ -177,7 +181,7 @@ print((n + 2 * p - k) // s + 1)
 # 8. Bài tập
 > Bài cuối viết lượt ngược cho tích chập.
 
-:::baitap kich-thuoc-cnn max-pool conv-nguoc
+:::baitap max-pool kich-thuoc-cnn conv-nguoc
 :::
 
 # 9. Kiểm tra

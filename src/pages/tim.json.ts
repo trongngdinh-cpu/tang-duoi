@@ -1,6 +1,7 @@
 import { allBooks, allLessons, labList, projectList } from '../lib/content';
 import { PHASES, STEPS, stepUrl, url } from '../lib/lessons';
 import { TASKS } from '../lib/tasks';
+import { TU_DIEN } from '../data/tu-dien';
 import { plain, terms, type Entry } from '../lib/search';
 
 const strip = (s: string) => s.replace(/[`*$\\]/g, '');
@@ -11,8 +12,10 @@ export async function GET() {
     { kind: 'trang', title: 'Ôn tập', sub: 'Thẻ tới hạn hôm nay', href: url('on-tap/') },
     { kind: 'trang', title: 'Tiến độ', sub: 'Việc nên làm tiếp, đồng bộ hai máy, xuất file', href: url('tien-do/') },
     { kind: 'trang', title: 'Kho sách', sub: 'Đọc cuốn nào, chương nào', href: url('sach/') },
+    { kind: 'trang', title: 'Từ điển thuật ngữ', sub: 'Mỗi từ một hai câu, kèm bài dạy kỹ', href: url('tu-dien/') },
     { kind: 'trang', title: 'Tin mới', sub: 'Tin AI mỗi ngày', href: url('tin-moi/') },
   ];
+  for (const t of TU_DIEN) out.push({ kind: 'tu', title: t.ten, sub: t.nghia, href: url(`tu-dien/#${t.ma}`), more: t.khac.join(', ') });
   for (const l of lessons) out.push({ kind: 'bai', id: l.id, title: l.data.title, sub: `Phase ${l.data.phase}: ${PHASES[l.data.phase - 1]}`, href: stepUrl(l.id, 1), more: `${l.data.pattern}. ${l.data.summary}` });
   // Tên bước chung chung như "Lỗi hay gặp" có ở rất nhiều bài, tìm ra cũng không biết là bài nào
   const often = new Map<string, number>(); for (const l of lessons) for (const s of l.steps) { const k = plain(strip(s.title)); often.set(k, (often.get(k) ?? 0) + 1); }

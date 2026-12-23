@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Thua cả trên tập train thì nguyên nhân là gì?
-- [ ] Overfit :: Overfit thì train phải rất tốt.
+- [ ] Overfit, mạng càng sâu thì càng dễ học thuộc nên điểm càng kém :: Overfit thì train phải rất tốt.
 - [x] Mạng sâu khó tối ưu, dù về lý thuyết nó không thể kém hơn :: 36 lớp thừa chỉ cần học "để nguyên, không làm gì" là đủ bằng mạng 20 lớp. Nhưng học được việc "không làm gì" lại rất khó.
 - [ ] Thiếu dữ liệu :: Thiếu dữ liệu thì hỏng ở tập test.
 :::
@@ -31,7 +31,7 @@ Thua cả trên tập train thì nguyên nhân là gì?
 Nhắc bài Mạng nhiều lớp. Gradient đi qua 10 lớp, mỗi lớp nhân với khoảng 0,25. Còn lại?
 - [ ] 2,5 :: Đó là cộng.
 - [x] Khoảng một phần triệu :: 0,25 mũ 10. Đường tắt sinh ra để gradient có lối đi không bị nhân.
-- [ ] 0,025 :: Phải nhân dồn cả mười lần.
+- [ ] 0,025, vì mười lớp thì chia cho mười :: Phải nhân dồn cả mười lần.
 :::
 
 # 2. Sửa bài văn
@@ -81,7 +81,7 @@ Trong Transformer, mỗi khối có hai đường tắt: quanh attention và qua
 Trong pre-norm, vì sao không đặt chuẩn hóa ngay trên đường chính?
 - [x] Đường chính sạch thì gradient từ loss về thẳng lớp đầu, không bị lớp nào co giãn :: Bản gốc 2017 đặt chuẩn hóa trên đường chính (post-norm), phải dùng warmup rất cẩn thận mới train nổi mạng sâu.
 - [ ] Để tiết kiệm tham số :: Số tham số như nhau.
-- [ ] Vì chuẩn hóa chậm :: Nó rất rẻ so với attention.
+- [ ] Vì phép chuẩn hóa rất chậm, đặt nó ngay trên đường chính thì mỗi bước train phải chờ thêm nhiều lần :: Nó rất rẻ so với attention.
 :::
 
 # 4. Gradient đi về từng lớp
@@ -175,7 +175,7 @@ for tat in (False, True):
 Viết `x = relu(x + F(x))` cho 100 khối. Còn tốt như `x = x + F(x)` không?
 - [ ] Như nhau :: ReLU nằm trên đường chính.
 - [x] Kém hơn: đường chính bị ReLU cắt mất phần âm ở mọi khối :: Đường chính càng ít bị đụng vào càng tốt. ResNet bản 2016 đã dời ReLU vào trong nhánh vì lý do này.
-- [ ] Tốt hơn vì thêm phi tuyến :: Trong F đã có phi tuyến rồi.
+- [ ] Tốt hơn, vì thêm được một phép phi tuyến ở mỗi khối mà không tốn tham số :: Trong F đã có phi tuyến rồi.
 :::
 
 :::hoi loi-2
@@ -193,9 +193,9 @@ print(goc)
 :::
 
 # 8. Bài tập
-> Bài giữa cho thấy vì sao mạng residual giống một đám đông mạng nông.
+> Bài đầu cho thấy vì sao mạng residual giống một đám đông mạng nông.
 
-:::baitap duong-tat-doi-shape dem-duong-di drop-path
+:::baitap dem-duong-di duong-tat-doi-shape drop-path
 :::
 
 # 9. Kiểm tra
@@ -211,7 +211,7 @@ Vì sao thêm phép cộng `x + F(x)` lại giúp train được mạng rất s�
 
 :::hoi kt-1 tay
 Khối residual có x shape (64, 32, 32), F(x) ra (128, 16, 16). Cộng được không?
-- [ ] Được, NumPy tự broadcast :: 64 và 128 không broadcast được.
+- [ ] Được, NumPy và PyTorch tự broadcast khi hai shape khác nhau :: 64 và 128 không broadcast được.
 - [x] Không, đường tắt cần conv 1 × 1 ra 128 kênh, bước 2 :: ResNet làm đúng như vậy ở mỗi lần giảm kích thước.
 - [ ] Được nếu cắt bớt kênh :: Cắt bớt thì mất thông tin.
 :::

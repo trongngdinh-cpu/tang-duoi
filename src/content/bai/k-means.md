@@ -23,7 +23,7 @@ sources:
 :::hoi doan-1 tay
 Đặt bừa ba trạm rồi, bước cải thiện tự nhiên nhất là gì?
 - [x] Xem ai đang tới trạm nào, rồi dời mỗi trạm về giữa đám người của nó :: Dời xong thì có người đổi trạm, lại dời tiếp. Lặp tới khi không ai đổi nữa. Đó là k-means.
-- [ ] Đặt cả ba trạm ở giữa sân :: Ba trạm cùng chỗ thì như một trạm.
+- [ ] Đặt cả ba trạm chụm lại ở chính giữa sân, để không ai phải đi quá xa :: Ba trạm cùng chỗ thì như một trạm.
 - [ ] Hỏi từng người thích trạm nào :: Không cần hỏi, khoảng cách đã trả lời.
 :::
 

@@ -28,7 +28,7 @@ Bạn cho nó một "công cụ" tên `xem_gio`. Khi cần, ai là người ch�
 :::hoi nhac-1 tay
 Nhắc bài Đầu ra có cấu trúc. Đối số của hàm mà model đưa ra có đáng tin không?
 - [x] Đúng hình dạng nếu có schema, còn nội dung thì phải kiểm tra như dữ liệu người dùng nhập :: Nó có thể đưa mã đơn hàng không tồn tại, hoặc của người khác.
-- [ ] Luôn đúng :: Nó là chữ do model đoán.
+- [ ] Luôn đúng, vì model đã được train riêng cho việc gọi hàm nên không bao giờ đưa ra giá trị sai :: Nó là chữ do model đoán.
 - [ ] Không bao giờ dùng được :: Dùng được, chỉ cần kiểm tra.
 :::
 
@@ -91,7 +91,7 @@ tools = [{
 
 :::hoi vi-sao tay
 Có 60 công cụ, model hay chọn nhầm. Làm gì trước?
-- [ ] Đổi sang model lớn hơn :: Có thể giúp, nhưng tốn kém và chưa chữa gốc.
+- [ ] Đổi sang model lớn hơn, vì model nhỏ không nhớ nổi 60 công cụ :: Có thể giúp, nhưng tốn kém và chưa chữa gốc.
 - [x] Giảm còn ít công cụ rõ ràng, gộp cái giống nhau, viết lại mô tả :: Người cũng chọn nhầm nếu có 60 nút tên na ná. Mỗi mô tả còn tốn token ở **mọi** lượt gọi.
 - [ ] Viết hoa tên công cụ :: Không giúp gì.
 :::
@@ -170,7 +170,7 @@ Các framework agent đều có một decorator như vậy. Giờ bạn biết b
 
 :::hoi loi-1 tay
 Công cụ `tinh(bieu_thuc)` viết bằng `return eval(bieu_thuc)`. Vì sao nguy hiểm?
-- [ ] eval chạy chậm :: Chậm không phải vấn đề.
+- [ ] `eval` chạy chậm hơn nhiều so với tự viết bộ tính, nên khi nhiều người dùng cùng lúc thì máy chủ sẽ bị nghẽn lại :: Chậm không phải vấn đề.
 - [x] Chuỗi do model viết có thể là lệnh xóa file, và nội dung đó có thể đến từ một trang web model vừa đọc :: Đối số là dữ liệu **không tin cậy**. Tự viết bộ tính chỉ cho phép số và phép toán.
 - [ ] eval cho kết quả sai :: Kết quả vẫn đúng với phép tính bình thường.
 :::
@@ -206,7 +206,7 @@ Kể lại những gì xảy ra khi người dùng hỏi thời tiết và model
 
 :::hoi kt-1 tay
 Model gọi `xoa_tai_khoan(id=42)`. Code nên làm gì?
-- [ ] Chạy ngay, model đã quyết định :: Model đoán chữ, không chịu trách nhiệm.
+- [ ] Chạy ngay, vì model đã đọc cả cuộc trò chuyện rồi mới quyết định :: Model đoán chữ, không chịu trách nhiệm.
 - [x] Kiểm tra quyền của người dùng hiện tại và xin xác nhận trước :: Hành động không quay lại được thì phải có người bấm nút. Quyền do code kiểm tra, không phải do prompt.
 - [ ] Bỏ qua yêu cầu :: Phải trả về một kết quả, dù là "bị từ chối".
 :::

@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Món cá hết lúc 12 giờ, tờ giấy vẫn ghi "có cá". Đây là vấn đề gì của cache?
-- [ ] Cache chậm :: Nó rất nhanh, và sai rất nhanh.
+- [ ] Cache chậm: người ta đọc giấy lâu hơn hỏi bếp :: Nó rất nhanh, và sai rất nhanh.
 - [x] Dữ liệu cũ: bản nhớ không còn khớp với sự thật :: Câu hỏi quan trọng nhất khi dùng cache là: **được phép cũ bao lâu?** Menu thì 5 phút, số dư thì không giây nào.
 - [ ] Tờ giấy nhỏ quá :: Đó là chuyện dung lượng.
 :::
@@ -30,7 +30,7 @@ Món cá hết lúc 12 giờ, tờ giấy vẫn ghi "có cá". Đây là vấn �
 :::hoi nhac-1 tay
 Nhắc bài Hash table. Redis về bản chất là gì?
 - [x] Một hash table rất lớn trong RAM, để nhiều máy cùng dùng qua mạng :: Có thêm hạn sống cho từng khóa và vài cấu trúc dữ liệu khác như list, set có thứ tự.
-- [ ] Một database SQL :: Không có bảng, không có JOIN.
+- [ ] Một database SQL chạy trong RAM, có bảng và khóa ngoại như PostgreSQL :: Không có bảng, không có JOIN.
 - [ ] Một file trên đĩa :: Có thể ghi ra đĩa, nhưng dữ liệu sống trong RAM.
 :::
 
@@ -91,7 +91,7 @@ Khi ghi: sửa database **trước**, rồi **xóa** khóa, đừng ghi giá tr�
 
 :::hoi vi-sao tay
 Redis sập. Ứng dụng nên làm gì?
-- [ ] Báo lỗi 500 :: Cache là để nhanh hơn, không phải để sống còn.
+- [ ] Báo lỗi 500 cho tới khi Redis chạy lại, vì không có cache thì câu trả lời có thể sai :: Cache là để nhanh hơn, không phải để sống còn.
 - [x] Bỏ qua cache, đi thẳng vào nguồn, và **giới hạn** số lượt đi thẳng :: Vế sau quan trọng: database quen được cache che chở, nhận 100% lượt là sập theo.
 - [ ] Chờ Redis sống lại :: Người dùng không chờ.
 :::
@@ -214,7 +214,7 @@ print(dem)
 # 8. Bài tập
 > Bài cuối là giới hạn tốc độ đúng cho nhiều máy chủ cùng lúc.
 
-:::baitap lru-gan-dung xe-dich-ttl cua-so-truot
+:::baitap xe-dich-ttl lru-gan-dung cua-so-truot
 :::
 
 # 9. Kiểm tra

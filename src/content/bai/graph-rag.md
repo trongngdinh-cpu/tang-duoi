@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Kho có 1 000 báo cáo dự án. Hỏi: "Chủ đề nào lặp đi lặp lại trong các báo cáo năm nay?". RAG thường lấy 5 đoạn. Kết quả?
-- [ ] Trả lời tốt :: 5 đoạn trong 1 000 báo cáo.
+- [ ] Trả lời tốt, vì 5 đoạn được chọn là 5 đoạn liên quan nhất :: 5 đoạn trong 1 000 báo cáo.
 - [x] Trả lời dựa trên 5 mẩu tình cờ được chọn, nghe hợp lý mà sai :: Đây là câu hỏi **toàn cục**, không đoạn nào chứa đáp án. Cần một bức tranh tóm lược của cả kho.
 - [ ] Nói không biết :: Nó thường không biết là mình không biết.
 :::
@@ -31,7 +31,7 @@ Kho có 1 000 báo cáo dự án. Hỏi: "Chủ đề nào lặp đi lặp lại
 Nhắc bài BFS. Tìm mọi nút cách nút A tối đa 2 bước?
 - [x] Đi từng lớp: hàng xóm của A, rồi hàng xóm của hàng xóm, dừng ở lớp 2 :: Hôm nay các nút là người, dự án, địa điểm, và mỗi cạnh là một câu trong tài liệu.
 - [ ] Dùng Dijkstra :: Được, nhưng mọi cạnh dài bằng nhau thì BFS là đủ.
-- [ ] Duyệt mọi cặp nút :: Rất phí.
+- [ ] Duyệt mọi cặp nút trong đồ thị, giữ lại cặp nào có khoảng cách không quá 2 :: Rất phí.
 :::
 
 # 2. Tấm bảng của thám tử
@@ -79,7 +79,7 @@ Bắt đầu từ "Sông Hồng", đi hai bước là tới. Đó chỉ là **BF
 
 :::hoi vi-sao tay
 Nút "Việt Nam" nối với 40% số nút trong đồ thị. Đi 2 bước từ bất kỳ đâu qua nó là tới gần như mọi thứ. Xử lý?
-- [ ] Đi 3 bước cho chắc :: Càng tệ.
+- [ ] Đi hẳn 3 bước cho chắc, càng nhiều nút thì càng đủ thông tin :: Càng tệ.
 - [x] Phạt các nút có quá nhiều cạnh, hoặc không đi xuyên qua chúng :: Giống idf: thứ gì liên quan tới mọi thứ thì không nói lên điều gì.
 - [ ] Xóa nút Việt Nam :: Có câu hỏi thật sự về nó.
 :::
@@ -172,7 +172,7 @@ Câu hỏi không nhắc tên người quản lý, nên không cách tìm một 
 :::hoi loi-1 tay
 Đồ thị có 8 000 nút từ 500 tài liệu, phần lớn chỉ có một cạnh. Dấu hiệu của gì?
 - [x] Khâu gộp tên hỏng: cùng một thứ nằm ở nhiều nút khác nhau :: "Nguyễn Văn Nam", "anh Nam", "Nam (IT)". Không nối được với nhau thì đồ thị chẳng khác gì danh sách câu.
-- [ ] Tài liệu rất phong phú :: 16 thứ mới mỗi tài liệu và không cái nào lặp lại thì đáng ngờ.
+- [ ] Tài liệu rất phong phú, nhắc tới nhiều thứ khác nhau :: 16 thứ mới mỗi tài liệu và không cái nào lặp lại thì đáng ngờ.
 - [ ] Cần thêm tài liệu :: Chỉ thêm nút rời.
 :::
 
@@ -206,7 +206,7 @@ GraphRAG khác RAG thường ở đâu? Khi nào đáng dùng, khi nào chưa c�
 
 :::hoi kt-1 tay
 Công ty có bảng nhân viên, phòng ban, dự án trong PostgreSQL. Muốn hỏi "ai quản lý dự án X, ngồi phòng nào". Dùng gì?
-- [ ] GraphRAG từ các báo cáo PDF :: Dữ liệu sạch đã có sẵn mà lại đi rút từ văn bản.
+- [ ] GraphRAG, dựng đồ thị từ các báo cáo PDF của từng dự án :: Dữ liệu sạch đã có sẵn mà lại đi rút từ văn bản.
 - [x] Cho model viết SQL trên các bảng đó, có quyền chỉ đọc :: Quan hệ đã nằm trong khóa ngoại. Một câu JOIN là xong.
 - [ ] Nhúng từng dòng của bảng :: Mất hết quan hệ.
 :::

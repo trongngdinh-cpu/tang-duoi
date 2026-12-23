@@ -83,6 +83,8 @@ $$
 P_{t, 2i} = \sin(t \cdot \omega_i) \qquad P_{t, 2i+1} = \cos(t \cdot \omega_i) \qquad \omega_i = 10000^{-2i/d}
 $$
 
+$t$ là vị trí của token trong câu, $i$ là số thứ tự của cặp số trong vector, $d$ là chiều dài vector. $\omega_i$ (đọc là "omega") là tốc độ quay của cặp thứ $i$: cặp đầu quay nhanh như kim giây, cặp sau chậm dần như kim giờ.
+
 **2. Học lấy** (GPT-2): một bảng embedding thứ hai, mỗi vị trí một hàng. Đơn giản, nhưng vị trí 1 025 thì không có hàng nào.
 
 **3. RoPE**, dùng trong hầu hết LLM ngày nay: không cộng gì cả, mà **xoay** query và key. Chia vector thành từng cặp số, cặp thứ $i$ xoay góc $t \cdot \omega_i$:
@@ -97,14 +99,14 @@ $$
 q_m' \cdot k_n' = q \cdot R\big((n - m)\,\omega\big)\, k
 $$
 
-"Từ đứng trước tôi 2 chỗ" có cùng một dấu hiệu ở mọi nơi trong câu. RoPE không thêm tham số nào, và không đụng tới value.
+$R(\cdot)$ là phép quay một góc. Vị trí $m$ và $n$ không còn xuất hiện riêng lẻ, chỉ còn hiệu của chúng. "Từ đứng trước tôi 2 chỗ" có cùng một dấu hiệu ở mọi nơi trong câu. RoPE không thêm tham số nào, và không đụng tới value.
 
 **Kéo dài context**: model train với 8 nghìn token muốn đọc 128 nghìn thì cho kim quay chậm lại (giảm $\omega$) rồi fine-tune thêm một chút.
 
 :::hoi vi-sao tay
 Vì sao xoay Q và K mà không xoay V?
 - [x] Vị trí chỉ nên ảnh hưởng tới việc **nhìn ai**, không nên làm méo **nội dung** lấy về :: Xoay V thì cùng một từ ở hai chỗ sẽ đưa ra hai nội dung khác nhau.
-- [ ] Để tiết kiệm phép tính :: Xoay thêm V cũng rất rẻ.
+- [ ] Để tiết kiệm phép tính, vì xoay cả ba thì chậm hơn một phần ba mà kết quả gần như không khác gì :: Xoay thêm V cũng rất rẻ.
 - [ ] V không chia được thành cặp :: Chia được như Q và K.
 :::
 
@@ -169,10 +171,10 @@ m = np.ones((T, d))  #: Mọi token có query và key **giống hệt nhau**. Kh
 diem = rope(m, w) @ rope(m, w, 1).T  #: Key được xoay sẵn thêm một nấc, nên điểm cao nhất rơi vào "ngay trước tôi".
 a = softmax(che(1.5 * diem))
 chu = r.integers(0, 10, T)  #: 24 chữ số ngẫu nhiên. Việc cần làm: mỗi chỗ chép lại chữ số đứng trước.
-doan = (a @ np.eye(10)[chu]).argmax(1)
+du_doan = (a @ np.eye(10)[chu]).argmax(1)
 print("chữ      :", *chu)
-print("chép trước:", "·", *doan[1:])
-print(f"có RoPE: đúng {(doan[1:] == chu[:-1]).mean():.0%}")
+print("chép trước:", "·", *du_doan[1:])
+print(f"có RoPE: đúng {(du_doan[1:] == chu[:-1]).mean():.0%}")
 a0 = softmax(che(np.zeros((T, T))))  #: Không có vị trí thì mọi điểm bằng nhau, chú ý chia đều cho cả quá khứ.
 doan0 = (a0 @ np.eye(10)[chu]).argmax(1)
 print(f"không có vị trí: đúng {(doan0[1:] == chu[:-1]).mean():.0%}")

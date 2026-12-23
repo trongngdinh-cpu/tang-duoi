@@ -90,7 +90,7 @@ $\|v\|_2$ là đường chim bay (Pythagoras). $\|v\|_1$ là đi theo ô phố. 
 
 :::hoi vi-sao tay
 Vector đếm từ của một bài báo dài và một bài ngắn cùng chủ đề. Vì sao nên chuẩn hóa trước khi so?
-- [ ] Để tính nhanh hơn :: Chuẩn hóa còn tốn thêm phép tính.
+- [ ] Để phép nhân chạy nhanh hơn, vì số nhỏ thì nhân nhanh hơn số lớn :: Chuẩn hóa còn tốn thêm phép tính.
 - [x] Bài dài có vector dài hơn, nhưng hướng gần giống nhau :: Chủ đề nằm ở tỉ lệ giữa các từ, tức là hướng. Độ dài chỉ nói bài viết dài hay ngắn.
 - [ ] Để số không âm :: Đếm từ thì vốn không âm.
 :::
@@ -171,7 +171,7 @@ Không ai dạy máy rằng `mèo` giống `chó`. Hai từ đứng trong ngữ 
 
 :::hoi loi-1 tay
 Khoảng cách giữa hai người tính từ (chiều cao theo mét, thu nhập theo đồng). Vấn đề là gì?
-- [ ] Không vẽ được :: Hai chiều thì vẽ được.
+- [ ] Không vẽ được lên cùng một biểu đồ vì hai cột khác đơn vị :: Hai chiều thì vẽ được.
 - [x] Thu nhập là số hàng triệu nên nuốt mất chiều cao :: Khoảng cách gần như chỉ còn là chênh lệch thu nhập. Phải đưa các cột về cùng thang trước, như bước 6 của bài NumPy.
 - [ ] Phải dùng norm 1 :: Đổi norm không cứu được chuyện lệch đơn vị.
 :::

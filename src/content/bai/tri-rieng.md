@@ -70,7 +70,7 @@ Ma trận **đối xứng** (hàng i cột j bằng hàng j cột i) đặc bi�
 
 :::hoi vi-sao tay
 Dữ liệu 50 cột, ba trị riêng đầu chiếm 95% tổng. Nghĩa là gì?
-- [ ] Chỉ 3 cột có ích, xóa 47 cột kia :: Ba hướng đó là **tổ hợp** của cả 50 cột, không phải 3 cột nào có sẵn.
+- [ ] Chỉ 3 trong 50 cột là có ích, có thể xóa hẳn 47 cột còn lại mà không mất gì :: Ba hướng đó là **tổ hợp** của cả 50 cột, không phải 3 cột nào có sẵn.
 - [x] Dữ liệu gần như nằm trên một không gian 3 chiều, chiếu xuống đó thì mất rất ít :: Dùng để vẽ hình, để nén, để giảm nhiễu.
 - [ ] Mô hình sẽ đúng 95% :: Trải rộng nhiều không có nghĩa là có ích cho việc dự đoán.
 :::
@@ -169,7 +169,7 @@ Vector riêng là gì, và vì sao nhân đi nhân lại với ma trận lại t
 
 :::hoi kt-1 tay
 Vì sao phải chuẩn hóa sau mỗi lần nhân?
-- [ ] Để đổi hướng của vector :: Chuẩn hóa không đổi hướng.
+- [ ] Để đổi hướng của vector ở mỗi lượt, nếu không nó sẽ đứng yên mãi :: Chuẩn hóa không đổi hướng.
 - [x] Để số không phình to tới tràn, hoặc nhỏ dần về 0 :: Trị riêng 3 thì sau 1 000 lần là 3^1000. Mạng neural sâu cũng gặp đúng chuyện này, gọi là exploding và vanishing gradient.
 - [ ] Để kết quả là số nguyên :: Không liên quan.
 :::

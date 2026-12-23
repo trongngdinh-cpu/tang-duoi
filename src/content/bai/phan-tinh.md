@@ -75,7 +75,7 @@ Người chấm tốt nhất là thứ **không biết nói dối**:
 :::hoi vi-sao tay
 Để chính model chấm bài mình bằng câu "bản này tốt chưa, thang 10?". Vấn đề?
 - [x] Nó thường dễ dãi với bài của mình, và điểm dao động :: Dùng tiêu chí cụ thể có thể trả lời có hoặc không, tốt nhất là để code hoặc một model khác chấm. Phase 11 có bài riêng về việc này.
-- [ ] Không có vấn đề gì :: Đây là lỗi phổ biến nhất.
+- [ ] Không có vấn đề gì, vì nó hiểu bài đó rõ hơn bất cứ ai :: Đây là lỗi phổ biến nhất.
 - [ ] Model không cho điểm được :: Nó cho điểm rất vui vẻ, đó mới là vấn đề.
 :::
 
@@ -91,17 +91,17 @@ mau: Không ghi sổ, chỉ nhớ lỗi vừa rồi | ghi_so=False
 mau: Bị dừng sớm | max_lan=3
 kiem: isinstance(ghi_so, bool) and 1 <= max_lan <= 10 :: ghi_so là True hoặc False, tối đa 10 lần.
 ve: tu {"bản nháp": nhap_, "điểm": diem, "tốt nhất": tot} | sang=["bản nháp"] | ten=Lần này
-ve: hang so | sang=[len(so) - 1] if so else [] | ten=Sổ, đưa vào prompt lần sau
+ve: hang so_tay | sang=[len(so_tay) - 1] if so_tay else [] | ten=Sổ, đưa vào prompt lần sau
 ve: bang [[l, n, d] for l, n, d in lich] | cot=["lần", "bản nháp", "đạt mấy luật"] | o=(len(lich) - 1, 2) if lich else None | ten=Các lần đã thử
 ---
 LUAT = [("dài từ 8", lambda m: len(m) >= 8), ("có số", lambda m: any(c.isdigit() for c in m)), ("có chữ hoa", lambda m: m != m.lower()), ("có dấu !", lambda m: "!" in m)]
 SUA = {"dài từ 8": lambda m: m + "abcd", "có số": lambda m: m + "7", "có chữ hoa": lambda m: m.capitalize(), "có dấu !": lambda m: m + "!"}
 #%%
 def lam(ghi_so, max_lan):
-    so, lich, tot, nhap_, diem = [], [], 0, "", 0
+    so_tay, lich, tot, nhap_, diem = [], [], 0, "", 0
     for lan in range(1, max_lan + 1):
         nhap_ = "bimat"
-        for bai in so:
+        for bai in so_tay:
             nhap_ = SUA[bai](nhap_)  #= Viết bản nháp, áp dụng từng bài học trong sổ  #: Áp dụng "{bai}": {nhap_}.
         sai = [t for t, f in LUAT if not f(nhap_)]
         diem = len(LUAT) - len(sai)
@@ -109,7 +109,7 @@ def lam(ghi_so, max_lan):
         lich.append((lan, nhap_, f"{diem}/4"))  #= Chấm bằng luật thật  #: Lần {lan}: "{nhap_}" đạt {diem}/4 luật.
         if not sai:  #= Đạt hết chưa  #: || Đạt cả bốn, dừng. || Bị từ chối vì: {sai[0]}.
             return nhap_  #= Xong  #: Xong sau {lan} lần.
-        so = so + [sai[0]] if ghi_so else [sai[0]]  #= Ghi bài học  #: {'Thêm "' + sai[0] + '" vào sổ, giờ có ' + str(len(so)) + ' bài học.' if ghi_so else 'Chỉ nhớ lỗi vừa rồi: "' + sai[0] + '". Những lỗi trước đã quên.'}
+        so_tay = so_tay + [sai[0]] if ghi_so else [sai[0]]  #= Ghi bài học  #: {'Thêm "' + sai[0] + '" vào sổ, giờ có ' + str(len(so_tay)) + ' bài học.' if ghi_so else 'Chỉ nhớ lỗi vừa rồi: "' + sai[0] + '". Những lỗi trước đã quên.'}
     return None  #: Hết {max_lan} lần, tốt nhất đạt {tot}/4. {'Sửa lỗi này lại mắc lỗi kia, đi vòng tròn.' if not ghi_so else ''}
 :::
 
@@ -157,7 +157,7 @@ Tự hỏi mình "chắc chưa?" không hơn gì không soát. Người chấm c
 :::hoi loi-1 tay
 Sau hai tháng, sổ kinh nghiệm có 400 dòng, nhiều dòng trái ngược nhau. Agent kém đi. Làm gì?
 - [x] Gộp, bỏ dòng cũ và dòng không ai dùng, giữ vài chục dòng, ghi ngày :: Coi sổ như code: có dọn dẹp, có xem lại. Tốt nhất là đo: thêm một dòng thì tỉ lệ xong việc có tăng không.
-- [ ] Mua model có context lớn hơn :: Vẫn đọc phải lời khuyên mâu thuẫn.
+- [ ] Mua model có context lớn hơn để đọc được hết cả 400 dòng, càng nhiều kinh nghiệm càng tốt :: Vẫn đọc phải lời khuyên mâu thuẫn.
 - [ ] Xóa sạch :: Mất cả những dòng quý.
 :::
 

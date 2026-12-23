@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn tự ngồi nghĩ ra 50 câu hỏi để đánh giá chatbot. Thiếu gì?
-- [ ] Không thiếu, 50 câu là nhiều :: Số lượng không phải vấn đề đầu tiên.
+- [ ] Không thiếu gì. 50 câu là đủ nhiều, và bạn là người hiểu hệ thống nhất :: Số lượng không phải vấn đề đầu tiên.
 - [x] Đó là câu hỏi của **người làm ra nó**: đủ dấu, đủ chủ ngữ, đúng từ trong tài liệu :: Người thật gõ "hp cntt bn z ad". Bộ đề phải lấy từ log thật.
 - [ ] Thiếu câu tiếng Anh :: Có thể, tùy sản phẩm.
 :::
@@ -30,7 +30,7 @@ Bạn tự ngồi nghĩ ra 50 câu hỏi để đánh giá chatbot. Thiếu gì?
 :::hoi nhac-1 tay
 Nhắc bài Chia tập. Sửa prompt 40 lần, lần nào cũng nhìn điểm trên cùng một bộ. Chuyện gì xảy ra?
 - [x] Prompt học thuộc bộ đó: điểm tăng mà ngoài đời không tăng :: Cần một phần **để dành**, chỉ mở khi sắp phát hành.
-- [ ] Prompt không học được nên không sao :: Người sửa prompt thì học được.
+- [ ] Không sao, vì prompt không có trọng số nên không học thuộc được :: Người sửa prompt thì học được.
 - [ ] Điểm sẽ giảm dần :: Trên bộ đó thì tăng.
 :::
 
@@ -86,13 +86,13 @@ $$
 \kappa = \frac{p_o - p_e}{1 - p_e}
 $$
 
-Dưới 0,6 thì vấn đề nằm ở **tiêu chí mơ hồ**, không phải ở người gán. Mà người còn không đồng ý với nhau thì đừng mong model chấm được.
+$p_o$ là tỉ lệ hai người trùng nhau trên thực tế, $p_e$ là tỉ lệ sẽ trùng nếu cả hai bấm bừa. Dưới 0,6 thì vấn đề nằm ở **tiêu chí mơ hồ**, không phải ở người gán. Mà người còn không đồng ý với nhau thì đừng mong model chấm được.
 
 **Có phiên bản.** Đổi một đáp án là đổi thước đo. So điểm hôm nay với điểm tháng trước trên hai phiên bản khác nhau là vô nghĩa.
 
 :::hoi vi-sao tay
 Bao nhiêu câu là đủ để **bắt đầu**?
-- [ ] 1 000 :: Chờ đủ 1 000 thì không bao giờ bắt đầu.
+- [ ] 1 000 câu, ít hơn thì con số không có ý nghĩa :: Chờ đủ 1 000 thì không bao giờ bắt đầu.
 - [x] 20 tới 50 câu thật, đọc kỹ từng câu :: Lúc đầu mỗi thay đổi thường gây khác biệt lớn, vài chục câu là thấy. Hệ thống tốt dần thì cần nhiều câu hơn mới phân biệt nổi.
 - [ ] 5 :: Mỗi câu là 20 điểm phần trăm.
 :::
@@ -183,7 +183,7 @@ Không cần đáp án đúng, chỉ từ việc ai hay đồng ý với ai, má
 :::hoi loi-1 tay
 Đáp án vàng do chính model đang được đánh giá viết ra, "cho nhanh". Vấn đề?
 - [x] Model được chấm bằng chính ý kiến của nó, lỗi của nó thành đáp án đúng :: Dùng model để viết **nháp** thì được, rồi người phải đọc và sửa từng câu.
-- [ ] Không có vấn đề :: Điểm sẽ rất cao, và vô nghĩa.
+- [ ] Không có vấn đề, vì đáp án do model viết thường đầy đủ hơn người viết :: Điểm sẽ rất cao, và vô nghĩa.
 - [ ] Đáp án sẽ quá dài :: Chuyện nhỏ.
 :::
 
@@ -220,7 +220,7 @@ Bạn dựng bộ câu hỏi đánh giá cho một chatbot thế nào để tin 
 
 :::hoi kt-1 tay
 Phát hiện 3 đáp án vàng bị sai. Làm gì?
-- [ ] Sửa im lặng :: Tuần sau điểm tăng 2% và cả nhóm tưởng prompt mới có tác dụng.
+- [ ] Sửa im lặng, vì ba câu trên cả bộ thì gần như không ảnh hưởng gì tới điểm :: Tuần sau điểm tăng 2% và cả nhóm tưởng prompt mới có tác dụng.
 - [x] Sửa, tăng phiên bản, và chạy lại **cả hệ thống cũ** trên bộ mới :: Chỉ so điểm trong cùng một phiên bản.
 - [ ] Để nguyên cho nhất quán :: Nhất quán trong cái sai.
 :::

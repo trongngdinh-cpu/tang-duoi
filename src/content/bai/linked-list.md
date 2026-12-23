@@ -221,7 +221,7 @@ print(ra)
 
 :::hoi loi-2 tay
 Xóa nút đầu của danh sách khác gì xóa nút ở giữa?
-- [ ] Không khác gì :: Nút đầu không có nút nào đứng trước để sửa mũi tên.
+- [ ] Không khác gì, cứ nối nút trước với nút sau là xong :: Nút đầu không có nút nào đứng trước để sửa mũi tên.
 - [x] Phải đổi luôn biến giữ nút đầu :: Mẹo thường dùng: thêm một nút giả đứng trước nút đầu. Khi đó nút nào cũng có nút đứng trước, khỏi viết trường hợp riêng.
 - [ ] Không xóa được :: Xóa được, chỉ là có một trường hợp riêng.
 :::
@@ -245,6 +245,6 @@ Khi đảo danh sách, vì sao phải có biến nhớ nút phía sau?
 :::hoi kt-1 tay
 Vì sao danh sách liên kết thường chậm hơn mảng khi duyệt, dù cùng O(n)?
 - [x] Các nút nằm rải rác nên CPU phải chờ bộ nhớ nhiều hơn :: Mảng nằm liền nên một lần đọc lấy được nhiều phần tử. Bài về bộ nhớ ở Phase 2 đo điều này.
-- [ ] Vì phải đi hai lượt :: Cả hai đều đi một lượt.
+- [ ] Vì phải đi hai lượt, một lượt để đếm và một lượt để lấy giá trị :: Cả hai đều đi một lượt.
 - [ ] Vì Big O của nó lớn hơn :: Big O giống nhau. Khác nhau ở hằng số.
 :::

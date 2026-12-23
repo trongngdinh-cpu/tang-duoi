@@ -1,7 +1,7 @@
 ---
 title: List và tuple
 phase: 1
-order: 6
+order: 7
 summary: List giống vector của C++ tới mức nào, thao tác nào nhanh, thao tác nào chậm.
 pattern: mảng động
 needs: [vong-lap]

@@ -1,7 +1,7 @@
 import { fn, lesson } from './_make';
 const np = 'import numpy as np\n';
 export default lesson('cross-validation', [
-  fn('k-phan', 'K-fold cho mọi mô hình', undefined, 'cv(tao, X, y, thuoc, k=5, hat=0)', ['`tao()` tạo một mô hình **mới** có `fit(X, y)` và `predict(X)`. `thuoc(that, doan)` trả về một số. Xáo chỉ số bằng `np.random.default_rng(hat).permutation(n)`, chia thành `k` phần liền nhau, dài hơn kém nhau nhiều nhất 1. Trả về `(trung bình, độ lệch chuẩn, list k điểm)`. `k` ngoài khoảng 2 tới n thì ném `ValueError`.'],
+  fn('k-phan', 'K-fold cho mọi mô hình', undefined, 'cv(tao, X, y, thuoc, k=5, hat=0)', ['`tao()` tạo một mô hình **mới** có `fit(X, y)` và `predict(X)`. `thuoc(that, du_doan)` trả về một số. Xáo chỉ số bằng `np.random.default_rng(hat).permutation(n)`, chia thành `k` phần liền nhau, dài hơn kém nhau nhiều nhất 1. Trả về `(trung bình, độ lệch chuẩn, list k điểm)`. `k` ngoài khoảng 2 tới n thì ném `ValueError`.'],
     (() => {
       const m = np + 'class TB:\n    dem, xem = 0, []\n    def __init__(s): TB.dem += 1\n    def fit(s, X, y): TB.xem.append(set(X[:, 0].tolist())); s.m = y.mean(); return s\n    def predict(s, X): TB.xem[-1] = (TB.xem[-1], set(X[:, 0].tolist())); return np.full(len(X), s.m)\nmae = lambda a, b: np.abs(a - b).mean()\nX = np.arange(11.0)[:, None]; y = np.arange(11.0)\n';
       return [

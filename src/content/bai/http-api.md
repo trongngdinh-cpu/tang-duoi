@@ -1,7 +1,7 @@
 ---
 title: HTTP và REST API
 phase: 1
-order: 21
+order: 22
 summary: Request và response thật ra là chữ. Đọc status code, phân trang, và gọi lại cho đúng cách.
 pattern: client và server, phân trang, backoff
 needs: [file-json]
@@ -233,5 +233,5 @@ Khi API trả về lỗi, lúc nào nên tự động gọi lại, lúc nào kh�
 `GET /books/42` và `DELETE /books/42` khác nhau ở đâu?
 - [ ] Ở URL :: URL giống hệt nhau, cùng chỉ một cuốn sách.
 - [x] Ở method, tức là việc muốn làm với cùng một thứ :: URL là danh từ, method là động từ.
-- [ ] Ở status code trả về :: Cả hai đều có thể trả về 200 hoặc 404.
+- [ ] Ở status code trả về, còn việc server làm với cuốn sách thì như nhau :: Cả hai đều có thể trả về 200 hoặc 404.
 :::

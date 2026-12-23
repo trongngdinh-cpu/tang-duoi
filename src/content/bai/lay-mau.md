@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Prompt mới tốt hơn thật không?
-- [ ] Có, 85 lớn hơn 82 :: Đổi sang 100 câu khác thì rất có thể thứ tự đảo ngược.
+- [ ] Có, vì cùng 100 câu mà 85 lớn hơn 82, số nào lớn hơn thì tốt hơn :: Đổi sang 100 câu khác thì rất có thể thứ tự đảo ngược.
 - [x] Chưa kết luận được, chênh 3 câu có thể chỉ do may mắn :: Với 100 câu, con số dao động khoảng ±7,5 điểm phần trăm. Cuối bài bạn tự tính được số này.
 - [ ] Không, hai prompt như nhau :: Cũng chưa kết luận được điều đó.
 :::
@@ -50,13 +50,15 @@ $$
 \text{SE} = \frac{\sigma}{\sqrt{n}}
 $$
 
-gọi là **sai số chuẩn (standard error)**. Muốn chính xác gấp đôi thì cần dữ liệu gấp **bốn**.
+gọi là **sai số chuẩn (standard error)**. $\sigma$ là độ lệch chuẩn của dữ liệu gốc, $n$ là số mẫu bạn lấy. Muốn chính xác gấp đôi thì cần dữ liệu gấp **bốn**.
 
 **Định lý giới hạn trung tâm**: dù dữ liệu gốc méo mó cỡ nào, trung bình của các mẫu đủ lớn có hình cái chuông. Nên khoảng 95% trường hợp, con số thật nằm trong:
 
 $$
 \bar x \pm 1{,}96 \cdot \text{SE}
 $$
+
+$\bar x$ là trung bình bạn đo được, $\pm$ là "cộng trừ". Số 1,96 là khoảng cách tính bằng độ lệch chuẩn mà hình chuông chứa đúng 95% ở giữa.
 
 Với tỉ lệ đúng sai, $\sigma = \sqrt{p(1 - p)}$. Đúng 82 trên 100 câu:
 
@@ -169,14 +171,14 @@ Bốc theo cặp cho khoảng hẹp hơn nhiều, vì độ khó của câu hỏ
 
 :::hoi loi-1 tay
 Khảo sát 1 triệu người trên một trang công nghệ: 90% thích AI. Kết luận "90% dân số thích AI, sai số ±0,06%". Sai ở đâu?
-- [ ] Sai số tính nhầm :: Tính đúng, nhưng nó chỉ nói về dao động do may rủi.
+- [ ] Sai số tính nhầm, với 1 triệu người thì phải lớn hơn thế nhiều :: Tính đúng, nhưng nó chỉ nói về dao động do may rủi.
 - [x] Người đọc trang công nghệ không đại diện cho dân số :: Sai số chuẩn không biết gì về mẫu lệch. Một triệu người lệch vẫn thua một nghìn người chọn ngẫu nhiên.
 - [ ] Cần 10 triệu người :: Vẫn lệch y như vậy.
 :::
 
 :::hoi loi-2 tay
 Chạy một câu hỏi 10 lần, với 20 câu khác nhau, rồi tính SE với n = 200. Vấn đề?
-- [ ] Không có vấn đề gì :: 200 kết quả này không độc lập.
+- [ ] Không có vấn đề gì, 200 lần chạy là 200 mẫu độc lập nên cứ lắp vào công thức :: 200 kết quả này không độc lập.
 - [x] 10 lần chạy cùng một câu rất giống nhau, thông tin thật chỉ cỡ 20 câu :: SE tính ra nhỏ hơn thực tế nhiều. Lấy trung bình mỗi câu trước, rồi tính SE trên 20 con số.
 - [ ] n phải là 10 :: Đơn vị độc lập là câu hỏi, có 20 câu.
 :::
@@ -202,5 +204,5 @@ Vì sao kết quả đo trên một bộ test phải kèm khoảng sai số?
 Bootstrap bốc "có hoàn lại" để làm gì?
 - [x] Để mỗi lần bốc ra một bộ khác nhau :: Không hoàn lại mà bốc đủ n thì lần nào cũng ra đúng bộ cũ, chỉ đổi thứ tự.
 - [ ] Để chạy nhanh hơn :: Tốc độ gần như nhau.
-- [ ] Để dữ liệu nhiều hơn :: Không có thông tin mới nào được tạo ra.
+- [ ] Để có nhiều dữ liệu hơn lúc đầu, nên kết quả chính xác hơn :: Không có thông tin mới nào được tạo ra.
 :::

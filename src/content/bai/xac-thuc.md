@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Lan đã đăng nhập, mở `/don/101` thấy đơn của mình. Lan sửa thành `/don/102` và thấy đơn của Nam. Lỗi gì?
-- [ ] Lan chưa đăng nhập :: Lan đăng nhập đàng hoàng.
+- [ ] Lỗi xác thực: Lan chưa thật sự đăng nhập, máy chủ nhận nhầm Lan là Nam nên cho xem đơn của Nam :: Lan đăng nhập đàng hoàng.
 - [x] Thiếu kiểm quyền trên từng đối tượng: đã biết là Lan, nhưng không hỏi "đơn 102 có phải của Lan không" :: Lỗi này đứng đầu danh sách rủi ro API của OWASP nhiều năm liền.
 - [ ] Mã đơn quá dễ đoán :: Mã khó đoán chỉ làm chậm kẻ xấu, không thay được kiểm quyền.
 :::
@@ -30,7 +30,7 @@ Lan đã đăng nhập, mở `/don/101` thấy đơn của mình. Lan sửa thà
 :::hoi nhac-1 tay
 Nhắc bài Guardrails. Agent gọi hàm `xem_don(ma)`. Quyền nên kiểm ở đâu?
 - [x] Trong code của hàm, bằng người dùng thật của phiên, không phải tên do model điền :: Bài này xây chính phần đó.
-- [ ] Trong prompt :: Prompt là lời khuyên.
+- [ ] Trong prompt, dặn model chỉ gọi hàm với đúng tên người đang chat :: Prompt là lời khuyên.
 - [ ] Trong mô tả công cụ :: Model đọc rồi vẫn có thể bị lừa.
 :::
 
@@ -85,7 +85,7 @@ Với đăng nhập bằng Google hay trường học: dùng OAuth 2 và OpenID 
 
 :::hoi vi-sao tay
 Vì sao so sánh chữ ký phải dùng `hmac.compare_digest` thay vì `==`?
-- [ ] Vì `==` không so được bytes :: So được.
+- [ ] Vì `==` không so được hai chuỗi bytes, phải đổi cả hai sang chữ rồi mới so được :: So được.
 - [x] `==` dừng ở ký tự sai đầu tiên, đo thời gian trả lời là dò được từng ký tự một :: `compare_digest` luôn tốn thời gian như nhau.
 - [ ] Vì nhanh hơn :: Nó chậm hơn một chút, và đó là mục đích.
 :::
@@ -181,7 +181,7 @@ Người dùng thật chỉ đăng nhập vài lần, chờ 0,2 giây không ai 
 :::hoi loi-1 tay
 API nhận `{"user_id": 7, "cau_hoi": "..."}` và trả lời theo dữ liệu của user 7. Lấy `user_id` từ thân request có vấn đề gì?
 - [x] Ai cũng gửi được số 7. Phải lấy từ token đã kiểm chữ ký :: Bất cứ thứ gì trong thân request, header, hay lời của model đều là **lời khai**, không phải bằng chứng.
-- [ ] Không sao nếu dùng HTTPS :: HTTPS bảo vệ đường truyền, không bảo vệ khỏi chính người gửi.
+- [ ] Không sao nếu dùng HTTPS, vì không ai sửa được thân request trên đường đi :: HTTPS bảo vệ đường truyền, không bảo vệ khỏi chính người gửi.
 - [ ] Nên đổi thành chuỗi :: Kiểu dữ liệu không liên quan.
 :::
 
@@ -218,7 +218,7 @@ Từ lúc người dùng gõ mật khẩu tới lúc xem được một đơn h�
 
 :::hoi kt-1 tay
 Nhân viên vừa nghỉ việc. Hệ thống dùng JWT sống 24 giờ. Vấn đề?
-- [ ] Không vấn đề, xóa tài khoản là xong :: JWT không tra lại tài khoản.
+- [ ] Không vấn đề, xóa tài khoản trong database là token cũ của người đó cũng hết hiệu lực ngay lúc đó :: JWT không tra lại tài khoản.
 - [x] Token cũ vẫn dùng được tới hết ngày. Cho JWT sống vài phút, và refresh token thì kiểm ở máy chủ :: Khi đổi token mới thì phát hiện tài khoản đã khóa.
 - [ ] Phải đổi khóa bí mật ngay :: Được, nhưng mọi người khác cũng bị đuổi ra.
 :::

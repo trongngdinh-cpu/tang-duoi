@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Viết `if "trúng thưởng" in thu` và 200 luật tương tự. Sau một tháng điều gì xảy ra?
-- [ ] Chạy tốt mãi :: Người gửi thư rác đọc được phản ứng và đổi cách viết.
+- [ ] Chạy tốt mãi, vì 200 luật là đủ cho mọi kiểu thư rác :: Người gửi thư rác đọc được phản ứng và đổi cách viết.
 - [x] Phải thêm luật liên tục, các luật chồng chéo và mâu thuẫn nhau :: Vấn đề không phải là thiếu luật. Vấn đề là **người** phải ngồi tìm luật. Machine learning giao việc tìm luật cho máy.
 - [ ] Chương trình chạy chậm dần :: Có thể, nhưng đó không phải chuyện chính.
 :::
@@ -93,20 +93,20 @@ nhap: y = [0, 0, 0, 1, 1, 1] :: 1 là thư rác
 mau: Có một thư khó | x=[1, 2, 4, 5, 6, 7, 9] | y=[0, 0, 1, 0, 1, 1, 1]
 mau: Không liên quan gì | x=[1, 2, 3, 4, 5, 6] | y=[1, 0, 1, 0, 1, 0]
 kiem: 2 <= len(x) == len(y) <= 10 and set(y) <= {0, 1} and len(set(x)) == len(x) :: 2 tới 10 thư, x không trùng, nhãn chỉ có 0 hoặc 1.
-ve: day x | sang=[k for k in range(len(x)) if doan and doan[k] != y[k]] | ten=Đặc trưng của từng thư, ô cam là đang đoán sai
+ve: day x | sang=[k for k in range(len(x)) if du_doan and du_doan[k] != y[k]] | ten=Đặc trưng của từng thư, ô cam là đang đoán sai
 ve: day y | ten=Nhãn thật
 ve: tu sai | sang=t | ten=Số lần sai của từng ngưỡng
 bien: t, tot, it_sai
 ---
 #%%
 def hoc(x, y):
-    sai, doan, t, tot, it_sai = {}, None, None, None, len(y) + 1
+    sai, du_doan, t, tot, it_sai = {}, None, None, None, len(y) + 1
     for t in sorted(x):  #= Thử từng ngưỡng
-        doan = [1 if v >= t else 0 for v in x]  #= Đoán: từ ngưỡng trở lên là thư rác
-        sai[t] = sum(a != b for a, b in zip(doan, y))  #= Đếm số lần sai  #: Ngưỡng {t}: đoán {doan}, sai {sai[t]} thư.
+        du_doan = [1 if v >= t else 0 for v in x]  #= Đoán: từ ngưỡng trở lên là thư rác
+        sai[t] = sum(a != b for a, b in zip(du_doan, y))  #= Đếm số lần sai  #: Ngưỡng {t}: đoán {du_doan}, sai {sai[t]} thư.
         if sai[t] < it_sai:  #= Ít sai hơn thì giữ lại
             tot, it_sai = t, sai[t]  #: Ít sai nhất tới giờ, giữ ngưỡng {t}.
-    t, doan = tot, [1 if v >= tot else 0 for v in x]  #: Học xong: thư có từ {tot} dấu chấm than là thư rác, sai {it_sai} trên {len(y)}.
+    t, du_doan = tot, [1 if v >= tot else 0 for v in x]  #: Học xong: thư có từ {tot} dấu chấm than là thư rác, sai {it_sai} trên {len(y)}.
     return tot
 :::
 

@@ -23,7 +23,7 @@ sources:
 
 :::hoi doan-1 tay
 Trong chat: "Học phí ngành CNTT bao nhiêu?" rồi "Thế còn Kinh tế?". Đưa nguyên câu thứ hai đi tìm thì sao?
-- [ ] Ra đúng học phí Kinh tế :: Câu đó không có chữ "học phí".
+- [ ] Ra đúng học phí Kinh tế, vì hệ thống tìm kiếm nhớ câu trước :: Câu đó không có chữ "học phí".
 - [x] Ra mọi thứ có chữ Kinh tế: giới thiệu khoa, lịch thi, tin tuyển sinh :: Máy tìm không đọc lịch sử chat. Phải viết lại thành "Học phí ngành Kinh tế bao nhiêu?".
 - [ ] Không ra gì :: Ra rất nhiều, và sai.
 :::
@@ -84,7 +84,7 @@ Khi để model **tự quyết** lúc nào tìm, tìm gì, tìm thêm không, b�
 
 :::hoi vi-sao tay
 HyDE nguy hiểm ở đâu?
-- [ ] Câu trả lời giả bị in ra cho người dùng :: Chỉ khi bạn viết code sai. Nó chỉ dùng để tìm.
+- [ ] Câu trả lời giả có thể bị in thẳng ra cho người dùng :: Chỉ khi bạn viết code sai. Nó chỉ dùng để tìm.
 - [x] Model bịa sai hướng thì kéo cả khâu tìm đi sai theo :: Hỏi về một sản phẩm nội bộ nó chưa từng nghe, nó tưởng là phần mềm trong khi đó là tên một tòa nhà. Nên ghép với cả câu hỏi gốc.
 - [ ] Tốn bộ nhớ :: Không đáng kể.
 :::
@@ -159,7 +159,7 @@ Lợi nhất là từ một lên ba. Sau đó mỗi cách thêm vào chỉ đư�
 
 :::hoi loi-1 tay
 Bộ viết lại đổi "máy tính bảng có được mang vào phòng thi không" thành "quy định về laptop trong phòng thi". Vấn đề?
-- [ ] Không sao, gần giống nhau :: Quy định cho hai thứ có thể khác nhau.
+- [ ] Không sao, máy tính bảng và laptop gần giống nhau nên quy định cũng sẽ như nhau :: Quy định cho hai thứ có thể khác nhau.
 - [x] Nó làm mất chi tiết quan trọng. Luôn tìm **cả câu gốc** cùng các câu viết lại :: Và ghi lại câu đã viết lại vào trace, để lúc sai còn biết sai từ đâu.
 - [ ] Phải bỏ khâu viết lại :: Mất khả năng hiểu câu nối tiếp trong chat.
 :::
@@ -196,7 +196,7 @@ Vì sao không nên đưa nguyên câu người dùng đi tìm? Kể vài cách 
 
 :::hoi kt-1 tay
 "Thông báo nghỉ Tết mới nhất". Phần nào nên thành bộ lọc hoặc cách sắp xếp?
-- [ ] "thông báo nghỉ Tết" :: Đây là phần nghĩa.
+- [ ] "thông báo nghỉ Tết": lọc theo từ khóa :: Đây là phần nghĩa.
 - [x] "mới nhất": sắp theo ngày giảm dần :: Embedding không biết ngày nào mới. Mọi thông báo nghỉ Tết các năm trông như nhau.
 - [ ] Không phần nào :: Sẽ ra thông báo năm 2019.
 :::

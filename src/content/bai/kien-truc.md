@@ -20,14 +20,14 @@ sources:
 
 :::hoi doan-1 tay
 Bạn tìm trong code và thấy con số 200 nằm ở ba nơi: file giao diện, hàm API, và một câu SQL. Chuyện gì sẽ xảy ra khi đổi thành 300?
-- [ ] Sửa một chỗ là xong :: Có ba chỗ.
+- [ ] Sửa một chỗ là xong, vì cả ba nơi cùng nói về một con số nên chương trình tự hiểu :: Có ba chỗ.
 - [x] Sẽ có người sửa sót, và giao diện báo miễn phí nhưng hóa đơn vẫn tính tiền :: Quy tắc nghiệp vụ phải có **một nhà**. Kiến trúc trả lời câu hỏi: nhà đó ở đâu.
 - [ ] Không ảnh hưởng gì :: Đây là lỗi mất tiền thật.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài SOLID. Vì sao phần chính của app không nên import thẳng thư viện của một nhà cung cấp LLM?
-- [ ] Vì import làm chậm chương trình :: Không đáng kể.
+- [ ] Vì import thư viện ngoài làm chương trình khởi động chậm hơn :: Không đáng kể.
 - [x] Vì đổi nhà cung cấp hoặc viết test sẽ phải sửa phần chính :: Hôm nay áp dụng đúng ý đó cho cả database và giao diện web.
 - [ ] Vì thư viện đó không miễn phí :: Không liên quan.
 :::
@@ -87,7 +87,7 @@ Nhưng nghiệp vụ cần đọc dữ liệu thì sao? Nó khai báo một lờ
 
 :::hoi vi-sao tay
 Nhóm 3 người chia app thành 8 microservice. Hậu quả hay gặp nhất?
-- [ ] App chạy nhanh hơn :: Mỗi lời gọi hàm giờ là một lời gọi mạng, chậm hơn hàng nghìn lần.
+- [ ] App chạy nhanh hơn, vì tám chương trình nhỏ cùng làm việc thay cho một chương trình lớn :: Mỗi lời gọi hàm giờ là một lời gọi mạng, chậm hơn hàng nghìn lần.
 - [x] Dành phần lớn thời gian cho việc triển khai, theo dõi, và lỗi giữa các service :: Microservices giải quyết vấn đề của **tổ chức đông người**, không phải vấn đề của code.
 - [ ] Không có hậu quả gì :: Đây là lý do nhiều startup phải gộp lại.
 :::
@@ -198,7 +198,7 @@ Hàm nghiệp vụ trả về `JSONResponse(status_code=404)`. Sai ở đâu?
 
 :::hoi loi-2 tay
 "Để cho gọn", mọi thứ dùng chung nằm trong `utils.py`, giờ dài 3 000 dòng và file nào cũng import. Hậu quả?
-- [ ] Python chạy chậm đi :: Không đáng kể.
+- [ ] Python chạy chậm đi thấy rõ, vì mỗi lần gọi một hàm nhỏ lại phải đọc cả file 3 000 dòng đó vào :: Không đáng kể.
 - [x] Mọi phần của app dính vào nhau qua file đó, sửa một hàm không biết ảnh hưởng tới đâu :: Đặt hàm ở nơi nó được dùng. Chỉ đưa ra chỗ chung khi có ít nhất hai nơi thật sự cần.
 - [ ] Không có hậu quả :: Đây là triệu chứng quen thuộc của kiến trúc không có chủ.
 :::
@@ -222,7 +222,7 @@ Vì sao tầng nghiệp vụ không nên biết gì về web và database?
 
 :::hoi kt-1 tay
 Câu nào đúng về monolith?
-- [ ] Là code không có cấu trúc :: Đó là code bừa. Monolith vẫn chia tầng rõ ràng được.
+- [ ] Là code viết dồn vào một file lớn, không chia hàm, không chia lớp, không ai dám sửa :: Đó là code bừa. Monolith vẫn chia tầng rõ ràng được.
 - [x] Là một chương trình được triển khai một lần, bên trong vẫn chia phần rõ ràng :: Khi thật sự cần, tách một phần ra thành service riêng sẽ dễ vì ranh giới đã có sẵn.
 - [ ] Luôn kém microservices :: Với đa số nhóm thì ngược lại.
 :::

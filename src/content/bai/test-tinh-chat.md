@@ -23,14 +23,14 @@ sources:
 :::hoi doan-1 tay
 Hàm `cat_doan` có 10 test, tất cả xanh. Ra thật, người dùng dán một văn bản toàn dấu chấm và nó treo. Vì sao test không bắt được?
 - [x] Mười ca đó đều do bạn nghĩ ra, và bạn không nghĩ tới ca này :: Người viết code và người viết test cùng một cái đầu thì mù cùng một chỗ.
-- [ ] Test viết sai :: Cả mười đều đúng.
+- [ ] Mười test đó viết sai, test đúng thì phải bắt được mọi lỗi :: Cả mười đều đúng.
 - [ ] Cần 11 test :: Ca thứ 11 bạn nghĩ ra cũng chưa chắc là ca này.
 :::
 
 :::hoi nhac-1 tay
 Nhắc bài Viết test. Ba loại ca phải có?
 - [x] Bình thường, ở mép, và đầu vào sai :: Hôm nay thêm loại thứ tư: **ngẫu nhiên hàng nghìn ca**, kiểm một điều luôn phải đúng.
-- [ ] Dễ, vừa, khó :: Đó là độ khó, không phải loại.
+- [ ] Ca dễ, ca vừa và ca khó :: Đó là độ khó, không phải loại.
 - [ ] Nhanh, chậm, rất chậm :: Không phải.
 :::
 
@@ -85,7 +85,7 @@ Kiểu thứ năm là **vàng** với hệ thống AI, nơi hiếm khi biết tr
 
 :::hoi vi-sao tay
 Test tính chất dùng số ngẫu nhiên. Hôm nay đỏ, chạy lại thì xanh. Xử lý thế nào?
-- [ ] Chạy lại tới khi xanh :: Bug vẫn còn đó.
+- [ ] Chạy lại vài lần tới khi xanh. Số ngẫu nhiên thì lúc đỏ lúc xanh là bình thường :: Bug vẫn còn đó.
 - [x] Ghi lại hạt giống và ca hỏng, thêm ca đó thành một test cố định :: Mọi thư viện tốt đều in ra ca hỏng đã thu nhỏ. Chép nó vào bộ test là không bao giờ tái phạm.
 - [ ] Bỏ test ngẫu nhiên :: Nó vừa tìm ra một bug thật.
 :::
@@ -167,7 +167,7 @@ Không câu nào có nhãn đúng, mà vẫn chỉ ra được hai bug: bộ ph�
 :::hoi loi-1 tay
 Test: `assert sap_xep(a) == sorted(a)` trong khi `sap_xep` chỉ gọi `sorted`. Giá trị?
 - [x] Gần như không: so code với chính nó :: Bản để so phải viết theo cách **khác**. Hoặc kiểm tính chất: mỗi phần tử không lớn hơn phần tử sau, và cùng một đa tập.
-- [ ] Rất tốt, bao mọi trường hợp :: Nó luôn xanh dù cả hai cùng sai.
+- [ ] Rất tốt: so với hàm chuẩn của Python nên bao được mọi trường hợp :: Nó luôn xanh dù cả hai cùng sai.
 - [ ] Sai cú pháp :: Chạy được.
 :::
 

@@ -164,7 +164,7 @@ Giới hạn độ sâu rất tự nhiên với BFS: các trang gần được l
 
 :::hoi loi-1 tay
 Đánh dấu "đã gặp" lúc **lấy ra** khỏi queue thay vì lúc **cho vào**. Chuyện gì xảy ra?
-- [ ] Kết quả sai :: Số bước vẫn đúng, vì lần lấy ra đầu tiên vẫn là lần ngắn nhất.
+- [ ] Khoảng cách tính ra bị sai ở những đỉnh có nhiều đường tới :: Số bước vẫn đúng, vì lần lấy ra đầu tiên vẫn là lần ngắn nhất.
 - [x] Một đỉnh có thể vào queue rất nhiều lần :: Nhiều hàng xóm cùng thấy nó chưa được đánh dấu nên cùng cho vào. Trên lưới ô vuông lớn, queue phình ra gấp nhiều lần và chương trình chậm hẳn.
 - [ ] Lặp vô hạn :: Vẫn dừng, vì lúc lấy ra có đánh dấu.
 :::

@@ -20,7 +20,7 @@ sources:
 
 :::hoi doan-1 tay
 RAG trả lời sai về bảng học phí. Bạn mở đoạn văn đã lưu ra xem: `Ngành CNTT Kinh tế 1.250 980 Tín chỉ`. Lỗi ở đâu?
-- [ ] Model kém :: Bạn đọc đoạn đó cũng không biết 1.250 là của ngành nào.
+- [ ] Model kém, không hiểu nổi bảng học phí nên phải đổi sang model khác :: Bạn đọc đoạn đó cũng không biết 1.250 là của ngành nào.
 - [x] Khâu đọc: bảng bị ép thành một dòng, mất quan hệ hàng cột :: Không mô hình embedding hay LLM nào khôi phục được thứ đã mất ở đây.
 - [ ] Khâu tìm :: Nó tìm đúng đoạn rồi.
 :::
@@ -28,7 +28,7 @@ RAG trả lời sai về bảng học phí. Bạn mở đoạn văn đã lưu ra
 :::hoi nhac-1 tay
 Nhắc bài RAG đầu tiên. Khi RAG sai, bước gỡ lỗi đầu tiên là gì?
 - [x] In ra các đoạn được đưa vào prompt và tự đọc :: Chín trên mười lần bạn sẽ thấy ngay vấn đề, và nó thường nằm ở bài hôm nay.
-- [ ] Đổi model :: Để sau.
+- [ ] Đổi sang model mạnh hơn rồi hỏi lại câu đó :: Để sau.
 - [ ] Tăng số đoạn :: Thêm rác.
 :::
 
@@ -90,7 +90,7 @@ for h in hang:
 Có thể đưa thẳng ảnh trang PDF cho một model nhìn được hình để nó chép ra chữ. Đánh đổi?
 - [ ] Không có gì để mất :: Mọi thứ đều có giá.
 - [x] Tốt với bảng và bố cục phức tạp, nhưng tốn tiền, và có thể chép sai một con số mà trông vẫn rất hợp lý :: OCR cũ sai thành chữ vô nghĩa, dễ thấy. Model sai thành chữ có nghĩa, khó thấy. Tài liệu có số liệu quan trọng thì phải đối chiếu.
-- [ ] Không đọc được tiếng Việt :: Các model mới đọc tiếng Việt khá tốt.
+- [ ] Model nhìn hình chưa đọc được tiếng Việt có dấu, nên mọi trang chép ra đều phải có người gõ lại dấu :: Các model mới đọc tiếng Việt khá tốt.
 :::
 
 # 4. Gỡ khung ra khỏi nội dung
@@ -185,7 +185,7 @@ for k in ("sạch", "dính đầu trang", "rất bẩn"):
 :::hoi loi-1 tay
 Kho có 500 file PDF. Câu hỏi về 60 file luôn trả lời "không có". Không file nào báo lỗi khi nạp. Kiểm tra gì trước?
 - [x] Đếm số chữ lấy được từ mỗi file :: 60 file là bản scan, lấy ra được 0 chữ. Luôn báo động khi số chữ mỗi trang thấp bất thường.
-- [ ] Đổi mô hình embedding :: Nhúng chuỗi rỗng thì mô hình nào cũng như nhau.
+- [ ] Mô hình embedding, đổi sang loại hiểu tiếng Việt :: Nhúng chuỗi rỗng thì mô hình nào cũng như nhau.
 - [ ] Tăng số đoạn lấy ra :: Không có đoạn nào để lấy.
 :::
 
@@ -220,7 +220,7 @@ Vì sao lấy chữ từ PDF lại khó? Kể vài thứ bạn phải xử lý v
 
 :::hoi kt-1 tay
 Nên bỏ công vào đâu trước khi RAG của bạn còn trả lời sai nhiều?
-- [ ] Thử mười mô hình embedding :: Hấp dẫn nhưng thường chưa phải gốc.
+- [ ] Thử lần lượt mười mô hình embedding để tìm ra cái tốt nhất :: Hấp dẫn nhưng thường chưa phải gốc.
 - [x] Đọc 20 đoạn trong kho và 20 câu trả lời sai :: Một giờ này thường chỉ ra đúng chỗ phải sửa.
 - [ ] Chuyển sang GraphRAG :: Xây nhà trên cát.
 :::

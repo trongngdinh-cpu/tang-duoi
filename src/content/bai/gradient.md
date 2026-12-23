@@ -21,7 +21,7 @@ sources:
 
 :::hoi doan-1 tay
 Muốn biết núm số 3 ảnh hưởng thế nào tới âm thanh, bạn làm gì?
-- [ ] Vặn cả tám núm cùng lúc :: Khi đó không biết thay đổi do núm nào.
+- [ ] Vặn cả tám núm cùng một lúc rồi nghe xem khác gì so với ban đầu :: Khi đó không biết thay đổi do núm nào.
 - [x] Giữ yên bảy núm kia, vặn nhẹ núm số 3 rồi nghe :: Đó là đạo hàm riêng: nhích một biến, giữ yên các biến còn lại.
 - [ ] Vặn núm số 3 hết cỡ :: Đi quá xa thì không còn biết quanh chỗ đang đứng thế nào.
 :::
@@ -43,11 +43,24 @@ Muốn xuống nhanh nhất? Quay lưng lại với mũi tên đó.
 # 3. Gradient
 > Gom các đạo hàm riêng thành một vector.
 
+## Tính tay một lần
+
+$f(x, y) = x^2 y + 3y$. Đứng tại điểm $(2, 1)$, ta hỏi hai câu riêng: nhích $x$ thì $f$ đổi bao nhiêu, và nhích $y$ thì $f$ đổi bao nhiêu.
+
+- Theo $x$, coi $y$ đứng yên như một con số: đạo hàm là $2xy = 4$.
+- Theo $y$, coi $x$ đứng yên: đạo hàm là $x^2 + 3 = 7$.
+
+Xếp hai câu trả lời thành một vector: $(4, 7)$. Đó là **gradient** tại điểm này. Đọc là: nhích $x$ thêm 0,01 thì $f$ tăng khoảng 0,04, nhích $y$ thêm 0,01 thì tăng khoảng 0,07.
+
+Muốn **giảm** $f$ nhanh nhất thì đi theo $(-4, -7)$: trừ vào cả hai, và trừ vào $y$ nhiều hơn vì $y$ có ảnh hưởng mạnh hơn.
+
+## Công thức
+
 $$
 \nabla f = \left( \frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \dots, \frac{\partial f}{\partial x_n} \right)
 $$
 
-Tính đạo hàm riêng theo $x$: coi mọi biến khác như **hằng số**. Ví dụ $f(x, y) = x^2 y + 3y$:
+Dấu $\nabla$ đọc là "nabla" hay "gradient". Dấu $\partial$ đọc là "đạo hàm riêng", nhắc rằng các biến khác đang được giữ yên. Với ví dụ ở trên:
 
 $$
 \frac{\partial f}{\partial x} = 2xy \qquad \frac{\partial f}{\partial y} = x^2 + 3
@@ -55,7 +68,7 @@ $$
 
 Đi một bước nhỏ $u$ thì $f$ đổi khoảng $\nabla f \cdot u$. Dot product lớn nhất khi hai vector cùng hướng, nên $\nabla f$ là hướng **tăng** nhanh nhất, $-\nabla f$ là hướng **giảm** nhanh nhất.
 
-Một công thức sẽ dùng suốt: với loss bình phương $L = \frac{1}{n}\|Xw - y\|^2$,
+Một công thức sẽ dùng suốt. $X$ là bảng dữ liệu $n$ dòng $d$ cột, $w$ là $d$ trọng số, $y$ là $n$ đáp án. Với loss bình phương $L = \frac{1}{n}\|Xw - y\|^2$,
 
 $$
 \nabla_w L = \frac{2}{n} X^\top (Xw - y)
@@ -65,23 +78,10 @@ Kiểm tra shape: $X^\top$ là $(d, n)$, sai số là $(n,)$, ra $(d,)$, đúng 
 
 :::hoi vi-sao tay
 Mô hình có 7 tỉ trọng số. Tính gradient bằng cách nhích từng trọng số thì cần chạy mô hình bao nhiêu lần?
-- [ ] 1 lần :: Mỗi lần nhích chỉ biết thêm về một trọng số.
+- [ ] 1 lần, vì mọi trọng số được nhích cùng một lúc :: Mỗi lần nhích chỉ biết thêm về một trọng số.
 - [x] Hơn 7 tỉ lần cho mỗi bước học :: Không khả thi. Bài sau, chain rule, sẽ tính tất cả trong khoảng hai lần chạy.
 - [ ] 7 lần :: 7 tỉ, không phải 7.
 :::
-
-## Tính tay một lần
-
-$f(x, y) = x^2 y + 3y$ tại điểm $(2, 1)$.
-
-- Theo $x$, coi $y = 1$ là hằng số: $2xy = 4$.
-- Theo $y$, coi $x = 2$ là hằng số: $x^2 + 3 = 7$.
-
-Vậy $\nabla f = (4, 7)$. Đọc là: nhích $x$ thêm 0,01 thì $f$ tăng khoảng 0,04, nhích $y$ thêm 0,01 thì tăng khoảng 0,07.
-
-Muốn **giảm** $f$ nhanh nhất thì đi theo $(-4, -7)$: trừ vào cả hai, và trừ vào $y$ nhiều hơn vì $y$ có ảnh hưởng mạnh hơn.
-
-Dấu $\partial$ đọc là "đạo hàm riêng", chỉ để nhắc rằng còn những biến khác đang được giữ yên. Dấu $\nabla$ đọc là "nabla" hay "gradient".
 
 **Một mạng neural có 7 tỷ trọng số thì gradient là một vector 7 tỷ số.** Mỗi số nói: trọng số này nên tăng hay giảm, và quan trọng cỡ nào. Không ai vẽ được, nhưng ý nghĩa từng con số thì y hệt ví dụ hai biến ở trên.
 
@@ -158,7 +158,7 @@ Vậy là bạn đã train xong mô hình đầu tiên.
 
 :::hoi loi-1 tay
 Viết gradient thành `X @ (X @ w - y)` và báo lỗi shape. Sửa thế nào cho **đúng**, không chỉ cho hết lỗi?
-- [ ] Thêm `.reshape(-1)` vào đâu đó :: Hết lỗi nhưng có thể sai nghĩa.
+- [ ] Thêm `.reshape(-1)` hoặc `.T` vào từng chỗ, thử tới khi nào phép nhân chạy được không báo lỗi nữa :: Hết lỗi nhưng có thể sai nghĩa.
 - [x] Gradient phải có shape của w là (d,), nên cần (d, n) @ (n,), tức là `X.T @ ...` :: Shape dẫn thẳng tới công thức đúng.
 - [ ] Đổi thứ tự thành `(X @ w - y) @ w` :: Kết quả là một phép tính vô nghĩa.
 :::

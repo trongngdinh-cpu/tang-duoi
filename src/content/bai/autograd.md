@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Thêm một lớp ở giữa mạng. Phần nào của code backprop ở bài trước phải sửa?
-- [ ] Không phải sửa gì :: Lượt ngược của lớp mới chưa có ai viết.
+- [ ] Không phải sửa gì, công thức backprop tự nhận ra lớp mới khi chạy :: Lượt ngược của lớp mới chưa có ai viết.
 - [x] Phải thêm các dòng ngược cho lớp mới, đúng chỗ, đúng thứ tự :: Rất dễ sai. Máy có thể tự làm việc này nếu mỗi phép tính **tự nhớ** cách đi ngược của nó.
 - [ ] Phải viết lại từ đầu :: Không tới mức đó, nhưng cũng khá mệt.
 :::
@@ -95,7 +95,7 @@ PyTorch làm y như vậy, khác ở chỗ mỗi nút là cả một tensor và 
 Vì sao `loss.item()` hoặc `with torch.no_grad()` quan trọng khi chỉ muốn theo dõi loss?
 - [ ] Để in ra cho đẹp :: Đó chỉ là chuyện phụ.
 - [x] Giữ biến loss là giữ cả đồ thị phía sau nó, bộ nhớ phình dần :: Lỗi kinh điển: `tong += loss` trong vòng lặp train làm tràn GPU sau vài nghìn bước.
-- [ ] Để loss chính xác hơn :: Giá trị không đổi.
+- [ ] Để con số loss in ra chính xác hơn, không bị lẫn với giá trị của các bước trước :: Giá trị không đổi.
 :::
 
 # 4. Xem đồ thị mọc lên
@@ -223,7 +223,7 @@ print(g_x)
 
 :::hoi loi-2 tay
 Trong PyTorch, sửa tại chỗ `x += 1` rồi `backward()` báo lỗi "modified by an inplace operation". Vì sao?
-- [ ] PyTorch không hỗ trợ phép cộng :: Có hỗ trợ.
+- [ ] PyTorch không hỗ trợ phép cộng tại chỗ cho tensor có gradient :: Có hỗ trợ.
 - [x] Lượt ngược cần giá trị cũ của x mà giờ nó đã bị ghi đè :: Ví dụ phép nhân phải nhớ hai số ban đầu. PyTorch đếm phiên bản của mỗi tensor để bắt lỗi này thay vì âm thầm tính sai.
 - [ ] Hết bộ nhớ :: Lỗi hết bộ nhớ có thông báo khác.
 :::

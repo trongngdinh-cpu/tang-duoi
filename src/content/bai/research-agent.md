@@ -22,7 +22,7 @@ sources:
 Bạn gõ cả câu đề vào ô tìm kiếm, đọc trang đầu, viết bài. Thiếu gì?
 - [x] Không tách câu hỏi: giá mua, tiền sạc, bảo dưỡng, mất giá, bao nhiêu km một năm :: Mỗi câu nhỏ có nguồn riêng. Một trang duy nhất trả lời hết thì nhiều khả năng là quảng cáo.
 - [ ] Không thiếu gì :: Bạn vừa chép ý của một người.
-- [ ] Thiếu hình minh họa :: Đó là chuyện sau cùng.
+- [ ] Thiếu hình minh họa và một đoạn mở bài đủ hay để người đọc muốn đọc tiếp :: Đó là chuyện sau cùng.
 :::
 
 :::hoi nhac-1 tay
@@ -74,7 +74,7 @@ Hai vòng liền gần như không có gì mới thì thôi. Kèm ngân sách c�
 
 :::hoi vi-sao tay
 Vì sao phải lưu **đoạn trích gốc** cho mỗi ý, không chỉ lưu đường link?
-- [ ] Để báo cáo dài hơn :: Đoạn trích không cần in ra.
+- [ ] Để báo cáo dài hơn và trông đáng tin hơn, vì người đọc thường thích thấy nhiều câu trích ở cuối bài :: Đoạn trích không cần in ra.
 - [x] Để code tự kiểm được: đoạn này có thật trong trang không, và có đỡ được câu kết luận không :: Model hay ghép đúng link với sai nội dung. Kiểm chuỗi con thì không tốn đồng nào.
 - [ ] Vì link sẽ hỏng :: Có thể, nhưng không phải lý do chính.
 :::
@@ -148,7 +148,7 @@ for n in (1, 3, 5, 9, 15, 31):
 :::hoi loi-1 tay
 Báo cáo ghi "theo Tổng cục Thống kê, 2019" cho một con số về năm nay. Chuyện gì xảy ra?
 - [x] Agent không ghi ngày của nguồn, nên không biết nó cũ :: Mỗi ý phải có ngày. Câu hỏi có yếu tố thời gian thì lọc hoặc ghi rõ "số liệu 2019".
-- [ ] Tổng cục Thống kê sai :: Con số đúng, cho năm 2019.
+- [ ] Tổng cục Thống kê công bố sai con số của năm nay :: Con số đúng, cho năm 2019.
 - [ ] Không sao, số liệu ít đổi :: Tùy, và người đọc phải được biết.
 :::
 

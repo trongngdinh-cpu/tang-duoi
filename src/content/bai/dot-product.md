@@ -43,9 +43,25 @@ Dot product đo đúng điều đó: **hai vector cùng hướng tới mức nà
 # 3. Hai công thức, một con số
 > Đây là chỗ đẹp nhất của phép tính này.
 
+## Tính tay một lần
+
+Dot product là: nhân từng cặp số cùng vị trí, rồi cộng hết lại. Lấy $a = (3, 4)$ và $b = (4, 3)$:
+
+$$
+a \cdot b = 3 \times 4 + 4 \times 3 = 24
+$$
+
+Số 24 to hay nhỏ? Chưa biết, vì vector dài thì tích cũng to. Độ dài của mỗi vector ở đây là 5 (tính như bài Vector). Chia 24 cho $5 \times 5$ được **0,96**. Con số này gọi là *cosine*, luôn nằm từ -1 tới 1. Gần 1 tức là gần như cùng hướng.
+
+Thử với $c = (-4, 3)$: $a \cdot c = -12 + 12 = 0$. Hai vector vuông góc.
+
+## Công thức
+
 $$
 a \cdot b = \sum_i a_i b_i = \|a\| \, \|b\| \cos\theta
 $$
+
+Dấu $\sum_i$ đọc là "cộng hết lại, với $i$ chạy qua mọi vị trí". $\|a\|$ là độ dài của $a$.
 
 Vế trái chỉ là nhân và cộng, máy tính rất nhanh. Vế phải nói về góc $\theta$ giữa hai vector, dễ hiểu bằng hình. Chúng luôn bằng nhau.
 
@@ -68,17 +84,9 @@ Hai vector đã chuẩn hóa. Muốn tính cosine similarity thì cần gì?
 - [ ] Phải tính góc bằng arccos trước :: Ngược lại, cosine có trước rồi mới ra góc.
 :::
 
-## Tính tay một lần
+## Vì sao cosine tốt hơn dot khi so nghĩa
 
-$a = (3, 4)$, $b = (4, 3)$.
-
-$$
-a \cdot b = 3 \times 4 + 4 \times 3 = 24 \qquad \|a\| = \|b\| = 5 \qquad \cos\theta = \frac{24}{25} = 0{,}96
-$$
-
-Gần 1, tức là gần như cùng hướng. Thử với $c = (-4, 3)$: $a \cdot c = -12 + 12 = 0$. Vuông góc.
-
-**Vì sao cosine tốt hơn dot khi so nghĩa?** Một bài viết dài gấp đôi, lặp từ gấp đôi, có vector dài gấp đôi. Dot product của nó với mọi thứ đều gấp đôi, dù nội dung y hệt. Chia cho độ dài thì chuyện dài ngắn biến mất, chỉ còn hướng, tức là chủ đề.
+Một bài viết dài gấp đôi, lặp từ gấp đôi, có vector dài gấp đôi. Dot product của nó với mọi thứ đều gấp đôi, dù nội dung y hệt. Chia cho độ dài thì chuyện dài ngắn biến mất, chỉ còn hướng, tức là chủ đề.
 
 Nếu **mọi** vector đã chuẩn hóa sẵn thì mẫu số bằng 1, và cosine chính là dot product. Vì vậy các hệ tìm kiếm chuẩn hóa một lần lúc cất, rồi từ đó về sau chỉ phải nhân và cộng.
 
@@ -161,7 +169,7 @@ print("giong" if q @ giong > q @ dai else "dai")
 :::hoi loi-2 tay
 Hai câu "Tôi thích phim này" và "Tôi không thích phim này" có cosine 0,95. Kết luận nào đúng?
 - [ ] Hai câu cùng nghĩa :: Chúng ngược nghĩa.
-- [ ] Cosine tính sai :: Công thức vẫn đúng.
+- [ ] Cosine bị tính sai, vì hai câu trái nghĩa thì bắt buộc phải ra một số âm gần bằng -1 :: Công thức vẫn đúng.
 - [x] Hai câu cùng **chủ đề**, embedding này chưa tách được ý khẳng định và phủ định :: Cosine chỉ tốt bằng vector được đưa vào. Phase 10 sẽ đo xem một hệ thống tìm kiếm sai ở những câu nào.
 :::
 

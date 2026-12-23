@@ -1,11 +1,11 @@
 class Moc:
-    def __init__(self, so, ten):
-        self.so = so
+    def __init__(self, so_tay, ten):
+        self.so_tay = so_tay
         self.ten = ten
 
     def __enter__(self):
-        self.so.append(f"vào {self.ten}")
+        self.so_tay.append(f"vào {self.ten}")
         return self
 
     def __exit__(self, *loi):
-        self.so.append(f"ra {self.ten}")
+        self.so_tay.append(f"ra {self.ten}")

@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Con số "2 độ" tốt hay xấu?
-- [ ] Tốt, 2 độ là ít :: Ít so với cái gì?
+- [ ] Tốt, vì chỉ sai 2 độ thì chẳng ai cảm thấy khác biệt gì :: Ít so với cái gì?
 - [x] Chưa biết, phải so với một cách đoán đơn giản :: Đoán "mai giống hôm nay" cũng chỉ sai khoảng 2 độ ở nhiều nơi. Nếu vậy mô hình của bạn không thêm được gì.
 - [ ] Xấu, phải sai 0 độ :: Thời tiết luôn có phần không đoán được.
 :::
@@ -44,6 +44,18 @@ Nếu mười lần 10 phút tệ bằng một lần 100 phút, dùng **MAE**. N
 # 3. Bốn thước đo
 > Gọi $e_i = y_i - \hat y_i$.
 
+## Tính tay một lần
+
+Thật: 10, 20, 30, 40. Đoán: 12, 18, 30, 50. Lấy thật trừ đoán, được các sai số $e$: −2, 2, 0, −10.
+
+- **MAE**, lệch trung bình khi bỏ dấu: (2 + 2 + 0 + 10)/4 = **3,5**
+- **RMSE**, bình phương lên, lấy trung bình, rồi khai căn: $\sqrt{(4 + 4 + 0 + 100)/4} = \sqrt{27} \approx$ **5,2**
+- **$R^2$**, đã giải thích được bao nhiêu phần so với việc luôn đoán trung bình. Trung bình thật là 25, tổng bình phương quanh nó là 225 + 25 + 25 + 225 = 500. Mô hình còn sai 108. Vậy $R^2 = 1 - 108/500 =$ **0,784**
+
+RMSE lớn hơn MAE khá nhiều, báo hiệu có một lần sai to hẳn. Đúng là lần cuối, lệch 10.
+
+## Công thức
+
 $$
 \text{MAE} = \frac{1}{n}\sum |e_i| \qquad \text{RMSE} = \sqrt{\frac{1}{n}\sum e_i^2}
 $$
@@ -51,6 +63,8 @@ $$
 $$
 \text{MAPE} = \frac{1}{n}\sum \left|\frac{e_i}{y_i}\right| \qquad R^2 = 1 - \frac{\sum e_i^2}{\sum (y_i - \bar y)^2}
 $$
+
+$y_i$ là giá trị thật thứ $i$, $\hat y_i$ (đọc là "y mũ") là giá trị đoán, $\bar y$ là trung bình các giá trị thật, $n$ là số mẫu.
 
 - MAE và RMSE cùng đơn vị với nhãn. RMSE luôn lớn hơn hoặc bằng MAE, hai số càng xa nhau thì càng có những lần sai rất lớn.
 - MAPE là phần trăm, dễ kể cho người khác nghe, nhưng nổ tung khi $y$ gần 0 và thiên vị mô hình đoán thấp.
@@ -60,50 +74,38 @@ $$
 
 :::hoi vi-sao tay
 Muốn một con số đoán làm MAE nhỏ nhất thì chọn gì? RMSE nhỏ nhất thì chọn gì?
-- [ ] Đều là trung bình :: Chỉ đúng với RMSE.
+- [ ] Cả hai đều chọn trung bình, vì đó là điểm giữa :: Chỉ đúng với RMSE.
 - [x] MAE: trung vị. RMSE: trung bình :: Vì vậy mô hình train bằng MAE đoán "ngôi nhà điển hình", train bằng MSE đoán "giá trung bình". Với dữ liệu đuôi dài hai cái cách nhau rất xa.
 - [ ] Đều là trung vị :: Bình phương phạt điểm xa nên bị kéo về trung bình.
 :::
 
-## Tính tay một lần
-
-Thật: 10, 20, 30, 40. Đoán: 12, 18, 30, 50.
-
-Sai số $e$: −2, 2, 0, −10.
-
-- **MAE** = (2 + 2 + 0 + 10)/4 = **3,5**
-- **RMSE** = $\sqrt{(4 + 4 + 0 + 100)/4} = \sqrt{27} \approx$ **5,2**
-- **$R^2$**: trung bình thật là 25, tổng bình phương quanh trung bình là 225 + 25 + 25 + 225 = 500. Vậy $R^2 = 1 - 108/500 =$ **0,784**
-
-RMSE lớn hơn MAE khá nhiều, báo hiệu có một lần sai to hẳn. Đúng là lần cuối, lệch 10.
-
-**Lệch trung bình** (*bias*) là trung bình của $e$ có giữ dấu: (−2 + 2 + 0 − 10)/4 = −2,5. Khác 0 nhiều nghĩa là model **luôn** đoán cao hoặc luôn đoán thấp. MAE và RMSE không cho thấy điều này, nên hãy in thêm nó.
+**Lệch trung bình** (*bias*) là trung bình của $e$ có giữ dấu. Ở ví dụ trên: (−2 + 2 + 0 − 10)/4 = −2,5. Khác 0 nhiều nghĩa là model **luôn** đoán cao hoặc luôn đoán thấp. MAE và RMSE không cho thấy điều này, nên hãy in thêm nó.
 
 # 4. Một lần sai lớn
 > Nhìn hai con số tách nhau ra ở điểm cuối.
 
 :::thuat khoa=thuoc-do-hoi-quy
 ## Cộng dồn sai số
-goi: do(that, doan)
+goi: do(that, du_doan)
 nhap: that = [10, 12, 9, 14, 11, 30] :: Giá trị thật
-nhap: doan = [11, 11, 10, 13, 12, 14] :: Mô hình đoán
-mau: Sai đều đều | that=[10, 12, 9, 14, 11] | doan=[12, 10, 11, 12, 13]
-mau: Tệ hơn đoán trung bình | that=[1, 2, 3, 4] | doan=[4, 3, 2, 1]
-kiem: 2 <= len(that) == len(doan) <= 12 and len(set(that)) > 1 :: Hai dãy dài bằng nhau, từ 2 tới 12 số, giá trị thật không được bằng nhau hết.
+nhap: du_doan = [11, 11, 10, 13, 12, 14] :: Mô hình đoán
+mau: Sai đều đều | that=[10, 12, 9, 14, 11] | du_doan=[12, 10, 11, 12, 13]
+mau: Tệ hơn đoán trung bình | that=[1, 2, 3, 4] | du_doan=[4, 3, 2, 1]
+kiem: 2 <= len(that) == len(du_doan) <= 12 and len(set(that)) > 1 :: Hai dãy dài bằng nhau, từ 2 tới 12 số, giá trị thật không được bằng nhau hết.
 ve: cot loi | sang=[i] if i is not None else [] | ten=Sai số tuyệt đối của từng điểm
 ve: duong {"MAE": mae_qua, "RMSE": rmse_qua} | ten=Hai thước đo sau mỗi điểm
 bien: mae, rmse, R2
 ---
 #%%
-def do(that, doan):
+def do(that, du_doan):
     n = len(that)
     loi, mae_qua, rmse_qua, i, mae, rmse, R2 = [], [], [], None, None, None, None
     for i in range(n):  #= Với từng điểm, tính sai số
-        loi.append(abs(that[i] - doan[i]))
+        loi.append(abs(that[i] - du_doan[i]))
         mae = round(sum(loi) / len(loi), 3)
         rmse = round((sum(e * e for e in loi) / len(loi)) ** 0.5, 3)
         mae_qua.append(mae)
-        rmse_qua.append(rmse)  #= Cập nhật trung bình và căn trung bình bình phương  #: Điểm {i}: thật {that[i]}, đoán {doan[i]}, sai {loi[i]}. MAE {mae}, RMSE {rmse}.
+        rmse_qua.append(rmse)  #= Cập nhật trung bình và căn trung bình bình phương  #: Điểm {i}: thật {that[i]}, đoán {du_doan[i]}, sai {loi[i]}. MAE {mae}, RMSE {rmse}.
     i = None
     tb = sum(that) / n
     R2 = round(1 - sum(e * e for e in loi) / sum((y - tb) ** 2 for y in that), 3)  #= So với cách luôn đoán trung bình  #: R² = {R2}. {"Tệ hơn cả luôn đoán trung bình!" if R2 < 0 else "Giải thích được " + str(round(R2 * 100)) + "% dao động của dữ liệu."}
@@ -146,8 +148,8 @@ print("giống cùng thứ tuần trước:  ", rmse(don[test - 7]))  #: Một d
 :::hoi loi-1
 MAPE khi giá trị thật gần 0. In ra gì?
 ```
-that, doan = [100, 0.1], [101, 1.1]
-print(round(sum(abs((t - d) / t) for t, d in zip(that, doan)) / 2 * 100), "%")
+that, du_doan = [100, 0.1], [101, 1.1]
+print(round(sum(abs((t - d) / t) for t, d in zip(that, du_doan)) / 2 * 100), "%")
 ```
 - [ ] 1 % :: Đó chỉ là của điểm thứ nhất.
 - [x] 500 % :: Hai điểm cùng sai 1 đơn vị, nhưng điểm có y = 0,1 bị tính là sai 1000%. Dữ liệu có số gần 0 thì tránh MAPE.
@@ -156,7 +158,7 @@ print(round(sum(abs((t - d) / t) for t, d in zip(that, doan)) / 2 * 100), "%")
 
 :::hoi loi-2 tay
 Mô hình đoán log(giá). RMSE trên log là 0,1. Báo cáo với sếp "sai trung bình 0,1 tỉ". Đúng không?
-- [ ] Đúng :: 0,1 là sai số của log, không phải của tỉ đồng.
+- [ ] Đúng, vì RMSE luôn có cùng đơn vị với thứ đang được đoán :: 0,1 là sai số của log, không phải của tỉ đồng.
 - [x] Sai. 0,1 trên thang log nghĩa là lệch khoảng 10% :: Muốn nói bằng tiền thì đổi dự đoán về bằng exp trước, rồi mới tính sai số.
 - [ ] Đúng nếu giá dưới 1 tỉ :: Không có trường hợp nào đúng.
 :::
@@ -180,7 +182,7 @@ MAE và RMSE khác nhau thế nào? Chọn cái nào cho dự báo số xe cứu
 
 :::hoi kt-1 tay
 R² trên train là 0,95, trên test là -0,3. Kết luận?
-- [ ] Tính nhầm, R² không âm được :: Trên dữ liệu mới thì âm được.
+- [ ] Tính nhầm ở đâu đó, vì R² là một số bình phương nên không thể nào âm được :: Trên dữ liệu mới thì âm được.
 - [x] Mô hình học thuộc train, trên dữ liệu mới còn tệ hơn đoán trung bình :: Overfitting nặng. Bài Bias và variance sẽ mổ xẻ chuyện này.
 - [ ] Mô hình khá tốt :: Chỉ điểm trên dữ liệu mới mới đáng kể.
 :::

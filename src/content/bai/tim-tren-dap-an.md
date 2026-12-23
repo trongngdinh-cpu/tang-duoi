@@ -156,7 +156,7 @@ while lo < hi:
 
 :::hoi loi-2 tay
 Vì sao cận dưới của tốc độ là 1 chứ không phải 0?
-- [ ] Vì list bắt đầu từ 0 :: Đây là tốc độ, không phải chỉ số.
+- [ ] Vì list trong Python bắt đầu từ 0 nên tốc độ phải lệch đi một ô :: Đây là tốc độ, không phải chỉ số.
 - [x] Vì tốc độ 0 làm phép chia bị lỗi, và cũng không thể là đáp án :: Luôn hỏi: hai đầu của khoảng có phải là đáp án hợp lệ không.
 - [ ] Vì 1 nhanh hơn 0 :: Đúng nhưng không phải lý do.
 :::

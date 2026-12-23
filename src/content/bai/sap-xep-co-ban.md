@@ -23,7 +23,7 @@ sources:
 
 :::hoi doan-1 tay
 Trên tay đang có 3, 5, 9. Nhận thêm lá 4 thì bạn làm gì?
-- [ ] Trộn hết rồi xếp lại từ đầu :: Không ai làm vậy, vì ba lá kia đã đúng thứ tự.
+- [ ] Trộn cả bốn lá lại rồi xếp từ đầu cho chắc, vì chỉ có bốn lá thôi :: Không ai làm vậy, vì ba lá kia đã đúng thứ tự.
 - [x] Dò từ phải sang, gặp lá nhỏ hơn 4 thì chèn vào sau nó :: Đó chính là insertion sort. Bạn đã biết thuật toán này từ lâu.
 - [ ] Đổi chỗ 4 với 3 :: Sẽ ra 4, 5, 9, 3, chưa đúng thứ tự.
 :::
@@ -219,6 +219,6 @@ Vì sao insertion sort đúng? Hãy nêu bất biến của nó.
 :::hoi kt-1 tay
 Một cách sắp xếp gọi là **ổn định** (stable) khi nào?
 - [x] Hai phần tử bằng nhau giữ nguyên thứ tự trước sau như ban đầu :: `sorted` của Python ổn định. Nhờ vậy bạn có thể xếp theo tên, rồi xếp tiếp theo điểm, và người cùng điểm vẫn theo tên.
-- [ ] Luôn chạy trong cùng một thời gian :: Đó là chuyện khác.
+- [ ] Lần nào chạy cũng mất cùng một thời gian, dù dữ liệu có thứ tự hay không :: Đó là chuyện khác.
 - [ ] Không dùng thêm bộ nhớ :: Đó gọi là sắp xếp tại chỗ (in-place).
 :::
