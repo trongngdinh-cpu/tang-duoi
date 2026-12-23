@@ -55,10 +55,20 @@ test('lời giải khóa cho tới khi vừa nộp vừa viết cách nghĩ, k�
   await expect(see).toBeDisabled();
   await submit(page); await expect(page.getByText('Bạn chưa viết gì thêm')).toBeVisible();
   await page.getByLabel('Cách nghĩ của bạn').fill(THINK); await expect(see).toBeDisabled();
+  // Nộp cho có thì không tính là một lần thử
   await write(page, 'def binary_search(a, x):\n    return -1'); await submit(page);
+  await expect(page.getByText('không tính là một lần thử')).toBeVisible({ timeout: 40_000 }); await expect(see).toBeDisabled();
+  await write(page, 'def binary_search(a, x):\n    lo = 0\n    if a and a[lo] == x:\n        return lo\n    return -1'); await submit(page);
   await expect(page.locator('.tests .no').first()).toBeVisible({ timeout: 40_000 });
   await expect(see).toBeEnabled(); expect(await page.content()).not.toContain('lo = mid + 1');
   await see.click(); await expect(page.locator('.solution')).toContainText('lo = mid + 1');
+  // Dán lời giải vào thì qua test nhưng bài chưa được tính. Hôm sau viết lại từ ô trống mới tính, và việc đó mất khỏi trang Tiến độ
+  await write(page, file('binary-search')); await submit(page); await expect(page.getByText('vừa xem lời giải nên chưa tính')).toBeVisible({ timeout: 40_000 });
+  await page.evaluate(() => { const k = 'tang-duoi:progress', p = JSON.parse(localStorage.getItem(k)!); p.lessons['binary-search'].tasks['binary-search'].openedAt -= 13 * 3_600_000; localStorage.setItem(k, JSON.stringify(p)); });
+  await page.goto('tien-do/'); await expect(page.locator('.todo').first()).toContainText('giờ tự viết lại');
+  await page.goto('bai/binary-search/5/'); await page.getByRole('button', { name: 'Viết lại từ ô trống' }).click(); await expect(page.locator('.cm-content')).not.toContainText('mid');
+  await write(page, file('binary-search')); await submit(page); await expect(page.getByText('Giờ thử giải thích lại')).toBeVisible({ timeout: 40_000 });
+  await page.goto('tien-do/'); await expect(page.locator('.todo').first()).not.toContainText('viết lại');
 
   await page.goto('thi-nghiem/binary-search/'); await page.getByRole('tab', { name: 'Python' }).click();
   await expect(page.locator('.lines.code .now')).toContainText('lo, hi = 0');
@@ -117,7 +127,9 @@ test('ý cần có chỉ hiện sau khi tự viết', async ({ page }) => {
   const b = page.getByRole('button', { name: 'So với các ý cần có' });
   await expect(b).toBeDisabled(); await expect(page.locator('.rubric')).toHaveCount(0);
   await page.locator('#giai-thich-text').fill('Vì dãy tăng dần nên ô giữa nhỏ hơn thì mọi ô bên trái cũng nhỏ hơn, bỏ được cả nửa đó.');
-  await b.click(); await expect(page.locator('.rubric input')).toHaveCount(5);
+  await b.click(); await expect(page.locator('.rubric input')).toHaveCount(5); await expect(page.locator('.rubric')).toContainText('Bạn có nhắc'); await expect(page.locator('.rubric input:disabled').first()).toBeVisible();
+  // Gõ bừa cho đủ số ký tự thì không so được
+  await page.goto('bai/bien/9/'); await page.locator('.explain textarea').fill('b'.repeat(90)); await expect(page.getByRole('button', { name: 'So với các ý cần có' })).toBeDisabled();
 });
 
 test('xuất tiến độ ở máy này, nhập ở máy khác', async ({ page, browser }) => {
@@ -366,7 +378,8 @@ test('ô code: Ctrl Enter để nộp, kết quả hiện ngay trong màn hình,
 });
 
 test('phím mũi tên qua lại giữa các bước, bước 10 nhắc bước còn thiếu', async ({ page }) => {
-  await page.goto('bai/bien/2/'); await page.keyboard.press('ArrowRight'); await page.waitForURL(/bien\/3\/$/); await ready(page); await page.keyboard.press('ArrowLeft'); await page.waitForURL(/bien\/2\/$/);
+  // Phím được gắn ngay sau khi trang vẽ xong một nhịp
+  await page.goto('bai/bien/2/'); await page.waitForTimeout(200); await page.keyboard.press('ArrowRight'); await page.waitForURL(/bien\/3\/$/); await ready(page); await page.waitForTimeout(200); await page.keyboard.press('ArrowLeft'); await page.waitForURL(/bien\/2\/$/);
   await page.goto('bai/bien/10/'); await expect(page.locator('.con-buoc')).toContainText('còn 8 bước chưa xong'); await expect(page.locator('.con-buoc a').first()).toHaveAttribute('href', /bien\/1\/$/);
 });
 
@@ -456,4 +469,18 @@ test('hoa văn sáng dần theo số bước đã xong, trang 404 tìm hộ tran
   await seed(page); await page.goto('bai/bien/1/'); await expect(page.locator('.bia')).toContainText('Biến là nhãn dán'); expect(await page.locator('.rail-hv .hv').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--xong')))).toBeGreaterThan(0);
   await expect(page.locator('.byte span').first()).toHaveText('B42');
   await page.goto('bai/self-atention/'); await expect(page.locator('#doc-byte')).toContainText('Segmentation fault'); await page.goto('bai/vong_lap/'); await page.getByRole('button', { name: 'Tìm trang gần giống' }).click(); await expect(page.getByRole('option').first()).toContainText('Vòng lặp');
+});
+
+test('bài học: nhắc bài cần học trước, giờ học tính theo từng bài, ghi chú còn sau khi tải lại, tóm tắt mở sau khi tự kể', async ({ page }) => {
+  await page.goto('bai/debug-test/1/'); const nhac = page.locator('.can-truoc'); await expect(nhac).toContainText('chưa học'); await nhac.getByRole('button', { name: 'Tôi biết phần đó rồi' }).click(); await expect(nhac).toHaveCount(0); await page.reload(); await ready(page); await expect(nhac).toHaveCount(0);
+  const gio = async (u: string) => { await page.goto(u); return page.locator('.rail > .soft').first().innerText(); }; expect(await gio('bai/bien/1/')).not.toBe(await gio('bai/fastapi/1/'));
+  await page.goto('bai/bien/10/'); await expect(page.locator('.tom-tat')).toContainText('mở sau khi'); await page.locator('.ghi-chu textarea').fill('is khác =='); await page.waitForTimeout(800); await page.goto('tien-do/'); await expect(page.locator('.ds-ghi')).toContainText('is khác ==');
+});
+
+test('minh họa: ở màn hình 1366x690, hình, lời kể và nút điều khiển luôn cùng nằm trong tầm mắt', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 690 });
+  for (const u of ['bai/binary-search/4/', 'bai/self-attention/4/', 'bai/backprop-mlp/4/', 'bai/bien/4/', 'bai/python-chay-code/4/', 'bai/gradient-descent/2/', 'bai/dp-2d/4/', 'bai/dijkstra/4/']) {
+    await page.goto(u); await expect(page.locator('.dock').first()).toBeVisible(); const cao = await page.locator('.dock').first().evaluate((d) => { const v = d.parentElement!.querySelector('.stage-view, .vm, .mem')!; scrollTo({ top: v.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' }); const r = d.getBoundingClientRect(); return { duoi: r.bottom, hinh: r.top }; });
+    expect(cao.duoi, u).toBeLessThanOrEqual(691); expect(cao.hinh, u).toBeGreaterThan(300);
+  }
 });

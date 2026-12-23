@@ -72,7 +72,7 @@ def page_run(main, *, debug=None):
 asyncio.run = page_run
 
 
-def describe(exc):
+def describe(exc, code=""):
     name = type(exc).__name__
     line = None
     if isinstance(exc, SyntaxError):
@@ -82,7 +82,7 @@ def describe(exc):
             if fr.filename == "bai.py":
                 line = fr.lineno
     return {"type": name, "message": getattr(exc, "msg", None) or str(exc), "line": line,
-            "friendly": FRIENDLY.get(name, "")}
+            "friendly": ((loi_cu_phap if isinstance(exc, SyntaxError) else loi_khi_chay)(code, exc) if code else "") or FRIENDLY.get(name, "")}
 
 
 class LookAgain:
@@ -130,7 +130,7 @@ def run_script(code, stdin):
     except SystemExit:
         return out.getvalue(), None
     except BaseException as exc:
-        return out.getvalue(), describe(exc)
+        return out.getvalue(), describe(exc, code)
     finally:
         builtins.input = real
 
@@ -139,9 +139,19 @@ def clean(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def xet_luat(code, t):
+    """Test cuối của những đề có câu "không dùng ...". Đọc code, không chạy"""
+    thay = tim_cam(code, t["cam"])
+    return {"name": t["name"], "ok": not thay, "error": None, "luat": True,
+            "got": f"thấy {thay[0]} ở dòng {thay[1]}" if thay else "đúng luật"}
+
+
 def grade_script(code, tests, notify):
     results = []
     for t in tests:
+        if "cam" in t:
+            results.append(xet_luat(code, t))
+            continue
         notify(t["name"])
         text, err = run_script(code, t["stdin"])
         lines = [x for x in text.split("\n") if x.strip()]
@@ -176,7 +186,7 @@ def grade_function(code, entry, tests, notify):
         with redirect_stdout(out):
             exec(compile(code, "bai.py", "exec"), ns)
     except BaseException as exc:
-        err = describe(exc)
+        err = describe(exc, code)
         return [{"name": t["name"], "ok": False, "error": err, "got": err["type"]} for t in tests], out.getvalue()
     fn = ns.get(entry)
     if not callable(fn):
@@ -185,6 +195,9 @@ def grade_function(code, entry, tests, notify):
         return [{"name": t["name"], "ok": False, "error": err, "got": "thiếu hàm"} for t in tests], out.getvalue()
     results = []
     for t in tests:
+        if "cam" in t:
+            results.append(xet_luat(code, t))
+            continue
         notify(t["name"])
         try:
             with redirect_stdout(out):
@@ -201,7 +214,7 @@ def grade_function(code, entry, tests, notify):
         except AssertionError as exc:
             results.append({"name": t["name"], "ok": False, "got": str(exc) or "sai", "error": None})
         except BaseException as exc:
-            err = describe(exc)
+            err = describe(exc, code)
             results.append({"name": t["name"], "ok": False, "got": err["type"], "error": err})
     return results, out.getvalue()
 
@@ -212,7 +225,11 @@ def grade_json(code, spec_json, notify):
         results, out = grade_script(code, spec["tests"], notify), ""
     else:
         results, out = grade_function(code, spec["entry"], spec["tests"], notify)
-    return json.dumps({"results": results, "out": out[-2000:]}, ensure_ascii=False)
+    try:
+        meo = soi_ket_qua(code, spec, results, out)
+    except Exception:  # soi chỉ để giúp thêm, hỏng thì thôi, không được làm hỏng bài chấm
+        meo = []
+    return json.dumps({"results": results, "out": out[-2000:], "meo": meo, "that": viet_that(code, spec)}, ensure_ascii=False)
 
 
 def run_json(code, stdin_json):

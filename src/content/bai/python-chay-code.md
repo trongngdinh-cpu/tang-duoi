@@ -2,7 +2,6 @@
 title: Python chạy code của bạn thế nào
 phase: 1
 order: 1
-minutes: 70
 summary: Từ lúc bạn nhấn Enter tới lúc chữ hiện lên màn hình, có chuyện gì xảy ra bên trong.
 pattern: stack
 mainTask: gio-hoc

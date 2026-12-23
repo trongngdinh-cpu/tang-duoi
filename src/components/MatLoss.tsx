@@ -1,7 +1,7 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 import { descent, METHODS, SURFACES, type Method, type Surface } from '../lib/algos/descent';
 import Canh3D from './Canh3D';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 const at = (v: number) => ((v + 3) / 6) * 300, vi = (n: number, d = 2) => String(Number(n.toFixed(d))).replace('.', ',').replace('-', '−');
 /** Bản đồ nhìn từ trên xuống: ô càng sáng thì loss càng cao. Bấm vào để chọn chỗ xuất phát. */
@@ -38,7 +38,7 @@ export default function MatLoss({ methods = false }: { methods?: boolean }) {
           <div className="cot-loss" aria-hidden="true">{frames.map((x, i) => <span key={i} className={i === p.at ? 'now' : i < p.at ? '' : 'sau'} style={{ height: `${Math.max(2, Math.min(100, (x.z / Math.max(frames[0].z, 1e-9)) * 70))}%` }} />)}</div>
         </div>
       </div>
-      <Narration p={p} /><Transport p={p} id="ml" />
+      <Dock p={p} id="ml" />
     </Stage>
   );
 }

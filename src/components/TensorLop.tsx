@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { chu, khung, lopCua, MANG, type Lop, type Mang } from '../lib/algos/tensor';
 import Canh3D from './Canh3D';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 const dai = (n: number) => 14 + Math.log2(Math.max(1, n)) * 11;
 const Phang = ({ lop, at }: { lop: Lop[]; at: number }) => <div className="tensor-2d" role="img" aria-label={`Shape qua ${lop.length} lớp, đang ở ${lop[at].ten} ${chu(lop[at].shape)}`}>{lop.map((l, i) => <div key={i} className={i === at ? 'now' : i < at ? 'qua' : ''}><span style={{ width: dai(l.shape.at(-2) ?? 1) * 0.6, height: dai(l.shape.at(-1)!), boxShadow: l.shape.length === 3 ? '3px -3px 0 var(--s-panel), 4px -4px 0 currentColor, 7px -7px 0 var(--s-panel), 8px -8px 0 currentColor' : undefined }} /></div>)}</div>;
@@ -20,7 +20,7 @@ export default function TensorLop({ mang = 'mlp' }: { mang?: Mang }) {
         <div className="stage-view"><Canh3D tai={() => import('./canh/tensor').then((x) => x.tao)} s={state} label={`Các tensor của ${MANG[m].ten}`} phang={<Phang lop={lop} at={at} />} /></div>
         <div className="stage-side"><ol className="lines shapes">{lop.map((l, i) => <li key={i} className={i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}><span>{l.ten}</span><code>{i <= at ? chu(l.shape) : '?'}</code></li>)}</ol></div>
       </div>
-      <Narration p={p} /><Transport p={p} id="tl" />
+      <Dock p={p} id="tl" />
     </Stage>
   );
 }

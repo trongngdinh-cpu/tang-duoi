@@ -3,7 +3,7 @@ import { BS_STEPS, binarySearchFrames, parseNumbers, worstCompares } from '../li
 import { canOpenSolution } from '../lib/progress';
 import { loadSolution } from '../lib/solutions';
 import { useTask } from '../lib/useProgress';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 import GrowthChart from './GrowthChart';
 
 const SAMPLE = '3, 8, 12, 17, 21, 26, 34, 41, 47, 55, 63, 72';
@@ -91,8 +91,7 @@ export default function BinarySearchLab({ chart = true }: { chart?: boolean }) {
             </dl>
           </div>
         </div>
-        <Narration p={p} />
-        <Transport p={p} id="bs" />
+        <Dock p={p} id="bs" />
       </Stage>
       {chart && <GrowthChart n={a.length} />}
     </>

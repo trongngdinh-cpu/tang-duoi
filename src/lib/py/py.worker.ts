@@ -2,6 +2,7 @@ import vm from './vm_trace.py?raw';
 import mem from './mem_trace.py?raw';
 import algo from './algo_trace.py?raw';
 import runner from './runner.py?raw';
+import soi from './soi.py?raw';
 
 import { modulesIn, packagesIn } from './packages';
 
@@ -17,6 +18,7 @@ const boot = (base: string) => (ready ??= (async () => {
   const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`);
   const py = await loadPyodide({ indexURL: base });
   py.runPython(vm);
+  py.runPython(soi);
   py.runPython(runner);
   // Có hàm trùng tên với vm_trace nên để trong không gian tên riêng
   py.globals.set('mem_ns', py.runPython('{}'));
@@ -37,6 +39,8 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; base: string; job: 
       py.globals.set('_can_nap', py.toPy(modulesIn(text0)));
       py.runPython('import importlib, contextlib\nfor _m in _can_nap:\n    with contextlib.suppress(ImportError):\n        importlib.import_module(_m)');
     }
+    // Tính sẵn vì sao code có thể lặp mãi: lúc đã treo thì không hỏi được nữa
+    if (job.kind === 'grade' || job.kind === 'run') postMessage({ id, type: 'lap', text: py.globals.get('soi_lap')(job.code) });
     postMessage({ id, type: 'start' });
     const call = (name: string, ...args: unknown[]) => py.globals.get(name)(...args) as string;
     const text =

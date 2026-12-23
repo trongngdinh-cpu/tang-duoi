@@ -5,17 +5,18 @@ import { choicesOf, parseSteps, type Block } from '../../src/lib/lessonFile';
 import { packagesIn } from '../../src/lib/py/packages';
 import { TASKS } from '../../src/lib/tasks';
 import traces from '../../src/data/traces.json';
-import type { TaskSpec, TestResult } from '../../src/lib/types';
+import type { Graded, TaskSpec, TestResult } from '../../src/lib/types';
 import { pretty } from '../../src/lib/algoTypes';
 
 const file = (p: string) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
 let py: any;
 beforeAll(async () => { py = await loadPyodide({ packageCacheDir: new URL('../../vendor/pyodide/', import.meta.url).pathname });
   const all = packagesIn(Object.values(TASKS).map((t) => file(`solutions/${t.id}.py`)).join('\n') + lessons.map((l) => JSON.stringify(l.steps).replace(/\\n/g, '\n')).join('\n')); if (all.length) await py.loadPackage(all, { messageCallback: () => {} });
-  py.runPython(file('lib/py/vm_trace.py')); py.runPython(file('lib/py/runner.py')); }, 120000);
+  py.runPython(file('lib/py/vm_trace.py')); py.runPython(file('lib/py/soi.py')); py.runPython(file('lib/py/runner.py')); }, 120000);
 const lessons = readdirSync(new URL('../../src/content/bai/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => ({ id: f.slice(0, -3), steps: parseSteps(file(`content/bai/${f}`).replace(/^---\n[\s\S]*?\n---\n/, '')) }));
 const blocks = <K extends Block['type']>(type: K) => lessons.flatMap((l) => l.steps.flatMap((s) => s.blocks).filter((b): b is Extract<Block, { type: K }> => b.type === type).map((b, i) => ({ name: `${l.id} ${'id' in b ? b.id : 'title' in b ? b.title : i}`, b })));
 const grade = (t: TaskSpec, code: string): TestResult[] => JSON.parse(py.globals.get('grade_json')(code, JSON.stringify(t), () => {})).results;
+const cham = (t: TaskSpec, code: string): Graded => JSON.parse(py.globals.get('grade_json')(code, JSON.stringify(t), () => {}));
 const trace = (s: string) => JSON.parse(py.globals.get('trace_json')(s));
 const run = (code: string, stdin: string[] = []) => JSON.parse(py.globals.get('run_json')(code, JSON.stringify(stdin)));
 
@@ -45,6 +46,45 @@ describe('Bài tập', () => {
     expect(grade(TASKS['binary-search'], 'def binary_search(a, x)\n    return 1')[0].error).toMatchObject({ type: 'SyntaxError', line: 1 });
     expect(grade(TASKS['binary-search'], 'def tim(a, x):\n    return 1')[0].error!.message).toContain('binary_search');
     expect(grade(TASKS['gio-hoc'], 'input();input();input();input()')[0].error!.type).toBe('EOFError');
+  });
+});
+
+describe('Nói đúng chỗ sai', () => {
+  const chan = (code: string) => { const r = cham(TASKS['tong-chan'], code); return [r.results.find((x) => x.error)?.error?.friendly ?? '', ...r.meo].join(' '); };
+  const than = (t: string) => `def tong_chan(ds):\n    tong = 0\n${t}`;
+  test.each([
+    ['i++', than('    i = 0\n    while i < len(ds):\n        i++\n    return tong'), '`i += 1`'],
+    ['&&', than('    for x in ds:\n        if x > 0 && x % 2 == 0:\n            tong += x\n    return tong'), '`and`'],
+    ['else if', than('    for x in ds:\n        if x > 0:\n            pass\n        else if x < 0:\n            pass\n    return tong'), '`elif`'],
+    ['khai báo kiểu', 'def tong_chan(ds):\n    int tong = 0\n    return tong', 'không ghi kiểu'],
+    ['ngoặc nhọn', than('    for x in ds {\n        tong += x\n    }\n    return tong'), '`{ }`'],
+    ['for của C++', than('    for (int i = 0; i < 3; i++):\n        tong += i\n    return tong'), '`for i in range(n):`'],
+    ['thiếu hai chấm', than('    for x in ds\n        tong += x\n    return tong'), 'dấu hai chấm'],
+    ['gán trong điều kiện', than('    for x in ds:\n        if x % 2 = 0:\n            tong += x\n    return tong'), '`==`'],
+    ['quên đóng ngoặc', than('    print((tong\n    return tong'), 'chưa đóng'],
+    ['true', 'def tong_chan(ds):\n    a = true\n    return a', '`True`'],
+    ['push_back', 'def tong_chan(ds):\n    a = []\n    a.push_back(1)\n    return a', '`append`'],
+    ['size', 'def tong_chan(ds):\n    return ds.size()', '`len(...)`'],
+    ['gõ sai tên', than('    for x in ds:\n        tonh += x\n    return tong').replace('tonh +=', 'tong = tonh +'), '`tong`'],
+    ['lặp qua số', 'def tong_chan(ds):\n    for i in len(ds):\n        pass', '`for i in range(n):`'],
+    ['quên gán trước', 'def tong_chan(ds):\n    for x in ds:\n        tong += x\n    return tong', 'trước vòng lặp'],
+    ['in thay vì trả về', than('    for x in ds:\n        if x % 2 == 0:\n            tong += x\n    print(tong)'), 'không **trả về**'],
+    ['return trong vòng lặp', than('    for x in ds:\n        if x % 2 == 0:\n            tong += x\n            return tong'), '**trong** vòng lặp'],
+    ['trả về chữ', than('    for x in ds:\n        if x % 2 == 0:\n            tong += x\n    return str(tong)'), '**chữ**'],
+    ['gán kết quả của append', 'def tong_chan(ds):\n    a = []\n    a = a.append(1)\n    return 5', 'sửa list tại chỗ'],
+    ['tham số bỏ quên', 'def tong_chan(ds):\n    return 1 + 2', 'chưa được dùng'],
+  ])('%s', (_, code, noi) => expect(chan(code)).toContain(noi));
+  test('chia lấy phần nguyên và chữ có dấu // trong chuỗi không bị hiểu nhầm là ghi chú kiểu C++', () => { expect(chan('def tong_chan(ds):\n    x = "http://a.vn"\n    return 7 // 2 +')).not.toContain('Ghi chú'); });
+  test('vòng lặp mãi: chỉ đúng biến không đổi, biến chỉ đổi trong if, và while True không có lối ra', () => {
+    const soi = (c: string) => py.globals.get('soi_lap')(c) as string;
+    expect(soi('i = 0\nwhile i < 3:\n    print(i)')).toContain('không có dòng nào đổi'); expect(soi('i = 0\nwhile i < 3:\n    if i % 2 == 0:\n        i += 1')).toContain('bên trong `if`'); expect(soi('while True:\n    x = 1')).toContain('không có `break`');
+    expect(soi('i = 0\nwhile i < 3:\n    i += 0')).toContain('ba lượt đầu'); expect(soi('for i in range(9):\n    pass')).toContain('không có `while`');
+  });
+  test('đề nào có câu không dùng thì máy bắt được, và nộp cho có thì không tính là một lần thử', () => {
+    for (const t of Object.values(TASKS)) if (/[Kk]hông dùng (hàm )?`|[Kk]hông dùng (NumPy|scikit|asyncio|dict|class)/.test(t.statement.join(' ')) && !['tim-top-k'].includes(t.id)) expect(t.tests.at(-1), t.id).toHaveProperty('cam');
+    const lach: Record<string, string> = { 'merge-sort': 'return sorted(a)', 'luy-thua': 'return a ** n', 'doi-nhi-phan': 'return bin(n)[2:]', 'tu-nhi-phan': 'return int(s, 2)', 'giai-thua': 'import math\n    return math.factorial(n)', 'tong-chan': 'return sum(x for x in ds if x % 2 == 0)' };
+    for (const [id, than] of Object.entries(lach)) { const t = TASKS[id], r = cham(t, `${t.starter.split('\n').find((l) => l.startsWith('def '))}\n    ${than}`); expect(r.results.at(-1), id).toMatchObject({ ok: false, luat: true }); }
+    expect(cham(TASKS['tong-chan'], 'x = 1').that).toBe(false); expect(cham(TASKS['tong-chan'], 'def tong_chan(ds):\n    return 0').that).toBe(false); expect(cham(TASKS['tong-chan'], than('    for x in ds:\n        tong += x\n    return tong')).that).toBe(true);
   });
 });
 

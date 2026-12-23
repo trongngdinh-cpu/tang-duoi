@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { soLanThu } from '../lib/progress';
 import { store, useProgress } from '../lib/useProgress';
 import { Rich } from './rich';
 
@@ -10,7 +11,7 @@ export default function Choice({ lesson, id, q, code, options, finishes, needs, 
   const picked = answers[id] ? Number(answers[id].value) : -1;
   const all = (needs ?? [id]).every((k) => answers[k]);
   useEffect(() => { if (finishes && all) store.finishStep(lesson, finishes); }, [all]);
-  if (after && !rec?.tasks[after]?.attempts) return <p className="locked-box">Câu này nhắc tới code của bài. Nó mở sau khi bạn nộp thử ở bước 5.</p>;
+  if (after && !soLanThu(rec?.tasks[after])) return <p className="locked-box">Câu này nhắc tới code của bài. Nó mở sau khi bạn thử thật một lần ở bước 5.</p>;
   return (
     <fieldset className="choice">
       <legend><Rich text={q} /></legend>

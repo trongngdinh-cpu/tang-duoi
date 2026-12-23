@@ -74,6 +74,9 @@ export function Transport({ p, id }: { p: P; id: string }) {
   );
 }
 
+/** Lời kể và nút điều khiển đi cùng nhau, dính ở đáy màn hình: hình cao tới đâu cũng vừa xem vừa đọc được */
+export const Dock = ({ p, id }: { p: P; id: string }) => <div className="dock"><Narration p={p} /><Transport p={p} id={id} /></div>;
+
 export const Stage = ({ label, onKeyDown, children }: { label: string; onKeyDown: (e: KeyboardEvent) => void; children: ReactNode }) => (
   <section className="stage" aria-label={label} onKeyDown={onKeyDown}>{children}</section>
 );

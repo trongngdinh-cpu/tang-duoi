@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { daQua } from '../lib/progress';
 import { store, useProgress } from '../lib/useProgress';
 import CodeLab from './CodeLab';
 import StackPuzzle from './StackPuzzle';
@@ -9,14 +10,14 @@ export const PUZZLE = { id: 'xep-bytecode', title: 'Làm compiler một lần', 
 export default function ExerciseSet({ lesson, list }: { lesson: string; list: (TaskSpec | typeof PUZZLE)[] }) {
   const [at, setAt] = useState(0);
   const tasks = useProgress().lessons[lesson]?.tasks ?? {};
-  const done = list.filter((t) => tasks[t.id]?.passed).length;
-  useEffect(() => { if (done === list.length) store.finishStep(lesson, 8); }, [done]);
+  const can = list.filter((t) => t.level !== 'Khó'), done = can.filter((t) => daQua(tasks[t.id])).length;
+  useEffect(() => { if (done === can.length) store.finishStep(lesson, 8); }, [done]);
   return (
     <>
       <div className="exercise-tabs" role="tablist" aria-label="Bài tập">
         {list.map((t, i) => (
           <button key={t.id} type="button" role="tab" id={`ex-${t.id}`} aria-controls="ex-panel" aria-selected={i === at} onClick={() => setAt(i)}>
-            <span>{t.level}</span><strong>{t.title}</strong><small>{tasks[t.id]?.passed ? 'đã qua' : tasks[t.id]?.attempts ? 'đang làm' : 'chưa làm'}</small>
+            <span>{t.level === 'Khó' ? 'Khó, làm thêm' : t.level}</span><strong>{t.title}</strong><small>{tasks[t.id]?.passed ? 'đã qua' : tasks[t.id]?.chep ? 'mai viết lại' : tasks[t.id]?.attempts ? 'đang làm' : 'chưa làm'}</small>
           </button>
         ))}
       </div>

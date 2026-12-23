@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { loopFrames } from '../lib/algos/eventLoop';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 export default function AsyncLab() {
   const [text, setText] = useState('1.0, 2.0, 1.5');
@@ -20,7 +20,7 @@ export default function AsyncLab() {
         ))}<p className="gantt-now mono">{(f.t / 10).toFixed(1)} giây</p></div>
         <p className="stage-caption"><span className="key run" /> luồng đang làm việc này <span className="key wait" /> chờ mạng, không tốn CPU</p>
       </div></div>
-      <Narration p={p} /><Transport p={p} id="aio" />
+      <Dock p={p} id="aio" />
     </Stage>
   );
 }

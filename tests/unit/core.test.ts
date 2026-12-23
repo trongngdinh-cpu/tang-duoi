@@ -8,12 +8,14 @@ import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
 import { addDay, choose, parseFeed, parseNews, phaseOf, viSentence, type Raw } from '../../src/lib/news';
 import { layout, related } from '../../src/lib/roadmap';
 import { group, pieces, prepare, search, terms, type Entry } from '../../src/lib/search';
-import { minutesLeft, PHASES } from '../../src/lib/lessons';
+import { gioPhut, minutesLeft, PHASES } from '../../src/lib/lessons';
+import { coY } from '../../src/lib/yChinh';
+import { khungSuon } from '../../src/lib/khung';
 import { HOA_VAN, H, W, ruot, MAT, ruotMat, trongSo } from '../../src/lib/hoaVan';
 import { VIEC } from '../../src/components/MatCat';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
-import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, thisWeek, type Backend, type Progress } from '../../src/lib/progress';
+import { ProgressStore, canOpenSolution, daQua, dueCards, duocVietLai, empty, emptyTask, levelOf, merge, parseProgress, thisWeek, type Backend, type Progress } from '../../src/lib/progress';
 
 const rand = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 
@@ -106,12 +108,36 @@ describe('Tiến độ', () => {
     t = cards['a/sai'].s.due; expect(dueCards(s.get(), t)).toEqual(['a/sai']);
   });
   test('lời giải cần cả hai điều kiện', () => {
-    const long = 'x'.repeat(40);
+    const long = 'Mình giữ một vùng còn phải tìm rồi bỏ dần đi một nửa';
     expect(canOpenSolution(undefined)).toBe(false);
     expect(canOpenSolution({ ...emptyTask(), attempts: 1 })).toBe(false);
     expect(canOpenSolution({ ...emptyTask(), thinking: long })).toBe(false);
     expect(canOpenSolution({ ...emptyTask(), attempts: 1, thinking: ' '.repeat(50) })).toBe(false);
     expect(canOpenSolution({ ...emptyTask(), attempts: 1, thinking: long })).toBe(true);
+    // Gõ cho đủ số ký tự, hoặc nộp cho có, thì không mở được
+    for (const bua of ['a'.repeat(60), 'abc '.repeat(20), 'không biết '.repeat(8)]) expect(canOpenSolution({ ...emptyTask(), attempts: 1, thinking: bua }), bua).toBe(false);
+    expect(canOpenSolution({ ...emptyTask(), attempts: 3, tries: 0, thinking: long })).toBe(false); expect(canOpenSolution({ ...emptyTask(), passed: true })).toBe(true);
+  });
+  test('xem lời giải rồi thì hôm sau mới được viết lại để tính, và hẹn đó mất đi khi đã tự làm được', () => {
+    const { s } = make(), T = 3_600_000, l = { mainTask: 't', exercises: ['z'], cards: [] };
+    s.task('l', 't', { attempts: 1, opened: true, openedAt: 1000 }); s.task('l', 't', { chep: true }); const t = () => s.get().lessons.l.tasks.t;
+    expect(levelOf(s.get(), 'l', l)).toBe('Learning'); expect(daQua(t())).toBe(true); expect(duocVietLai(t(), 1000 + 11 * T)).toBe(false); expect(duocVietLai(t(), 1000 + 12 * T)).toBe(true);
+    const cu = structuredClone(s.get()); s.task('l', 't', { passed: true, opened: false, chep: false });
+    expect(levelOf(s.get(), 'l', l)).toBe('Practicing'); expect(duocVietLai(t(), 1e13)).toBe(false);
+    // Máy kia còn giữ bản cũ: gộp lại không được làm hẹn sống dậy
+    expect(merge(cu, s.get()).lessons.l.tasks.t).toMatchObject({ passed: true, opened: false }); expect(merge(s.get(), cu).lessons.l.tasks.t).toMatchObject({ passed: true, opened: false });
+  });
+  test('ghi chú: gộp hai máy thì giữ bản viết sau, đọc lại từ file vẫn còn', () => {
+    const a = make().s, b = make().s; a.ghiChu('l', 'cũ'); b.visit('l', 1); b.visit('l', 1); b.ghiChu('l', 'mới');
+    expect(merge(a.get(), b.get()).lessons.l.note).toBe('mới'); expect(merge(b.get(), a.get()).lessons.l.note).toBe('mới'); expect(parseProgress(JSON.parse(b.exportText()))!.lessons.l.note).toBe('mới');
+  });
+  test('so bài tự viết với ý cần có: có nhắc thì ra từ chính, viết lạc đề thì không', () => {
+    expect(coY('vì hai nhãn cùng chỉ tới một object nên sửa thì cả hai cùng thấy', 'Trong Python, tên là nhãn chỉ tới một object, không phải ô chứa giá trị.')).toContain('object');
+    expect(coY('b'.repeat(80), 'Trong Python, tên là nhãn chỉ tới một object.')).toEqual([]); expect(coY('hôm nay trời đẹp quá đi chơi thôi các bạn ơi', '`append` sửa chính object đó.')).toEqual([]);
+  });
+  test('khung sườn giữ tên hàm, bỏ code, còn lời giảng', () => {
+    const k = khungSuon('import math\n\ndef f(a):\n    t = 0  #: Chỗ **gom** kết quả.\n    for x in a:  #: Đi qua từng số.\n        t += x\n    return t\n');
+    expect(k).toBe('import math\n\ndef f(a):\n    # Chỗ gom kết quả.\n    # Đi qua từng số.\n    ...\n');
   });
   test('gộp hai máy không làm mất việc đã xong', () => {
     const a = make().s, b = make().s;
@@ -133,7 +159,7 @@ describe('Tiến độ', () => {
     for (const day of [21, 24, 27]) { const w = thisWeek(p, new Date(2026, 11, day, 23, 30).getTime()); expect(w.map((d) => d.k)).toEqual([21, 22, 23, 24, 25, 26, 27].map((d) => `2026-12-${d}`)); expect(w.filter((d) => d.n)).toHaveLength(2); expect(w.filter((d) => d.today)).toHaveLength(1); expect(w.filter((d) => d.future)).toHaveLength(27 - day); }
   });
   test('thời gian còn lại giảm dần theo bước đã xong', () => {
-    expect(minutesLeft()).toBe(70); expect(minutesLeft({ 1: 1, 2: 1, 3: 1, 4: 1 })).toBe(45); expect(minutesLeft(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, 1])))).toBe(5);
+    const phut = [2, 1, 6, 7, 15, 4, 3, 20, 9, 3]; expect(minutesLeft(phut)).toBe(70); expect(minutesLeft(phut, { 1: 1, 2: 1, 3: 1, 4: 1 })).toBe(55); expect(minutesLeft(phut, Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, 1])))).toBe(5); expect([45, 60, 95].map(gioPhut)).toEqual(['45 phút', '1 giờ', '1 giờ 35 phút']);
   });
   test('file lạ bị từ chối, không làm hỏng dữ liệu', () => {
     const { s } = make(); s.visit('l', 3); const before = s.exportText();

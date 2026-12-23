@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { PHASES, STEPS, minutesLeft, stepUrl, url, type LessonInfo } from '../lib/lessons';
-import { type Level, dayKey, dueCards, levelOf, thisWeek } from '../lib/progress';
+import { type Level, dayKey, dueCards, duocVietLai, levelOf, thisWeek } from '../lib/progress';
 import { store, useProgress } from '../lib/useProgress';
 import { nextUp, type ProjectInfo } from './Home';
 import SyncPanel from './SyncPanel';
@@ -17,13 +17,14 @@ export default function Progress({ lessons, projects, titles, reviewHref }: { le
   // Tên tháng đặt ở tuần đầu tiên có ngày 1 của tháng đó
   const months = Array.from({ length: weeks }, (_, w) => { const f = days.slice(w * 7, w * 7 + 7).find((x) => x.d.getDate() === 1); return w === 0 && !f ? `Th${days[0].d.getMonth() + 1}` : f ? `Th${f.d.getMonth() + 1}` : ''; });
   const studied = Object.keys(p.days).length, week = thisWeek(p, now), hit = week.filter((d) => d.n).length, togo = p.goal - hit, rest = week.filter((d) => d.future || (d.today && !d.n)).length;
-  const redo = lessons.flatMap((l) => Object.entries(p.lessons[l.id]?.tasks ?? {}).filter(([k, t]) => titles[k] && (t.opened || (t.attempts >= 4 && !t.passed))).map(([k, t]) => ({ k, l, why: t.opened ? 'đã xem lời giải' : `nộp ${t.attempts} lần chưa qua` })));
+  const redo = lessons.flatMap((l) => Object.entries(p.lessons[l.id]?.tasks ?? {}).filter(([k, t]) => titles[k] && (t.opened || (t.attempts >= 4 && !t.passed))).map(([k, t]) => ({ k, l, som: t.opened && !duocVietLai(t, now), why: t.opened ? (duocVietLai(t, now) ? 'đã xem lời giải, giờ tự viết lại' : 'đã xem lời giải, mai viết lại') : `nộp ${t.attempts} lần chưa qua` }))).sort((a, b) => Number(a.som) - Number(b.som));
+  const notes = lessons.filter((l) => p.lessons[l.id]?.note?.trim());
   const weak = Object.entries(p.cards).filter(([, c]) => c.s.lapses >= 2).map(([k]) => k.split('/')[0]);
   const weakLessons = lessons.filter((l) => weak.includes(l.id));
   const todo = [
     ...(due > 0 ? [{ href: reviewHref, text: `Ôn ${due} thẻ tới hạn`, why: 'thẻ để quá hạn là phần dễ quên nhất', min: Math.max(1, Math.round(due * 0.5)) }] : []),
-    { href: stepUrl(up.now.id, up.step), text: `${up.started ? 'Học tiếp' : 'Bắt đầu'} ${up.now.title}`, why: `bước ${up.step}: ${STEPS[up.step - 1].name}`, min: minutesLeft(p.lessons[up.now.id]?.steps) },
-    ...redo.slice(0, 3).map(({ k, l, why }) => ({ href: stepUrl(l.id, k === l.mainTask ? 5 : 8), text: `Làm lại bài ${titles[k]}`, why, min: 15 })),
+    { href: stepUrl(up.now.id, up.step), text: `${up.started ? 'Học tiếp' : 'Bắt đầu'} ${up.now.title}`, why: `bước ${up.step}: ${STEPS[up.step - 1].name}`, min: minutesLeft(up.now.phut, p.lessons[up.now.id]?.steps) },
+    ...redo.filter((x) => !x.som).slice(0, 3).map(({ k, l, why }) => ({ href: stepUrl(l.id, k === l.mainTask ? 5 : 8), text: `Làm lại bài ${titles[k]}`, why, min: 15 })),
     ...weakLessons.slice(0, 2).map((l) => ({ href: stepUrl(l.id, 4), text: `Đọc lại ${l.title}`, why: 'hay quên khi ôn', min: 10 })),
   ];
   return (
@@ -53,6 +54,7 @@ export default function Progress({ lessons, projects, titles, reviewHref }: { le
           </details>
         ))}</div>
       </section>
+      {notes.length > 0 && <section><h2>Ghi chú của bạn</h2><ul className="ds-ghi">{notes.map((l) => <li key={l.id}><a href={stepUrl(l.id, 10)}>{l.title}</a><p>{p.lessons[l.id].note}</p></li>)}</ul></section>}
       <section><h2>Project</h2><ul className="todo">{projects.map((x) => <li key={x.id}><a href={url(`du-an/${x.id}/`)}>{x.title}</a>, {Object.values(p.lessons[`du-an-${x.id}`]?.answers ?? {}).filter((a) => a.ok).length}/{x.checks} việc</li>)}</ul></section>
       <SyncPanel />
     </>

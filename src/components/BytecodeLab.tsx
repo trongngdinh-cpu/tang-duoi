@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import data from '../data/traces.json';
 import { runPython } from '../lib/py/client';
 import type { BaseFrame } from '../lib/types';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 interface VmFrame extends BaseFrame { phase: 'doc' | 'dich' | 'chay'; pc: number; line: number; shown: number; ran: number; stack: string[]; names: string[][]; changed: string; out: string; error: boolean }
 interface Trace { version: string; source: string[]; ops: { op: string; arg: string; line: number }[]; frames: VmFrame[]; error: string | null }
@@ -76,8 +76,7 @@ export default function BytecodeLab() {
           <pre className="out">{f.out || ' '}</pre>
         </div>
       </div>
-      <Narration p={p} />
-      <Transport p={p} id="vm" />
+      <Dock p={p} id="vm" />
       <p className="stage-foot">Bytecode thật của CPython {trace.version}. Phiên bản khác có thể ra lệnh khác.</p>
     </Stage>
   );

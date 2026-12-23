@@ -4,9 +4,10 @@ import { type CardState, type Grade, grade, parseCard, startCard } from './srs';
  * Một cửa duy nhất để đọc và ghi tiến độ học.
  * Lưu trong trình duyệt qua `browserBackend`. Đồng bộ hai máy nằm ở sync.ts, chỉ dùng `merge` và `replace`.
  */
-export interface TaskRecord { attempts: number; passed: boolean; code: string; thinking: string; hints: number; opened: boolean; at: number }
+/** `passed`: tự làm được. `opened`: đã mở lời giải mà chưa tự viết lại được. `chep`: qua test ngay sau khi xem lời giải, chưa tính. `tries`: số lần thử thật, không kể nộp cho có */
+export interface TaskRecord { attempts: number; tries?: number; passed: boolean; code: string; thinking: string; hints: number; opened: boolean; openedAt?: number; chep?: boolean; at: number }
 export interface AnswerRecord { value: string; ok: boolean; at: number }
-export interface LessonRecord { last: number; steps: Record<string, number>; tasks: Record<string, TaskRecord>; answers: Record<string, AnswerRecord>; at: number }
+export interface LessonRecord { last: number; steps: Record<string, number>; tasks: Record<string, TaskRecord>; answers: Record<string, AnswerRecord>; at: number; /** Ghi chú riêng của bài */ note?: string; noteAt?: number }
 /** Một thẻ ôn. `s` là trạng thái của FSRS, `spaced` là đã từng trả lời đúng sau ít nhất 3 ngày */
 export interface CardRecord { s: CardState; first: number; spaced: boolean; at: number }
 export interface Progress { v: 1; current: string | null; at: number; lessons: Record<string, LessonRecord>; cards: Record<string, CardRecord>; days: Record<string, number>; /** Số ngày muốn học mỗi tuần */ goal: number }
@@ -38,7 +39,8 @@ export function parseProgress(raw: unknown): Progress | null {
       last: Math.min(10, Math.max(1, Math.round(num(l.last, 1)))),
       at: num(l.at),
       steps: isObj(l.steps) ? Object.fromEntries(Object.entries(l.steps).filter(([, v]) => typeof v === 'number')) as Record<string, number> : {},
-      tasks: mapObj(l.tasks, (t) => ({ attempts: num(t.attempts), passed: t.passed === true, code: str(t.code), thinking: str(t.thinking), hints: num(t.hints), opened: t.opened === true, at: num(t.at) })),
+      tasks: mapObj(l.tasks, (t) => ({ attempts: num(t.attempts), passed: t.passed === true, code: str(t.code), thinking: str(t.thinking), hints: num(t.hints), opened: t.opened === true, at: num(t.at), ...(typeof t.tries === 'number' && { tries: num(t.tries) }), ...(typeof t.openedAt === 'number' && { openedAt: num(t.openedAt) }), ...(t.chep === true && { chep: true }) })),
+      ...(typeof l.note === 'string' && l.note && { note: l.note, noteAt: num(l.noteAt) }),
       answers: mapObj(l.answers, (a) => ({ value: str(a.value), ok: a.ok === true, at: num(a.at) })),
     })),
     cards: isObj(raw.cards) ? Object.fromEntries(Object.entries(raw.cards).flatMap(([k, c]) => {
@@ -61,11 +63,12 @@ export function merge(a: Progress, b: Progress): Progress {
     for (const k of new Set([...Object.keys(p.tasks), ...Object.keys(q.tasks)])) {
       const s = p.tasks[k] ?? emptyTask(), t = q.tasks[k] ?? emptyTask();
       const last = s.at >= t.at ? s : t;
-      tasks[k] = { ...last, attempts: Math.max(s.attempts, t.attempts), passed: s.passed || t.passed, hints: Math.max(s.hints, t.hints), opened: s.opened || t.opened };
+      tasks[k] = { ...last, attempts: Math.max(s.attempts, t.attempts), passed: s.passed || t.passed, hints: Math.max(s.hints, t.hints) };
     }
     const answers: Record<string, AnswerRecord> = { ...p.answers };
     for (const [k, v] of Object.entries(q.answers)) if (!answers[k] || v.at > answers[k].at) answers[k] = v;
-    lessons[id] = { last: (p.at >= q.at ? p : q).last, at: Math.max(p.at, q.at), steps, tasks, answers };
+    const n = (p.noteAt ?? 0) >= (q.noteAt ?? 0) ? p : q;
+    lessons[id] = { last: (p.at >= q.at ? p : q).last, at: Math.max(p.at, q.at), steps, tasks, answers, ...(n.noteAt && { note: n.note ?? '', noteAt: n.noteAt }) };
   }
   const cards: Record<string, CardRecord> = { ...a.cards };
   for (const [k, c] of Object.entries(b.cards)) {
@@ -80,7 +83,7 @@ export function merge(a: Progress, b: Progress): Progress {
 const DAY = 86_400_000;
 /**
  * Mức của một bài. Đọc xong không làm tăng mức.
- *   Practicing  tự code qua hết test
+ *   Practicing  tự code qua hết test, không tính lần vừa xem lời giải xong
  *   Competent   qua hết bài tập, và 70% thẻ ôn từng trả lời đúng sau ít nhất 3 ngày
  *   Mastered    như trên, và 90% thẻ đã nhớ được từ 21 ngày trở lên
  */
@@ -97,9 +100,19 @@ export const dueCards = (p: Progress, now: number) => Object.entries(p.cards).fi
 export const thisWeek = (p: Progress, now: number) => { const d = new Date(now), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); const k = dayKey(x.getTime()); return { k, n: p.days[k] ?? 0, today: k === dayKey(now), future: x.getTime() > now }; }); };
 export const dayKey = (t: number) => { const d = new Date(t), z = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 
-/** Lời giải chỉ mở khi đã nộp ít nhất một lần và viết ra cách nghĩ */
+/** Lời giải chỉ mở khi đã thử thật ít nhất một lần và viết ra cách nghĩ. Tự qua rồi thì mở thoải mái để so */
 export const MIN_THINKING = 40;
-export const canOpenSolution = (t: TaskRecord | undefined) => !!t && t.attempts > 0 && t.thinking.trim().length >= MIN_THINKING;
+/** Chữ viết thật hay gõ cho đủ số ký tự: phải có đủ nhiều từ khác nhau. Trả về số từ còn thiếu */
+export const thieuTu = (text: string, can: number) => { const w = text.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}_]+/gu) ?? [], khac = new Set(w.filter((x) => !/^(.)\1{2,}$/u.test(x) && x.length < 25)).size; return Math.max(0, can - khac); };
+export const TU_NGHI = 8;
+export const daNghi = (t: string) => t.trim().length >= MIN_THINKING && thieuTu(t, TU_NGHI) === 0;
+export const soLanThu = (t: TaskRecord | undefined) => (t ? t.tries ?? t.attempts : 0);
+export const canOpenSolution = (t: TaskRecord | undefined) => !!t && (t.passed || (soLanThu(t) > 0 && daNghi(t.thinking)));
+/** Xem lời giải xong thì phải để qua một đêm rồi tự viết lại từ ô trống mới được tính */
+export const CHO_VIET_LAI = 12 * 3_600_000;
+export const duocVietLai = (t: TaskRecord, now: number) => t.opened && now - (t.openedAt ?? t.at) >= CHO_VIET_LAI;
+/** Bài coi như đã đi qua: tự làm được, hoặc đã chép xong và đang hẹn viết lại */
+export const daQua = (t: TaskRecord | undefined) => !!t && (t.passed || !!t.chep);
 
 const KEY = 'tang-duoi:progress';
 export const browserBackend: Backend = {
@@ -148,6 +161,8 @@ export class ProgressStore {
     this.lesson(id, (l, at) => ({ ...l, tasks: { ...l.tasks, [key]: { ...emptyTask(), ...l.tasks[key], ...change, at } } }));
     if (change.attempts) this.countDay();
   };
+
+  ghiChu = (id: string, note: string) => { const p = this.get(), at = this.now(), l = p.lessons[id] ?? emptyLesson(); this.commit({ ...p, at, lessons: { ...p.lessons, [id]: { ...l, note, noteAt: at } } }); };
 
   exportText = () => JSON.stringify(this.get(), null, 2);
   importText = (text: string): boolean => {

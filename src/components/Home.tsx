@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { PHASES, STEPS, minutesLeft, stepUrl, url, type LessonInfo } from '../lib/lessons';
+import { PHASES, STEPS, gioPhut, minutesLeft, phutKhoang, stepUrl, url, type LessonInfo } from '../lib/lessons';
 import { dueCards, levelOf, thisWeek, type Progress } from '../lib/progress';
 import { useProgress } from '../lib/useProgress';
 import { Loc, PhasePicker, usePhase } from './Loc';
@@ -43,7 +43,7 @@ export default function Home({ lessons, projects, reviewHref, progressHref }: { 
         <div className="hero-text">
           <h1>Xây từ tầng dưới cùng lên</h1>
           {started
-            ? <p>Bạn đang dở bài <b>{now.title}</b>, bước {step}: {STEPS[step - 1].name.toLowerCase()}. {left.length > 0 && `Còn ${left.length} bước, khoảng ${minutesLeft(p.lessons[now.id]?.steps)} phút.`}</p>
+            ? <p>Bạn đang dở bài <b>{now.title}</b>, bước {step}: {STEPS[step - 1].name.toLowerCase()}. {left.length > 0 && `Còn ${left.length} bước, khoảng ${gioPhut(minutesLeft(now.phut, p.lessons[now.id]?.steps))}.`}</p>
             : <p>{PHASES.length} tầng, {lessons.length} bài. Hiểu Python chạy thế nào rồi mới dùng thư viện, tự viết được rồi mới gọi hàm có sẵn.</p>}
           <div className="hero-nut"><a className="btn-main big" href={stepUrl(now.id, step)}>{started ? 'Học tiếp' : 'Vào bài đầu tiên'}</a>{due > 0 ? <a className="hero-phu" href={reviewHref}>Ôn {due} thẻ tới hạn</a> : <a className="hero-phu" href={`#phase-${now.phase}`} onClick={(e) => { e.preventDefault(); toiBai(now.phase); }}>Xem các bài Phase {now.phase}</a>}</div>
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { runPython } from '../lib/py/client';
 import type { BaseFrame } from '../lib/types';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 type Ref = { v?: string; r?: number };
 interface Obj { t: string; name?: string; items?: Ref[]; keys?: [string, Ref][]; attrs?: [string, Ref][]; more?: number }
@@ -89,8 +89,7 @@ function View({ sample, custom }: { sample: Sample; custom: boolean }) {
           <Arrows frame={f} />
         </div>
       </div>
-      <Narration p={p} />
-      <Transport p={p} id="mem" />
+      <Dock p={p} id="mem" />
     </div>
   );
 }

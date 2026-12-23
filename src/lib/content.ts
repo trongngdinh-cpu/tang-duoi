@@ -6,6 +6,7 @@ import { choicesOf, parseSteps } from './lessonFile';
 import { checksOf, parseProject } from './projectFile';
 import { stepUrl, url, type LessonInfo } from './lessons';
 import { TASKS } from './tasks';
+import { phutTungBuoc } from './thoiGian';
 
 /** Đọc mọi bài và kiểm tra chéo: bài tập phải tồn tại, câu hỏi không trùng tên */
 export async function allLessons() {
@@ -27,7 +28,7 @@ export async function allLessons() {
 }
 export async function lessonList(): Promise<LessonInfo[]> {
   const all = await allLessons(), by = new Map(all.map((l) => [l.id, l.data]));
-  return all.map(({ id, data: d, choices, exercises }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, minutes: d.minutes, summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
+  return all.map(({ id, data: d, choices, exercises, steps }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, phut: phutTungBuoc(steps), summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
 }
 /** Bài nào thuộc phase nào */
 export const phaseMap = async () => Object.fromEntries((await allLessons()).map((l) => [l.id, l.data.phase]));

@@ -5,7 +5,7 @@ import { runPython } from '../lib/py/client';
 import { useTask } from '../lib/useProgress';
 import { AlgoView } from './AlgoViews';
 import Growth from './Growth';
-import { Narration, Stage, Transport, usePlayer } from './Player';
+import { Dock, Stage, usePlayer } from './Player';
 
 const files = import.meta.glob<{ default: AlgoData[][] }>('../data/algo/*.json');
 function View({ data, run, lock, lesson, id }: { data: AlgoData; run: AlgoRun; lock?: string; lesson: string; id: string }) {
@@ -29,8 +29,7 @@ function View({ data, run, lock, lesson, id }: { data: AlgoData; run: AlgoRun; l
           {(f.vars.length > 0 || counts.length > 0) && <dl className="vars">{f.vars.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v.length > 9 ? 'long' : ''}>{v}</dd></div>)}{counts.map(([k, v]) => <div key={k} className="hot"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         </div>
       </div>
-      <Narration p={p} />
-      <Transport p={p} id={id} />
+      <Dock p={p} id={id} />
     </div>
   );
 }

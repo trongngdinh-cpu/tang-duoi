@@ -7,7 +7,7 @@ const link = z.preprocess(source, z.object({ title: z.string(), url: z.url(), no
 const bai = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/bai' }),
   schema: z.object({
-    title: z.string(), phase: z.number().int().min(1).max(12), order: z.number(), minutes: z.number().positive().default(70),
+    title: z.string(), phase: z.number().int().min(1).max(12), order: z.number(),
     summary: z.string(), pattern: z.string(), needs: z.array(z.string()).default([]), mainTask: z.string(),
     /** Minh họa có trang riêng ở Phòng thí nghiệm */
     lab: z.object({ id: z.string(), title: z.string(), text: z.string() }).optional(),

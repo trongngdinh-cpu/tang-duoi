@@ -6,7 +6,7 @@ export type TestCase = {
   name: string;
   /** Cột "đầu vào" và "phải ra" hiện trong bảng test */
   show: [input: string, expect: string];
-} & ({ args: string[] | string; expect: string } | { check: string } | { stdin: string[]; expect: string });
+} & ({ args: string[] | string; expect: string } | { check: string } | { stdin: string[]; expect: string } | { /** Những thứ đề không cho dùng, xem tim_cam trong soi.py */ cam: string[] });
 
 export interface TaskSpec {
   id: string;
@@ -22,8 +22,12 @@ export interface TaskSpec {
   starter: string;
   hints: [string, string, string];
   tests: TestCase[];
+  /** Lời giải mẫu dài bao nhiêu dòng, tính lúc dựng web */
+  dong?: number;
   /** Dữ liệu mẫu cho nút Chạy thử */
   trial: string;
 }
 export interface PyError { type: string; message: string; line: number | null; friendly: string }
-export interface TestResult { name: string; ok: boolean; got: string; error: PyError | null }
+export interface TestResult { name: string; ok: boolean; got: string; error: PyError | null; /** Test về luật của đề, không phải về kết quả */ luat?: boolean }
+/** `meo`: lời nhắc dựa vào chỗ sai. `that`: có phải một lần thử thật không */
+export interface Graded { results: TestResult[]; out: string; meo: string[]; that: boolean }

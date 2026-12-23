@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { MIN_THINKING, canOpenSolution } from '../lib/progress';
+import { MIN_THINKING, TU_NGHI, canOpenSolution, duocVietLai, soLanThu, thieuTu } from '../lib/progress';
+import { khungSuon } from '../lib/khung';
 import { TimeoutError, runPython } from '../lib/py/client';
 import { loadSolution } from '../lib/solutions';
-import type { PyError, TaskSpec, TestResult } from '../lib/types';
+import type { Graded, PyError, TaskSpec, TestResult } from '../lib/types';
 import { store, useTask } from '../lib/useProgress';
 import { tachGiang } from '../lib/giang';
 import CodeEditor from './CodeEditor';
@@ -16,9 +17,19 @@ const Problem = ({ e }: { e: PyError }) => (
   </div>
 );
 
-/** Đề bài, ô code, bài chấm, gợi ý và lời giải có khóa */
-export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?: number }) {
-  const id = task.id;
+/** Đề dài thì câu đầu là việc phải làm, các đoạn sau là luật, đánh số để đối chiếu từng cái */
+const De = ({ task }: { task: TaskSpec }) => {
+  const dai = task.statement.length > 2 && task.statement.join(' ').split(/\s+/).length > 70, dau = dai ? task.statement.slice(0, 1) : task.statement;
+  return (
+    <>{dau.map((s) => <p key={s}><Rich text={s} /></p>)}
+      {dai && <ol className="luat">{task.statement.slice(1).map((s) => <li key={s}><Rich text={s} /></li>)}</ol>}
+      {(task.dong ?? 0) >= 18 && <p className="cach-lam"><b>Bài dài, đừng viết hết một lượt.</b> Lời giải mẫu khoảng {task.dong} dòng. Viết vừa đủ cho test "{task.tests[0].name}" qua, nộp, rồi mới tới test kế.</p>}</>
+  );
+};
+
+/** Đề bài, ô code, bài chấm, gợi ý và lời giải có khóa. `onDone` dùng khi bài nằm trong trang ôn hoặc bài kiểm tra: không gợi ý, không lời giải */
+export default function CodeLab({ task, finishes, onDone }: { task: TaskSpec; finishes?: number; onDone?: (ok: boolean, code: string) => void }) {
+  const id = task.id, thi = !!onDone;
   const rec = useTask(task.lesson, id);
   const [code, setCode] = useState(task.starter);
   const [thinking, setThinking] = useState('');
@@ -26,12 +37,17 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
   const [busy, setBusy] = useState('');
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [message, setMessage] = useState('');
+  /** Lời nhắc dựa vào đúng chỗ sai của lần nộp này */
+  const [meo, setMeo] = useState<string[]>([]);
   const [output, setOutput] = useState<{ out: string; error: PyError | null } | null>(null);
   const [solution, setSolution] = useState('');
+  const [khung, setKhung] = useState('');
+  /** Đang viết lại từ ô trống sau khi đã xem lời giải hôm trước */
+  const [lai, setLai] = useState(false);
   /** Code vừa bị xóa khi bấm Viết lại từ đầu, để lấy lại được */
   const [old, setOld] = useState('');
-  const loaded = useRef(false), result = useRef<HTMLDivElement>(null);
-  const save = (change: Parameters<typeof store.task>[2]) => store.task(task.lesson, id, change);
+  const loaded = useRef(thi), result = useRef<HTMLDivElement>(null), lanTruoc = useRef('');
+  const save = (change: Parameters<typeof store.task>[2]) => { if (!thi) store.task(task.lesson, id, change); };
 
   // Lấy lại code và cách nghĩ đã lưu
   useEffect(() => {
@@ -42,28 +58,36 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
   }, [rec]);
   // Gõ xong nửa giây thì lưu
   useEffect(() => {
-    if (code === (rec?.code || task.starter) && thinking === (rec?.thinking ?? '')) return;
+    if (thi || code === (rec?.code || task.starter) && thinking === (rec?.thinking ?? '')) return;
     const t = setTimeout(() => { loaded.current = true; save({ code, thinking }); }, 500);
     return () => clearTimeout(t);
   }, [code, thinking]);
 
   const status = (s: string) => setBusy(s === 'loading' ? 'Đang tải Python, lần đầu hơi lâu' : 'Đang chạy');
   const attempt = async (work: () => Promise<void>) => {
-    setMessage(''); setOutput(null);
+    setMessage(''); setOutput(null); setMeo([]);
     try { await work(); } catch (e) {
-      setMessage(e instanceof TimeoutError
-        ? `Chạy quá 5 giây chưa xong${e.test ? ` ở test "${e.test}"` : ''}. Khả năng cao là vòng lặp không bao giờ dừng: sau mỗi vòng, vùng tìm có chắc chắn nhỏ đi không?`
-        : 'Không tải được Python. Kiểm tra mạng rồi thử lại.');
+      if (e instanceof TimeoutError) { setMessage(`Chạy quá 5 giây chưa xong${e.test ? ` ở test "${e.test}"` : ''}.`); setMeo(e.lap ? [e.lap] : []); }
+      else setMessage('Không tải được Python. Kiểm tra mạng rồi thử lại.');
     }
     setBusy('');
   };
   const submit = () => attempt(async () => {
     if (code.trim() === task.starter.trim() || !code.trim()) { setMessage('Bạn chưa viết gì thêm. Viết thử vài dòng rồi nộp, sai cũng được.'); return; }
     setResults(null);
-    save({ attempts: (rec?.attempts ?? 0) + 1, code, thinking });
-    const { results: r } = await runPython<{ results: TestResult[] }>({ kind: 'grade', code, spec: JSON.stringify(task) }, status);
-    setResults(r);
-    if (r.every((x) => x.ok)) { save({ passed: true }); if (finishes) store.finishStep(task.lesson, finishes); }
+    const thu = soLanThu(rec), moi = code.trim() !== lanTruoc.current;
+    save({ attempts: (rec?.attempts ?? 0) + 1, tries: thu, code, thinking });
+    let g: Graded;
+    // Code chạy mãi vẫn là một lần thử thật
+    try { g = await runPython<Graded>({ kind: 'grade', code, spec: JSON.stringify(task) }, status); } catch (e) { if (e instanceof TimeoutError && moi) { lanTruoc.current = code.trim(); save({ tries: thu + 1 }); } throw e; }
+    const r = g.results, ok = r.every((x) => x.ok);
+    setResults(r); setMeo(ok ? [] : g.meo);
+    if (g.that && moi) { lanTruoc.current = code.trim(); save({ tries: thu + 1 }); }
+    if (!ok && !g.that) setMessage('Lần này chưa có gì để chấm nên không tính là một lần thử.');
+    if (thi) { onDone(ok, code); return; }
+    if (!ok) return;
+    if (rec?.opened && !lai) save({ chep: true }); else { save({ passed: true, opened: false, chep: false }); setLai(false); }
+    if (finishes) store.finishStep(task.lesson, finishes);
   });
   const run = () => attempt(async () => {
     const job = task.mode === 'script' ? { code, stdin: trial.split('\n') } : { code: `${code}\nprint(${trial})`, stdin: [] };
@@ -74,24 +98,27 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
   // Kết quả nằm dưới mép màn hình thì cuộn vừa đủ để thấy
   useEffect(() => { if (message || results) result.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [message, results]);
 
-  const hints = rec?.hints ?? 0, enough = thinking.trim().length >= MIN_THINKING;
+  const hints = rec?.hints ?? 0, conKyTu = MIN_THINKING - thinking.trim().length, conTu = thieuTu(thinking, TU_NGHI), enough = conKyTu <= 0 && !conTu, thu = soLanThu(rec);
   const open = canOpenSolution(rec && { ...rec, thinking });
   const failed = results?.filter((r) => !r.ok) ?? [];
   const firstError = failed.find((r) => r.error)?.error;
-  const passed = !!results && failed.length === 0;
+  const passed = !!results && failed.length === 0, qua = results?.filter((r) => r.ok).length ?? 0;
+  const hen = !thi && !!rec?.opened && !lai, denHen = hen && duocVietLai(rec!, Date.now());
+  const vietLai = () => { setLai(true); setSolution(''); setKhung(''); setResults(null); setMessage(''); setMeo([]); setCode(task.starter); save({ code: task.starter }); };
 
   return (
     <div className="codelab">
       <div className="codelab-main">
-        {task.statement.map((s) => <p key={s}><Rich text={s} /></p>)}
+        <De task={task} />
         {task.example && (
           <div className="example"><div><span>{task.mode === 'script' ? 'Nhập vào' : 'Gọi'}</span><pre>{task.example.input}</pre></div><div><span>{task.mode === 'script' ? 'In ra' : 'Trả về'}</span><pre>{task.example.output}</pre></div></div>
         )}
+        {hen && <div className="hen"><p>{denHen ? 'Hôm trước bạn đã xem lời giải bài này. Giờ viết lại từ ô trống, qua hết test thì bài mới được tính.' : 'Bạn đã xem lời giải. Cứ sửa và chạy cho hiểu, nhưng bài chỉ được tính khi bạn tự viết lại từ ô trống vào ngày mai.'}</p>{denHen && <button type="button" className="btn-main" onClick={vietLai}>Viết lại từ ô trống</button>}</div>}
         <section className="code-box" aria-label={`Ô code: ${task.title}`}>
           <header><span className="mono">{task.file}</span>
             {old ? <button type="button" className="btn-chu" onClick={() => { setCode(old); setOld(''); }}>Lấy lại code vừa xóa</button>
               : code.trim() !== task.starter.trim() && <button type="button" className="btn-chu" onClick={() => { setOld(code); setCode(task.starter); setResults(null); setMessage(''); }}>Viết lại từ đầu</button>}
-            <span>{rec?.attempts ? `Đã nộp ${rec.attempts} lần` : 'Chưa nộp lần nào'}</span></header>
+            {!thi && <span>{rec?.attempts ? `Đã nộp ${rec.attempts} lần` : 'Chưa nộp lần nào'}</span>}</header>
           <CodeEditor value={code} onChange={(v) => { setCode(v); if (old && v !== task.starter && v !== old) setOld(''); }} onSubmit={() => !busy && submit()} label={`Code Python cho bài ${task.title}`} rows={task.mode === 'script' ? 7 : 11} />
           <div className="code-actions">
             <button type="button" className="btn-hot" disabled={!!busy} onClick={submit}>Nộp bài</button>
@@ -100,9 +127,10 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
           </div>
           {(message || results) && <div className="ket-qua" data-ok={passed} ref={result}>
             {message && <p role="alert">{message}</p>}
-            {passed && <p role="status"><b>Qua hết {results.length} test.</b> Giờ thử giải thích lại bằng lời, không nhìn code.</p>}
-            {failed.length > 0 && <p role="status"><b>{failed.length === results!.length ? `Cả ${failed.length} test đều sai.` : `Sai ${failed.length} trong ${results!.length} test:`}</b> {failed.length < results!.length && failed.map((r) => r.name).join(', ') + '.'} <a href={`#${id}-test`}>Xem bảng test</a></p>}
+            {passed && <p role="status"><b>Qua hết {results.length} test.</b> {hen ? 'Nhưng bạn vừa xem lời giải nên chưa tính. Mai quay lại viết từ ô trống, trang Tiến độ sẽ nhắc.' : 'Giờ thử giải thích lại bằng lời, không nhìn code.'}</p>}
+            {failed.length > 0 && <p role="status"><b>{qua === 0 ? `Cả ${failed.length} test đều sai.` : `Qua ${qua} trong ${results!.length} test.`}</b> {!firstError && <>Làm cho qua "{failed[0].name}" trước. </>}<a href={`#${id}-test`}>Xem bảng test</a></p>}
             {firstError && <Problem e={firstError} />}
+            {meo.length > 0 && <ul className="meo">{meo.map((m) => <li key={m}><Rich text={m} /></li>)}</ul>}
           </div>}
           <div className="trial">
             <label htmlFor={`${id}-trial`}>{task.mode === 'script' ? 'Chạy thử với các dòng nhập này' : 'Chạy thử lời gọi này'}</label>
@@ -124,7 +152,7 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
         </table></div>
       </div>
 
-      <div className="codelab-side">
+      {!thi && <div className="codelab-side">
         <section>
           <label className="h2" htmlFor={`${id}-think`}>Cách nghĩ của bạn</label>
           <p id={`${id}-think-note`} className="soft">Viết như đang giảng cho bạn cùng lớp. Sai cũng được.</p>
@@ -132,19 +160,23 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
         </section>
         <section>
           <h2>Gợi ý</h2>
-          <p className="soft">Thử ít nhất 5 phút rồi mới mở cái tiếp theo.</p>
+          <p className="soft">Nộp thử trước đã: web đọc code rồi nhắc đúng chỗ sai. Vẫn kẹt sau 5 phút thì mở từng cái.</p>
           <ol className="hints">{task.hints.map((h, k) => (
             <li key={h}><div><strong>Gợi ý {k + 1}</strong>{k >= hints && <button type="button" className="btn-quiet" disabled={k > hints} onClick={() => save({ hints: k + 1 })}>Mở<span className="sr"> gợi ý {k + 1}</span></button>}</div>{k < hints && <p><Rich text={h} /></p>}</li>
-          ))}</ol>
+          ))}
+            {hints >= 3 && <li><div><strong>Khung sườn</strong>{!khung && <button type="button" className="btn-quiet" onClick={async () => setKhung(khungSuon(await loadSolution(id)))}>Mở<span className="sr"> khung sườn</span></button>}</div>
+              {khung && <><p>Các bước của lời giải, để trống phần code. Viết code dưới từng dòng ghi chú.</p><pre className="solution" tabIndex={0}>{khung}</pre><button type="button" className="btn-chu" onClick={() => { setOld(code); setCode(khung); }}>Đưa khung này vào ô code</button></>}</li>}
+          </ol>
         </section>
         <section className="gate">
           <h2>{open ? 'Lời giải đã mở khóa' : 'Lời giải đang khóa'}</h2>
-          <p><span>Nộp ít nhất một lần thử</span><b className={rec?.attempts ? 'ok' : 'no'}>{rec?.attempts ? 'xong' : 'chưa'}</b></p>
-          <p><span>Viết cách nghĩ, từ {MIN_THINKING} ký tự</span><b className={enough ? 'ok' : 'no'}>{enough ? 'xong' : `còn ${MIN_THINKING - thinking.trim().length}`}</b></p>
-          {!solution && <button type="button" className="btn-main" disabled={!open} onClick={async () => { setSolution(await loadSolution(id)); save({ opened: true, thinking }); }}>Xem lời giải</button>}
-          {solution && <><pre className="solution">{tachGiang(solution.trimEnd()).code}</pre>{tachGiang(solution.trimEnd()).giang.length > 0 && <DocCode giang={tachGiang(solution.trimEnd()).giang} />}<p className="soft">So từng dòng với code của bạn. Chỗ nào khác, tự hỏi khác đó có làm kết quả khác không.</p></>}
+          {!rec?.passed && <><p><span>Thử thật ít nhất một lần</span><b className={thu ? 'ok' : 'no'}>{thu ? 'xong' : 'chưa'}</b></p>
+          <p><span>Viết cách nghĩ thành câu</span><b className={enough ? 'ok' : 'no'}>{enough ? 'xong' : conKyTu > 0 ? `còn ${conKyTu} ký tự` : `thêm ${conTu} từ khác nhau`}</b></p></>}
+          {rec?.passed ? <p className="soft">Bạn đã tự làm được. Mở ra để so cách viết.</p> : !rec?.opened && open && <p className="soft">Mở xong thì hôm nay bài chưa được tính. Mai bạn viết lại từ ô trống.</p>}
+          {!solution && <button type="button" className="btn-main" disabled={!open} onClick={async () => { setSolution(await loadSolution(id)); if (!rec?.passed) { setLai(false); save({ opened: true, openedAt: Date.now(), thinking }); } }}>Xem lời giải</button>}
+          {solution && <><pre className="solution" tabIndex={0}>{tachGiang(solution.trimEnd()).code}</pre>{tachGiang(solution.trimEnd()).giang.length > 0 && <DocCode giang={tachGiang(solution.trimEnd()).giang} />}<p className="soft">So từng dòng với code của bạn. Chỗ nào khác, tự hỏi khác đó có làm kết quả khác không.</p></>}
         </section>
-      </div>
+      </div>}
     </div>
   );
 }
