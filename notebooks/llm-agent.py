@@ -34,13 +34,18 @@ VIEC = [("Khách Lan Nguyễn có mấy đơn đang giao?", lambda t: "2" in t o
         ("Khách Hà Lê có đơn nào bị hủy không, đơn đó mua gì?", lambda t: "ba lô" in t.lower())]
 # %% [markdown]
 # ## 2. Vòng lặp
-# Bốn lý do dừng: xong, hết bước, mắc kẹt, và hỏng ở chính API.
+# Bốn lý do dừng: xong, hết bước, mắc kẹt, và model viết lời gọi hàm hỏng cú pháp ba lần liền.
 # %%
 def agent(viec, ham, mo_ta, hat=0, nhiet=0.0, max_buoc=8, noi=False):
     tin = [{"role": "system", "content": "Bạn là trợ lý cửa hàng. Dùng công cụ để tra dữ liệu, không được đoán. Trả lời một câu ngắn bằng tiếng Việt."}, {"role": "user", "content": viec}]
     token, gan = 0, []
     for buoc in range(1, max_buoc + 1):
-        r = requests.post(f"{URL}/api/chat", json={"model": MODEL, "messages": tin, "tools": mo_ta, "stream": False, "options": {"temperature": nhiet, "seed": hat, "num_predict": 250, "num_ctx": 6000}}, timeout=600)
+        for thu in range(3):  # model nhỏ có lúc viết lời gọi hàm hỏng cú pháp, Ollama trả về 500. Đổi hạt giống rồi thử lại
+            r = requests.post(f"{URL}/api/chat", json={"model": MODEL, "messages": tin, "tools": mo_ta, "stream": False, "options": {"temperature": nhiet, "seed": hat + 100 * thu, "num_predict": 250, "num_ctx": 6000}}, timeout=600)
+            if r.status_code != 500:
+                break
+        else:
+            return {"tra_loi": "", "ly_do": "hỏng cú pháp", "buoc": buoc, "token": token}
         r.raise_for_status(); d = r.json(); m = d["message"]; token += d.get("prompt_eval_count", 0) + d.get("eval_count", 0)
         tin.append(m)
         if not m.get("tool_calls"):
@@ -107,7 +112,7 @@ for ten, bo in (("thô", THO), ("theo việc", THEO_VIEC)):
     kq = {v: [agent(v, *bo, hat=h, nhiet=0.7) for h in range(LAN)] for v, _ in VIEC}
     dung = {v: [r["ly_do"] == "xong" and kiem(r["tra_loi"]) for r in kq[v]] for v, kiem in VIEC}
     phang = [r for ds in kq.values() for r in ds]
-    ly_do = {l: sum(r["ly_do"] == l for r in phang) for l in ("xong", "hết bước", "mắc kẹt")}
+    ly_do = {l: sum(r["ly_do"] == l for r in phang) for l in ("xong", "hết bước", "mắc kẹt", "hỏng cú pháp")}
     print(f"{ten:12}{statistics.mean(x for d in dung.values() for x in d):7.0%}{statistics.mean(all(d) for d in dung.values()):10.0%}{statistics.mean(r['buoc'] for r in phang):7.1f}{statistics.mean(r['token'] for r in phang):8.0f}   {ly_do}")
 # %% [markdown]
 # Bốn việc và năm lần chạy là rất ít. Nó đủ để thấy khác biệt lớn, không đủ để so hai bộ công cụ gần bằng nhau.

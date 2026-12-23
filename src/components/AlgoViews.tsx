@@ -45,19 +45,22 @@ const cut = (x: V, n = 7) => { const s = String(x); return s.length > n ? s.slic
 function Graph({ v, id }: { v: any; id: string }) {
   const n = v.n.length;
   if (!n) return <Empty>đồ thị rỗng</Empty>;
-  const R = Math.max(78, n * 21), auto = new Map<V, [number, number]>(v.n.map((k: V, i: number) => [k, [Math.cos((i / n) * 2 * Math.PI - Math.PI / 2) * R * 1.45, Math.sin((i / n) * 2 * Math.PI - Math.PI / 2) * R]]));
-  const pos = v.pos ? new Map<V, [number, number]>(v.pos.map(([k, p]: [V, number[]]) => [k, [p[0] * 92, p[1] * 78]])) : auto, P = (k: V) => pos.get(k) ?? auto.get(k)!;
-  const xs = v.n.map((k: V) => P(k)[0]), ys = v.n.map((k: V) => P(k)[1]), x0 = Math.min(...xs) - 44, y0 = Math.min(...ys) - 40, w = Math.max(...xs) - x0 + 44, h = Math.max(...ys) - y0 + 46, lab = new Map<V, V>(v.lab);
+  // Tên dài hơn 5 chữ thì mọi đỉnh thành viên thuốc cho đủ chỗ, ngắn thì giữ hình tròn
+  const len = (k: V) => String(cut(k, 14)).length, wide = v.n.some((k: V) => len(k) > 5), half = (k: V) => (wide ? Math.max(20, len(k) * 4.6 + 11) : 20), most = Math.max(...v.n.map(half));
+  const off = (k: V, ux: number, uy: number) => (wide ? Math.min(half(k) / Math.max(Math.abs(ux), 1e-6), 20 / Math.max(Math.abs(uy), 1e-6)) : 20);
+  const R = Math.max(78, n * 21), auto = new Map<V, [number, number]>(v.n.map((k: V, i: number) => [k, [Math.cos((i / n) * 2 * Math.PI - Math.PI / 2) * (wide ? Math.max(R * 1.45, most * 2.4) : R * 1.45), Math.sin((i / n) * 2 * Math.PI - Math.PI / 2) * R]]));
+  const pos = v.pos ? new Map<V, [number, number]>(v.pos.map(([k, p]: [V, number[]]) => [k, [p[0] * (wide ? most * 2 + 44 : 92), p[1] * 78]])) : auto, P = (k: V) => pos.get(k) ?? auto.get(k)!;
+  const xs = v.n.map((k: V) => P(k)[0]), ys = v.n.map((k: V) => P(k)[1]), x0 = Math.min(...xs) - most - 24, y0 = Math.min(...ys) - 40, w = Math.max(...xs) - x0 + most + 24, h = Math.max(...ys) - y0 + 46, lab = new Map<V, V>(v.lab);
   const back = (a: V, b: V) => v.dir && v.e.some(([x, y]: V[]) => x === b && y === a);
   return (
     <svg className="net" viewBox={`${x0} ${y0} ${w} ${h}`} style={{ maxWidth: w * 1.25 }} role="img" aria-label={`Đồ thị ${n} đỉnh, ${v.e.length} cạnh`}><Tip id={id} />
       {v.e.map(([a, b, wt]: V[], i: number) => {
         const [x1, y1] = P(a), [x2, y2] = P(b), d = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / d, uy = (y2 - y1) / d, s = back(a, b) ? 7 : 0;
         const on = v.ce && ((v.ce[0] === a && v.ce[1] === b) || (!v.dir && v.ce[0] === b && v.ce[1] === a)), tr = v.tree.some(([p, q]: V[]) => (p === a && q === b) || (!v.dir && p === b && q === a));
-        const mx = (x1 + x2) / 2 - uy * s, my = (y1 + y2) / 2 + ux * s;
-        return <g key={i} className={on ? 'e on' : tr ? 'e tree' : 'e'}><path d={`M${x1 + ux * 21 - uy * s} ${y1 + uy * 21 + ux * s}L${x2 - ux * 23 - uy * s} ${y2 - uy * 23 + ux * s}`} markerEnd={v.dir ? `url(#${id}${on ? '-hot' : ''})` : undefined} />{wt !== null && <><rect x={mx - 4 - String(wt).length * 4} y={my - 10} width={8 + String(wt).length * 8} height={19} /><text x={mx} y={my + 5}>{wt}</text></>}</g>;
+        const mx = (x1 + x2) / 2 - uy * s, my = (y1 + y2) / 2 + ux * s, p = off(a, ux, uy) + 1, q = off(b, ux, uy) + 3;
+        return <g key={i} className={on ? 'e on' : tr ? 'e tree' : 'e'}><path d={`M${x1 + ux * p - uy * s} ${y1 + uy * p + ux * s}L${x2 - ux * q - uy * s} ${y2 - uy * q + ux * s}`} markerEnd={v.dir ? `url(#${id}${on ? '-hot' : ''})` : undefined} />{wt !== null && <><rect x={mx - 4 - String(wt).length * 4} y={my - 10} width={8 + String(wt).length * 8} height={19} /><text x={mx} y={my + 5}>{wt}</text></>}</g>;
       })}
-      {v.n.map((k: V) => { const [x, y] = P(k), s = has(v.cur, k) ? 'mid' : has(v.done, k) ? 'found' : has(v.wait, k) ? 'on' : 'idle'; return <g key={k} className={`nd ${s}`} data-state={s}><circle cx={x} cy={y} r="20" /><text x={x} y={y + 5}>{cut(k, 5)}</text>{lab.has(k) && <text x={x} y={y + 37} className="lab">{cut(lab.get(k)!, 9)}</text>}</g>; })}
+      {v.n.map((k: V) => { const [x, y] = P(k), s = has(v.cur, k) ? 'mid' : has(v.done, k) ? 'found' : has(v.wait, k) ? 'on' : 'idle'; return <g key={k} className={`nd ${s}`} data-state={s}>{wide ? <rect x={x - half(k)} y={y - 20} width={half(k) * 2} height={40} rx={20} /> : <circle cx={x} cy={y} r="20" />}<text x={x} y={y + 5}>{cut(k, wide ? 14 : 5)}</text>{lab.has(k) && <text x={x} y={y + 37} className="lab">{cut(lab.get(k)!, 9)}</text>}</g>; })}
     </svg>
   );
 }

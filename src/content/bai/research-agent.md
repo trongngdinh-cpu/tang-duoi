@@ -76,22 +76,22 @@ mau: Kiên nhẫn hơn | kien_nhan=3
 mau: Nguồn chép của nhau | vong=[[1, 2], [1, 2], [1, 2], [3, 4, 5]]
 kiem: 1 <= len(vong) <= 8 and all(isinstance(v, list) and len(v) <= 8 for v in vong) and 1 <= kien_nhan <= 4 :: Tới 8 vòng, mỗi vòng tới 8 ý.
 ve: hang da_co | sang=[k for k, y in enumerate(da_co) if y in moi] | ten=Sổ ghi ý, sáng là vừa thêm
-ve: cot dem | sang=[len(dem) - 1] if dem else [] | ten=Số ý mới của từng vòng
-ve: tu {"vòng liền không có gì mới": te, "lần tìm": len(dem)} | ten=Bộ đếm
+ve: cot moi_vong | sang=[len(moi_vong) - 1] if moi_vong else [] | ten=Số ý mới của từng vòng
+ve: tu {"vòng liền không có gì mới": te, "lần tìm": len(moi_vong)} | ten=Bộ đếm
 ---
 #%%
 def tim(vong, kien_nhan):
-    da_co, dem, moi, te = [], [], [], 0
+    da_co, moi_vong, moi, te = [], [], [], 0
     for t, y in enumerate(vong, 1):  #= Tìm thêm một vòng
         moi = [x for x in dict.fromkeys(y) if x not in da_co]
         da_co = da_co + moi
-        dem.append(len(moi))  #= Bỏ ý trùng, ghi ý mới  #: Vòng {t}: đọc {len(y)} ý, {len(moi)} ý mới.
+        moi_vong.append(len(moi))  #= Bỏ ý trùng, ghi ý mới  #: Vòng {t}: đọc {len(y)} ý, {len(moi)} ý mới.
         te = te + 1 if not moi else 0
-        if te >= kien_nhan:  #= Đã {kien_nhan} vòng không có gì mới?  #: || Đủ rồi, dừng và viết. || {'Còn hy vọng, tìm tiếp.' if te else 'Vẫn ra điều mới, tìm tiếp.'}
+        if te >= kien_nhan:  #= Đã đủ số vòng trống liên tiếp?  #: || Đủ rồi, dừng và viết. || {'Còn hy vọng, tìm tiếp.' if te else 'Vẫn ra điều mới, tìm tiếp.'}
             break
     moi = []
-    sot = [x for v in vong[len(dem):] for x in v if x not in da_co]
-    return da_co  #: Có {len(da_co)} ý sau {len(dem)} vòng. {f'Bỏ lỡ {len(set(sot))} ý ở các vòng sau. Không có cách dừng nào hoàn hảo, chỉ có đánh đổi.' if sot else 'Không bỏ lỡ gì.'}
+    sot = [x for v in vong[len(moi_vong):] for x in v if x not in da_co]
+    return da_co  #: Có {len(da_co)} ý sau {len(moi_vong)} vòng. {f'Bỏ lỡ {len(set(sot))} ý ở các vòng sau. Không có cách dừng nào hoàn hảo, chỉ có đánh đổi.' if sot else 'Không bỏ lỡ gì.'}
 :::
 
 # 5. Tự code: vòng nghiên cứu
