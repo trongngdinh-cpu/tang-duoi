@@ -10,6 +10,8 @@ lab:
   id: vector-db
   title: Tìm trong vài vùng thay vì cả thành phố
   text: Tăng số vùng được xét để đổi tốc độ lấy độ chính xác.
+videos:
+  - "klTvEwg3oJ4 | Vector databases are so hot right now. WTF are they? | Fireship | Cả video | Ba phút để biết nó là gì và ai làm. | Có 5000 đoạn văn thì có cần cơ sở dữ liệu vector không?"
 sources:
   - "Billion-scale similarity search with GPUs | https://arxiv.org/abs/1702.08734 | Bài báo Faiss, IVF và nén vector"
   - "Hierarchical Navigable Small World graphs | https://arxiv.org/abs/1603.09320 | HNSW, chỉ mục phổ biến nhất"

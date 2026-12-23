@@ -10,6 +10,9 @@ lab:
   id: sap-xep-co-ban
   title: Ba cách sắp xếp O(n²)
   text: So số lần so sánh và đổi chỗ của bubble, insertion và selection.
+videos:
+  - "JU767SDMDvA | Insertion sort in 2 minutes | Michael Sambol | Cả video, dừng lại đoán trước mỗi bước | Hai phút, chỉ có hình. | Dãy đã sắp sẵn thì insertion sort tốn bao nhiêu bước?"
+  - "g-PGLbMth_g | Selection sort in 3 minutes | Michael Sambol | Cả video | Đặt cạnh video kia để so hai cách làm. | Cách nào ít lần đổi chỗ hơn?"
 sources:
   - "Sorting Techniques | https://docs.python.org/3/howto/sorting.html | sorted giữ nguyên thứ tự của phần tử bằng nhau, và cách dùng key"
   - "listsort.txt trong CPython | https://github.com/python/cpython/blob/main/Objects/listsort.txt | Python dùng binary insertion sort cho đoạn ngắn trước khi trộn"

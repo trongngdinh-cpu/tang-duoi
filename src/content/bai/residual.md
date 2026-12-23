@@ -10,6 +10,8 @@ lab:
   id: residual
   title: Gradient có và không có đường tắt
   text: Kéo số lớp lên 50 và xem gradient tới lớp đầu còn lại bao nhiêu.
+videos:
+  - "ZILIbUvp5lk | C4W2L03 Resnets | DeepLearningAI | Cả video | Vẽ đường tắt và viết công thức của một khối. | Vì sao mạng 56 lớp thường lại thua mạng 20 lớp ngay trên tập train?"
 sources:
   - "Deep Residual Learning for Image Recognition | https://arxiv.org/abs/1512.03385 | Bài báo ResNet"
   - "Residual Networks Behave Like Ensembles | https://arxiv.org/abs/1605.06431 | Nhìn mạng residual như nhiều mạng nông"

@@ -10,6 +10,8 @@ lab:
   id: do-luong
   title: Đếm vào ngăn
   text: Không giữ một triệu con số. Chỉ đếm vào vài ngăn mà vẫn đoán được p95.
+videos:
+  - "lJ8ydIuPFeU | \"How NOT to Measure Latency\" by Gil Tene | Strange Loop Conference | Cả video | Bài nói kinh điển về vì sao trung bình và cả p99 vẫn hay lừa mình. | Coordinated omission là gì?"
 sources:
   - "Prometheus, Histograms and summaries | https://prometheus.io/docs/practices/histograms/ | Vì sao không được lấy trung bình của các p95"
   - "W3C Trace Context | https://www.w3.org/TR/trace-context/ | Dạng của header traceparent"

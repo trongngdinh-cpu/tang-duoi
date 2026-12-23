@@ -10,6 +10,8 @@ lab:
   id: train-nhanh
   title: Batch lớn trên GPU nhỏ
   text: Chia batch thành nhiều phần, cộng dồn gradient, chỉ bước một lần.
+videos:
+  - "l8pRSuU81PU | Let's reproduce GPT-2 (124M) | Andrej Karpathy | Dài bốn tiếng. Tìm phần tăng tốc huấn luyện trong mục lục của video | Đo từng cách tăng tốc trên cùng một mô hình, có số trước và sau. | Cách nào cho lợi nhiều nhất mà chỉ sửa một dòng?"
 sources:
   - "Mixed Precision Training | https://arxiv.org/abs/1710.03740 | Train bằng số 16 bit và loss scaling"
   - "PyTorch Performance Tuning Guide | https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html | Checklist tăng tốc chính thức"

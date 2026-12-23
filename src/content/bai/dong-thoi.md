@@ -12,6 +12,8 @@ lab:
   text: Hai luồng cùng rút tiền. Đổi thứ tự xen kẽ để thấy lúc nào mất tiền.
 books:
   - "Operating Systems: Three Easy Pieces | Remzi và Andrea Arpaci-Dusseau | Phần Concurrency, chương Locks và Common Concurrency Problems | Ví dụ ngắn, có cả bốn điều kiện gây deadlock. Miễn phí. | https://pages.cs.wisc.edu/~remzi/OSTEP/"
+videos:
+  - "IEEhzQoKtQU | Python Threading Tutorial: Run Code Concurrently Using the Threading Module | Corey Schafer | Cả video | Chạy thật bằng Python, thấy rõ lợi ích khi việc chủ yếu là chờ. | Nếu việc là tính toán nặng chứ không phải chờ, thread có giúp không?"
 sources:
   - "threading | https://docs.python.org/3/library/threading.html | Lock, RLock và ghi chú về GIL"
   - "Python support for free threading | https://docs.python.org/3/howto/free-threading-python.html | Bản CPython không có GIL, vẫn là bản cài riêng"

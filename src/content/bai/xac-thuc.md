@@ -10,6 +10,8 @@ lab:
   id: xac-thuc
   title: Soát vé
   text: Một token tới. Chữ ký, thuật toán, hạn dùng, nơi nhận, rồi mới tới quyền.
+videos:
+  - "t18YB3xDfXI | An Illustrated Guide to OAuth and OpenID Connect | OktaDev | Cả video | Vẽ từng lượt đi về giữa trình duyệt, ứng dụng và máy chủ đăng nhập. | Access token và ID token dùng cho hai việc nào?"
 sources:
   - "OWASP Password Storage Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html | Thuật toán và tham số nên dùng"
   - "RFC 8725, JWT Best Current Practices | https://www.rfc-editor.org/rfc/rfc8725 | Các lỗi đã từng xảy ra với JWT"

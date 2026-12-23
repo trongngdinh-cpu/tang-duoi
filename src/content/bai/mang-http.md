@@ -10,6 +10,8 @@ lab:
   id: mang-tcp
   title: TCP gửi lại gói bị mất
   text: Chọn gói nào bị mất, xem hai bên phát hiện và gửi lại.
+videos:
+  - "AEaKrq3SpW8 | The Internet: Crash Course Computer Science #29 | CrashCourse | Cả video | Nhìn toàn cảnh gói tin, TCP, UDP và DNS trước khi vào HTTP. | Khi nào người ta chọn UDP thay cho TCP?"
 sources:
   - "MDN, Populating the page | https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work | Các bước DNS, TCP, TLS rồi HTTP khi mở một trang"
   - "RFC 9293, Transmission Control Protocol | https://www.rfc-editor.org/rfc/rfc9293 | Số thứ tự, xác nhận và gửi lại"

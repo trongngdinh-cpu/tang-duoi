@@ -10,6 +10,8 @@ lab:
   id: bo-vang
   title: Lấy mẫu đều hay lấy theo tầng
   text: Loại câu hỏi hiếm mà quan trọng sẽ biến mất nếu bốc thăm đều.
+videos:
+  - "GL0XhAj5LPE | LLM Evals: Common Mistakes | Hamel Husain | Cả video | Hai người dạy evals kể những lỗi hay gặp nhất. | Vì sao họ khuyên chấm đúng hoặc sai thay vì thang 1 tới 5?"
 sources:
   - "Your AI Product Needs Evals | https://hamel.dev/blog/posts/evals/ | Bắt đầu từ việc đọc dữ liệu thật"
   - "Dawid and Skene, 1979 | https://www.jstor.org/stable/2346806 | Gộp nhãn của nhiều người chấm không đều tay"

@@ -10,6 +10,8 @@ lab:
   id: dfs
   title: DFS
   text: Đi sâu theo từng nhánh, xem các đỉnh chuyển từ trắng sang xám rồi đen.
+videos:
+  - "Urx87-NMm6c | Depth-first search in 4 minutes | Michael Sambol | Cả video | Đi hết một nhánh rồi mới quay lại, thấy bằng hình. | Đổi ngăn xếp thành hàng đợi thì thuật toán thành gì?"
 sources:
   - "The import system | https://docs.python.org/3/reference/import.html | Import vòng giữa các module là một vòng lặp trong đồ thị phụ thuộc"
 ---

@@ -10,6 +10,8 @@ lab:
   id: cpu-gpu
   title: Tuần tự và song song
   text: Cùng một phép cộng mảng, một người làm và bốn người cùng làm.
+videos:
+  - "_cyVDoyI6NE | CPU vs GPU (What's the Difference?) - Computerphile | Computerphile | Cả video | Người làm chip kể vì sao phải có hai loại bộ xử lý. | Việc nào trong máy bạn không nên đưa lên GPU?"
 sources:
   - "NVIDIA CUDA Programming Guide, Introduction | https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/introduction.html | GPU dành phần lớn diện tích chip cho các đơn vị tính toán"
   - "Making Deep Learning Go Brrrr | https://horace.io/brrr_intro.html | Phân biệt ba nút thắt: tính toán, băng thông bộ nhớ, và phần thừa của Python"

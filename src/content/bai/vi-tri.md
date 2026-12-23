@@ -10,6 +10,8 @@ lab:
   id: vi-tri
   title: Xoay vector theo vị trí
   text: Hai từ cách nhau bao xa thì góc lệch bấy nhiêu, đứng ở đâu cũng vậy.
+videos:
+  - "o29P0Kpobz0 | Rotary Positional Embeddings: Combining Absolute and Relative | Efficient NLP | Cả video | Hình xoay vector làm RoPE dễ thấy hơn công thức. | Dịch cả câu đi 5 vị trí thì tích vô hướng giữa hai từ có đổi không?"
 sources:
   - "RoFormer, Rotary Position Embedding | https://arxiv.org/abs/2104.09864 | Bài báo RoPE"
   - "Attention Is All You Need | https://arxiv.org/abs/1706.03762 | Mục 3.5, mã hóa vị trí bằng sin và cos"

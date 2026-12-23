@@ -10,6 +10,9 @@ lab:
   id: rnn
   title: Trí nhớ phai dần
   text: Đưa một tín hiệu ở bước đầu, xem mạng còn nhớ nó sau bao nhiêu bước.
+videos:
+  - "AsNTP8Kwu80 | Recurrent Neural Networks (RNNs), Clearly Explained!!! | StatQuest with Josh Starmer | Cả video | Trải mạng ra theo thời gian, thấy tận mắt gradient tắt dần. | Trọng số vòng lặp bằng 2 thì sau 50 bước chuyện gì xảy ra?"
+  - "YCzL96nL7j0 | Long Short-Term Memory (LSTM), Clearly Explained | StatQuest with Josh Starmer | Xem sau khi hiểu RNN | Đi qua từng cổng với con số cụ thể. | Cổng quên bằng 1 thì trí nhớ dài thay đổi thế nào?"
 sources:
   - "Long Short-Term Memory | https://direct.mit.edu/neco/article/9/8/1735/6109/Long-Short-Term-Memory | Bài báo LSTM năm 1997"
   - "Understanding LSTM Networks | https://colah.github.io/posts/2015-08-Understanding-LSTMs/ | Sơ đồ LSTM dễ hiểu nhất"

@@ -10,6 +10,8 @@ lab:
   id: redis-cache
   title: Cả đám cùng xông vào
   text: Một khóa nóng hết hạn. Mười request cùng thấy trống. Bao nhiêu cái đập vào database?
+videos:
+  - "G1rOthIU-uo | Redis in 100 Seconds | Fireship | Cả video | Nhìn nhanh các kiểu dữ liệu của Redis. | Mất điện thì dữ liệu trong Redis còn không?"
 sources:
   - "Redis, Key eviction | https://redis.io/docs/latest/develop/reference/eviction/ | Đầy bộ nhớ thì bỏ khóa nào"
   - "Optimal Probabilistic Cache Stampede Prevention | https://cseweb.ucsd.edu/~avattani/papers/cache_stampede.pdf | Lấy lại sớm một cách ngẫu nhiên"

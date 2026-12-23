@@ -10,6 +10,8 @@ lab:
   id: red-team
   title: Lá chắn nhiều lớp
   text: Mười đòn tấn công đi qua ba lớp. Xem đòn nào lọt và khách nào bị chặn oan.
+videos:
+  - "rAEqP9VEhe8 | Generative AI's Greatest Flaw - Computerphile | Computerphile | Cả video | Prompt injection gián tiếp, kể bằng ví dụ đời thường. | Vì sao lọc từ khóa không chữa được gốc?"
 sources:
   - "OWASP Top 10 for LLM Applications | https://genai.owasp.org/llm-top-10/ | Danh sách rủi ro nên thử"
   - "AgentDojo | https://arxiv.org/abs/2406.13352 | Đo cùng lúc độ hữu ích và độ an toàn của agent"

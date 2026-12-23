@@ -6,6 +6,8 @@ summary: Năm nguyên tắc nói bằng tiếng thường, và vài khuôn mẫu
 pattern: tách lý do thay đổi, phụ thuộc vào giao diện
 needs: [ke-thua, cau-truc-project, type-hints]
 mainTask: nhieu-nha-cung-cap
+videos:
+  - "pTB30aXS77U | Uncle Bob's SOLID Principles Made Easy - In Python! | ArjanCodes | Cả video | Sửa một chương trình Python qua từng nguyên tắc. | Nguyên tắc nào trong năm cái bạn thấy hay bị áp dụng quá tay?"
 sources:
   - "typing.Protocol | https://typing.python.org/en/latest/spec/protocol.html | Khai báo giao diện mà không cần kế thừa"
   - "Refactoring Guru, Design Patterns | https://refactoring.guru/design-patterns/python | Danh mục các pattern, có ví dụ Python"

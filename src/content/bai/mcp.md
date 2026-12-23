@@ -10,6 +10,8 @@ lab:
   id: mcp
   title: Ai nói gì với ai
   text: Theo từng gói tin giữa ứng dụng, model và máy chủ MCP.
+videos:
+  - "kQmXtrmQ5Zg | Building Agents with Model Context Protocol - Full Workshop with Mahesh Murag of Anthropic | AI Engineer | Nửa đầu, phần vì sao cần MCP | Người trong nhóm làm MCP trình bày. Đặc tả đã đổi nhiều từ đó, chi tiết thì theo bài học. | Tool, resource và prompt khác nhau ở chỗ ai quyết định dùng?"
 sources:
   - "MCP Specification 2026-07-28 | https://modelcontextprotocol.io/specification/2026-07-28 | Bản đặc tả bài này dựa vào"
   - "MCP, thay đổi trong bản 2026-07-28 | https://modelcontextprotocol.io/specification/2026-07-28/changelog | Bỏ bắt tay initialize, bỏ phiên, thêm resultType"

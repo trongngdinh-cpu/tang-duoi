@@ -12,6 +12,8 @@ lab:
   text: Thêm bớt máy chủ, đếm bao nhiêu dữ liệu phải chuyển nhà.
 books:
   - "Designing Data-Intensive Applications | Martin Kleppmann, Chris Riccomini | Các chương về replication và về sự cố của hệ phân tán | Cuốn hay nhất về chủ đề này. Đọc sau khi đã làm vài app có database. | https://dataintensive.net/"
+videos:
+  - "cQP8WApzIQQ | Lecture 1: Introduction | MIT 6.824: Distributed Systems | Khó. Xem nửa đầu, để dành phần MapReduce | Bài mở đầu của môn hệ phân tán ở MIT. | Vì sao thêm máy lại làm hệ thống dễ hỏng hơn?"
 sources:
   - "AWS Builders Library, Timeouts, retries and backoff with jitter | https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/ | Vì sao phải chờ lâu dần và thêm phần ngẫu nhiên"
   - "Stripe, Idempotent requests | https://docs.stripe.com/api/idempotent_requests | Khóa chống trùng trong một API trả tiền thật"

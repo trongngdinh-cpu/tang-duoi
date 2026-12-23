@@ -12,6 +12,8 @@ lab:
   text: Thêm từng phần tử, xem lúc nào phải dọn sang mảng mới gấp đôi.
 books:
   - "Grokking Algorithms, bản 2 | Aditya Bhargava | Chương 2, phần Arrays and linked lists | So mảng với danh sách liên kết bằng hình rạp chiếu phim. | https://www.manning.com/books/grokking-algorithms-second-edition"
+videos:
+  - "PEnFFiQe1pM | Dynamic and Static Arrays | WilliamFiset | Cả video | Tóm tắt ngắn hai loại mảng và độ phức tạp từng thao tác. | Vì sao phải nhân đôi sức chứa chứ không cộng thêm 10?"
 sources:
   - "listobject.c trong CPython | https://github.com/python/cpython/blob/main/Objects/listobject.c | Hàm list_resize cho thấy list xin dư chỗ mỗi lần lớn lên"
   - "TimeComplexity | https://wiki.python.org/moin/TimeComplexity | append là O(1) tính trung bình, insert là O(n)"

@@ -10,6 +10,8 @@ lab:
   id: ma-hoa-muc-tieu
   title: Đổi tên quận thành con số
   text: Target encoding tính theo thứ tự, mỗi dòng chỉ nhìn các dòng trước nó.
+videos:
+  - "589nCGeWG1w | One-Hot, Label, Target and K-Fold Target Encoding, Clearly Explained!!! | StatQuest with Josh Starmer | Cả video | Bốn cách biến chữ thành số, và cách nào làm lộ đáp án. | Target encoding làm rò rỉ dữ liệu ở chỗ nào?"
 sources:
   - "scikit-learn, Preprocessing | https://scikit-learn.org/stable/modules/preprocessing.html | One-hot, target encoding, đổi thang"
   - "Feature Engineering and Selection | http://www.feat.engineering/ | Sách miễn phí về xử lý đặc trưng"

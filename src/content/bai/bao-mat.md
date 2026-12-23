@@ -10,6 +10,8 @@ lab:
   id: bao-mat
   title: Chèn lệnh vào câu SQL
   text: Cùng một cái tên độc hại. Ghép chuỗi thì mất sạch dữ liệu, dùng tham số thì chỉ là một cái tên lạ.
+videos:
+  - "_jKylhJtPmI | Hacking Websites with SQL Injection - Computerphile | Computerphile | Cả video | Thấy vì sao trộn dữ liệu vào câu lệnh là lỗi gốc. Prompt injection cùng họ với nó. | Tham số hóa chữa được SQL injection, sao không chữa được prompt injection?"
 sources:
   - "OWASP SSRF Prevention Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html | Chặn máy chủ bị sai đi gọi mạng nội bộ"
   - "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 | https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx | Quyền của người có dữ liệu, có hiệu lực từ 1/1/2026"

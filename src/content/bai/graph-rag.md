@@ -10,6 +10,8 @@ lab:
   id: graph-rag
   title: Đi hai bước trong đồ thị
   text: Từ một cái tên, lan ra các dữ kiện xung quanh.
+videos:
+  - "r09tJfON6kE | GraphRAG: LLM-Derived Knowledge Graphs for RAG | Alex Chao | Cả video | Người của Microsoft trình bày GraphRAG và so với RAG thường. | Câu hỏi kiểu nào thì RAG thường chắc chắn thua?"
 sources:
   - "From Local to Global, A Graph RAG Approach | https://arxiv.org/abs/2404.16130 | Bài báo GraphRAG của Microsoft"
   - "HippoRAG | https://arxiv.org/abs/2405.14831 | Dùng PageRank trên đồ thị tri thức để tìm"

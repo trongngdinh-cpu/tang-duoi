@@ -10,6 +10,8 @@ lab:
   id: chunking
   title: Dao cắt đặt ở đâu
   text: Cùng một văn bản, ba cách cắt. Câu trả lời có còn nằm trọn trong một đoạn không?
+videos:
+  - "8OJC21T2SL4 | The 5 Levels Of Text Splitting For Retrieval | Greg Kamradt | Ba mức đầu trước, hai mức sau để tham khảo | Đi từ cắt theo số ký tự tới cắt theo nghĩa. | Mức nào đáng tiền hơn mức trước nó? Đo bằng gì?"
 sources:
   - "Evaluating Chunking Strategies for Retrieval | https://www.trychroma.com/research/evaluating-chunking | Đo các cách cắt bằng recall và precision theo token"
   - "Late Chunking | https://arxiv.org/abs/2409.04701 | Nhúng cả tài liệu rồi mới cắt"

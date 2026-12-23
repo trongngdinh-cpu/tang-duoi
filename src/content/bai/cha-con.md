@@ -10,6 +10,8 @@ lab:
   id: cha-con
   title: Con dẫn đường, cha trả lời
   text: Tìm trúng câu nhỏ, đưa cả mục chứa nó. Hai con cùng cha thì chỉ lấy cha một lần.
+videos:
+  - "gTCU9I6QqCE | RAG from scratch: Part 12 (Multi-Representation Indexing) | LangChain | Cả video | Cùng ý tưởng: thứ đem đi tìm không nhất thiết là thứ đem cho LLM đọc. | Tóm tắt sai thì hỏng ở khâu nào?"
 sources:
   - "Introducing Contextual Retrieval | https://www.anthropic.com/engineering/contextual-retrieval | Thêm một câu ngữ cảnh vào mỗi đoạn trước khi nhúng"
   - "RAPTOR | https://arxiv.org/abs/2401.18059 | Cây tóm tắt nhiều tầng"

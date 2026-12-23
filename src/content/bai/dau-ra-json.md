@@ -10,6 +10,8 @@ lab:
   id: dau-ra-json
   title: Vòng lặp tự sửa
   text: Model trả JSON hỏng, bộ kiểm tra nói sai ở đâu, model sửa lại.
+videos:
+  - "yj-wSRJwrrc | Pydantic is all you need: Jason Liu | AI Engineer | Cả video | Vì sao nên coi đầu ra của LLM là một kiểu dữ liệu. | Khi JSON sai kiểu, gửi lại gì cho model thì nó sửa được?"
 sources:
   - "OpenAI, Structured Outputs | https://developers.openai.com/api/docs/guides/structured-outputs | Ép đầu ra theo JSON Schema"
   - "Pydantic | https://docs.pydantic.dev/latest/concepts/models/ | Khai báo và kiểm tra dữ liệu"

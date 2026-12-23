@@ -10,6 +10,8 @@ lab:
   id: luong-tu-hoa
   title: Làm tròn vào các nấc
   text: Giảm số bit, xem các con số bị kéo về nấc gần nhất và sai số tăng ra sao.
+videos:
+  - "0VdNflU08yA | Quantization explained with PyTorch - Post-Training Quantization, Quantization-Aware Training | Umar Jamil | Cả video | Tính scale và zero point bằng tay rồi mới viết code. | Một giá trị quá lớn làm hỏng các giá trị còn lại thế nào?"
 sources:
   - "LLM.int8(), 8-bit Matrix Multiplication for Transformers | https://arxiv.org/abs/2208.07339 | Vì sao vài cột ngoại lai làm hỏng cả ma trận"
   - "GPTQ, Accurate Post-Training Quantization | https://arxiv.org/abs/2210.17323 | Làm tròn thông minh hơn"

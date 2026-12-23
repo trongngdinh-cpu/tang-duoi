@@ -10,6 +10,8 @@ lab:
   id: phan-tinh
   title: Cùng một lỗi mắc mấy lần
   text: Agent thử lại nhiều lần. Bật và tắt cuốn sổ kinh nghiệm để so.
+videos:
+  - "sal78ACtGTc | What's next for AI agentic workflows ft. Andrew Ng of AI Fund | Sequoia Capital | Cả video | Bốn mẫu hay gặp, trong đó có tự soát lại. | Tự soát mà không có gì bên ngoài để kiểm thì đáng tin tới đâu?"
 sources:
   - "Reflexion | https://arxiv.org/abs/2303.11366 | Ghi bài học bằng lời sau mỗi lần hỏng"
   - "Voyager | https://arxiv.org/abs/2305.16291 | Thư viện kỹ năng tích lũy dần"

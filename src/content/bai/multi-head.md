@@ -10,6 +10,8 @@ lab:
   id: multi-head
   title: Chia đầu và ghép đầu
   text: Theo dõi một token đi qua reshape, transpose rồi quay về.
+videos:
+  - "HQn1QKQYXVg | Multi Head Attention in Transformer Neural Networks with Code! | CodeEmporium | Cả video | Theo sát hình dạng tensor qua từng phép tính. | Vì sao phải đổi chỗ hai chiều trước khi nhân?"
 sources:
   - "Attention Is All You Need | https://arxiv.org/abs/1706.03762 | Mục 3.2.2, multi-head attention"
   - "A Mathematical Framework for Transformer Circuits | https://transformer-circuits.pub/2021/framework/index.html | Các đầu làm gì bên trong model nhỏ"

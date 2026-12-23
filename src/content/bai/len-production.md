@@ -10,6 +10,8 @@ lab:
   id: len-production
   title: Một đêm có sự cố
   text: Cùng một lỗi. Có cảnh báo và nút lùi thì 9 phút, không có thì 4 tiếng.
+videos:
+  - "tEylFyxbDLE | SLIs, SLOs, SLAs, oh my! (class SRE implements DevOps) | Google Cloud Tech | Cả video | Người của Google phân biệt ba khái niệm hay bị lẫn. | SLO 99,9% cho phép hỏng bao nhiêu phút một tháng?"
 sources:
   - "Google SRE Book, Postmortem Culture | https://sre.google/sre-book/postmortem-culture/ | Viết lại sự cố mà không đổ lỗi cho ai"
   - "Google SRE Book, Service Level Objectives | https://sre.google/sre-book/service-level-objectives/ | Hứa bao nhiêu là vừa"

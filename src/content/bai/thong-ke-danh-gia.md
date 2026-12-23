@@ -10,6 +10,8 @@ lab:
   id: thong-ke-danh-gia
   title: So theo cặp
   text: Chỉ những câu mà hai hệ thống trả lời khác nhau mới nói lên điều gì.
+videos:
+  - "Xz0x-8-cgaQ | Bootstrapping Main Ideas!!! | StatQuest with Josh Starmer | Cả video | Bốc lại mẫu của chính mình để biết con số dao động bao nhiêu. | Vì sao phải bốc có hoàn lại?"
 sources:
   - "Adding Error Bars to Evals, Anthropic | https://arxiv.org/abs/2411.00640 | Sai số chuẩn, so theo cặp, cỡ mẫu cho đánh giá LLM"
   - "Binomial proportion confidence interval | https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval | Khoảng Wilson"

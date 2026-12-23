@@ -10,6 +10,8 @@ lab:
   id: postgres
   title: Hồ kết nối
   text: Tám request, ba kết nối. Ai cầm lâu thì cả hàng phải chờ.
+videos:
+  - "5ZjhNTM8XU8 | \"Transactions: myths, surprises and opportunities\" by Martin Kleppmann | Strange Loop Conference | Cả video | Tác giả DDIA gỡ rối các mức cô lập, từng ví dụ một. | Write skew là gì, và mức nào chặn được nó?"
 sources:
   - "PostgreSQL, Transaction Isolation | https://www.postgresql.org/docs/current/transaction-iso.html | Các mức cô lập và lỗi mỗi mức cho phép"
   - "pgvector | https://github.com/pgvector/pgvector | Tìm vector ngay trong PostgreSQL"

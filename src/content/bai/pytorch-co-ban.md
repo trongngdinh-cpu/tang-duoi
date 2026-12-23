@@ -10,6 +10,8 @@ lab:
   id: pytorch-co-ban
   title: Bộ nhớ của một tensor
   text: view và transpose không chép dữ liệu, chỉ đổi cách đọc.
+videos:
+  - "FHdlXe1bSe4 | The StatQuest Introduction to PyTorch | StatQuest with Josh Starmer | Cả video | Dựng một mạng rất nhỏ bằng PyTorch, giải thích từng dòng. | requires_grad=True bật điều gì?"
 sources:
   - "PyTorch, Learn the Basics | https://docs.pytorch.org/tutorials/beginner/basics/intro.html | Tài liệu nhập môn chính thức"
   - "PyTorch internals, Edward Yang | https://blog.ezyang.com/2019/05/pytorch-internals/ | Tensor, stride và bộ nhớ bên trong"

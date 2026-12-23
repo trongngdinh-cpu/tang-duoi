@@ -12,6 +12,8 @@ lab:
   text: Chia đôi liên tục và ghi lại số dư, xem từng bit hiện ra.
 books:
   - "Computer Systems: A Programmer's Perspective | Randal Bryant, David O'Hallaron | Chương 2, phần Integer và Floating Point | Giải thích đầy đủ cách máy cất số âm và số thực. | https://csapp.cs.cmu.edu/"
+videos:
+  - "PZRI1IfStY0 | Floating Point Numbers - Computerphile | Computerphile | Cả video | Giải thích số thực trong máy bằng giấy bút, không cần biết code. | Vì sao không nên lưu tiền bằng float?"
 sources:
   - "Floating-Point Arithmetic: Issues and Limitations | https://docs.python.org/3/tutorial/floatingpoint.html | Vì sao 0.1 không cất được chính xác"
   - "numpy.finfo | https://numpy.org/doc/stable/reference/generated/numpy.finfo.html | Giới hạn và độ chính xác của float16, float32, float64"

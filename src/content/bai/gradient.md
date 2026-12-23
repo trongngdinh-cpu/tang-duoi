@@ -10,6 +10,8 @@ lab:
   id: gradient
   title: Nhích từng biến
   text: Tính gradient bằng cách nhích lần lượt từng đầu vào, rồi đi thử theo nhiều hướng.
+videos:
+  - "tIpKfDc295M | Gradient | Khan Academy | Cả video | Tính gradient từng bước trên một hàm hai biến. | Gradient là một số hay một vector?"
 sources:
   - "Mathematics for Machine Learning | https://mml-book.github.io/ | Chương 5.2 tới 5.4, đạo hàm riêng, gradient của hàm nhiều biến"
 ---

@@ -10,6 +10,8 @@ lab:
   id: test-tinh-chat
   title: Thu nhỏ ca lỗi
   text: Máy tìm ra một list 12 số làm hỏng code. Rút dần còn 2 số.
+videos:
+  - "jvwfDdgg93E | Matt Bachmann - Better Testing With Less Code: Property Based Testing With Python - PyCon 2016 | PyCon 2016 | Cả video | Nhiều mẫu tính chất dùng được ngay: đi rồi về, so với bản chậm, luôn đúng. | Hàm nào trong project của bạn có tính chất \"đi rồi về\"?"
 sources:
   - "Hypothesis, Quickstart | https://hypothesis.readthedocs.io/en/latest/quickstart.html | Thư viện test tính chất của Python"
   - "Test-Driven Development by Example | https://www.oreilly.com/library/view/test-driven-development/0321146530/ | Vòng đỏ, xanh, dọn dẹp"

@@ -10,6 +10,8 @@ lab:
   id: prompt
   title: So hai prompt trên cùng bộ đề
   text: Từng câu một, prompt mới sửa được gì và làm hỏng gì.
+videos:
+  - "ysPbXH0LpIE | Prompting 101 - Code w/ Claude | Anthropic | Cả video | Sửa một prompt qua nhiều phiên bản cho cùng một bài toán. | Mỗi phiên bản sửa lỗi gì của phiên bản trước?"
 sources:
   - "Claude Docs, Prompt engineering overview | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview | Các kỹ thuật cơ bản"
   - "Language Models are Few-Shot Learners | https://arxiv.org/abs/2005.14165 | Học từ ví dụ trong prompt"

@@ -12,6 +12,8 @@ lab:
   text: Đọc mảng theo hàng hoặc theo cột, đếm số lần phải ra tới RAM.
 books:
   - "Computer Systems: A Programmer's Perspective | Randal Bryant, David O'Hallaron | Chương 6, The Memory Hierarchy | Có đủ hình và số đo cho từng tầng bộ nhớ. | https://csapp.cs.cmu.edu/"
+videos:
+  - "WDIkqP4JbkE | code::dive conference 2014 - Scott Meyers: Cpu Caches and Why You Care | NOKIA Technology Center Wrocław | Nửa đầu là đủ cho bài này | Cùng một phép cộng, chỉ đổi thứ tự duyệt mà nhanh chậm hẳn. Ví dụ bằng C++ nhưng đọc hiểu được. | Duyệt ma trận theo cột chậm hơn theo hàng, vì sao?"
 sources:
   - "Latency numbers every programmer should know | https://gist.github.com/jboner/2841832 | Bảng độ trễ kinh điển của từng tầng, các con số chỉ mang tính bậc lớn"
   - "numpy.ndarray internals | https://numpy.org/doc/stable/dev/internals.html | Mảng NumPy cất liền nhau theo hàng (C order)"

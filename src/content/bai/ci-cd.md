@@ -10,6 +10,8 @@ lab:
   id: ci-cd
   title: Thay từng máy một
   text: Bốn máy chạy bản cũ. Thay dần bằng bản mới mà không lúc nào thiếu máy.
+videos:
+  - "scEDHsr3APg | DevOps CI/CD Explained in 100 Seconds | Fireship | Cả video | Hình dung cả đường ống trước khi viết file workflow. | CI chặn được loại lỗi nào, và để lọt loại nào?"
 sources:
   - "GitHub Actions documentation | https://docs.github.com/en/actions | Chính web này được test và phát hành bằng nó"
   - "DORA, software delivery metrics | https://dora.dev/guides/dora-metrics/ | Đo tốc độ và độ ổn định của việc phát hành"

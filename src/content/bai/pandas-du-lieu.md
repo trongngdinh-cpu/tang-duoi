@@ -10,6 +10,8 @@ lab:
   id: group-by
   title: Chia nhóm, tính, ghép lại
   text: groupby làm gì bên trong, từng dòng một.
+videos:
+  - "ZyhVh-qRZPA | Python Pandas Tutorial (Part 1): Getting Started with Data Analysis - Installation and Loading Data | Corey Schafer | Cả video, rồi xem tiếp các phần sau khi cần | Dùng bộ khảo sát Stack Overflow, dữ liệu thật và bẩn thật. | Vì sao nên xem shape và info trước mọi việc khác?"
 sources:
   - "10 minutes to pandas | https://pandas.pydata.org/docs/user_guide/10min.html | Các thao tác cơ bản"
   - "Group by, split-apply-combine | https://pandas.pydata.org/docs/user_guide/groupby.html | Ba bước của groupby"

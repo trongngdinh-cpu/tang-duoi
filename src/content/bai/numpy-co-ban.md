@@ -10,6 +10,8 @@ lab:
   id: broadcasting
   title: Broadcasting
   text: Hai mảng khác shape được cộng với nhau như thế nào, từng ô một.
+videos:
+  - "QUT1VHiLmmI | Python NumPy Tutorial for Beginners | freeCodeCamp.org | Vừa xem vừa gõ lại | Điểm qua các thao tác mảng hay dùng nhất. | Lấy lát cắt của mảng NumPy có tạo bản sao không?"
 sources:
   - "NumPy, the absolute basics | https://numpy.org/doc/stable/user/absolute_beginners.html | Khái niệm mảng, shape, trục"
   - "Broadcasting | https://numpy.org/doc/stable/user/basics.broadcasting.html | Hai quy tắc của broadcasting"

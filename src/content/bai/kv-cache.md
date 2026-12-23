@@ -10,6 +10,8 @@ lab:
   id: kv-cache
   title: Có cache và không cache
   text: Đếm số ô phải tính khi câu dài dần ra.
+videos:
+  - "80bIUggRJf4 | The KV Cache: Memory Usage in Transformers | Efficient NLP | Cả video | Vì sao cache nhanh, và nó ngốn bao nhiêu bộ nhớ. | Câu dài gấp đôi thì cache to gấp mấy?"
 sources:
   - "Efficient Memory Management for LLM Serving with PagedAttention | https://arxiv.org/abs/2309.06180 | Bài báo vLLM"
   - "Fast Inference from Transformers via Speculative Decoding | https://arxiv.org/abs/2211.17192 | Giải mã suy đoán"

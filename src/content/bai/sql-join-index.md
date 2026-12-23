@@ -10,6 +10,8 @@ lab:
   id: join-index
   title: Ba cách ghép bảng
   text: Đếm số lần đọc khi ghép bằng vòng lặp lồng nhau và khi có index.
+videos:
+  - "-qNSXK7s7_w | Database Indexing Explained (with PostgreSQL) | Hussein Nasser | Cả video | Đo thật trên một bảng lớn, trước và sau khi có index. | Vì sao tìm bằng LIKE '%abc%' không dùng được index?"
 sources:
   - "SQLite, Query Planning | https://www.sqlite.org/queryplanner.html | Cách database chọn index, có hình từng bước"
   - "Use The Index, Luke | https://use-the-index-luke.com/ | Sách miễn phí về index trong SQL, dành cho lập trình viên"

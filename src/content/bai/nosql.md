@@ -12,6 +12,8 @@ lab:
   text: Mỗi lần ghi chỉ thêm một dòng. Xem lúc đọc và lúc dọn dẹp ra sao.
 books:
   - "Designing Data-Intensive Applications | Martin Kleppmann, Chris Riccomini | Chương 3 và 4, mô hình dữ liệu và cách lưu trữ | So sánh các loại database mà không thiên vị cái nào. | https://dataintensive.net/"
+videos:
+  - "qI_g07C_Q5I | Introduction to NoSQL • Martin Fowler • GOTO 2012 | GOTO Conferences | Cả video | Cũ nhưng còn đúng: kể NoSQL sinh ra từ nhu cầu nào. | \"Không có schema\" nghĩa là schema nằm ở đâu?"
 sources:
   - "Redis, Data types | https://redis.io/docs/latest/develop/data-types/ | Các kiểu dữ liệu của Redis và khi nào dùng"
   - "PostgreSQL, JSON Types | https://www.postgresql.org/docs/current/datatype-json.html | PostgreSQL cất và đánh index cho JSON được"

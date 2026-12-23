@@ -10,6 +10,8 @@ lab:
   id: lora
   title: Hạng thấp gần đúng tới đâu
   text: Dựng lại một ma trận từ vài cặp vector, xem sai số giảm dần.
+videos:
+  - "PXWYUTMt-AU | LoRA: Low-Rank Adaptation of Large Language Models - Explained visually + PyTorch code from scratch | Umar Jamil | Cả video | Từ hạng của ma trận tới code LoRA tự viết. | Vì sao ma trận B khởi tạo bằng 0?"
 sources:
   - "LoRA, Low-Rank Adaptation of Large Language Models | https://arxiv.org/abs/2106.09685 | Bài báo gốc"
   - "QLoRA, Efficient Finetuning of Quantized LLMs | https://arxiv.org/abs/2305.14314 | LoRA trên mô hình đã nén 4 bit"

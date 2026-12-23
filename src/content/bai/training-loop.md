@@ -10,6 +10,8 @@ lab:
   id: training-loop
   title: Quên zero_grad thì sao
   text: Một tham số, một parabol. Bật tắt từng dòng của vòng lặp để thấy nó hỏng thế nào.
+videos:
+  - "jF43_wj_DCQ | Training with PyTorch | PyTorch | Cả video | Vòng lặp train do chính nhóm PyTorch trình bày. | Quên zero_grad thì gradient ra sao?"
 sources:
   - "A Recipe for Training Neural Networks | https://karpathy.github.io/2019/04/25/recipe/ | Quy trình train và gỡ lỗi của Andrej Karpathy"
   - "PyTorch, Optimizing Model Parameters | https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html | Vòng lặp chuẩn trong tài liệu chính thức"

@@ -10,6 +10,8 @@ lab:
   id: rlhf-dpo
   title: Đẩy lên và đẩy xuống
   text: Hai câu trả lời, một được chọn. Xem xác suất dịch chuyển, và chuyện gì xảy ra khi đẩy quá tay.
+videos:
+  - "hvGa5Mba4c8 | Direct Preference Optimization (DPO) explained: Bradley-Terry model, log probabilities, math | Umar Jamil | Khó. Xem sau khi làm xong bài | Dẫn ra công thức DPO từ đầu, không nhảy bước. | DPO bỏ được phần nào của RLHF?"
 sources:
   - "Training language models to follow instructions with human feedback | https://arxiv.org/abs/2203.02155 | RLHF trong InstructGPT"
   - "Direct Preference Optimization | https://arxiv.org/abs/2305.18290 | DPO, bỏ hẳn mô hình chấm điểm"

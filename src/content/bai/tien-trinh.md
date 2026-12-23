@@ -12,6 +12,8 @@ lab:
   text: Ba tiến trình giành một CPU, đổi độ dài mỗi lượt và xem ai phải chờ.
 books:
   - "Operating Systems: Three Easy Pieces | Remzi và Andrea Arpaci-Dusseau | Chương 4 tới 7, Processes và Scheduling | Mỗi chương vài trang, bắt đầu bằng một câu hỏi. Miễn phí. | https://pages.cs.wisc.edu/~remzi/OSTEP/"
+videos:
+  - "26QPDBe-NB8 | Operating Systems: Crash Course Computer Science #18 | CrashCourse | Cả video | Kể hệ điều hành ra đời để giải quyết chuyện gì. | Vì sao một chương trình không được đọc bộ nhớ của chương trình khác?"
 sources:
   - "Python multiprocessing | https://docs.python.org/3/library/multiprocessing.html | Tạo tiến trình riêng, mỗi tiến trình có bộ nhớ và GIL riêng"
   - "Operating Systems: Three Easy Pieces | https://pages.cs.wisc.edu/~remzi/OSTEP/ | Định nghĩa tiến trình, chuyển ngữ cảnh, và round robin"

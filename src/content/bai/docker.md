@@ -10,6 +10,8 @@ lab:
   id: docker
   title: Lớp nào phải build lại
   text: Sửa một dòng code. Dockerfile xếp khéo thì 2 giây, xếp vụng thì hơn một phút rưỡi.
+videos:
+  - "8fi7uSYlOdc | Containers From Scratch • Liz Rice • GOTO 2018 | GOTO Conferences | Cả video | Viết một container bằng vài chục dòng Go ngay trên sân khấu. | Sau khi xem, container còn giống \"máy ảo nhẹ\" không?"
 sources:
   - "Docker, Building best practices | https://docs.docker.com/build/building/best-practices/ | Thứ tự lệnh, multi-stage, người dùng không phải root"
   - "Docker, Build cache | https://docs.docker.com/build/cache/ | Khi nào một lớp phải build lại"

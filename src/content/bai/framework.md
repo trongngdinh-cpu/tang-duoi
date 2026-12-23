@@ -10,6 +10,8 @@ lab:
   id: framework
   title: Dữ liệu chảy qua dây chuyền
   text: Tuần tự, song song, dự phòng. Xem mỗi khối nhận gì, đưa ra gì.
+videos:
+  - "sVcwVQRHIc8 | Learn RAG From Scratch – Python AI Tutorial from a LangChain Engineer | freeCodeCamp.org | Lướt để thấy cùng một việc viết bằng LangChain | So từng phần với bản không framework của bạn. | Dòng LangChain nào che mất điều bạn cần biết khi gỡ lỗi?"
 sources:
   - "LangChain Docs, Philosophy | https://docs.langchain.com/oss/python/langchain/philosophy | Người viết nói mục tiêu và lịch sử của họ"
   - "LlamaIndex Docs | https://developers.llamaindex.ai/python/framework/ | Tổng quan các thành phần"

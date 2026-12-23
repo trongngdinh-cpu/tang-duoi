@@ -10,6 +10,8 @@ lab:
   id: dropout
   title: Tắt ngẫu nhiên từng neuron
   text: Mỗi bước tắt một nhóm khác nhau, và vì sao phải nhân bù.
+videos:
+  - "D8PJAL-MZv8 | Dropout Regularization (C2W1L06) | DeepLearningAI | Cả video | Andrew Ng giải thích vì sao phải chia lại cho xác suất giữ. | Lúc suy luận có tắt neuron nữa không?"
 sources:
   - "Dropout, Srivastava 2014 | https://jmlr.org/papers/v15/srivastava14a.html | Bài báo gốc"
   - "Decoupled Weight Decay Regularization | https://arxiv.org/abs/1711.05101 | Vì sao AdamW khác Adam cộng L2"

@@ -10,6 +10,8 @@ lab:
   id: rerank
   title: Chọn đoạn vừa hay vừa không trùng
   text: MMR cân giữa liên quan và mới mẻ. Kéo lambda để thấy đánh đổi.
+videos:
+  - "Uh9bYiVrW_s | RAG But Better: Rerankers with Cohere AI | James Briggs | Cả video | Vẽ rõ vì sao tìm hai giai đoạn lại hơn một. | Vì sao không rerank luôn cả kho?"
 sources:
   - "Passage Re-ranking with BERT | https://arxiv.org/abs/1901.04085 | Cross-encoder cho việc xếp lại"
   - "The Use of MMR | https://dl.acm.org/doi/10.1145/290941.291025 | Bài báo gốc về MMR"

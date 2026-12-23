@@ -10,6 +10,8 @@ lab:
   id: rag-dau-tien
   title: Một câu hỏi đi qua pipeline
   text: Từ tài liệu tới câu trả lời có nguồn, xem hỏng ở khâu nào thì ra sao.
+videos:
+  - "qN_2fnOPY-M | Local Retrieval Augmented Generation (RAG) from Scratch (step by step tutorial) | Daniel Bourke | Dài. Xem phần nào bạn đang kẹt | Tự viết RAG chạy tại máy, không dùng LangChain, giống tinh thần bài này. | Phần nào của họ khác với bản bạn vừa viết?"
 sources:
   - "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | https://arxiv.org/abs/2005.11401 | Bài báo đặt tên cho RAG"
   - "Claude Docs, Reduce hallucinations | https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations | Cho phép nói không biết, bắt trích dẫn"

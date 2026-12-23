@@ -10,6 +10,8 @@ lab:
   id: queue
   title: Ring buffer
   text: Hàng đợi chạy vòng trên một mảng cố định, không bao giờ phải dời phần tử.
+videos:
+  - "XuCbpw6Bj1U | Data structures: Introduction to Queues | mycodeschool | Cả video | Hình vẽ rõ, đi từ hàng người chờ tới các thao tác. | Vì sao dùng list.pop(0) làm hàng đợi thì chậm?"
 sources:
   - "collections.deque | https://docs.python.org/3/library/collections.html#collections.deque | append và popleft ở cả hai đầu đều gần O(1), có maxlen để tự bỏ phần tử cũ"
 ---

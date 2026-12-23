@@ -10,6 +10,8 @@ lab:
   id: viet-lai-cau-hoi
   title: Câu hỏi nhiều chặng
   text: Câu trả lời của chặng này là từ khóa của chặng sau.
+videos:
+  - "77qELPbNgxA | RAG from scratch: Part 6 (Query Translation -- RAG Fusion) | LangChain | Cả video | Ngắn, ghép nhiều câu hỏi bằng đúng công thức RRF bạn đã viết. | Viết ra 5 câu hỏi thì tiền và độ trễ tăng ở đâu?"
 sources:
   - "HyDE | https://arxiv.org/abs/2212.10496 | Viết câu trả lời giả rồi tìm bằng nó"
   - "Self-Ask | https://arxiv.org/abs/2210.03350 | Tách câu hỏi nhiều chặng thành các câu nhỏ"
