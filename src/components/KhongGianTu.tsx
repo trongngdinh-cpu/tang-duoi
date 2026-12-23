@@ -4,7 +4,7 @@ import Canh3D from './Canh3D';
 import { Stage } from './Player';
 
 interface Diem { tu: string; nhom: number; x: number[]; gan: [string, number][] }
-const diem = data.diem as unknown as Diem[], MAU = ['#8cc8ff', '#ffd27a', '#b9a7ff', '#8fe0b0', '#f2a7c3'];
+const diem = data.diem as unknown as Diem[], MAU = ['#8cc8ff', '#ffd27a', '#b9a7ff', '#8fe0b0', '#f2a7c3', '#ff9d7a'];
 const Phang = ({ chon, gan }: { chon: number; gan: number[] }) => <svg className="tu-2d" viewBox="-1.25 -1.15 2.5 2.3" role="img" aria-label="Các từ nhìn từ trên xuống">
   {gan.map((j) => <line key={j} x1={diem[chon].x[0]} y1={-diem[chon].x[1]} x2={diem[j].x[0]} y2={-diem[j].x[1]} stroke="var(--hot)" strokeWidth="0.008" />)}
   {diem.map((d, i) => <g key={d.tu} fill={i === chon ? 'var(--hot)' : MAU[d.nhom]}><circle cx={d.x[0]} cy={-d.x[1]} r={i === chon ? 0.04 : 0.02} /><text x={d.x[0]} y={-d.x[1] - 0.04} fontSize={i === chon ? 0.09 : 0.06} textAnchor="middle">{d.tu}</text></g>)}

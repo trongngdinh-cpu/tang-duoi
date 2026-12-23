@@ -19,6 +19,7 @@ NHOM = {
     "Toán": "vector ma_trận gradient đạo_hàm xác_suất phương_sai trung_bình tổng",
     "Học máy": "model train val test loss neuron relu softmax dữ_liệu learning_rate",
     "Hệ thống": "server http api database cache bộ_nhớ ram cpu gpu tiến_trình",
+    "LLM và agent": "llm prompt token attention embedding agent công_cụ context trích_dẫn giám_khảo",
 }
 
 

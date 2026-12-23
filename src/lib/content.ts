@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { CHUONG } from '../data/chuong-sach';
 import katex from 'katex';
 import { Marked } from 'marked';
 import { choicesOf, parseSteps } from './lessonFile';
@@ -37,6 +38,11 @@ export async function allProjects() {
   });
 }
 export const projectList = async () => (await allProjects()).map((x) => ({ id: x.id, title: x.data.title, phase: x.data.phase, hours: x.data.hours, summary: x.data.summary, checks: x.checks.length }));
+/** Sách khai trong bài, cộng các chương đọc kèm trong chuong-sach.ts */
+export async function booksOf(id: string) {
+  const all = await allBooks();
+  return CHUONG.filter((c) => c.bai.includes(id)).map((c) => { const b = all.find((x) => x.id === c.sach); if (!b) throw new Error(`Không có sách ${c.sach}`); return { title: b.title, author: b.author, part: c.phan, url: b.free?.url ?? b.url, free: !!b.free }; });
+}
 export async function allBooks() {
   const books = (await getCollection('sach')).map((e) => ({ id: e.id, ...e.data }));
   for (let n = 1; n <= 12; n++) { const m = books.filter((b) => b.main.includes(n)); if (m.length > 1) throw new Error(`Phase ${n} có ${m.length} sách chính`); }

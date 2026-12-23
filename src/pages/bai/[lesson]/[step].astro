@@ -5,7 +5,7 @@ import StepBody from '../../../components/StepBody.astro';
 import { Rail, StepNav } from '../../../components/LessonChrome.tsx';
 import VideoCard from '../../../components/VideoCard.tsx';
 import { PHASES, STEPS, stepUrl, url } from '../../../lib/lessons';
-import { allLessons } from '../../../lib/content';
+import { allLessons, booksOf } from '../../../lib/content';
 
 export async function getStaticPaths() {
   const list = await allLessons();
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 const { l, s, after } = Astro.props, d = l.data;
 const before = l.steps.filter((x) => x.step < s.step).flatMap((x) => x.blocks), count = (t: string) => before.filter((b) => b.type === t).length;
 const work = s.blocks.some((b) => ['code', 'baitap', 'giaithich'].includes(b.type)) || ((s.step === 1 || s.step === 7) && s.blocks.some((b) => b.type === 'hoi'));
+const more = s.step === 10 ? await booksOf(l.id) : [];
 const day = (x: string) => x.split('-').reverse().join('/');
 ---
 <Base title={`${d.title}, bước ${s.step}: ${STEPS[s.step - 1].name}`} description={d.summary} section="map">
@@ -27,8 +28,9 @@ const day = (x: string) => x.split('-').reverse().join('/');
         <div class="more">
           {d.videos.length > 0 && <h2>Video</h2>}
           {d.videos.map((v) => <VideoCard client:visible v={v} />)}
-          {d.books.length > 0 && <h2>Sách</h2>}
+          {d.books.length + more.length > 0 && <h2>Sách</h2>}
           {d.books.map((b) => <article class="book"><h3><a href={b.url}>{b.title}</a></h3><p class="soft">{b.author}. Đọc: {b.part}</p><p>{b.why}</p></article>)}
+          {more.map((b) => <article class="book"><h3><a href={b.url}>{b.title}</a></h3><p class="soft">{b.author}{b.free && ', có bản miễn phí hợp pháp'}</p><p>Đọc: {b.part}.</p></article>)}
           <h2>Nguồn của bài này</h2>
           <ul class="sources">{d.sources.map((x) => <li><a href={x.url}>{x.title}</a><span>{x.note}. Kiểm tra ngày {day(x.checked)}.</span></li>)}</ul>
         </div>
