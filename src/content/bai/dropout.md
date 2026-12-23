@@ -47,6 +47,18 @@ Bốn cách, cùng một ý: làm cho việc thuộc lòng khó hơn việc hi�
 # 3. Công thức
 > Dropout dùng thật là bản *inverted*.
 
+## Tính tay một lần
+
+Lớp giữa có 4 neuron: $h = (2, 4, 6, 8)$, tổng 20. Dropout với $p = 0{,}5$, và lần này đồng xu tắt neuron 1 và 4.
+
+- Chỉ tắt: $(0, 4, 6, 0)$, tổng **10**. Lớp sau quen nhận 10, tới lúc chạy thật không tắt nữa thì nhận 20, gấp đôi, và đoán sai lung tung.
+- Tắt rồi **chia cho 0,5**: $(0, 8, 12, 0)$, tổng **20**. Lần khác tắt neuron khác thì tổng khác, nhưng trung bình qua nhiều lần vẫn là 20.
+
+**Vì sao tắt ngẫu nhiên lại giúp?** Không neuron nào được phép dựa vào đúng một neuron khác, vì lần sau bạn đó có thể vắng mặt. Mỗi neuron buộc phải tự có ích. Cách nhìn khác: mỗi bước train là một mạng con khác nhau, và lúc chạy thật là trung bình của rất nhiều mạng con, giống random forest.
+
+Dropout chỉ hoạt động lúc **train**. Lúc chạy thật mà quên tắt thì cùng một câu hỏi, mỗi lần ra một đáp án khác.
+
+
 $$
 m_i \sim \text{Bernoulli}(1 - p) \qquad h_i' = \frac{m_i \, h_i}{1 - p}
 $$
@@ -118,21 +130,46 @@ def chay(h, p):
 :::chay chong_hoc_vet.py
 import numpy as np
 from sklearn.datasets import load_digits
-
-X, y = load_digits(return_X_y=True); X = X / 16
-tt = np.random.default_rng(0).permutation(len(X)); a, b = tt[:200], tt[200:]
-def dich(X, r):                                     # augmentation: dịch ảnh tối đa một điểm
-    return np.stack([np.roll(x.reshape(8, 8), r.integers(-1, 2, 2), (0, 1)).ravel() for x in X])
+X, y = load_digits(return_X_y=True)
+X = X / 16
+tt = np.random.default_rng(0).permutation(len(X))
+a, b = tt[:200], tt[200:]  #: Cố tình cho rất ít ảnh train, để mạng dễ học vẹt.
+def dich(X, r):  #: Augmentation: đẩy ảnh lệch tối đa một điểm theo mỗi chiều.
+    ra = []
+    for x in X:
+        ra.append(np.roll(x.reshape(8, 8), r.integers(-1, 2, 2), (0, 1)).ravel())
+    return np.stack(ra)
 def chay(p=0.0, wd=0.0, aug=False, hat=0):
-    r = np.random.default_rng(hat); W = r.normal(0, (2 / 64) ** 0.5, (64, 128)); V = r.normal(0, 0.05, (128, 10))
+    r = np.random.default_rng(hat)
+    W = r.normal(0, (2 / 64) ** 0.5, (64, 128))
+    V = r.normal(0, 0.05, (128, 10))
     for _ in range(400):
-        i = r.choice(a, 32); x = dich(X[i], r) if aug else X[i]
-        m = (r.random((32, 128)) >= p) / (1 - p); z = x @ W; h = np.maximum(z, 0) * m
-        s = h @ V; q = np.exp(s - s.max(1, keepdims=True)); q /= q.sum(1, keepdims=True); q[range(32), y[i]] -= 1; q /= 32
-        gV, gW = h.T @ q, x.T @ ((q @ V.T) * m * (z > 0)); V -= 0.3 * (gV + wd * V); W -= 0.3 * (gW + wd * W)
-    return ((np.maximum(X[b] @ W, 0) @ V).argmax(1) == y[b]).mean()
-for ten, k in {"không gì cả": {}, "dropout 0.5": dict(p=0.5), "weight decay": dict(wd=1e-3), "dịch ảnh": dict(aug=True), "dropout + dịch ảnh": dict(p=0.3, aug=True)}.items():
-    d = [chay(**k, hat=h) for h in range(3)]; print(f"{ten:20} {np.mean(d):.1%} ± {np.std(d):.1%}")
+        i = r.choice(a, 32)
+        x = dich(X[i], r) if aug else X[i]
+        m = (r.random((32, 128)) >= p) / (1 - p)  #: Mặt nạ dropout: 0 hoặc $1/(1-p)$. Khi `p` bằng 0 thì toàn số 1.
+        z = x @ W
+        h = np.maximum(z, 0) * m
+        s = h @ V
+        q = np.exp(s - s.max(1, keepdims=True))
+        q /= q.sum(1, keepdims=True)
+        q[range(32), y[i]] -= 1
+        q /= 32
+        gV = h.T @ q
+        gW = x.T @ ((q @ V.T) * m * (z > 0))  #: Đi ngược cũng phải nhân **đúng mặt nạ đó**: neuron bị tắt thì không nhận gradient.
+        V -= 0.3 * (gV + wd * V)  #: Weight decay: mỗi bước kéo trọng số về 0 một chút.
+        W -= 0.3 * (gW + wd * W)
+    s = np.maximum(X[b] @ W, 0) @ V  #: Lúc chấm: không mặt nạ, không dịch ảnh.
+    return (s.argmax(1) == y[b]).mean()
+cach = {
+    "không gì cả": {},
+    "dropout 0.5": dict(p=0.5),
+    "weight decay": dict(wd=1e-3),
+    "dịch ảnh": dict(aug=True),
+    "dropout + dịch ảnh": dict(p=0.3, aug=True),
+}
+for ten, k in cach.items():
+    d = [chay(**k, hat=h) for h in range(3)]  #: Mỗi cách chạy ba hạt giống, để biết con số dao động cỡ nào.
+    print(f"{ten:20} {np.mean(d):.1%} ± {np.std(d):.1%}")
 :::
 
 Nhìn cả độ lệch, đừng chỉ nhìn trung bình. Chênh lệch nhỏ hơn độ lệch thì chưa kết luận được gì.

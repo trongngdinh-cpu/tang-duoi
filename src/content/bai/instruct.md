@@ -44,6 +44,23 @@ Trợ lý AI là một base model đóng vai "NHÂN VIÊN" trong một kịch b�
 # 3. Kịch bản và phần được chấm
 > Không có thuật toán mới nào.
 
+## Base model không biết trả lời
+
+Hỏi base model "Thủ đô của Pháp là gì?", nó có thể viết tiếp "Thủ đô của Đức là gì? Thủ đô của Ý là gì?". Nó không hỏng. Nó làm đúng việc được dạy: đoán xem trên internet sau câu này thường có gì, và câu hỏi thì hay đi thành danh sách.
+
+**SFT** (*supervised fine-tuning*) là train tiếp trên các hội thoại mẫu, để "sau một câu hỏi là một câu trả lời" trở thành điều dễ xảy ra nhất.
+
+## Nhãn trông như thế nào
+
+| Token | user | Thủ | đô | ? | hết | assistant | Paris | . | hết |
+|---|---|---|---|---|---|---|---|---|---|
+| Tính loss? | không | không | không | không | không | không | **có** | **có** | **có** |
+
+Không tính loss ở câu hỏi, vì ta không muốn model học cách **đặt** câu hỏi như người dùng. Trong code, ô không tính loss được đánh dấu bằng `-100`, một quy ước của PyTorch.
+
+Ô "hết" cuối cùng rất quan trọng: thiếu nó thì model trả lời xong lại tự bịa luôn câu hỏi tiếp theo của bạn.
+
+
 **Chat template** biến hội thoại thành một dãy token, có các token đặc biệt đánh dấu ranh giới:
 
 ```
@@ -112,27 +129,37 @@ def dich(hoi_thoai):
 > Bigram học "văn bản web", rồi học thêm vài hội thoại.
 
 :::chay doi_tinh_net.py
-from collections import Counter, defaultdict
 import random
-
-web = "thủ đô của Pháp là gì ? thủ đô của Đức là gì ? thủ đô của Ý là gì ? Paris là thủ đô của Pháp . Berlin là thủ đô của Đức .".split()
-chat = [("thủ đô của Pháp là gì ?", "Paris ."), ("thủ đô của Đức là gì ?", "Berlin .")] * 4
+from collections import Counter, defaultdict
+web = """thủ đô của Pháp là gì ? thủ đô của Đức là gì ? thủ đô của Ý là gì ?
+Paris là thủ đô của Pháp . Berlin là thủ đô của Đức .""".split()  #: "Internet" thu nhỏ: câu hỏi đi thành danh sách.
+chat = [("thủ đô của Pháp là gì ?", "Paris ."), ("thủ đô của Đức là gì ?", "Berlin .")] * 4  #: Hội thoại mẫu.
 dem = defaultdict(Counter)
-def hoc(ids, nhan, he_so):
+def hoc(ids, nhan, he_so):  #: Học bằng cách đếm, chỉ tính ở những chỗ `nhan` là đúng.
     for i in range(1, len(ids)):
-        for m in range(1, min(i, 6) + 1):                          # nhìn từ 1 tới 6 token phía trước
-            if nhan[i]: dem[tuple(ids[i - m:i])][ids[i]] += he_so
+        if not nhan[i]:
+            continue
+        for m in range(1, min(i, 6) + 1):  #: Ghi cho mọi độ dài ngữ cảnh, từ 1 tới 6 token.
+            dem[tuple(ids[i - m:i])][ids[i]] += he_so
 def viet(mo_dau, n=13):
     ra, r = mo_dau.split(), random.Random(3)
     for _ in range(n):
-        c = next((dem[k] for m in range(6, 0, -1) if (k := tuple(ra[-m:])) in dem), None)
-        if not c or ra[-1] == "<hết>": break
+        c = None
+        for m in range(6, 0, -1):  #: Tìm ngữ cảnh **dài nhất** từng gặp.
+            if tuple(ra[-m:]) in dem:
+                c = dem[tuple(ra[-m:])]
+                break
+        if not c or ra[-1] == "<hết>":
+            break
         ra.append(r.choices(list(c), list(c.values()))[0])
     return " ".join(ra)
-hoc(web, [1] * len(web), 1); cau = "thủ đô của Pháp là gì ?"
+hoc(web, [True] * len(web), 1)  #: Pretrain: học ở mọi vị trí.
+cau = "thủ đô của Pháp là gì ?"
 print("base model :", viet(cau))
 for h, d in chat:
-    t = h.split() + ["<đáp>"] + d.split() + ["<hết>"]; hoc(t, [k > len(h.split()) for k in range(len(t))], 5)
+    hoi = h.split()
+    t = hoi + ["<đáp>"] + d.split() + ["<hết>"]
+    hoc(t, [k > len(hoi) for k in range(len(t))], 5)  #: SFT: chỉ học từ sau dấu `<đáp>` trở đi.
 print("sau SFT    :", viet(cau + " <đáp>"))
 print("quên template:", viet(cau))
 :::

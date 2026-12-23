@@ -53,6 +53,31 @@ Giá phải trả: ren chung chỉ có những gì **mọi hãng đều có**. T
 # 3. Bốn ý tưởng dưới nắp
 > Nhìn thấy bốn thứ này thì đọc tài liệu nào cũng nhanh.
 
+## Framework giúp gì, giấu gì
+
+Bạn đã tự viết: gọi API có thử lại, prompt, đọc JSON, gọi hàm, stream, tìm kiếm, RAG, trace. Framework chính là những thứ đó, viết sẵn, và ghép được với nhau.
+
+Cái lợi: đổi nhà cung cấp model chỉ sửa một dòng, có sẵn hàng trăm bộ nối.
+
+Cái giá: khi hỏng, lỗi nằm dưới năm lớp class của người khác. Prompt thật sự gửi đi bị giấu. Câu hỏi đầu tiên khi dùng framework luôn là *làm sao in ra được đúng thứ đã gửi cho model?*
+
+## Mẹo Python đứng sau dấu |
+
+:::chay dau_gach_dung.py
+class Khoi:
+    def __init__(self, f):
+        self.f = f
+    def __or__(self, sau):  #: Python gọi hàm này khi gặp `a | b`. Ta trả về một khối mới, chạy `a` rồi đưa kết quả cho `b`.
+        return Khoi(lambda x: sau.f(self.f(x)))
+hoa = Khoi(str.upper)
+them = Khoi(lambda s: s + "!")
+noi = hoa | them  #: Chưa chạy gì cả, mới chỉ ghép.
+print(noi.f("xin chào"))  #: Giờ mới chạy, từ trái sang phải.
+:::
+
+Cả cú pháp `prompt | model | parser` nổi tiếng của LangChain chỉ dựa trên một hàm này.
+
+
 **1. Một giao diện chung.** Mọi thứ là một khối có `goi(x)`, `goi_nhieu(xs)` và `chay_dan(x)` (stream). LangChain gọi là *Runnable* với `invoke`, `batch`, `stream`.
 
 **2. Nối khối.** `prompt | model | doc_json` tạo ra một khối mới, cũng có `goi`. Có thêm khối song song (một đầu vào, nhiều nhánh) và khối dự phòng (hỏng thì sang khối khác).
@@ -131,21 +156,34 @@ def chay(chuoi, x):
 
 :::chay rag_day_chuyen.py
 class Khoi:
-    def __init__(self, f): self.f = f
-    def goi(self, x): return self.f(x)
-    def __or__(self, k): return Khoi(lambda x: k.goi(self.goi(x)))
-def song_song(**nhanh): return Khoi(lambda x: {t: k.goi(x) for t, k in nhanh.items()})
-
-KHO = ["Thư viện mở cửa từ 7 giờ tới 21 giờ", "Sinh viên nghỉ quá 6 buổi thì bị cấm thi", "Học lại phải đăng ký trước tuần thứ hai"]
-tim = Khoi(lambda c: max(KHO, key=lambda d: len(set(c.lower().split()) & set(d.lower().split()))))
-giu = Khoi(lambda c: c)
+    def __init__(self, f):
+        self.f = f
+    def goi(self, x):
+        return self.f(x)
+    def __or__(self, k):  #: Nối hai khối thành một.
+        return Khoi(lambda x: k.goi(self.goi(x)))
+def song_song(**nhanh):  #: Đưa cùng một đầu vào cho nhiều nhánh, gom kết quả thành dict.
+    return Khoi(lambda x: {t: k.goi(x) for t, k in nhanh.items()})
+KHO = [
+    "Thư viện mở cửa từ 7 giờ tới 21 giờ",
+    "Sinh viên nghỉ quá 6 buổi thì bị cấm thi",
+    "Học lại phải đăng ký trước tuần thứ hai",
+]
+def tim_doan(cau):  #: Tìm đoạn có nhiều từ chung nhất với câu hỏi.
+    tu = set(cau.lower().split())
+    return max(KHO, key=lambda d: len(tu & set(d.lower().split())))
+def model_gia(p):  #: Thay cho LLM thật: chép lại dòng tài liệu.
+    return {"content": "Theo tài liệu: " + p.split("\n")[0].removeprefix("Tài liệu: ") + "."}
+tim = Khoi(tim_doan)
+giu = Khoi(lambda c: c)  #: Khối không làm gì, chỉ chuyển câu hỏi đi tiếp.
 prompt = Khoi(lambda d: f"Tài liệu: {d['tai_lieu']}\nCâu hỏi: {d['cau_hoi']}")
-model = Khoi(lambda p: {"content": "Theo tài liệu: " + p.split("\n")[0].removeprefix("Tài liệu: ") + "."})     # model giả
-chu = Khoi(lambda m: m["content"])
-
-rag = song_song(tai_lieu=tim, cau_hoi=giu) | prompt | model | chu
-for c in ("thư viện mở mấy giờ", "nghỉ mấy buổi thì cấm thi"): print(f"{c}\n   {rag.goi(c)}")
-print("\ndừng giữa dây chuyền để xem prompt thật:\n" + (song_song(tai_lieu=tim, cau_hoi=giu) | prompt).goi("thư viện mở mấy giờ"))
+model = Khoi(model_gia)
+chu = Khoi(lambda m: m["content"])  #: Lấy phần chữ ra khỏi response.
+rag = song_song(tai_lieu=tim, cau_hoi=giu) | prompt | model | chu  #: Cả pipeline RAG trong một dòng.
+for c in ("thư viện mở mấy giờ", "nghỉ mấy buổi thì cấm thi"):
+    print(f"{c}\n   {rag.goi(c)}")
+xem_prompt = song_song(tai_lieu=tim, cau_hoi=giu) | prompt  #: Dừng giữa chừng để xem prompt thật.
+print("\ndừng giữa dây chuyền để xem prompt thật:\n" + xem_prompt.goi("thư viện mở mấy giờ"))
 :::
 
 Dòng cuối là thói quen quý nhất khi dùng framework: **luôn tìm cách in ra prompt cuối cùng**.

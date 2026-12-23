@@ -46,6 +46,37 @@ LSTM có thêm một **cuốn sổ**. Trước mỗi câu, nó tự hỏi ba đi
 # 3. Công thức
 > RNN một dòng, LSTM ba cái cổng.
 
+## Vì sao cần một loại mạng khác
+
+MLP nhận đầu vào có độ dài cố định. Câu thì lúc 3 từ, lúc 300 từ. Và thứ tự có nghĩa: "chó cắn người" khác "người cắn chó".
+
+RNN đọc **từng từ một**, mang theo một vector gọi là **trạng thái ẩn** (*hidden state*) $h$. Mỗi bước: trộn từ mới với $h$ cũ, ra $h$ mới. Đọc xong thì $h$ là bản tóm tắt cả câu.
+
+## Tính tay một lần
+
+Cho dễ, bỏ tanh, mỗi thứ một con số: $h_t = x_t + 0{,}5 \cdot h_{t-1}$, bắt đầu $h_0 = 0$.
+
+Đọc dãy 4, 0, 0, 2:
+
+| Bước | $x$ | $h$ |
+|---|---|---|
+| 1 | 4 | 4 |
+| 2 | 0 | 2 |
+| 3 | 0 | 1 |
+| 4 | 2 | 2,5 |
+
+Số 4 ở bước đầu chỉ còn góp 0,5 vào kết quả cuối. Qua 20 bước thì còn $4 \times 0{,}5^{19} \approx 0{,}000008$. RNN **quên** phần đầu câu, và gradient đi ngược cũng tắt theo đúng tỉ lệ đó, nên nó không học được quan hệ xa.
+
+:::chay phai_dan.py
+import numpy as np
+for w in (0.5, 0.95, 1.0, 1.05):  #: Trọng số từ trạng thái cũ sang trạng thái mới.
+    h = 4.0
+    for _ in range(50):
+        h = w * h  #: 50 bước không có gì mới, chỉ mang trí nhớ theo.
+    print(f"w = {w}: sau 50 bước còn {h:.4f}")  #: Chỉ đúng 1.0 mới giữ nguyên. LSTM tạo ra được con số gần 1 đó khi cần, nhờ cổng quên.
+:::
+
+
 $$
 h_t = \tanh\big(x_t W_x + h_{t-1} W_h + b\big)
 $$

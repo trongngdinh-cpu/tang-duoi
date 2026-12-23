@@ -44,6 +44,40 @@ Cứ tính bình thường, các mảnh giấy tự nối thành một đồ th�
 # 3. Ba mảnh ghép
 > Class, operator overloading, topological sort. Bạn đã học cả ba.
 
+## Xem nó chạy trước khi tự viết
+
+Ở bài trước, mỗi lần đổi mạng là phải ngồi suy ra lại bốn dòng đi ngược. **Autograd** (*automatic differentiation*) làm việc đó thay bạn: bạn chỉ viết lượt xuôi, máy tự ghi lại từng phép tính rồi đi ngược.
+
+**Đồ thị tính toán** (*computational graph*) là hình vẽ của bản ghi đó: mỗi con số là một nút, mỗi phép tính nối các nút cha với nút con. Với $L = (a \cdot b + c) \cdot a$:
+
+| Nút | Tính từ | Giá trị khi $a = 2, b = 3, c = 1$ |
+|---|---|---|
+| $d$ | $a \cdot b$ | 6 |
+| $e$ | $d + c$ | 7 |
+| $L$ | $e \cdot a$ | 14 |
+
+Đi ngược: $g_L = 1$. Phép nhân cuối chia cho $e$ phần $a = 2$, chia cho $a$ phần $e = 7$. Phép cộng chuyển nguyên 2 cho $d$ và $c$. Phép nhân đầu chia cho $a$ phần $2 \times 3 = 6$, cho $b$ phần $2 \times 2 = 4$.
+
+Biến $a$ nhận từ **hai** đường: $7 + 6 = 13$. Vì vậy trong code phải là `+=`, không phải `=`. Quên dấu cộng là lỗi hay gặp nhất khi tự viết autograd.
+
+## Hai mẹo Python sẽ cần
+
+:::chay operator_va_closure.py
+class So:
+    def __init__(self, v):
+        self.v = v
+    def __add__(self, khac):  #: Python gọi hàm này khi gặp dấu `+`. Đó là *operator overloading*.
+        return So(self.v + khac.v)
+print((So(2) + So(3)).v)
+def tao_ham(k):
+    def nhan(x):  #: Hàm bên trong nhớ được `k` của hàm bên ngoài, kể cả khi hàm ngoài đã chạy xong. Đó là *closure*.
+        return k * x
+    return nhan
+gap_ba = tao_ham(3)
+print(gap_ba(10))  #: Trong autograd, mỗi nút sẽ giữ một hàm như vậy, nhớ sẵn cha của nó là ai.
+:::
+
+
 1. Class `So` giữ `v` (giá trị), `g` (gradient, bắt đầu bằng 0), các số cha, và một hàm `_nguoc`.
 2. Mỗi phép toán tạo ra một `So` mới và gắn cho nó hàm `_nguoc` riêng:
 
@@ -123,31 +157,49 @@ def tinh(a, b, c):
 
 :::chay tensor_ti_hon.py
 import numpy as np
-
-class T:
-    def __init__(s, v, cha=(), nguoc=lambda g: ()): s.v, s.g, s.cha, s.nguoc = np.asarray(v, float), 0, cha, nguoc
-    def __matmul__(a, b): return T(a.v @ b.v, (a, b), lambda g: (g @ b.v.T, a.v.T @ g))
-    def __add__(a, b): return T(a.v + b.v, (a, b), lambda g: (g, g.sum(0) if b.v.ndim < a.v.ndim else g))
-    def relu(a): return T(a.v * (a.v > 0), (a,), lambda g: (g * (a.v > 0),))
-    def mse(a, y): return T(((a.v - y) ** 2).mean(), (a,), lambda g: (g * 2 * (a.v - y) / y.size,))
-    def backward(s):
-        tt, xem = [], set()
-        def di(n):
+class T:  #: Một mảng NumPy biết tự nhớ nguồn gốc.
+    def __init__(self, v, cha=(), nguoc=lambda g: ()):  #: `cha` là các mảng tạo ra nó. `nguoc` nhận gradient của nó, trả về phần của từng cha.
+        self.v = np.asarray(v, float)
+        self.g = 0
+        self.cha, self.nguoc = cha, nguoc
+    def __matmul__(a, b):  #: Dấu `@`. Cha trái nhận $g B^\top$, cha phải nhận $A^\top g$.
+        return T(a.v @ b.v, (a, b), lambda g: (g @ b.v.T, a.v.T @ g))
+    def __add__(a, b):
+        def nguoc(g):  #: Độ lệch được broadcasting cho mọi hàng lúc xuôi, nên lúc ngược phải cộng dồn các hàng.
+            return g, (g.sum(0) if b.v.ndim < a.v.ndim else g)
+        return T(a.v + b.v, (a, b), nguoc)
+    def relu(a):
+        return T(a.v * (a.v > 0), (a,), lambda g: (g * (a.v > 0),))
+    def mse(a, y):
+        return T(((a.v - y) ** 2).mean(), (a,), lambda g: (g * 2 * (a.v - y) / y.size,))
+    def backward(self):
+        thu_tu, xem = [], set()
+        def di(n):  #: DFS: đi hết các cha rồi mới ghi tên mình. Ra thứ tự topo.
             if id(n) not in xem:
-                xem.add(id(n)); [di(c) for c in n.cha]; tt.append(n)
-        di(s); s.g = np.ones_like(s.v)
-        for n in reversed(tt):
-            for c, d in zip(n.cha, n.nguoc(n.g)): c.g = c.g + d
-
+                xem.add(id(n))
+                for c in n.cha:
+                    di(c)
+                thu_tu.append(n)
+        di(self)
+        self.g = np.ones_like(self.v)  #: Loss đổi 1 thì chính nó đổi 1.
+        for n in reversed(thu_tu):  #: Từ cuối về đầu, chia gradient cho các cha.
+            for c, d in zip(n.cha, n.nguoc(n.g)):
+                c.g = c.g + d  #: Cộng dồn, vì một nút có thể có nhiều con.
 r = np.random.default_rng(0)
-X = r.uniform(-1, 1, (200, 2)); y = (X[:, :1] * X[:, 1:]) * 4
-W1, b1, W2, b2 = T(r.normal(size=(2, 32))), T(np.zeros(32)), T(r.normal(size=(32, 1)) * 0.2), T(np.zeros(1))
+X = r.uniform(-1, 1, (200, 2))
+y = X[:, :1] * X[:, 1:] * 4  #: Việc cần học: nhân hai số với nhau.
+W1, b1 = T(r.normal(size=(2, 32))), T(np.zeros(32))
+W2, b2 = T(r.normal(size=(32, 1)) * 0.2), T(np.zeros(1))
+tham_so = (W1, b1, W2, b2)
 for buoc in range(501):
-    L = ((T(X) @ W1 + b1).relu() @ W2 + b2).mse(y)       # chỉ viết lượt xuôi
-    for p in (W1, b1, W2, b2): p.g = 0                    # zero_grad
-    L.backward()
-    for p in (W1, b1, W2, b2): p.v -= 0.1 * p.g           # step
-    if buoc % 125 == 0: print(f"bước {buoc:3}: loss {float(L.v):.4f}")
+    L = ((T(X) @ W1 + b1).relu() @ W2 + b2).mse(y)  #: Chỉ viết lượt xuôi. Đồ thị tự mọc lên.
+    for p in tham_so:
+        p.g = 0  #: Xóa gradient của bước trước, trong PyTorch là `zero_grad`.
+    L.backward()  #: Đi ngược.
+    for p in tham_so:
+        p.v -= 0.1 * p.g  #: Chỉnh trọng số, trong PyTorch là `step`.
+    if buoc % 125 == 0:
+        print(f"bước {buoc:3}: loss {float(L.v):.4f}")
 :::
 
 Ba dòng cuối của vòng lặp là `zero_grad`, `backward`, `step`. Bài sau gặp lại nguyên xi trong PyTorch.

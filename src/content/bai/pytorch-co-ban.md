@@ -51,6 +51,50 @@ Chuyển vị chỉ là sửa tờ giấy thành "sang hàng nhảy 1, sang cộ
 # 3. Bảng đối chiếu
 > Bên trái là code của bạn, bên phải là PyTorch.
 
+## Tensor là gì
+
+**Tensor** là mảng nhiều chiều, y như mảng NumPy, có thêm hai khả năng: chạy được trên **GPU** và tự ghi lại phép tính để đi ngược. Bạn đã tự viết cả hai ý này ở bài trước, chỉ thiếu GPU.
+
+Đây là một chương trình PyTorch đầy đủ, đọc từng dòng trước khi mở notebook:
+
+```python
+import torch
+from torch import nn
+
+x = torch.randn(64, 2)                 # 64 mẫu, 2 đặc trưng, số ngẫu nhiên
+y = x[:, :1] * x[:, 1:]                # việc cần học: nhân hai số
+
+model = nn.Sequential(                 # xếp các lớp nối đuôi nhau
+    nn.Linear(2, 32),                  # 2 vào, 32 ra. Trọng số tự khởi tạo bên trong
+    nn.ReLU(),
+    nn.Linear(32, 1),
+)
+opt = torch.optim.SGD(model.parameters(), lr=0.1)   # đưa cho optimizer mọi tham số
+
+for buoc in range(500):
+    loss = ((model(x) - y) ** 2).mean()   # lượt xuôi, đồ thị mọc lên
+    opt.zero_grad()                       # xóa gradient cũ
+    loss.backward()                       # đi ngược, đổ gradient vào .grad
+    opt.step()                            # chỉnh trọng số
+
+with torch.no_grad():                  # chỉ dùng, không train: đừng ghi đồ thị
+    print(model(x[:3]))
+```
+
+Ba chỗ người mới hay vấp:
+- Quên `zero_grad`: gradient các bước dồn vào nhau.
+- Trộn tensor ở CPU với model ở GPU: báo lỗi `Expected all tensors to be on the same device`.
+- Cộng dồn `tong += loss` thay vì `tong += loss.item()`: giữ lại cả đồ thị của mọi bước, bộ nhớ phình ra rồi chết.
+
+:::chay stride.py
+import numpy as np
+a = np.arange(6, dtype=np.float32).reshape(2, 3)  #: Sáu số nằm liền nhau, đọc theo 2 hàng 3 cột.
+print(a.strides)  #: Tính bằng byte: sang hàng nhảy 12 byte (3 số), sang cột nhảy 4 byte (1 số).
+print(a.T.strides)  #: Chuyển vị chỉ đổi chỗ hai con số này.
+print(np.shares_memory(a, a.T))  #: Vẫn chung một vùng nhớ, không chép gì.
+:::
+
+
 | Bạn đã viết | PyTorch |
 | --- | --- |
 | `So` có `.v`, `.g` | `Tensor` có `.data`, `.grad` |

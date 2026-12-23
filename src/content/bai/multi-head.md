@@ -50,6 +50,27 @@ Không ai lập trình các kiểu nhìn này. Chúng tự hình thành vì giú
 # 3. Chia đều, không phải nhân lên
 > Bốn đầu không tốn gấp bốn.
 
+## Vì sao một đầu là không đủ
+
+Softmax buộc mỗi từ chia đúng 100% sự chú ý. Từ "nó" muốn nhìn **vừa** danh từ mà nó thay thế, **vừa** động từ đi kèm, **vừa** từ liền trước. Một đầu thì phải chia nhỏ ra, cái nào cũng mờ. Ba đầu thì mỗi đầu dồn hết vào một việc.
+
+## Reshape làm gì, nhìn bằng số
+
+Một token có 6 số, chia cho 2 đầu, mỗi đầu 3 số:
+
+:::chay chia_dau.py
+import numpy as np
+X = np.arange(12).reshape(2, 6)  #: 2 token, mỗi token 6 số.
+print(X)
+A = X.reshape(2, 2, 3)  #: Cắt 6 số thành 2 đầu × 3 số. Thứ tự: (token, đầu, số).
+B = A.transpose(1, 0, 2)  #: Đưa "đầu" lên trước: (đầu, token, số).
+print("đầu 0 thấy:\n", B[0])  #: Ba số **đầu** của mỗi token.
+print("đầu 1 thấy:\n", B[1])  #: Ba số **sau** của mỗi token.
+print("ghép lại y nguyên:", np.array_equal(B.transpose(1, 0, 2).reshape(2, 6), X))
+print("reshape thẳng, quên transpose:\n", X.reshape(2, 2, 3)[0])  #: Lỗi hay gặp: nhóm này là hai nửa của **cùng một** token, không phải hai token.
+:::
+
+
 $d = 64$ số chia cho $h = 4$ đầu, mỗi đầu $d_k = 16$ số:
 
 $$
@@ -116,17 +137,22 @@ def chia_ghep(X, h):
 
 :::chay hai_dau.py
 import numpy as np
-
-cau = "a b c a b".split(); T = len(cau)
-vt = np.eye(T); tu = np.eye(3)[["abc".index(c) for c in cau]]      # vị trí và từ, dạng one-hot
+cau = "a b c a b".split()
+T = len(cau)
+vt = np.eye(T)  #: Vị trí dạng one-hot: token thứ i có số 1 ở ô i.
+tu = np.eye(3)[["abc".index(c) for c in cau]]  #: Từ dạng one-hot: a, b, c.
 def chu_y(Q, K):
-    s = np.where(np.triu(np.ones((T, T), bool), 1), -np.inf, 9.0 * Q @ K.T); e = np.exp(s - s.max(1, keepdims=True)); return e / e.sum(1, keepdims=True)
-truoc = chu_y(np.eye(T, k=-1), vt)      # query: "ai ở ngay trước tôi"
-giong = chu_y(tu, tu)                   # query: "ai giống tôi"
+    s = 9.0 * Q @ K.T  #: Nhân 9 cho điểm cách xa nhau, để sự chú ý dồn hẳn vào một chỗ.
+    s = np.where(np.triu(np.ones((T, T), bool), 1), -np.inf, s)  #: Không được nhìn tương lai.
+    e = np.exp(s - s.max(1, keepdims=True))
+    return e / e.sum(1, keepdims=True)
+truoc = chu_y(np.eye(T, k=-1), vt)  #: `eye(T, k=-1)` là đường chéo lệch xuống một hàng: token i hỏi "ai ở vị trí i − 1".
+giong = chu_y(tu, tu)  #: Query và key đều là chính từ đó: "ai giống tôi".
 for ten, a in (("đầu 1, nhìn từ liền trước", truoc), ("đầu 2, nhìn từ giống mình", giong)):
-    print(ten); [print("  ", c, i, "→", " ".join(f"{x:.1f}" for x in a[i])) for i, c in enumerate(cau)]
-# Ghép hai đầu: tìm lần trước gặp cùng từ, rồi xem sau nó là gì. Đó là cách model học "a b ... a → b"
-print("từ cuối là b, trước đây b ở vị trí 1, sau nó là:", cau[2])
+    print(ten)
+    for i, c in enumerate(cau):
+        print("  ", c, i, "→", " ".join(f"{x:.1f}" for x in a[i]))  #: Mỗi hàng cộng lại bằng 1. Hàng đầu tiên không có gì phía trước nên tự nhìn mình.
+print("từ cuối là b, trước đây b ở vị trí 1, sau nó là:", cau[2])  #: Ghép hai đầu lại: tìm lần trước gặp cùng từ, rồi xem sau nó là gì.
 :::
 
 Hai đầu ở hai lớp phối hợp như vậy gọi là *induction head*. Nó giúp model chép lại mẫu vừa thấy trong prompt, một phần lý do few-shot hoạt động.

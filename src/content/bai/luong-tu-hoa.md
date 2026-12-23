@@ -44,6 +44,19 @@ Vấn đề chỉ xuất hiện khi có một người cao 30 mét. Thước ph�
 # 3. Hai dòng
 > Hệ số và làm tròn.
 
+## Tính tay một lần
+
+Bốn trọng số: 0,9 / −0,35 / 0,1 / 0,02. Nén xuống **4 bit có dấu**, tức là chỉ được dùng các số nguyên từ −7 tới 7.
+
+1. Hệ số: $s = 0{,}9 / 7 = 0{,}129$.
+2. Chia rồi làm tròn: 7 / −3 / 1 / 0.
+3. Dùng lại, nhân với $s$: 0,90 / −0,39 / 0,13 / **0**.
+
+Số 0,02 biến mất, vì nó nhỏ hơn nửa nấc. Tổng cộng cất 4 số 4 bit và một hệ số, thay vì 4 số 32 bit.
+
+**Có một số ngoại lai thì sao?** Thêm số 9 vào nhóm: $s = 9/7 = 1{,}29$. Giờ bốn số cũ thành 1 / 0 / 0 / 0. Gần như mất sạch, chỉ vì **một** số to. Đó là lý do người ta chia thành nhiều nhóm nhỏ, mỗi nhóm một hệ số.
+
+
 Đối xứng, $b$ bit có dấu, giá trị lớn nhất $q = 2^{b-1} - 1$ (8 bit là 127):
 
 $$
@@ -124,17 +137,25 @@ Mẫu có số ngoại lai: gần như mọi trọng số khác bị kéo về 0
 import numpy as np
 from sklearn.datasets import load_digits
 from sklearn.neural_network import MLPClassifier
-
-X, y = load_digits(return_X_y=True); X = X / 16
-m = MLPClassifier((64,), max_iter=400, random_state=0).fit(X[:1200], y[:1200]); W, b = m.coefs_, m.intercepts_
-W = [w.copy() for w in W]; W[0][0, 0] = 40.0                 # điểm ảnh số 0 luôn đen, đặt một trọng số ngoại lai vào đó
-def dung(W): h = np.maximum(X[1200:] @ W[0] + b[0], 0); return ((h @ W[1] + b[1]).argmax(1) == y[1200:]).mean()
+X, y = load_digits(return_X_y=True)
+X = X / 16
+m = MLPClassifier((64,), max_iter=400, random_state=0).fit(X[:1200], y[:1200])  #: Train một mạng nhỏ bình thường, độ chính xác đầy đủ.
+W = [w.copy() for w in m.coefs_]
+b = m.intercepts_
+W[0][0, 0] = 40.0  #: Cố tình đặt một trọng số ngoại lai. Điểm ảnh số 0 luôn đen nên bản gốc không bị ảnh hưởng.
+def dung(W):  #: Chạy mạng bằng bộ trọng số cho trước, trả về tỉ lệ đúng.
+    h = np.maximum(X[1200:] @ W[0] + b[0], 0)
+    return ((h @ W[1] + b[1]).argmax(1) == y[1200:]).mean()
 def nen(w, bit, theo_hang):
-    s = np.abs(w).max(axis=1 if theo_hang else None, keepdims=True) / (2 ** (bit - 1) - 1); s[s == 0] = 1
-    return np.round(w / s) * s
+    truc = 1 if theo_hang else None  #: Mỗi hàng một hệ số, hoặc cả ma trận chung một hệ số.
+    s = np.abs(w).max(axis=truc, keepdims=True) / (2 ** (bit - 1) - 1)
+    s[s == 0] = 1
+    return np.round(w / s) * s  #: Làm tròn vào nấc rồi nhân lại, để xem mất bao nhiêu.
 print(f"gốc 64 bit: {dung(W):.1%}")
 for bit in (8, 6, 4, 3, 2):
-    print(f"{bit} bit: chung một hệ số {dung([nen(w, bit, False) for w in W]):.1%}, mỗi hàng một hệ số {dung([nen(w, bit, True) for w in W]):.1%}")
+    chung = dung([nen(w, bit, False) for w in W])
+    rieng = dung([nen(w, bit, True) for w in W])
+    print(f"{bit} bit: chung một hệ số {chung:.1%}, mỗi hàng một hệ số {rieng:.1%}")  #: Cùng số bit, chỉ khác cách chia nhóm.
 :::
 
 # 7. Lỗi hay gặp

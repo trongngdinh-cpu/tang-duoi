@@ -48,6 +48,34 @@ Không ai dạy nó tiếng Việt, luật thơ hay chính tả. Nó chỉ đư�
 # 3. Toàn bộ GPT trong sáu dòng
 > Mỗi dòng là một bài bạn đã học.
 
+## Từ vựng
+
+- **Logits**: điểm thô cho từng token trong bảng từ, trước khi qua softmax.
+- **Context window**: số token tối đa mà model nhìn được một lúc.
+- **Autoregressive**: tự lấy đầu ra của mình làm đầu vào cho bước sau.
+
+## Một câu cho nhiều bài học
+
+Train với câu "tôi đi học" không phải là một ví dụ mà là **nhiều** ví dụ cùng lúc:
+
+| Model thấy | Phải đoán |
+|---|---|
+| tôi | đi |
+| tôi đi | học |
+| tôi đi học | (hết câu) |
+
+Nhờ mặt nạ nhân quả, cả ba dòng được tính trong **một** lượt xuôi. Vì vậy đáp án chỉ là chính câu đó dời đi một chỗ:
+
+:::chay doi_mot_cho.py
+chu = "tôi đi học nhé".split()
+vao, dap = chu[:-1], chu[1:]  #: Đầu vào bỏ token cuối, đáp án bỏ token đầu.
+for i in range(len(vao)):
+    print(vao[:i + 1], "→", dap[i])  #: Mỗi vị trí là một ví dụ. Câu 1000 token cho 999 ví dụ.
+:::
+
+Đây là lý do LLM học được từ văn bản thường, không cần ai dán nhãn: đáp án nằm sẵn trong câu. Người ta gọi là *self-supervised learning*.
+
+
 ```python
 x = bang_tu[ids] + bang_vi_tri[:T]     # embedding và vị trí
 for khoi in cac_khoi:

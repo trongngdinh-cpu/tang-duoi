@@ -72,6 +72,22 @@ Vì sao hàm bậc thang (0 hoặc 1) không dùng được với gradient desce
 # 4. Sửa mỗi khi sai
 > Đường cam là ranh giới hiện tại.
 
+## Tính tay một lần
+
+Dạy một neuron phép AND: chỉ ra 1 khi cả hai đầu vào là 1. Bắt đầu với $w = (0, 0)$, $b = 0$, $\eta = 1$.
+
+| Mẫu | Đáp án | $w \cdot x + b$ | Đoán | Sửa thành |
+|---|---|---|---|---|
+| (0, 0) | 0 | 0 | 1, sai | $w = (0, 0)$, $b = -1$ |
+| (0, 1) | 0 | −1 | 0, đúng | giữ nguyên |
+| (1, 0) | 0 | −1 | 0, đúng | giữ nguyên |
+| (1, 1) | 1 | −1 | 0, sai | $w = (1, 1)$, $b = 0$ |
+
+Hết một **epoch**, tức là một lượt đi qua mọi mẫu. Vẫn chưa xong: giờ (0, 0) lại ra 0 nên đoán 1, sai. Cứ lặp như vậy vài epoch nữa thì dừng ở một bộ như $w = (2, 1)$, $b = -3$.
+
+Để ý hai điều. Sửa vì mẫu này có thể làm hỏng mẫu khác, nên phải đi nhiều lượt. Và nó dừng ngay khi hết sai, không quan tâm đường ranh giới có nằm sát dữ liệu hay không.
+
+
 :::thuat khoa=perceptron
 ## Luật học perceptron
 goi: hoc(mau, lr)
@@ -110,15 +126,14 @@ def hoc(mau, lr):
 
 :::chay xor_bang_tay.py
 import numpy as np
-
-bac = lambda z: (z >= 0).astype(int)
-X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
-
-# Tự đặt trọng số: hai neuron ở lớp giữa là OR và NAND, neuron cuối là AND
-W1, b1 = np.array([[1, -1], [1, -1]]), np.array([-0.5, 1.5])
-w2, b2 = np.array([1, 1]), -1.5
-H = bac(X @ W1 + b1)
-print("lớp giữa (OR, NAND):\n", H)
+def bac(z):  #: Hàm bậc thang: từ 0 trở lên thì bắn (1), còn lại im (0).
+    return (z >= 0).astype(int)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])  #: Bốn trường hợp của hai đầu vào.
+W1 = np.array([[1, -1], [1, -1]])  #: Mỗi **cột** là một neuron. Cột đầu (1, 1), cột sau (−1, −1).
+b1 = np.array([-0.5, 1.5])  #: Neuron đầu: $a + b \ge 0{,}5$, tức là OR. Neuron sau: $a + b \le 1{,}5$, tức là không phải cả hai (NAND).
+w2, b2 = np.array([1, 1]), -1.5  #: Neuron cuối cần cả hai cùng bắn: AND.
+H = bac(X @ W1 + b1)  #: Bốn mẫu đi qua hai neuron trong một phép nhân.
+print("lớp giữa (OR, NAND):\n", H)  #: Mẫu (0,1) và (1,0) giờ nằm **cùng một chỗ** là (1,1). Vì vậy lớp sau chia được.
 print("XOR:", bac(H @ w2 + b2))
 :::
 

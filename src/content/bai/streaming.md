@@ -42,6 +42,29 @@ Mạng cũng vậy. Máy chủ gửi 5 sự kiện, bạn có thể nhận thàn
 # 3. Giao thức SSE
 > Chữ thuần qua HTTP, mỗi sự kiện cách nhau một dòng trống.
 
+## Vì sao cần
+
+Câu trả lời 600 token, tốc độ 60 token mỗi giây: mất 10 giây. Chờ trọn vẹn thì người dùng nhìn màn hình trống 10 giây và tưởng hỏng. Hiện chữ ngay khi có thì sau nửa giây họ đã đọc được. **Tổng thời gian không đổi**, chỉ cảm giác đổi.
+
+## Vì sao cần bộ đệm
+
+Mạng không gửi theo "sự kiện", nó gửi theo từng gói byte. Một sự kiện có thể bị cắt làm đôi, thậm chí cắt giữa một chữ:
+
+:::chay cat_giua_chu.py
+goc = "data: thế\n\n".encode()
+manh = [goc[:9], goc[9:]]  #: Gói tin bị cắt đúng giữa chữ "ế", vốn chiếm 3 byte.
+for m in manh:
+    print(m, "→", m.decode(errors="replace"))  #: Giải mã từng mảnh thì chữ vỡ thành dấu �.
+dem = b""
+for m in manh:
+    dem += m  #: Đổ vào khay trước.
+    if dem.endswith(b"\n\n"):  #: Thấy dòng trống mới biết là đủ một sự kiện.
+        print("đủ một sự kiện:", dem.decode().strip())  #: Lúc này giải mã mới an toàn.
+:::
+
+Đây là lỗi rất dễ lọt: thử trên máy mình thì gói tin luôn trọn vẹn, đưa lên mạng thật mới vỡ, mà chỉ vỡ với chữ có dấu.
+
+
 ```
 event: content_block_delta
 data: {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Xin"}}
@@ -107,17 +130,20 @@ def ghep(manh):
 > Cùng một câu trả lời, ba cách hiện.
 
 :::chay do_toc_do_cam_nhan.py
-import random
-
-r = random.Random(0)
-def mo_phong(vao, ra, stream, doc_moi_giay=2500, viet_moi_giay=60):
-    dau = 0.25 + vao / doc_moi_giay                      # đọc prompt rồi mới ra chữ đầu
-    xong = dau + ra / viet_moi_giay
-    return dau if stream else xong, xong
-print(f"{'':32}{'thấy chữ đầu':>14}{'xong':>8}")
-for ten, vao, ra in (("câu hỏi ngắn", 200, 150), ("câu hỏi ngắn, trả lời dài", 200, 1200), ("dán tài liệu 40 nghìn token", 40000, 300)):
+def mo_phong(vao, ra, stream, doc_moi_giay=2500, viet_moi_giay=60):  #: `vao` là số token của prompt, `ra` là số token trả lời.
+    dau = 0.25 + vao / doc_moi_giay  #: Chờ mạng, rồi đọc hết prompt, rồi mới có chữ đầu tiên.
+    xong = dau + ra / viet_moi_giay  #: Sau đó viết từng token một.
+    return (dau if stream else xong), xong  #: Không stream thì chỉ thấy chữ khi đã xong hết.
+truong_hop = [
+    ("câu hỏi ngắn", 200, 150),
+    ("câu hỏi ngắn, trả lời dài", 200, 1200),
+    ("dán tài liệu 40 nghìn token", 40000, 300),
+]
+print(f"{'':34}{'thấy chữ đầu':>14}{'xong':>8}")
+for ten, vao, ra in truong_hop:
     for s in (False, True):
-        a, b = mo_phong(vao, ra, s); print(f"{ten:27}{'stream' if s else 'chờ':>5}{a:13.1f}s{b:7.1f}s")
+        a, b = mo_phong(vao, ra, s)
+        print(f"{ten:28}{'stream' if s else 'chờ':>6}{a:13.1f}s{b:7.1f}s")  #: So cột "thấy chữ đầu" giữa hai dòng của cùng một trường hợp.
 :::
 
 Dòng cuối: stream không cứu được prompt quá dài. Muốn nhanh ở đó phải rút ngắn prompt hoặc dùng prompt caching.

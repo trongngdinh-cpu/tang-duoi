@@ -44,6 +44,22 @@ Khối residual là cách hai: đầu ra = **bản gốc** + phần sửa.
 # 3. Một dấu cộng
 > Và vì sao nó cứu được gradient.
 
+## Vấn đề mà nó giải quyết
+
+Năm 2015, người ta thấy một chuyện vô lý: mạng 56 lớp cho sai số **train** cao hơn mạng 20 lớp. Không phải overfitting, vì overfitting thì train phải thấp. Mạng sâu hơn đáng lẽ chỉ cần học "các lớp thừa giữ nguyên đầu vào" là đã bằng mạng nông. Nhưng gradient descent không tìm ra nổi điều đó.
+
+Lý do: bắt một chồng ma trận và ReLU **giữ nguyên** đầu vào là việc khó. Còn bắt nó ra số 0 thì dễ, chỉ cần trọng số gần 0. Vậy hãy viết lại sao cho "không làm gì" ứng với số 0: đầu ra = đầu vào + phần sửa.
+
+## Tính tay một lần
+
+Mười lớp, mỗi lớp có đạo hàm $F' = 0{,}1$.
+
+- Không có đường tắt: gradient về tới lớp đầu là $0{,}1^{10} = 10^{-10}$. Coi như không có.
+- Có đường tắt: $(1 + 0{,}1)^{10} \approx 2{,}6$. Còn nguyên.
+
+Chỉ thêm một dấu cộng, không thêm tham số nào.
+
+
 $$
 y = x + F(x) \qquad \frac{\partial y}{\partial x} = 1 + F'(x)
 $$
@@ -112,26 +128,44 @@ Mẫu cuối cho thấy đường tắt không phải phép màu: nhánh quá m�
 
 :::chay mang_40_lop.py
 import numpy as np
-
-def train(tat, L=40, n=24, buoc=200):
+def train(tat, L=40, n=24, buoc=200):  #: `tat` là có đường tắt hay không.
     r = np.random.default_rng(0)
-    X = r.normal(size=(128, n)); y = np.sin(2 * X[:, :1]) + X[:, 1:2] * X[:, 2:3]
-    A = [r.normal(0, (2 / n) ** .5, (n, n)) for _ in range(L)]
-    B = [r.normal(0, (1 / n) ** .5 / (L ** .5 if tat else 1), (n, n)) for _ in range(L)]
-    v = r.normal(0, .1, (n, 1)); loss = []
+    X = r.normal(size=(128, n))
+    y = np.sin(2 * X[:, :1]) + X[:, 1:2] * X[:, 2:3]
+    A = [r.normal(0, (2 / n) ** 0.5, (n, n)) for _ in range(L)]  #: Mỗi khối là `A`, ReLU, rồi `B`.
+    co = 1 / L ** 0.5 if tat else 1  #: Có đường tắt thì khởi tạo nhánh nhỏ lại, để tổng 40 nhánh không quá to.
+    B = [r.normal(0, (1 / n) ** 0.5 * co, (n, n)) for _ in range(L)]
+    v = r.normal(0, 0.1, (n, 1))
+    loss = []
     for _ in range(buoc):
         h, nho = X, []
         for a, b in zip(A, B):
-            z = h @ a; k = np.maximum(z, 0); nho.append((h, z, k)); h = k @ b + (h if tat else 0)
-        e = h @ v - y; loss.append((e ** 2).mean()); G = 2 * e / len(X); gv = h.T @ G; G = G @ v.T; g0 = np.abs(G).mean()
+            z = h @ a
+            k = np.maximum(z, 0)
+            nho.append((h, z, k))
+            h = k @ b + (h if tat else 0)  #: Khác biệt duy nhất lúc xuôi: có cộng `h` hay không.
+        e = h @ v - y
+        loss.append((e ** 2).mean())
+        G = 2 * e / len(X)
+        gv = h.T @ G
+        G = G @ v.T
+        g0 = np.abs(G).mean()  #: Cỡ gradient ở lớp cuối, để lát nữa so.
         for i in reversed(range(L)):
-            vao, z, k = nho[i]; gB = k.T @ G; D = (G @ B[i].T) * (z > 0); gA = vao.T @ D
-            G = D @ A[i].T + (G if tat else 0); A[i] -= .01 * np.clip(gA, -1, 1); B[i] -= .01 * np.clip(gB, -1, 1)
-        v -= .01 * np.clip(gv, -1, 1)
-        if len(loss) == 1: print(f"  gradient lớp đầu / lớp cuối: {np.abs(G).mean() / g0:.1e}")
+            vao, z, k = nho[i]
+            gB = k.T @ G
+            D = (G @ B[i].T) * (z > 0)
+            gA = vao.T @ D
+            G = D @ A[i].T + (G if tat else 0)  #: Lúc ngược cũng vậy: gradient đi thẳng qua, cộng thêm phần đi qua nhánh.
+            A[i] -= 0.01 * np.clip(gA, -1, 1)  #: Cắt bớt gradient quá lớn cho ổn định.
+            B[i] -= 0.01 * np.clip(gB, -1, 1)
+        v -= 0.01 * np.clip(gv, -1, 1)
+        if len(loss) == 1:
+            print(f"  gradient lớp đầu / lớp cuối: {np.abs(G).mean() / g0:.1e}")
     return loss
 for tat in (False, True):
-    print("có đường tắt" if tat else "không có đường tắt"); l = train(tat); print(f"  loss {l[0]:.2f} → {l[-1]:.3f}")
+    print("có đường tắt" if tat else "không có đường tắt")
+    l = train(tat)
+    print(f"  loss {l[0]:.2f} → {l[-1]:.3f}")
 :::
 
 # 7. Lỗi hay gặp

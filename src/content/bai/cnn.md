@@ -49,6 +49,32 @@ Theo dõi shape của ảnh khi đi qua các lớp:
 # 3. Phép tính
 > So khớp là dot product. Bạn đã biết từ Phase 4.
 
+## Vì sao không dùng MLP cho ảnh
+
+Ảnh 224 × 224 màu có 150 528 con số. Lớp đầu của MLP với 1000 neuron cần **150 triệu** trọng số. Tệ hơn: mỗi neuron gắn với một vị trí cố định, nên con mèo ở góc trái và con mèo ở góc phải là hai bài học khác nhau.
+
+CNN dùng hai ý:
+1. **Nhìn cục bộ**: mỗi neuron chỉ nhìn một ô nhỏ, vì nét cạnh nằm trong một vùng nhỏ.
+2. **Dùng chung trọng số**: cùng một bộ lọc rê khắp ảnh. Học được nét dọc ở một chỗ là biết nét dọc ở mọi chỗ.
+
+**Bộ lọc** (*kernel, filter*) là bảng số nhỏ, thường 3 × 3. **Bản đồ đặc trưng** (*feature map*) là kết quả sau khi rê nó khắp ảnh.
+
+:::chay loc_net_doc.py
+import numpy as np
+anh = np.zeros((5, 5))
+anh[:, 2] = 1  #: Ảnh 5 × 5 có đúng một nét dọc ở giữa.
+doc = np.array([[-1, 2, -1]] * 3)  #: Bộ lọc nét dọc: thích sáng ở giữa, ghét sáng ở hai bên.
+ngang = doc.T  #: Xoay lại thành bộ lọc nét ngang.
+def ap(anh, K, i, j):  #: Đặt bộ lọc vào một chỗ: nhân từng ô rồi cộng.
+    return float((anh[i:i + 3, j:j + 3] * K).sum())
+print("nét dọc, đúng chỗ:", ap(anh, doc, 1, 1))  #: 3 ô sáng × 2 = 6. Đèn sáng mạnh.
+print("nét dọc, lệch một ô:", ap(anh, doc, 1, 0))  #: Nét rơi vào cột bị trừ.
+print("tìm nét ngang:", ap(anh, ngang, 1, 1))  #: −1 + 2 − 1 = 0. Không thấy gì.
+:::
+
+Trong mạng thật không ai viết tay các con số −1, 2, −1. Chúng là trọng số, và gradient descent tự tìm ra. Người ta mở các mạng đã train ra xem thì thấy lớp đầu đúng là các bộ lọc nét và màu.
+
+
 $$
 \text{ra}[i, j] = \sum_{a} \sum_{b} \text{ảnh}[i + a,\; j + b] \cdot K[a, b]
 $$

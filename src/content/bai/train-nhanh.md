@@ -44,6 +44,24 @@ Mua thêm bếp chẳng ích gì. GPU là bếp, việc đọc file và xử lý
 # 3. Ba kỹ thuật dùng hằng ngày
 > Mỗi cái một dòng code, tiết kiệm gấp đôi.
 
+## Vì sao GPU nhanh
+
+CPU có vài lõi rất khôn, giỏi làm việc phức tạp nối tiếp nhau. GPU có hàng nghìn lõi đơn giản, giỏi làm **cùng một phép tính** trên rất nhiều số. Nhân ma trận đúng là loại việc đó.
+
+Nhưng GPU có bộ nhớ riêng, gọi là **VRAM**. Dữ liệu phải chép từ RAM sang, và chép thì chậm. VRAM cũng có hạn: 8 tới 24 GB trên máy cá nhân.
+
+**Train một model tốn bao nhiêu bộ nhớ?** Lấy 1 tỉ tham số, float32, optimizer Adam:
+
+| Thứ phải giữ | Dung lượng |
+|---|---|
+| Trọng số | 4 GB |
+| Gradient | 4 GB |
+| Hai con số của Adam cho mỗi tham số | 8 GB |
+| Giá trị trung gian của lượt xuôi | tùy batch, thường nhiều nhất |
+
+Tổng tối thiểu 16 GB, chưa kể phần cuối. Lúc chạy thật chỉ cần 4 GB, vì không có gradient hay Adam. Ba kỹ thuật dưới đây mỗi cái đánh vào một dòng của bảng.
+
+
 **1. Mixed precision.** Tính bằng số 16 bit, giữ bản trọng số 32 bit. Nhanh hơn, tốn nửa bộ nhớ.
 
 | | Bit mũ | Bit chính xác | Lớn nhất | Nhỏ nhất (thường) |
@@ -124,16 +142,18 @@ Mẫu "phần cuối bị lẻ" là một lỗi thật từng nằm trong nhiề
 
 :::chay so_16_bit.py
 import numpy as np
-
-print("gradient 1e-8 ở float16:", np.float16(1e-8))
-print("nhân loss với 65536 trước:", np.float16(1e-8 * 65536), "rồi chia lại:", float(np.float16(1e-8 * 65536)) / 65536)
-print("1 + 0.0001 ở float16:", np.float16(1) + np.float16(0.0001))
+print("gradient 1e-8 ở float16:", np.float16(1e-8))  #: Quá nhỏ, bị làm tròn thành 0. Gradient này coi như mất.
+to = np.float16(1e-8 * 65536)  #: Nhân lên trước rồi mới cất vào 16 bit.
+print("nhân loss với 65536 trước:", to, "rồi chia lại:", float(to) / 65536)  #: Chia lại ở 32 bit thì vẫn còn. Đó là *loss scaling*.
+print("1 + 0.0001 ở float16:", np.float16(1) + np.float16(0.0001))  #: Quanh số 1, float16 chỉ phân biệt được cỡ 0,001. Cộng số nhỏ hơn thì không nhúc nhích.
 w16, w32 = np.float16(1), np.float32(1)
-for _ in range(10_000):
-    w16, w32 = np.float16(w16 - np.float16(1e-5)), np.float32(w32 - np.float32(1e-5))
-print("sau 10 000 bước nhỏ: float16 =", w16, " float32 =", round(float(w32), 3))
+for _ in range(10_000):  #: Mười nghìn bước chỉnh, mỗi bước 0,00001. Đáng ra phải giảm được 0,1.
+    w16 = np.float16(w16 - np.float16(1e-5))
+    w32 = np.float32(w32 - np.float32(1e-5))
+print("sau 10 000 bước nhỏ: float16 =", w16, " float32 =", round(float(w32), 3))  #: Bản 16 bit đứng yên hoàn toàn. Vì vậy phải giữ một bản trọng số 32 bit.
 a = np.random.default_rng(0).normal(size=(200, 200))
-print("sai số khi nhân ma trận bằng float16:", f"{np.abs(a.astype(np.float16) @ a.astype(np.float16) - a @ a).max():.3f}")
+a16 = a.astype(np.float16)
+print("sai số khi nhân ma trận bằng float16:", f"{np.abs(a16 @ a16 - a @ a).max():.3f}")  #: Còn phép nhân thì sai số nhỏ, chấp nhận được. Nên người ta tính bằng 16 bit, cất bằng 32 bit.
 :::
 
 Dòng thứ tư là lý do phải giữ bản trọng số 32 bit: bước chỉnh quá nhỏ so với trọng số thì cộng vào không thay đổi gì.

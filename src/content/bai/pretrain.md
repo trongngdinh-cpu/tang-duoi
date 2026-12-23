@@ -49,6 +49,29 @@ Pretrain là công đoạn đắt nhất và chỉ làm một lần. Nguyên li�
 # 3. Ba công thức bỏ túi
 > Đủ để ước lượng một lần train trên khăn giấy.
 
+## Ba giai đoạn của một LLM
+
+| Giai đoạn | Dữ liệu | Kết quả |
+|---|---|---|
+| **Pretrain** (bài này) | Hàng nghìn tỉ token văn bản thường | *Base model*: biết ngôn ngữ và kiến thức, chỉ biết viết tiếp |
+| **SFT**, instruction tuning | Hàng nghìn tới hàng triệu hội thoại mẫu | Biết trả lời câu hỏi |
+| **RLHF, DPO, RL** | So sánh các câu trả lời, hoặc bài có đáp án | Trả lời hữu ích và đúng hơn |
+
+Pretrain chiếm gần như toàn bộ chi phí. Hai giai đoạn sau rẻ hơn nhiều nhưng quyết định "tính nết".
+
+**FLOP** là một phép tính số thực (cộng hoặc nhân). GPU đời mới làm được cỡ $10^{15}$ phép mỗi giây khi dùng số 16 bit.
+
+## Tính tay một lần
+
+Model 1 tỉ tham số ($N = 10^9$), đọc 20 tỉ token ($D = 2 \times 10^{10}$):
+
+$$
+6 \times 10^9 \times 2 \times 10^{10} = 1{,}2 \times 10^{20} \text{ phép tính}
+$$
+
+Một GPU đạt thật khoảng 40% của $10^{15}$, tức $4 \times 10^{14}$ mỗi giây. Mất $3 \times 10^5$ giây, khoảng **83 giờ**. Thuê 2 USD một giờ thì khoảng 170 USD. Model 1 tỉ tham số không còn là thứ chỉ công ty lớn mới train nổi.
+
+
 **1. Số phép tính.** Với $N$ tham số, $D$ token:
 
 $$
@@ -122,15 +145,18 @@ def goi(tai_lieu, T):
 > Các con số bạn có thể kiểm tra lại bằng máy tính bỏ túi.
 
 :::chay tren_khan_giay.py
-def uoc(ten, N, D, gpu, flops, hieu_suat=0.4, gia_gio=2.0):
-    flop = 6 * N * D; gio = flop / (flops * hieu_suat) / 3600
-    print(f"{ten:18} {flop:.1e} phép tính, {gio:12,.0f} giờ GPU, {gio / gpu / 24:7.1f} ngày với {gpu:6,} GPU, khoảng {gio * gia_gio:12,.0f} USD")
-H100 = 1e15                                            # khoảng 1 triệu tỉ phép tính mỗi giây, bfloat16
-uoc("Mini GPT Kiều", 3.5e5, 5000 * 48 * 96, 1, H100)
+def uoc(ten, N, D, gpu, flops, hieu_suat=0.4, gia_gio=2.0):  #: `N` tham số, `D` token. Hiệu suất 40% là mức thực tế hay gặp.
+    flop = 6 * N * D  #: Công thức 1.
+    gio = flop / (flops * hieu_suat) / 3600  #: Tổng số giờ GPU, nếu chỉ có một cái.
+    ngay = gio / gpu / 24  #: Chia cho số GPU thì ra thời gian chờ thật.
+    print(f"{ten:18} {flop:.1e} phép tính, {gio:12,.0f} giờ GPU, {ngay:7.1f} ngày với {gpu:6,} GPU, khoảng {gio * gia_gio:12,.0f} USD")
+H100 = 1e15  #: Khoảng một triệu tỉ phép tính mỗi giây với bfloat16.
+uoc("Mini GPT Kiều", 3.5e5, 5000 * 48 * 96, 1, H100)  #: 5000 bước, mỗi bước 48 câu, mỗi câu 96 ký tự.
 uoc("GPT-2 nhỏ", 1.24e8, 1e10, 8, H100)
 uoc("Model 7 tỉ", 7e9, 2e12, 1024, H100)
 uoc("Model 70 tỉ", 7e10, 1.5e13, 16384, H100)
-print(f"Chinchilla cho 1e24 phép tính: N = {(1e24 / 120) ** .5:.1e} tham số, D = {20 * (1e24 / 120) ** .5:.1e} token")
+N = (1e24 / 120) ** 0.5  #: Thay $D = 20N$ vào $C = 6ND$ thì được $C = 120 N^2$. Giải ra $N$.
+print(f"Chinchilla cho 1e24 phép tính: N = {N:.1e} tham số, D = {20 * N:.1e} token")
 :::
 
 Giá thuê và hiệu suất thay đổi theo thời gian, hãy thay số của bạn vào. Điều đáng nhớ là **cách tính**: sai số gấp đôi vẫn đủ để biết một ý tưởng tốn 50 USD hay 5 triệu USD.

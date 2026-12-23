@@ -44,6 +44,34 @@ RAG dạy model làm đúng như vậy. Để ý: nếu mở **sai trang** thì 
 # 3. Hai giai đoạn
 > Một lần lúc chuẩn bị, một lần cho mỗi câu hỏi.
 
+## RAG giải quyết chuyện gì
+
+RAG là viết tắt của *retrieval-augmented generation*: **tìm** tài liệu liên quan trước, rồi **viết** câu trả lời dựa trên đó.
+
+| Vấn đề của LLM | RAG làm gì |
+|---|---|
+| Không biết tài liệu nội bộ của bạn | Đưa đúng đoạn cần vào prompt |
+| Kiến thức dừng ở ngày train | Tài liệu cập nhật thì câu trả lời cập nhật |
+| Bịa mà không ai biết | Mỗi ý có số đoạn, bấm vào kiểm được |
+
+Không cần train gì cả. Đây là lý do nó là ứng dụng LLM phổ biến nhất trong doanh nghiệp.
+
+:::chay rag_12_dong.py
+kho = [  #: Kho tài liệu, mỗi đoạn kèm nguồn.
+    ("noi_quy.pdf, trang 3", "Nghỉ quá 6 buổi thì không được dự thi."),
+    ("noi_quy.pdf, trang 7", "Thư viện mở cửa từ 7 giờ tới 21 giờ."),
+    ("hoc_phi.pdf, trang 1", "Học phí đóng trước ngày 15 của tháng đầu kỳ."),
+]
+def giong(a, b):  #: Đếm từ chung. Bản thật thì dùng embedding như bài trước.
+    return len(set(a.lower().split()) & set(b.lower().split()))
+hoi = "nghỉ mấy buổi thì không được thi"
+tim = sorted(kho, key=lambda d: -giong(hoi, d[1]))[:2]  #: **Tìm**: lấy hai đoạn giống nhất.
+doan = "\n".join(f"[{i}] ({nguon}) {chu}" for i, (nguon, chu) in enumerate(tim, 1))
+prompt = f"Chỉ dùng các đoạn sau để trả lời, ghi số đoạn sau mỗi ý.\n{doan}\n\nCâu hỏi: {hoi}"  #: **Ghép**: đây là toàn bộ thứ model nhìn thấy.
+print(prompt)  #: Đọc prompt này trước khi đổ lỗi cho model. Đoạn đúng không có trong đây thì model nào cũng chịu.
+:::
+
+
 **Chuẩn bị** (chạy khi tài liệu thay đổi):
 
 1. **Cắt** tài liệu thành đoạn vài trăm token, chồng lên nhau một chút để không đứt ý.

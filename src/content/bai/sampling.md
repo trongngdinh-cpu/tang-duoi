@@ -45,6 +45,23 @@ Thử với mô hình thật. Kéo nhiệt độ về 0,1, viết tiếp vài d�
 # 3. Ba núm vặn
 > Áp dụng theo đúng thứ tự này.
 
+## Tính tay một lần
+
+Model đưa điểm cho ba token: A = 2, B = 1, C = 0.
+
+| Nhiệt độ | Điểm chia nhiệt độ | A | B | C |
+|---|---|---|---|---|
+| 0,5 | 4 / 2 / 0 | 87% | 12% | 2% |
+| 1 | 2 / 1 / 0 | 67% | 24% | 9% |
+| 2 | 1 / 0,5 / 0 | 51% | 31% | 19% |
+
+Nhiệt độ thấp thì kẻ dẫn đầu ăn gần hết. Nhiệt độ cao thì san đều.
+
+**Top-p = 0,9 ở nhiệt độ 1:** xếp từ cao xuống, cộng dồn: A là 67%, chưa đủ. Thêm B là 91%, đủ 90%, dừng. Bỏ C. Chuẩn hóa lại: A còn 73%, B còn 27%.
+
+Lấy luôn token cao nhất gọi là **greedy**. Nghe hợp lý nhưng văn bản viết ra hay bị lặp đi lặp lại, vì một khi đã lặp thì việc lặp tiếp càng có xác suất cao.
+
+
 **1. Nhiệt độ** $\tau$:
 
 $$
@@ -121,15 +138,32 @@ def chon(z, nhiet, top_p):
 
 :::chay cai_duoi.py
 import numpy as np
-
-r = np.random.default_rng(0); V = 50_000
-z = np.concatenate([[8, 7, 6.5, 6, 5.5, 5], r.normal(-3, 1, V - 6)])     # 6 từ hợp lý, còn lại vô lý
-def pp(z, nhiet=1.0, k=V, p=1.0):
-    s = z / nhiet; e = np.exp(s - s.max()); q = e / e.sum(); tt = np.argsort(-q)
-    giu = tt[:k]; c = np.cumsum(q[giu]); giu = giu[: np.searchsorted(c, p) + 1]; ra = np.zeros(V); ra[giu] = q[giu]; return ra / ra.sum()
-for ten, kw in {"rút thẳng": {}, "nhiệt độ 1.3": dict(nhiet=1.3), "nhiệt độ 0.7": dict(nhiet=0.7), "top-k 50": dict(k=50), "top-p 0.9": dict(p=0.9)}.items():
-    q = pp(z, **kw); xau = q[6:].sum(); H = -(q[q > 0] * np.log2(q[q > 0])).sum()
-    print(f"{ten:13} mỗi bước {xau:6.2%} ra từ vô lý, viết 200 từ thì {1 - (1 - xau) ** 200:6.1%} dính ít nhất một, đa dạng {2 ** H:6.1f} từ")
+r = np.random.default_rng(0)
+V = 50_000
+z = np.concatenate([[8, 7, 6.5, 6, 5.5, 5], r.normal(-5, 1, V - 6)])  #: 6 từ hợp lý có điểm cao, 49 994 từ vô lý có điểm rất thấp.
+def pp(z, nhiet=1.0, k=V, p=1.0):  #: Từ điểm thô ra xác suất, qua ba núm vặn.
+    s = z / nhiet
+    e = np.exp(s - s.max())
+    q = e / e.sum()
+    thu_tu = np.argsort(-q)[:k]  #: Top-k: chỉ giữ `k` token cao nhất.
+    don = np.cumsum(q[thu_tu])
+    thu_tu = thu_tu[:np.searchsorted(don, p) + 1]  #: Top-p: cắt ngay khi tổng cộng dồn chạm `p`.
+    ra = np.zeros(V)
+    ra[thu_tu] = q[thu_tu]
+    return ra / ra.sum()  #: Chia lại cho tổng bằng 1.
+cach = {
+    "rút thẳng": {},
+    "nhiệt độ 1.3": dict(nhiet=1.3),
+    "nhiệt độ 0.7": dict(nhiet=0.7),
+    "top-k 50": dict(k=50),
+    "top-p 0.9": dict(p=0.9),
+}
+for ten, kw in cach.items():
+    q = pp(z, **kw)
+    xau = q[6:].sum()  #: Tổng xác suất của mọi từ vô lý. Từng từ thì rất nhỏ, nhưng có gần 50 nghìn từ.
+    H = -(q[q > 0] * np.log2(q[q > 0])).sum()  #: Entropy. `2 ** H` đọc là "phân vân như giữa mấy từ".
+    dinh = 1 - (1 - xau) ** 200  #: Viết 200 từ thì xác suất dính ít nhất một từ vô lý.
+    print(f"{ten:13} mỗi bước {xau:6.2%} ra từ vô lý, viết 200 từ thì {dinh:6.1%} dính ít nhất một, đa dạng {2 ** H:6.1f} từ")
 :::
 
 # 7. Lỗi hay gặp

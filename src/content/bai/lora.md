@@ -44,6 +44,33 @@ Vì sao một tờ giấy là đủ? Vì model **đã biết** gần hết. Vi�
 # 3. Một phép cộng
 > Trọng số gốc đứng yên, chỉ học A và B.
 
+## Vấn đề
+
+Fine-tune toàn bộ model 7 tỉ tham số thì phải giữ trọng số, gradient, và hai con số của Adam cho mỗi tham số. Khoảng 16 byte mỗi tham số, tức là **112 GB**. GPU cá nhân có 8 tới 24 GB.
+
+LoRA đóng băng toàn bộ trọng số gốc, chỉ học một phần sửa rất nhỏ đặt bên cạnh.
+
+## Hạng thấp là gì, tính tay một lần
+
+**Hạng** (*rank*) của ma trận là số hướng thật sự độc lập trong nó. Ma trận sau có 9 số nhưng chỉ có hạng 1, vì mọi hàng đều là bội của $(1, 2, 3)$:
+
+$$
+\begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 3 & 6 & 9 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix} \begin{bmatrix} 1 & 2 & 3 \end{bmatrix}
+$$
+
+Cất 6 số thay vì 9. Với ma trận 4096 × 4096 mà hạng chỉ 16 thì cất 131 nghìn số thay vì 16,8 triệu.
+
+:::chay hang_thap.py
+import numpy as np
+r = np.random.default_rng(0)
+B, A = r.normal(size=(1000, 8)), r.normal(size=(8, 1000))  #: Hai ma trận mỏng.
+D = B @ A  #: Nhân lại thành ma trận to 1000 × 1000.
+print("số ô:", D.size, "| số phải cất:", A.size + B.size, "| hạng:", np.linalg.matrix_rank(D))  #: Một triệu ô, cất 16 nghìn số.
+x = r.normal(size=(1, 1000))
+print("hai đường ra như nhau:", np.allclose(x @ D, (x @ B) @ A))  #: Không cần dựng ma trận to: nhân lần lượt với hai ma trận mỏng rẻ hơn nhiều.
+:::
+
+
 $$
 y = x W + \frac{\alpha}{r} \, x A^\top B^\top
 $$

@@ -42,6 +42,30 @@ Mô hình embedding là người thủ thư: đọc cả đoạn văn, quyết �
 # 3. Từ câu tới vector
 > Và cách dạy một mô hình làm việc đó.
 
+## Từ embedding của từ tới embedding của câu
+
+Phase 7 cho mỗi **từ** một vector. Giờ cần mỗi **đoạn văn** một vector, sao cho câu hỏi và đoạn chứa câu trả lời nằm gần nhau, dù không trùng chữ nào.
+
+Cách thô: lấy trung bình vector các từ. Cách tốt: cho cả đoạn đi qua một Transformer được train riêng cho việc này. Dùng thì chỉ một dòng:
+
+```python
+from sentence_transformers import SentenceTransformer
+model = SentenceTransformer("intfloat/multilingual-e5-small")
+v = model.encode(["query: hoàn tiền thế nào", "passage: Khách được trả lại tiền trong 7 ngày"], normalize_embeddings=True)
+print(v[0] @ v[1])      # một con số: càng gần 1 càng giống nghĩa
+```
+
+Hai chữ `query:` và `passage:` không phải trang trí. Model này được train với hai tiền tố đó, bỏ đi là kém thấy rõ.
+
+## Tính tay một lần
+
+Câu hỏi $q = (0{,}8;\ 0{,}6)$. Đoạn A $= (0{,}6;\ 0{,}8)$. Đoạn B $= (1;\ 0)$. Cả ba đều dài đúng 1.
+
+$q \cdot A = 0{,}48 + 0{,}48 = 0{,}96$. $q \cdot B = 0{,}8$. A gần hơn, trả về A trước.
+
+Với 100 nghìn đoạn thì vẫn chỉ là một phép nhân ma trận với vector, mất vài mili giây.
+
+
 $$
 \text{điểm}(q, d) = \frac{q \cdot d}{\|q\| \, \|d\|}
 $$
@@ -112,24 +136,43 @@ def tim(hoi, k):
 
 :::chay hoc_embedding.py
 import numpy as np
-
-cap = [("xe hơi cũ", "ô tô đã qua sử dụng"), ("môn thể thao vua", "bóng đá"), ("nấu phở", "nước dùng bò hầm xương"), ("đau đầu", "thuốc giảm đau"),
-       ("xe hơi giá rẻ", "ô tô giá mềm"), ("đội tuyển thể thao", "trận bóng đá"), ("món phở ngon", "bát bò hầm"), ("bị đau", "uống thuốc")]
-tu = sorted({w for c in cap for s in c for w in s.split()}); V = np.eye(len(tu))
-tui = lambda s: sum((V[tu.index(w)] for w in s.split() if w in tu), np.zeros(len(tu)))
-Q, D = np.array([tui(a) for a, _ in cap]), np.array([tui(b) for _, b in cap])
-r = np.random.default_rng(0); W = r.normal(0, .1, (len(tu), 12)); T = 0.2
-don = lambda x: x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-9)
+cap = [  #: Mỗi cặp là hai cách nói về cùng một chuyện. Không cặp nào có từ chung.
+    ("xe hơi cũ", "ô tô đã qua sử dụng"), ("môn thể thao vua", "bóng đá"),
+    ("nấu phở", "nước dùng bò hầm xương"), ("đau đầu", "thuốc giảm đau"),
+    ("xe hơi giá rẻ", "ô tô giá mềm"), ("đội tuyển thể thao", "trận bóng đá"),
+    ("món phở ngon", "bát bò hầm"), ("bị đau", "uống thuốc"),
+]
+tu = sorted({w for c in cap for s in c for w in s.split()})
+def tui(s):  #: Túi từ: đếm từng từ trong câu.
+    v = np.zeros(len(tu))
+    for w in s.split():
+        if w in tu:
+            v[tu.index(w)] += 1
+    return v
+def don(x):  #: Đưa mỗi hàng về độ dài 1.
+    return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-9)
+Q = np.array([tui(a) for a, _ in cap])
+D = np.array([tui(b) for _, b in cap])
+r = np.random.default_rng(0)
+W = r.normal(0, 0.1, (len(tu), 12))  #: Toàn bộ model: một ma trận đổi túi từ thành vector 12 số.
 def loss(W):
-    s = don(Q @ W) @ don(D @ W).T / T; s -= s.max(1, keepdims=True); return -(np.diag(s) - np.log(np.exp(s).sum(1))).mean()
+    s = don(Q @ W) @ don(D @ W).T / 0.2  #: Bảng điểm: mọi câu hỏi với mọi đoạn. Đường chéo là các cặp đúng.
+    s = s - s.max(1, keepdims=True)
+    return -(np.diag(s) - np.log(np.exp(s).sum(1))).mean()  #: Cross-entropy: mỗi câu phải chọn trúng đoạn của mình giữa tám đoạn.
 def xem(ten, W):
     hoi, kho = ["xe hơi", "thể thao", "phở"], ["ô tô", "bóng đá", "bò hầm xương", "thuốc"]
     S = don(np.array([tui(h) for h in hoi]) @ W) @ don(np.array([tui(k) for k in kho]) @ W).T
-    print(ten); [print(f"   {h:9} → {kho[S[i].argmax()]:13} ({S[i].max():+.2f})") for i, h in enumerate(hoi)]
-xem("trước khi học", W); print(f"loss {loss(W):.2f}")
-for _ in range(400):                                              # gradient bằng máy đo cho gọn, mạng rất nhỏ
-    d = r.normal(size=W.shape); W -= 0.6 * (loss(W + 1e-4 * d) - loss(W - 1e-4 * d)) / 2e-4 * d / d.size ** .5
-xem("sau khi học", W); print(f"loss {loss(W):.2f}")
+    print(ten)
+    for i, h in enumerate(hoi):
+        print(f"   {h:9} → {kho[S[i].argmax()]:13} ({S[i].max():+.2f})")
+xem("trước khi học", W)
+print(f"loss {loss(W):.2f}")
+for _ in range(400):  #: Đi thử một chút theo hướng ngẫu nhiên, xem loss dốc bao nhiêu, rồi bước theo. Chậm nhưng ngắn gọn, đủ cho mạng tí hon.
+    d = r.normal(size=W.shape)
+    doc = (loss(W + 1e-4 * d) - loss(W - 1e-4 * d)) / 2e-4
+    W -= 0.6 * doc * d / d.size ** 0.5
+xem("sau khi học", W)
+print(f"loss {loss(W):.2f}")
 :::
 
 Không cặp nào có từ chung. Mô hình học được rằng chúng đi với nhau chỉ từ việc **được ghép cặp**.

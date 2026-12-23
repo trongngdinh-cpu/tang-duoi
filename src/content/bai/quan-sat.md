@@ -42,6 +42,30 @@ Một câu trả lời của trợ lý AI cũng đi qua nhiều chặng: tìm t�
 # 3. Trace, span và ba câu hỏi
 > Một request là một cây.
 
+## Log, metric, trace khác nhau ra sao
+
+| | Trả lời câu hỏi | Ví dụ |
+|---|---|---|
+| **Log** | Chuyện gì đã xảy ra? | `14:02:11 gọi hàm tra_kho lỗi timeout` |
+| **Metric** | Nhìn chung thế nào? | tỉ lệ lỗi 2%, p95 là 3,1 giây |
+| **Trace** | Request **này** đi qua đâu, chậm ở đâu? | cây các bước của một lần trả lời |
+
+Với hệ thống LLM, trace quan trọng nhất, vì một câu trả lời sai có thể do tìm sai tài liệu, do gọi nhầm hàm, hoặc do model. Nhìn mỗi câu trả lời cuối thì không biết sửa chỗ nào.
+
+## Tính tay một cây
+
+```
+tra_loi          0,0 → 5,0 giây
+├─ tim           0,1 → 0,9
+└─ viet          1,0 → 4,9
+   └─ goi_model  1,1 → 4,8
+```
+
+Thời gian **riêng**: `tim` 0,8 / `goi_model` 3,7 / `viet` $3{,}9 - 3{,}7 = 0{,}2$ / `tra_loi` $5 - 0{,}8 - 3{,}9 = 0{,}3$.
+
+Span dài nhất là `tra_loi`, nhưng nó gần như không làm gì. Thủ phạm là `goi_model`. Tối ưu bước tìm thì giỏi lắm cũng chỉ bớt được 0,8 giây.
+
+
 Mỗi span ghi: tên, giờ bắt đầu, giờ kết thúc, **id của span cha**, và các thuộc tính (model, số token, tiền, lỗi).
 
 **Chậm ở đâu?** Không phải span dài nhất, vì span cha luôn dài hơn con. Phải nhìn **thời gian riêng**:
@@ -106,16 +130,24 @@ def ghep(log):
 > Chất lượng tụt âm thầm sau khi ai đó sửa prompt. Bao nhiêu mẫu thì thấy được?
 
 :::chay phat_hien_tut.py
-import random, math
-
-r = random.Random(1); that = lambda ngay: 0.90 if ngay < 10 else 0.80                 # ngày 10 có người sửa prompt
-def khoang(k, n, z=1.96):                                                              # khoảng tin cậy Wilson
-    p = k / n; m = 1 + z * z / n; g = (p + z * z / (2 * n)) / m; w = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / m; return g - w, g + w
-for n in (20, 100, 400):
+import math
+import random
+r = random.Random(1)
+def that(ngay):  #: Chất lượng thật, thứ ta không nhìn thấy. Ngày 10 có người sửa prompt làm nó tụt từ 90% xuống 80%.
+    return 0.90 if ngay < 10 else 0.80
+def khoang(k, n, z=1.96):  #: Khoảng tin cậy 95% cho tỉ lệ `k/n`, công thức Wilson.
+    p = k / n
+    m = 1 + z * z / n
+    giua = (p + z * z / (2 * n)) / m
+    rong = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / m
+    return giua - rong, giua + rong
+for n in (20, 100, 400):  #: Mỗi ngày lấy ra bao nhiêu câu trả lời để chấm.
     print(f"\nchấm {n} mẫu mỗi ngày")
     for ngay in range(7, 14):
-        k = sum(r.random() < that(ngay) for _ in range(n)); a, b = khoang(k, n)
-        print(f"  ngày {ngay:2}: {k / n:4.0%}  " + " " * int((a - .5) * 80) + "█" * max(1, int((b - a) * 80)) + ("   dưới 90%" if b < .9 else ""))
+        k = sum(r.random() < that(ngay) for _ in range(n))
+        a, b = khoang(k, n)
+        ve = " " * int((a - 0.5) * 80) + "█" * max(1, int((b - a) * 80))  #: Vẽ khoảng tin cậy thành một thanh. Thanh càng dài càng mù mờ.
+        print(f"  ngày {ngay:2}: {k / n:4.0%}  {ve}" + ("   dưới 90%" if b < 0.9 else ""))  #: Chỉ báo động khi **cả khoảng** nằm dưới 90%.
 :::
 
 20 mẫu mỗi ngày thì gần như mù: chênh 10 điểm mà vẫn lẫn trong nhiễu. Phase 11 sẽ tính sẵn cần bao nhiêu mẫu.

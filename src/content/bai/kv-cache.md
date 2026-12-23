@@ -46,6 +46,24 @@ Cái giá: cuốn sổ chiếm chỗ. Và nó dài ra theo từng chữ, cho t�
 # 3. Con số
 > Đổi tính toán lấy bộ nhớ.
 
+## Vì sao tính lại là phí
+
+Đang có "tôi đi", sinh thêm "học". Muốn đoán từ kế tiếp phải tính attention cho "học", cần key và value của cả ba từ.
+
+Nhưng key của "tôi" chỉ phụ thuộc vào "tôi" và **những từ đứng trước nó** (nhờ mặt nạ nhân quả). Thêm "học" vào cuối không làm key đó thay đổi. Vậy đã tính một lần ở bước trước thì cứ cất đi mà dùng lại.
+
+| Bước | Không cache, phải tính | Có cache, phải tính |
+|---|---|---|
+| 1 | tôi | tôi |
+| 2 | tôi, đi | đi |
+| 3 | tôi, đi, học | học |
+| Tổng | 6 | 3 |
+
+100 token: 5050 so với 100. Model không có mặt nạ nhân quả thì không dùng được mẹo này.
+
+Vì vậy phục vụ LLM có **hai pha** khác hẳn nhau: đọc prompt (*prefill*), xử lý mọi token cùng lúc nên nhanh, và sinh chữ (*decode*), từng token một nên chậm. Token đầu tiên ra lâu là do pha một, chữ chạy đều đều là pha hai.
+
+
 Sinh $n$ token, không cache phải chạy qua $1 + 2 + \dots + n \approx n^2 / 2$ token. Có cache: $n$ token.
 
 **Bộ nhớ** cho một người dùng, câu dài $T$:
@@ -110,21 +128,33 @@ def sinh(n, cache):
 > Một lớp attention, sinh 300 token, hai cách.
 
 :::chay do_toc_do.py
-import numpy as np, time
-
-r = np.random.default_rng(0); d, n = 64, 300
-W = r.normal(size=(3, d, d)) / d ** .5; X = r.normal(size=(n, d))
-def sm(s): e = np.exp(s - s.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
-t = time.perf_counter(); a = []
-for i in range(1, n + 1):                                   # không cache: tính lại cả câu
-    q, k, v = (X[:i] @ w for w in W); s = q @ k.T / 8; s[np.triu_indices(i, 1)] = -np.inf; a.append((sm(s) @ v)[-1])
-t1 = time.perf_counter() - t; t = time.perf_counter(); b = []; K, V = np.empty((n, d)), np.empty((n, d))
-for i in range(n):                                          # có cache: chỉ tính token mới
-    q, K[i], V[i] = (X[i] @ w for w in W); b.append(sm(K[:i + 1] @ q / 8) @ V[:i + 1])
+import time
+import numpy as np
+r = np.random.default_rng(0)
+d, n = 64, 300
+W = r.normal(size=(3, d, d)) / d ** 0.5  #: Ba ma trận $W_Q, W_K, W_V$ của một lớp attention.
+X = r.normal(size=(n, d))  #: 300 token.
+def sm(s):
+    e = np.exp(s - s.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+t = time.perf_counter()
+a = []
+for i in range(1, n + 1):  #: Không cache: mỗi bước tính lại Q, K, V cho **cả câu**.
+    q, k, v = (X[:i] @ w for w in W)
+    s = q @ k.T / 8
+    s[np.triu_indices(i, 1)] = -np.inf
+    a.append((sm(s) @ v)[-1])  #: Rồi chỉ dùng hàng cuối, vứt hết phần còn lại.
+t1 = time.perf_counter() - t
+t = time.perf_counter()
+b = []
+K, V = np.empty((n, d)), np.empty((n, d))  #: Cuốn sổ để ghi key và value.
+for i in range(n):  #: Có cache: chỉ tính cho token mới.
+    q, K[i], V[i] = (X[i] @ w for w in W)
+    b.append(sm(K[:i + 1] @ q / 8) @ V[:i + 1])  #: Query mới so với mọi key đã ghi. Không cần mặt nạ, vì trong sổ chưa có tương lai.
 t2 = time.perf_counter() - t
 print(f"không cache {t1 * 1000:.0f} ms, có cache {t2 * 1000:.0f} ms, nhanh gấp {t1 / t2:.0f} lần, kết quả giống nhau: {np.allclose(a, b)}")
 for ten, L, h, dk, T in (("GPT-2 nhỏ, 1 024", 12, 12, 64, 1024), ("8 tỉ, 8 nghìn", 32, 8, 128, 8192), ("70 tỉ, 128 nghìn", 80, 8, 128, 131072)):
-    print(f"cache của {ten:17}: {2 * L * h * dk * T * 2 / 1e9:6.2f} GB mỗi người dùng")
+    print(f"cache của {ten:17}: {2 * L * h * dk * T * 2 / 1e9:6.2f} GB mỗi người dùng")  #: Cái giá: bộ nhớ tăng đều theo độ dài câu.
 :::
 
 # 7. Lỗi hay gặp

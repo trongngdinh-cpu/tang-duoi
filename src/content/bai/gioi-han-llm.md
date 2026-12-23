@@ -45,6 +45,22 @@ Bạn ấy không nói dối. Não bạn ấy lưu lại **ấn tượng**, khô
 # 3. Năm giới hạn, năm lý do
 > Biết lý do thì biết cách phòng.
 
+## Ảo giác không phải là lỗi phần mềm
+
+**Ảo giác** (*hallucination*) là khi model nói sai mà giọng vẫn chắc nịch. Nhớ lại cách nó được train: đoán token **nghe hợp lý nhất**. Không có dòng nào trong hàm loss nói "chỉ nói khi biết chắc".
+
+Hỏi ngày sinh của một người ít tên tuổi: mọi câu trả lời dạng "ngày 12 tháng 3 năm 1954" đều nghe hợp lý như nhau. Còn "tôi không biết" thì hiếm khi xuất hiện sau câu hỏi kiểu đó trên internet. Lúc chấm điểm benchmark cũng vậy: đoán bừa còn có cơ trúng, nói không biết thì chắc chắn 0 điểm.
+
+## Tính tay calibration
+
+Model trả lời 10 câu với độ tự tin 90%, đúng 6 câu. Trả lời 10 câu với độ tự tin 60%, đúng 6 câu.
+
+- Nhóm 90%: đúng thật 60%, lệch 30 điểm. Tự tin **quá mức**.
+- Nhóm 60%: đúng thật 60%, lệch 0. Rất trung thực.
+
+$\text{ECE} = 0{,}5 \times 0{,}3 + 0{,}5 \times 0 = 0{,}15$. Hai nhóm có cùng tỉ lệ đúng, nhưng con số tự tin chỉ dùng được ở nhóm thứ hai.
+
+
 | Giới hạn | Vì sao | Phòng bằng |
 | --- | --- | --- |
 | Bịa chi tiết | được thưởng khi đoán, không lưu nguồn | đưa tài liệu vào prompt, bắt trích dẫn |
@@ -109,17 +125,25 @@ def do(tu_tin, dung):
 
 :::chay bo_phieu.py
 import numpy as np
-
-r = np.random.default_rng(0); n = 20000
-def mo_phong(p_dung, so_dap_an_sai, k, doc_lap=1.0):
-    chung = np.where(r.random((n, 1)) < p_dung, 0, r.integers(1, so_dap_an_sai + 1, (n, 1)))        # lỗi có hệ thống, lần nào cũng sai giống nhau
-    rieng = np.where(r.random((n, k)) < p_dung, 0, r.integers(1, so_dap_an_sai + 1, (n, k)))
-    phieu = np.where(r.random((n, k)) < doc_lap, rieng, chung)
-    dem = np.stack([(phieu == a).sum(1) for a in range(so_dap_an_sai + 1)], 1); chon = dem.argmax(1)
+r = np.random.default_rng(0)
+n = 20000
+def mo_phong(p_dung, so_sai, k, doc_lap=1.0):  #: Hỏi `k` lần cùng một câu. Đáp án 0 là đúng, 1 tới `so_sai` là các kiểu sai.
+    def tra_loi(shape):
+        return np.where(r.random(shape) < p_dung, 0, r.integers(1, so_sai + 1, shape))
+    chung = tra_loi((n, 1))  #: Lỗi có hệ thống: một câu trả lời dùng chung cho mọi lần hỏi.
+    rieng = tra_loi((n, k))  #: Lỗi ngẫu nhiên: mỗi lần hỏi một khác.
+    phieu = np.where(r.random((n, k)) < doc_lap, rieng, chung)  #: `doc_lap` là tỉ lệ số lần mang tính ngẫu nhiên.
+    dem = np.stack([(phieu == a).sum(1) for a in range(so_sai + 1)], 1)
+    chon = dem.argmax(1)  #: Đáp án nhiều phiếu nhất.
     return (chon == 0).mean(), dem.max(1) / k, chon == 0
-for k in (1, 5, 15, 41): print(f"hỏi {k:2} lần: các lần độc lập đúng {mo_phong(.6, 5, k)[0]:.0%}, hay sai giống nhau đúng {mo_phong(.6, 5, k, .3)[0]:.0%}")
-_, dong_thuan, dung = mo_phong(.6, 5, 15, .5)
-for a, b in ((0, .5), (.5, .8), (.8, 1.01)): m = (dong_thuan >= a) & (dong_thuan < b); print(f"đồng thuận {a:.0%} tới {min(b, 1):.0%}: đúng {dung[m].mean():.0%} ({m.mean():.0%} số câu)")
+for k in (1, 5, 15, 41):
+    a = mo_phong(0.6, 5, k)[0]
+    b = mo_phong(0.6, 5, k, 0.3)[0]
+    print(f"hỏi {k:2} lần: các lần độc lập đúng {a:.0%}, hay sai giống nhau đúng {b:.0%}")  #: Cột sau hầu như không tăng: hỏi nhiều không chữa được lỗi có hệ thống.
+_, dong_thuan, dung = mo_phong(0.6, 5, 15, 0.5)  #: Đồng thuận là phần trăm phiếu của đáp án thắng.
+for a, b in ((0, 0.5), (0.5, 0.8), (0.8, 1.01)):
+    m = (dong_thuan >= a) & (dong_thuan < b)
+    print(f"đồng thuận {a:.0%} tới {min(b, 1):.0%}: đúng {dung[m].mean():.0%} ({m.mean():.0%} số câu)")
 :::
 
 Bỏ phiếu giúp nhiều khi các lần sai **khác nhau**. Lỗi có hệ thống thì hỏi trăm lần vẫn sai như cũ. Nhưng mức độ đồng thuận là một thước đo tự tin khá tốt, và không cần hỏi "bạn có chắc không".

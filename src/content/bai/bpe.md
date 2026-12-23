@@ -44,6 +44,26 @@ BPE làm đúng như vậy: bắt đầu từ từng byte, tìm **cặp đứng 
 # 3. Hai thuật toán
 > Train một lần, dùng mãi mãi.
 
+## Vì sao không tách theo từ, cũng không theo ký tự
+
+| Cách tách | Được | Mất |
+|---|---|---|
+| Theo từ | Mỗi token có nghĩa trọn vẹn | Từ điển hàng triệu mục, gặp từ mới là bó tay |
+| Theo ký tự | Từ điển nhỏ, không bao giờ gặp thứ lạ | Câu dài gấp 5 lần, model phải học ghép chữ |
+| **BPE** | Từ hay gặp là một token, từ hiếm thì tách nhỏ | Cách tách đôi khi kỳ lạ |
+
+## Tính tay một lần
+
+Chuỗi `la la lan`, viết dấu cách là `_`. Bắt đầu: `l a _ l a _ l a n`.
+
+Đếm các cặp kề nhau: `l a` 3 lần, `a _` 2 lần, `_ l` 2 lần, `a n` 1 lần.
+
+1. Gộp `l a` thành **X**: `X _ X _ X n`. Từ 9 token còn 6.
+2. Đếm lại: `X _` 2 lần, `_ X` 2 lần, `X n` 1 lần. Hòa thì cần một luật cố định, ví dụ lấy cặp gặp trước. Gộp `X _` thành **Y**: `Y Y X n`.
+
+Đếm **lại từ đầu** sau mỗi lần gộp, vì các cặp cũ có thể đã biến mất.
+
+
 **Train**, cần tới $V$ token:
 
 1. Bắt đầu với 256 token, mỗi byte một token.
@@ -119,23 +139,31 @@ def train(chu, so_lan):
 
 :::chay bpe_tieng_viet.py
 from collections import Counter
-
 tho = """trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau. trải qua một cuộc bể dâu,
 những điều trông thấy mà đau đớn lòng. lạ gì bỉ sắc tư phong, trời xanh quen thói má hồng đánh ghen.
 cảo thơm lần giở trước đèn, phong tình có lục còn truyền sử xanh.""" * 3
-ids, bang = list(tho.encode()), {i: bytes([i]) for i in range(256)}
+ids = list(tho.encode())  #: `encode` đổi chuỗi thành các byte, mỗi byte là một số từ 0 tới 255.
+bang = {i: bytes([i]) for i in range(256)}  #: Bảng tra: token nào ứng với những byte nào. Lúc đầu mỗi token một byte.
 goc = len(ids)
-for moi in range(256, 400):
-    (a, b), n = Counter(zip(ids, ids[1:])).most_common(1)[0]
-    if n < 4: break
+for moi in range(256, 400):  #: Token mới được đánh số từ 256 trở đi.
+    dem = Counter(zip(ids, ids[1:]))  #: Ghép mỗi token với token liền sau, rồi đếm.
+    (a, b), n = dem.most_common(1)[0]
+    if n < 4:  #: Cặp nhiều nhất mà còn hiếm thì dừng, gộp thêm chẳng lợi gì.
+        break
     ra, i = [], 0
-    while i < len(ids):
-        if i + 1 < len(ids) and (ids[i], ids[i + 1]) == (a, b): ra.append(moi); i += 2
-        else: ra.append(ids[i]); i += 1
-    ids, bang[moi] = ra, bang[a] + bang[b]
+    while i < len(ids):  #: Đi từ trái sang, gặp đúng cặp thì thay bằng token mới và nhảy hai bước.
+        if i + 1 < len(ids) and (ids[i], ids[i + 1]) == (a, b):
+            ra.append(moi)
+            i += 2
+        else:
+            ra.append(ids[i])
+            i += 1
+    ids = ra
+    bang[moi] = bang[a] + bang[b]  #: Token mới là hai mẩu byte nối lại.
 print(f"{len(tho)} ký tự = {goc} byte → {len(ids)} token")
-print("token học đầu tiên:", [bang[i] for i in range(256, 262)])
-print("token dài nhất:", [bang[i].decode(errors='replace') for i in sorted(bang, key=lambda i: -len(bang[i]))[:8]])
+print("token học đầu tiên:", [bang[i] for i in range(256, 262)])  #: Vài token đầu là mẩu byte dở dang của chữ có dấu, chưa đọc được.
+dai = sorted(bang, key=lambda i: -len(bang[i]))[:8]
+print("token dài nhất:", [bang[i].decode(errors="replace") for i in dai])  #: `errors="replace"` in dấu � thay vì báo lỗi khi mẩu byte không thành chữ.
 print("tiếng Anh:", len("hello world".encode()), "byte, tiếng Việt:", len("xin chào thế giới".encode()), "byte cho", len("xin chào thế giới"), "ký tự")
 :::
 

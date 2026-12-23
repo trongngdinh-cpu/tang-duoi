@@ -42,6 +42,25 @@ Giám đốc không bao giờ tự gửi email. Và thư ký **có quyền từ 
 # 3. Bốn tin nhắn
 > Theo định dạng của Anthropic. OpenAI chỉ khác tên trường.
 
+## Điều hay bị hiểu nhầm
+
+**LLM không chạy hàm nào cả.** Nó chỉ biết viết chữ. "Gọi hàm" nghĩa là nó viết ra một mẩu JSON nói rằng "tôi muốn gọi hàm này với tham số này", rồi **dừng lại**. Chương trình của bạn đọc mẩu JSON, tự chạy hàm, rồi gửi kết quả cho nó đọc.
+
+Vì vậy mọi quyền kiểm soát nằm ở bạn: bạn có thể từ chối, hỏi người dùng trước, hoặc trả về dữ liệu giả để thử.
+
+**Vì sao cần?** Model không biết giờ hiện tại, không biết kho còn bao nhiêu hàng, và tính nhẩm hay sai. Hàm thì biết.
+
+:::chay mot_vong.py
+def ton_kho(ma):
+    return {"A1": 12, "B2": 0}.get(ma, "không có mã này")
+ham = {"ton_kho": ton_kho}  #: Bảng tra: tên hàm sang hàm thật. Chỉ những gì nằm trong bảng mới chạy được.
+model_viet = {"type": "tool_use", "id": "t1", "name": "ton_kho", "input": {"ma": "B2"}}  #: Thứ model trả về. Chỉ là dữ liệu, chưa có gì chạy.
+ket_qua = ham[model_viet["name"]](**model_viet["input"])  #: **Bạn** chạy. Hai dấu sao trải dict thành tham số có tên.
+gui_lai = {"type": "tool_result", "tool_use_id": model_viet["id"], "content": str(ket_qua)}  #: Kèm đúng `id`, để model biết kết quả này của lần gọi nào.
+print(gui_lai)
+:::
+
+
 **1. Bạn gửi** câu hỏi và danh sách công cụ:
 
 ```python
@@ -117,25 +136,31 @@ def chay(kich_ban):
 > Một decorator đọc type hint và docstring để tự sinh schema.
 
 :::chay tu_sinh_schema.py
-import inspect, json
+import inspect
+import json
 from typing import get_type_hints
-
-KIEU = {str: "string", int: "integer", float: "number", bool: "boolean"}
-def cong_cu(f):
-    ts, ky = get_type_hints(f), inspect.signature(f).parameters
-    f.schema = {"name": f.__name__, "description": inspect.getdoc(f),
-                "input_schema": {"type": "object", "properties": {k: {"type": KIEU[ts[k]]} for k in ky},
-                                 "required": [k for k, p in ky.items() if p.default is p.empty]}}
+KIEU = {str: "string", int: "integer", float: "number", bool: "boolean"}  #: Kiểu Python đổi sang tên kiểu của JSON Schema.
+def cong_cu(f):  #: Decorator: nhận một hàm, gắn thêm schema, trả lại chính hàm đó.
+    ts = get_type_hints(f)  #: Kiểu của từng tham số, đọc từ type hint.
+    ky = inspect.signature(f).parameters  #: Danh sách tham số, kèm giá trị mặc định.
+    f.schema = {
+        "name": f.__name__,
+        "description": inspect.getdoc(f),  #: Docstring thành mô tả. Vì vậy docstring phải viết cho **model** đọc.
+        "input_schema": {
+            "type": "object",
+            "properties": {k: {"type": KIEU[ts[k]]} for k in ky},
+            "required": [k for k, p in ky.items() if p.default is p.empty],  #: Tham số không có giá trị mặc định thì bắt buộc.
+        },
+    }
     return f
-
 @cong_cu
 def doi_tien(so: float, tu: str, sang: str = "VND"):
     """Đổi tiền theo tỉ giá hôm nay. Dùng khi người dùng hỏi một số tiền ngoại tệ bằng bao nhiêu."""
     return so * {"USD": 26000, "EUR": 30000}[tu]
-
 print(json.dumps(doi_tien.schema, ensure_ascii=False, indent=2))
-yeu_cau = {"name": "doi_tien", "input": {"so": 5, "tu": "USD"}}                       # thứ model trả về
-print("chạy:", {"doi_tien": doi_tien}[yeu_cau["name"]](**yeu_cau["input"]))
+yeu_cau = {"name": "doi_tien", "input": {"so": 5, "tu": "USD"}}  #: Thứ model trả về.
+ham = {"doi_tien": doi_tien}
+print("chạy:", ham[yeu_cau["name"]](**yeu_cau["input"]))
 :::
 
 Các framework agent đều có một decorator như vậy. Giờ bạn biết bên trong nó có gì.

@@ -42,6 +42,39 @@ Người mới thấy loss không giảm thì đổi learning rate, thêm lớp,
 # 3. Năm dòng và bảy phép khám
 > Năm dòng này nằm trong mọi dự án, từ MNIST tới GPT.
 
+## Từ vựng
+
+- **Batch**: một nhóm mẫu được xử lý cùng lúc, thường 32 tới 256.
+- **Bước** (*step, iteration*): một lần chỉnh trọng số, ứng với một batch.
+- **Epoch**: một lượt đi hết dữ liệu. 1000 mẫu, batch 100 thì một epoch có 10 bước.
+- **Loader**: thứ chia dữ liệu thành batch và xáo trộn mỗi epoch.
+- **Checkpoint**: bản lưu trọng số ra file, để dùng lại hoặc chạy tiếp.
+- **Early stopping**: dừng khi loss trên val không giảm nữa sau vài epoch. Số epoch chịu chờ gọi là **patience**.
+
+**Vì sao loss lúc đầu là $\ln K$?** Model chưa học gì thì chia đều xác suất cho $K$ lớp, mỗi lớp $1/K$. Loss là $-\ln(1/K) = \ln K$. Có 10 lớp thì 2,30. Nếu mới bắt đầu mà loss là 15, nghĩa là khởi tạo hoặc dữ liệu đầu vào có gì đó sai.
+
+:::chay hoc_thuoc_mot_batch.py
+import numpy as np
+r = np.random.default_rng(0)
+X, y = r.normal(size=(32, 20)), r.integers(0, 10, 32)  #: 32 mẫu, nhãn hoàn toàn ngẫu nhiên. Không có gì để hiểu, chỉ có thể học thuộc.
+W1, W2 = r.normal(0, 0.3, (20, 64)), r.normal(0, 0.01, (64, 10))  #: Lớp cuối khởi tạo rất nhỏ, để lúc đầu các lớp gần như bằng điểm nhau.
+for buoc in range(601):
+    h = np.maximum(X @ W1, 0)
+    s = h @ W2
+    p = np.exp(s - s.max(1, keepdims=True))
+    p /= p.sum(1, keepdims=True)
+    if buoc % 200 == 0:
+        print(buoc, round(float(-np.log(p[range(32), y]).mean()), 3))  #: Dòng đầu phải gần 2,30. Dòng cuối phải gần 0. Đủ cả hai thì code đi ngược gần như chắc chắn đúng.
+    p[range(32), y] -= 1
+    p /= 32
+    g2, g1 = h.T @ p, X.T @ ((p @ W2.T) * (h > 0))
+    W2 -= 0.5 * g2
+    W1 -= 0.5 * g1
+:::
+
+Phép thử "học thuộc một batch" rẻ và mạnh: nếu mạng không nhớ nổi 32 mẫu thì đừng mong nó học được 32 nghìn mẫu.
+
+
 ```python
 for xb, yb in loader:
     opt.zero_grad()          # xóa gradient cũ

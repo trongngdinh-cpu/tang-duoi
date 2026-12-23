@@ -54,6 +54,24 @@ Xem các tensor đi qua một khối, đoán shape trước khi bấm:
 # 3. Hai dòng
 > Toàn bộ khối Transformer.
 
+## Bạn đã có đủ mảnh ghép
+
+| Mảnh | Bài đã học | Việc của nó trong khối |
+|---|---|---|
+| Embedding | Phase 6 | Đổi token thành vector |
+| RoPE | bài trước | Cho biết ai đứng trước ai |
+| Attention nhiều đầu | hai bài trước | Các token trao đổi thông tin |
+| MLP | Phase 6 | Từng token tự xử lý |
+| Đường tắt | Phase 6 | Giữ bản gốc, cứu gradient |
+| Chuẩn hóa | Phase 6 | Giữ tín hiệu đúng cỡ |
+
+Khối Transformer không có gì mới, chỉ là cách ghép.
+
+**Vì sao cần cả attention lẫn MLP?** Attention chỉ **lấy trung bình** các value, là phép tuyến tính theo value. Nó gom thông tin về nhưng không "suy ra" gì từ đó. MLP có hàm kích hoạt nên mới tính được những thứ kiểu "nếu có A và không có B thì C". Người ta cũng thấy nhiều kiến thức sự thật nằm trong trọng số của MLP.
+
+**Shape không bao giờ đổi**: vào khối là $(T, d)$, ra khối vẫn là $(T, d)$. Vì vậy muốn model mạnh hơn thì cứ chồng thêm khối.
+
+
 $$
 x = x + \text{Attention}(\text{norm}(x))
 $$
@@ -136,17 +154,23 @@ def di_qua(x, tat):
 > Công thức một dòng, so với con số công bố.
 
 :::chay dem_llm.py
-def dem(V, d, L, h, hk, mlp, chung, hai_nhanh):
+def dem(V, d, L, h, hk, mlp, chung, hai_nhanh):  #: `V` số token, `d` số chiều, `L` số khối, `h` số đầu query, `hk` số đầu key và value.
     dk = d // h
-    attn = d * h * dk + 2 * d * hk * dk + h * dk * d
-    m = (3 if hai_nhanh else 2) * d * mlp
-    return L * (attn + m) + V * d * (1 if chung else 2)
-for ten, cau_hinh, that in [
+    attn = d * h * dk  #: $W_Q$
+    attn += 2 * d * hk * dk  #: $W_K$ và $W_V$. Ít đầu hơn thì nhẹ hơn: đó là grouped-query.
+    attn += h * dk * d  #: $W_O$
+    m = (3 if hai_nhanh else 2) * d * mlp  #: MLP thường có 2 ma trận. SwiGLU của Llama có 3.
+    bang_tu = V * d * (1 if chung else 2)  #: Dùng chung bảng từ cho đầu vào và lớp cuối thì chỉ tính một lần.
+    return L * (attn + m) + bang_tu
+model = [  #: Tên, cấu hình lấy từ bài báo, và số tham số được công bố.
     ("GPT-2 nhỏ", dict(V=50257, d=768, L=12, h=12, hk=12, mlp=3072, chung=True, hai_nhanh=False), 124e6),
     ("GPT-2 XL", dict(V=50257, d=1600, L=48, h=25, hk=25, mlp=6400, chung=True, hai_nhanh=False), 1.558e9),
     ("Llama 2 7B", dict(V=32000, d=4096, L=32, h=32, hk=32, mlp=11008, chung=False, hai_nhanh=True), 6.74e9),
-    ("Llama 3 8B", dict(V=128256, d=4096, L=32, h=32, hk=8, mlp=14336, chung=False, hai_nhanh=True), 8.03e9)]:
-    n = dem(**cau_hinh); print(f"{ten:11} tính ra {n / 1e9:6.3f} tỉ, công bố {that / 1e9:6.3f} tỉ, lệch {abs(n / that - 1):.1%}")
+    ("Llama 3 8B", dict(V=128256, d=4096, L=32, h=32, hk=8, mlp=14336, chung=False, hai_nhanh=True), 8.03e9),
+]
+for ten, cau_hinh, that in model:
+    n = dem(**cau_hinh)
+    print(f"{ten:11} tính ra {n / 1e9:6.3f} tỉ, công bố {that / 1e9:6.3f} tỉ, lệch {abs(n / that - 1):.1%}")  #: Lệch chút ít vì bỏ qua độ lệch, chuẩn hóa và bảng vị trí.
 :::
 
 # 7. Lỗi hay gặp

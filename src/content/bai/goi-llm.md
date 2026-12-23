@@ -41,6 +41,33 @@ Muốn trò chuyện tiếp, mỗi lá thư phải chép lại toàn bộ thư t
 # 3. Request và response
 > Dạng này gần như giống nhau ở mọi nhà cung cấp.
 
+## API là gì trong trường hợp này
+
+Model nằm trên máy chủ của người khác. Bạn gửi một **HTTP request** chứa JSON, họ chạy model rồi trả về một JSON khác. Không có gì bí ẩn: `requests.post` là đủ, SDK chỉ gói lại cho gọn.
+
+Ba vai trong danh sách tin nhắn:
+- `system`: lời dặn cho cả cuộc trò chuyện, người dùng không thấy.
+- `user`: người dùng nói.
+- `assistant`: model nói. Các lượt cũ của model cũng phải gửi lại, vì nó không nhớ gì.
+
+:::chay doc_response.py
+tra_ve = {  #: Một response thật trông như thế này, đã bỏ bớt vài trường.
+    "id": "msg_01", "role": "assistant", "stop_reason": "max_tokens",
+    "content": [{"type": "text", "text": "Paris là thủ đô của Pháp. Thành phố này nằm bên"}],
+    "usage": {"input_tokens": 24, "output_tokens": 20},
+}
+chu = "".join(k["text"] for k in tra_ve["content"] if k["type"] == "text")  #: `content` là một **list** các khối, nên phải lọc lấy khối chữ rồi nối lại.
+print(chu)
+if tra_ve["stop_reason"] == "max_tokens":  #: Chữ nghe như bình thường, nhưng câu bị cắt ngang. Không đọc `stop_reason` thì không biết.
+    print("CẢNH BÁO: câu trả lời bị cắt vì hết hạn mức token")
+gia_vao, gia_ra = 3 / 1e6, 15 / 1e6  #: Giá giả định: đô la cho mỗi token vào và ra.
+u = tra_ve["usage"]
+print(f"tốn {u['input_tokens'] * gia_vao + u['output_tokens'] * gia_ra:.6f} đô la")
+:::
+
+**Vì sao hội thoại dài thì đắt?** Mỗi lượt thêm 200 token. Lượt thứ 10 phải gửi lại 9 lượt cũ. Tổng số token đã gửi sau 10 lượt là $200 \times (1 + 2 + \dots + 10) = 11\,000$, không phải 2000.
+
+
 Với Anthropic:
 
 ```python

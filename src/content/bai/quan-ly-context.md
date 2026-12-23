@@ -44,6 +44,29 @@ Cuối ngày bàn bừa bộn. Bạn không vứt hết, cũng không giữ hế
 # 3. Bốn kỹ thuật
 > Dùng theo thứ tự từ rẻ tới đắt.
 
+## Vì sao không cứ gửi hết
+
+Context window ngày nay chứa được vài trăm nghìn token, nên dễ nghĩ rằng cứ nhét hết vào. Ba lý do không nên:
+
+1. **Tiền**: mỗi lượt trả tiền cho toàn bộ đầu vào.
+2. **Chậm**: đọc 100 nghìn token mất vài chục giây trước khi ra chữ đầu tiên.
+3. **Kém đi**: chi tiết quan trọng nằm lọt giữa một biển chữ thì dễ bị bỏ sót.
+
+## Tính tay một ngân sách
+
+Hạn mức 8000 token cho một lượt:
+
+| Phần | Token | Ghi chú |
+|---|---|---|
+| Lời dặn hệ thống | 800 | bắt buộc |
+| Ghi nhớ về người dùng | 200 | |
+| Tài liệu tìm được | 3000 | 6 đoạn, mỗi đoạn 500 |
+| Chừa cho câu trả lời | 1500 | **đừng quên** |
+| Còn lại cho lịch sử | 2500 | khoảng 10 lượt gần nhất |
+
+Lịch sử là phần co giãn. Lượt nào không vừa 2500 token thì phải cắt, dọn, hoặc tóm tắt.
+
+
 **1. Cắt.** Bỏ các lượt cũ nhất. Đơn giản, nhưng quên luôn cái tên khách nói ở câu đầu.
 
 **2. Dọn.** Kết quả gọi hàm dài 5 nghìn token, model đã đọc và trả lời rồi, thì thay bằng một dòng "đã đọc bảng giá, 40 dòng". Tiết kiệm nhiều nhất mà mất ít nhất.
@@ -110,18 +133,23 @@ def chat(tin, C):
 
 :::chay ba_kieu_nho.py
 import random
-
-r = random.Random(0); NGAN_SACH = 400
+r = random.Random(0)
+NGAN_SACH = 400  #: Mỗi lượt chỉ được gửi 400 token lịch sử, tức là 40 tin, mỗi tin 10 token.
+VUA = NGAN_SACH // 10
 def mot_lan(kieu):
-    su_that = [(f"k{i}", r.randrange(1000)) for i in range(30)]; hoi_thoai = []
-    for i in range(300): hoi_thoai.append(su_that[i // 10] if i % 10 == 0 else None)          # cứ 10 tin có 1 tin chứa sự thật, mỗi tin 10 token
-    can = r.choice(su_that); tin = NGAN_SACH // 10
-    if kieu == "cắt": return can in hoi_thoai[-tin:], NGAN_SACH
-    if kieu == "tóm tắt":                                                                      # mỗi lần tóm tắt lại, từng sự thật có 5% bị rơi
-        tuoi = (300 - hoi_thoai.index(can)) // tin; return tuoi == 0 or r.random() < 0.95 ** tuoi, NGAN_SACH + 90
-    return r.random() < 0.93, 60 + 100                                                          # tìm lại đúng 93%, chỉ đưa vào vài đoạn
+    su_that = [(f"k{i}", r.randrange(1000)) for i in range(30)]  #: 30 điều quan trọng được nói ra trong cuộc trò chuyện.
+    hoi_thoai = [su_that[i // 10] if i % 10 == 0 else None for i in range(300)]  #: 300 tin, cứ 10 tin có một tin chứa điều quan trọng.
+    can = r.choice(su_that)  #: Cuối cùng người dùng hỏi lại một điều bất kỳ.
+    if kieu == "cắt":
+        return can in hoi_thoai[-VUA:], NGAN_SACH  #: Chỉ nhớ nếu nó nằm trong 40 tin cuối.
+    if kieu == "tóm tắt":
+        so_lan = (300 - hoi_thoai.index(can)) // VUA  #: Điều này đã bị tóm tắt lại bao nhiêu lần.
+        return r.random() < 0.95 ** so_lan, NGAN_SACH + 90  #: Mỗi lần tóm tắt có 5% bị rơi mất. Bản tóm tắt tốn thêm 90 token.
+    return r.random() < 0.93, 160  #: Ghi ra kho rồi tìm lại: đúng 93%, chỉ phải gửi vài đoạn.
 for k in ("cắt", "tóm tắt", "ghi ra ngoài rồi tìm"):
-    kq = [mot_lan(k) for _ in range(4000)]; print(f"{k:22} nhớ đúng {sum(a for a, _ in kq) / 4000:.0%}, mỗi lượt gửi khoảng {kq[0][1]} token")
+    kq = [mot_lan(k) for _ in range(4000)]
+    dung = sum(a for a, _ in kq) / 4000
+    print(f"{k:22} nhớ đúng {dung:.0%}, mỗi lượt gửi khoảng {kq[0][1]} token")
 :::
 
 Các tỉ lệ 5% và 93% là giả định của mô phỏng, trong dự án của bạn phải tự đo. Điều đáng học: ba cách có thể dùng **cùng lúc**, mỗi cách cho một loại thông tin.

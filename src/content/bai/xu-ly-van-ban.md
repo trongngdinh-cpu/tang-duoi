@@ -46,6 +46,22 @@ Mọi hệ thống xử lý chữ đều qua ba bước: **chuẩn hóa** (về 
 # 3. Ba cách biến chữ thành số
 > Mỗi cách sửa một khuyết điểm của cách trước.
 
+## Tính tay một lần
+
+Ba câu: "mèo ăn cá", "chó ăn thịt", "mèo ngủ". Từ điển có 6 từ: ăn, cá, chó, mèo, ngủ, thịt.
+
+**Túi từ** của câu 1: ăn 1, cá 1, mèo 1, còn lại 0, tức là vector $(1, 1, 0, 1, 0, 0)$. "Cá ăn mèo" cũng ra đúng vector này. Thứ tự đã mất.
+
+**IDF** của từng từ trong 3 câu:
+- "ăn" có trong 2 câu: $\ln(3/2) = 0{,}41$
+- "mèo" có trong 2 câu: 0,41
+- "cá" có trong 1 câu: $\ln(3/1) = 1{,}10$
+
+Vậy trong câu 1, "cá" nặng gần gấp ba "ăn". Đúng với trực giác: gặp chữ "cá" thì biết ngay đang nói câu nào, gặp chữ "ăn" thì chưa biết.
+
+**Cosine** so hai vector theo **hướng**, không theo độ dài. Nhờ vậy một bài viết dài không tự động giống mọi thứ chỉ vì nó có nhiều chữ.
+
+
 **1. Túi từ** (bag of words): đếm mỗi từ xuất hiện mấy lần. Mất thứ tự, và những từ như "là", "của" chiếm hết điểm.
 
 **2. TF-IDF**: nhân số lần xuất hiện với độ hiếm.
@@ -110,13 +126,22 @@ def tfidf(van_ban):
 :::chay tim_kiem_tfidf.py
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
-
-kho = ["Cách nấu phở bò tại nhà", "Lịch thi đấu bóng đá cuối tuần", "Sửa xe máy không nổ được máy",
-       "Giá vàng hôm nay tăng mạnh", "Bí quyết nấu nước dùng trong và ngọt", "Đội tuyển thắng trận mở màn"]
-v = TfidfVectorizer(token_pattern=r"(?u)\w+"); K = v.fit_transform(kho)
+kho = [
+    "Cách nấu phở bò tại nhà",
+    "Lịch thi đấu bóng đá cuối tuần",
+    "Sửa xe máy không nổ được máy",
+    "Giá vàng hôm nay tăng mạnh",
+    "Bí quyết nấu nước dùng trong và ngọt",
+    "Đội tuyển thắng trận mở màn",
+]
+v = TfidfVectorizer(token_pattern=r"(?u)\w+")  #: Mẫu mặc định bỏ từ một ký tự. Mẫu này giữ hết.
+K = v.fit_transform(kho)  #: `fit` học từ điển và độ hiếm, `transform` đổi 6 câu thành 6 hàng, đã chuẩn hóa về độ dài 1.
 for hoi in ["nấu phở", "xe máy hỏng", "môn thể thao vua"]:
-    d = (K @ v.transform([hoi]).T).toarray().ravel(); i = d.argmax()
-    print(f"{hoi!r:22} → {kho[i] if d[i] > 0 else 'KHÔNG THẤY GÌ'} ({d[i]:.2f})")
+    q = v.transform([hoi])  #: Câu hỏi dùng **đúng** từ điển và độ hiếm đã học. Từ lạ bị bỏ qua.
+    d = (K @ q.T).toarray().ravel()  #: Dot product với mọi câu trong kho. Các vector dài 1 nên đây chính là cosine.
+    i = d.argmax()
+    ket_qua = kho[i] if d[i] > 0 else "KHÔNG THẤY GÌ"
+    print(f"{hoi!r:22} → {ket_qua} ({d[i]:.2f})")  #: Câu thứ ba không trùng chữ nào nên được 0 với mọi câu.
 :::
 
 Câu cuối thua: "môn thể thao vua" là bóng đá, nhưng không có từ nào trùng. Muốn hiểu **nghĩa** thì cần embedding.

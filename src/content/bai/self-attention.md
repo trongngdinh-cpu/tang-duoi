@@ -49,6 +49,40 @@ Cả phòng làm việc đó cùng lúc. Sau một vòng, ai cũng hiểu vai tr
 # 3. Công thức nổi tiếng nhất của thập kỷ
 > Bốn phép tính bạn đã biết: nhân ma trận, chia, softmax, nhân ma trận.
 
+## Vấn đề
+
+"Con mèo không chui qua khe được vì **nó** quá béo." Chữ "nó" là con mèo.
+"Con mèo không chui qua khe được vì **nó** quá hẹp." Chữ "nó" là cái khe.
+
+Embedding cho chữ "nó" cùng một vector ở cả hai câu. Muốn hiểu đúng thì vector của "nó" phải **lấy thêm thông tin** từ các từ khác trong câu. Attention là cách làm việc đó.
+
+## Tính tay một lần
+
+Ba từ, mỗi từ có key và value. Từ đang xét có query $q = (1, 0)$.
+
+| Từ | Key | Value | $q \cdot k$ |
+|---|---|---|---|
+| mèo | (2, 0) | (10, 0) | 2 |
+| khe | (0, 2) | (0, 10) | 0 |
+| béo | (1, 1) | (5, 5) | 1 |
+
+1. Chia $\sqrt{2} = 1{,}41$: ra 1,41 / 0 / 0,71.
+2. Softmax: $e^{1{,}41} = 4{,}1$, $e^0 = 1$, $e^{0{,}71} = 2{,}0$. Tổng 7,1. Chia ra: **0,58 / 0,14 / 0,28**.
+3. Trộn value: $0{,}58 \times (10, 0) + 0{,}14 \times (0, 10) + 0{,}28 \times (5, 5) = (7{,}2;\ 2{,}8)$.
+
+Vector mới của từ đang xét giờ mang nhiều chất "mèo". Toàn bộ attention chỉ có ba bước này, làm cho mọi từ cùng lúc.
+
+:::chay attention_tay.py
+import numpy as np
+q = np.array([1.0, 0.0])
+K = np.array([[2.0, 0], [0, 2], [1, 1]])
+V = np.array([[10.0, 0], [0, 10], [5, 5]])
+diem = K @ q / 2 ** 0.5  #: Query so với từng key, chia căn của số chiều.
+p = np.exp(diem) / np.exp(diem).sum()  #: Chia 100% sự chú ý.
+print(p.round(2), (p @ V).round(1))  #: Trung bình có trọng số của các value. Khớp với bản tính tay.
+:::
+
+
 $X$ có $T$ hàng (token), $d$ cột.
 
 $$
@@ -124,14 +158,17 @@ def chu_y(tu, Q, K, che):
 
 :::chay vi_sao_chia_can.py
 import numpy as np
-
 r = np.random.default_rng(0)
-def softmax(s): e = np.exp(s - s.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
+def softmax(s):
+    e = np.exp(s - s.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
 for d in (4, 64, 1024):
-    q, k = r.normal(size=(2000, 1, d)), r.normal(size=(2000, 10, d))
-    s = (q @ k.transpose(0, 2, 1))[:, 0]
+    q = r.normal(size=(2000, 1, d))  #: 2000 lần thử, mỗi lần một query.
+    k = r.normal(size=(2000, 10, d))  #: Mỗi lần có 10 key để so.
+    s = (q @ k.transpose(0, 2, 1))[:, 0]  #: 10 điểm số cho mỗi lần thử.
     for ten, z in (("không chia", s), ("chia √d  ", s / d ** 0.5)):
-        p = softmax(z); g = (p * (1 - p)).mean()
+        p = softmax(z)
+        g = (p * (1 - p)).mean()  #: Đạo hàm của softmax theo chính ô đó. Khi xác suất dồn về 0 và 1 thì nó gần bằng 0.
         print(f"d = {d:4}, {ten}: độ lệch điểm {z.std():5.1f}, ô lớn nhất {p.max(-1).mean():.0%}, gradient {g:.4f}")
 :::
 

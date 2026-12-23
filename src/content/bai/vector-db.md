@@ -45,6 +45,21 @@ Bạn xem mình đang ở quận nào, chỉ tìm trong quận đó. Nhanh hơn 
 # 3. Hai loại chỉ mục
 > Biết hai cái này là đủ đọc tài liệu của mọi sản phẩm.
 
+## Khi nào so hết không còn đủ nhanh
+
+Một câu hỏi, 1 triệu đoạn, mỗi vector 768 số: 768 triệu phép nhân, khoảng vài chục mili giây trên một lõi CPU. Nghe vẫn ổn. Nhưng 200 người hỏi mỗi giây thì cần cả chục máy.
+
+**Tìm gần đúng** (*ANN, approximate nearest neighbor*) chấp nhận thỉnh thoảng bỏ sót để đổi lấy tốc độ gấp hàng chục lần.
+
+## Tính tay một lần
+
+1000 vector chia đều vào 10 vùng, mỗi vùng 100. Câu hỏi xét 2 vùng gần nhất: so với 10 tâm, rồi 200 vector. Tổng **210** thay vì 1000.
+
+Đáp án thật nằm trong vùng thứ ba thì sao? Bỏ sót. Xét 3 vùng thì tìm ra, đổi lại phải so 310.
+
+**Recall@10** đo việc này: 10 kết quả đúng thật (tìm bằng cách so hết), chỉ mục tìm ra 9 thì recall là 90%.
+
+
 **IVF** (chia quận). K-Means chia $n$ vector thành $k$ vùng. Lúc hỏi, chỉ so với tâm các vùng, chọn $p$ vùng gần nhất, rồi so kỹ trong đó. Số phép so:
 
 $$
@@ -121,23 +136,36 @@ def tim(q, p):
 > 20 nghìn vector, tăng dần số vùng được xét.
 
 :::chay danh_doi.py
-import numpy as np, time
-
-r = np.random.default_rng(0); n, d, k = 20000, 32, 128
-tam_that = r.normal(size=(60, d)); X = tam_that[r.integers(0, 60, n)] + r.normal(0, .6, (n, d)); X /= np.linalg.norm(X, axis=1, keepdims=True)
+import time
+import numpy as np
+r = np.random.default_rng(0)
+n, d, k = 20000, 32, 128  #: 20 nghìn vector 32 chiều, chia vào 128 vùng.
+def don(x):
+    return x / np.linalg.norm(x, axis=1, keepdims=True)
+tam_that = r.normal(size=(60, d))
+X = don(tam_that[r.integers(0, 60, n)] + r.normal(0, 0.6, (n, d)))  #: Dữ liệu tụ thành 60 đám, giống văn bản thật có các chủ đề.
 C = X[r.choice(n, k, replace=False)]
-for _ in range(8):                                            # K-Means vài vòng là đủ
-    g = (X @ C.T).argmax(1); C = np.array([X[g == j].mean(0) if (g == j).any() else C[j] for j in range(k)]); C /= np.linalg.norm(C, axis=1, keepdims=True)
-g = (X @ C.T).argmax(1); vung = [np.nonzero(g == j)[0] for j in range(k)]
-Q = X[r.choice(n, 200)] + r.normal(0, .1, (200, d)); that = np.argsort(-(Q @ X.T), 1)[:, :10]
-t = time.perf_counter(); [np.argpartition(-(X @ q), 10)[:10] for q in Q]; t0 = time.perf_counter() - t
-print(f"so hết: {t0 * 5:.2f} ms mỗi câu")
-for p in (1, 2, 4, 8, 16, 32):
+for _ in range(8):  #: K-Means vài vòng để đặt tâm vùng.
+    g = (X @ C.T).argmax(1)
+    C = don(np.array([X[g == j].mean(0) if (g == j).any() else C[j] for j in range(k)]))
+g = (X @ C.T).argmax(1)
+vung = [np.nonzero(g == j)[0] for j in range(k)]  #: Mỗi vùng giữ danh sách số thứ tự các vector của nó.
+Q = X[r.choice(n, 200)] + r.normal(0, 0.1, (200, d))  #: 200 câu hỏi.
+that = np.argsort(-(Q @ X.T), 1)[:, :10]  #: Đáp án chuẩn, tìm bằng cách so hết.
+t = time.perf_counter()
+for q in Q:
+    np.argpartition(-(X @ q), 10)[:10]
+print(f"so hết: {(time.perf_counter() - t) * 5:.2f} ms mỗi câu")
+for p in (1, 2, 4, 8, 16, 32):  #: `p` là số vùng được xét. Đây là núm vặn giữa nhanh và đủ.
     t, trung, so = time.perf_counter(), 0, 0
     for q, th in zip(Q, that):
-        ids = np.concatenate([vung[j] for j in np.argsort(-(C @ q))[:p]]); so += k + len(ids)
-        trung += len(set(ids[np.argsort(-(X[ids] @ q))[:10]]) & set(th))
-    print(f"xét {p:2} vùng: recall {trung / 2000:.0%}, so {so / 200 / n:5.1%} số vector, {(time.perf_counter() - t) * 5:.2f} ms")
+        gan = np.argsort(-(C @ q))[:p]  #: Chọn `p` vùng có tâm gần nhất.
+        ids = np.concatenate([vung[j] for j in gan])
+        so += k + len(ids)
+        tim = ids[np.argsort(-(X[ids] @ q))[:10]]  #: Chỉ so kỹ với các vector trong những vùng đó.
+        trung += len(set(tim) & set(th))
+    ms = (time.perf_counter() - t) * 5
+    print(f"xét {p:2} vùng: recall {trung / 2000:.0%}, so {so / 200 / n:5.1%} số vector, {ms:.2f} ms")
 :::
 
 # 7. Lỗi hay gặp

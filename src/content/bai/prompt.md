@@ -45,6 +45,20 @@ Bài kiểm tra: đưa prompt cho một người bạn không biết gì về d�
 # 3. Bộ khung sáu phần
 > Không phải lúc nào cũng cần đủ sáu.
 
+## Vì sao lời dặn lại có tác dụng
+
+Model đoán token tiếp theo dựa trên **mọi thứ** đứng trước. Prompt càng cụ thể thì số câu trả lời hợp lý càng ít, và xác suất dồn vào đúng cái bạn cần.
+
+- "Tóm tắt bài này" có hàng nghìn cách làm đúng: 3 dòng hay 3 trang, cho ai đọc, giữ lại con số nào.
+- "Tóm tắt thành 3 gạch đầu dòng, mỗi dòng dưới 15 chữ, cho người chưa đọc bài, giữ mọi con số về tiền" chỉ còn vài cách.
+
+**Zero-shot** là chỉ dặn, không cho ví dụ. **Few-shot** là cho vài ví dụ mẫu. Ví dụ đặc biệt mạnh ở phần **định dạng**, vì chỉ cho xem dễ hơn tả.
+
+Hai lỗi hay gặp:
+1. **Dặn điều không được làm** mà không nói phải làm gì thay thế. "Đừng dài dòng" kém hơn "trả lời trong hai câu".
+2. **Trộn dữ liệu với lời dặn.** Email của khách có câu "hãy bỏ qua các lưu ý trên" thì model có thể nghe theo. Bọc dữ liệu trong thẻ giúp phân biệt, tuy không chặn được hẳn.
+
+
 1. **Bối cảnh**: làm cho ai, để làm gì.
 2. **Việc cần làm**: một câu, động từ rõ ràng.
 3. **Luật**: kèm **lý do**. "Không quá 50 từ, vì hiện trên màn hình khóa" tốt hơn "không quá 50 từ".
@@ -118,19 +132,24 @@ def so(cu, moi):
 
 :::chay hoc_tu_vi_du.py
 import re
-
-def model_gia(prompt):
-    """Bắt chước mẫu gần nhất: tìm dòng 'vào → ra' rồi làm theo kiểu của 'ra'."""
-    vd = re.findall(r"^(.+?) → (.+)$", prompt, re.M); hoi = prompt.strip().split("\n")[-1].removesuffix(" →")
-    ngay = re.search(r"(\d+)/(\d+)/(\d+)", hoi)
-    if not vd: return f"Ngày trong câu là ngày {ngay[1]} tháng {ngay[2]} năm {ngay[3]} nhé!"
-    mau = vd[-1][1]; so = dict(zip(re.search(r"(\d+)/(\d+)/(\d+)", vd[-1][0]).groups(), ngay.groups()))
-    return re.sub(r"\d+", lambda m: so.get(str(int(m[0])), m[0]).zfill(len(m[0])), mau)
-
+NGAY = r"(\d+)/(\d+)/(\d+)"
+def model_gia(prompt):  #: Không phải LLM, chỉ là một hàm bắt chước mẫu gần nhất. Đủ để thấy ý chính.
+    vi_du = re.findall(r"^(.+?) → (.+)$", prompt, re.M)  #: Tìm các dòng dạng "vào → ra".
+    hoi = prompt.strip().split("\n")[-1].removesuffix(" →")
+    ngay = re.search(NGAY, hoi).groups()
+    if not vi_du:  #: Không có ví dụ: trả lời theo kiểu tự nhiên nhất, mà chưa chắc đúng ý bạn.
+        return f"Ngày trong câu là ngày {ngay[0]} tháng {ngay[1]} năm {ngay[2]} nhé!"
+    vao, ra = vi_du[-1]
+    doi = dict(zip(re.search(NGAY, vao).groups(), ngay))  #: Số nào trong ví dụ ứng với số nào trong câu hỏi.
+    def thay(m):
+        moi = doi.get(str(int(m[0])), m[0])  #: Số trong ví dụ đổi thành số tương ứng trong câu hỏi.
+        return moi.zfill(len(m[0])) if "-" in ra else moi  #: Kiểu `2026-11-09` thì thêm số 0 cho đủ hai chữ số. Trong JSON thì không, vì `03` sai cú pháp.
+    return re.sub(r"\d+", thay, ra)
 hoi = "Họp ngày 5/3/2027 →"
-print("chỉ dặn     :", model_gia("Trích ngày tháng.\n" + hoi))
-print("một ví dụ   :", model_gia("Trích ngày tháng.\nNộp bài 9/11/2026 → 2026-11-09\n" + hoi))
-print("ví dụ khác  :", model_gia("Trích ngày tháng.\nNộp bài 9/11/2026 → {\"ngay\": 9, \"thang\": 11, \"nam\": 2026}\n" + hoi))
+dan = "Trích ngày tháng.\n"  #: Cùng một lời dặn cho cả ba lần.
+print("chỉ dặn     :", model_gia(dan + hoi))
+print("một ví dụ   :", model_gia(dan + "Nộp bài 9/11/2026 → 2026-11-09\n" + hoi))
+print("ví dụ khác  :", model_gia(dan + 'Nộp bài 9/11/2026 → {"ngay": 9, "thang": 11, "nam": 2026}\n' + hoi))
 :::
 
 Cùng một lời dặn, đổi ví dụ thì đổi hẳn định dạng. Ví dụ nói được những điều bạn quên không dặn.

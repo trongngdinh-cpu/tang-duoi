@@ -42,6 +42,26 @@ Xô đầy thì múc liền 5 gáo được ngay. Múc hết thì phải đợi 
 # 3. Công thức tiền và năm cách giảm
 > Tiền là tổng của ba thứ, giá mỗi thứ một khác.
 
+## Tính tay một lần
+
+Giá giả định cho 1 triệu token: vào 3 đô, vào từ cache 0,3 đô, ra 15 đô.
+
+Một lượt chat: 4000 token cố định (lời dặn, tài liệu), 100 token câu hỏi mới, 300 token trả lời.
+
+| | Không cache | Có cache |
+|---|---|---|
+| 4000 token cố định | 0,0120 | 0,0012 |
+| 100 token mới | 0,0003 | 0,0003 |
+| 300 token ra | 0,0045 | 0,0045 |
+| **Một lượt** | **0,0168 đô** | **0,0060 đô** |
+
+100 nghìn lượt mỗi tháng: 1680 đô so với 600 đô. Chỉ nhờ xếp phần không đổi lên đầu.
+
+Để ý dòng cuối: 300 token ra tốn bằng 1500 token vào. Bảo model "trả lời trong hai câu" vừa rẻ vừa nhanh.
+
+**Cache khớp theo phần đầu.** Chèn ngày giờ vào dòng đầu tiên của lời dặn thì mỗi phút phần đầu mỗi khác, và cache không bao giờ trúng. Thứ gì hay đổi thì để xuống cuối.
+
+
 $$
 \text{tiền} = v \cdot p_v + c \cdot p_c + r \cdot p_r
 $$
@@ -109,19 +129,32 @@ def chay(toi, suc, toc):
 
 :::chay hoa_don.py
 import random
-
-GIA = {"lớn": (3.0, 0.3, 15.0), "nhỏ": (0.5, 0.05, 2.5)}                       # giả định, đô la cho 1 triệu token: vào, vào từ cache, ra
-r = random.Random(0); LUOT = [(r.randint(1, 12), r.random() < 0.7, r.random() < 0.15) for _ in range(20000)]   # số lượt cũ, câu dễ?, câu lặp lại?
+GIA = {"lớn": (3.0, 0.3, 15.0), "nhỏ": (0.5, 0.05, 2.5)}  #: Đô la cho 1 triệu token: vào mới, vào từ cache, ra. Số giả định.
+r = random.Random(0)
+LUOT = []  #: 20 nghìn lượt chat: đã có bao nhiêu lượt cũ, câu có dễ không, có phải câu ai cũng hỏi không.
+for _ in range(20000):
+    LUOT.append((r.randint(1, 12), r.random() < 0.7, r.random() < 0.15))
 def tien(cache=False, chon=False, nho=False, ra=350):
     tong = 0
     for cu, de, lap in LUOT:
-        if nho and lap: continue
-        v, c, x = GIA["nhỏ" if chon and de else "lớn"]; dau, moi = 3000 + cu * 400, 80
+        if nho and lap:  #: Câu lặp lại thì trả lời từ bộ nhớ, không gọi model.
+            continue
+        v, c, x = GIA["nhỏ" if chon and de else "lớn"]  #: Câu dễ thì dùng model nhỏ.
+        dau, moi = 3000 + cu * 400, 80  #: Phần cũ: lời dặn cộng lịch sử. Phần mới: câu hỏi vừa gõ.
         tong += (dau * (c if cache else v) + moi * v + ra * x) / 1e6
     return tong
 goc = tien()
-for ten, k in (("ban đầu", {}), ("trả lời ngắn lại", dict(ra=150)), ("prompt caching", dict(cache=True)), ("câu dễ dùng model nhỏ", dict(chon=True)), ("nhớ câu hỏi lặp", dict(nho=True)), ("cả bốn", dict(cache=True, chon=True, nho=True, ra=150))):
-    t = tien(**k); print(f"{ten:24} {t:7.1f} đô la mỗi 20 nghìn lượt, còn {t / goc:4.0%}")
+cach = [
+    ("ban đầu", {}),
+    ("trả lời ngắn lại", dict(ra=150)),
+    ("prompt caching", dict(cache=True)),
+    ("câu dễ dùng model nhỏ", dict(chon=True)),
+    ("nhớ câu hỏi lặp", dict(nho=True)),
+    ("cả bốn", dict(cache=True, chon=True, nho=True, ra=150)),
+]
+for ten, k in cach:
+    t = tien(**k)
+    print(f"{ten:24} {t:7.1f} đô la mỗi 20 nghìn lượt, còn {t / goc:4.0%}")
 :::
 
 # 7. Lỗi hay gặp

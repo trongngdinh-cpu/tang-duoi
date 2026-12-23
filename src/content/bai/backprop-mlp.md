@@ -43,6 +43,30 @@ Nhắc bài Chain rule. `C = A @ B`, gradient nhận về là `G` (cùng shape v
 # 3. Bốn dòng đi ngược
 > Mạng hai lớp, ReLU ở giữa, softmax và cross-entropy ở cuối.
 
+## Ý chính, nói bằng lời
+
+Muốn biết phải chỉnh mỗi trọng số bao nhiêu, ta cần trả lời: *tăng trọng số này một chút thì loss đổi bao nhiêu?* Có 100 000 trọng số mà thử từng cái thì phải chạy mạng 100 000 lần. **Backpropagation** tính hết trong **một** lượt đi ngược.
+
+Mẹo nằm ở chữ $\delta$ (đọc là "delta"). Mỗi lớp nhận từ lớp sau một tờ giấy ghi: "đầu ra của anh đổi một chút thì loss đổi chừng này". Từ tờ giấy đó, lớp làm hai việc:
+
+1. Tính gradient cho trọng số **của mình**: lấy đầu vào nhân với $\delta$.
+2. Viết tờ giấy mới cho lớp **trước**: lấy $\delta$ nhân với trọng số của mình.
+
+## Tính tay một lần
+
+Mạng một đường: $x = 2$, $w_1 = 3$, ReLU, $w_2 = 0{,}5$, đáp án $y = 1$, loss $= (\hat y - y)^2$.
+
+Xuôi: $z = 6$, $h = 6$, $\hat y = 3$, loss = 4.
+
+Ngược:
+- $\delta$ ở đầu ra: $2(\hat y - y) = 4$
+- Gradient của $w_2$: $h \times 4 = 24$
+- $\delta$ ở lớp giữa: $4 \times w_2 = 2$, nhân tiếp 1 vì ReLU đang mở, vẫn là 2
+- Gradient của $w_1$: $x \times 2 = 4$
+
+Kiểm lại $w_1$: tăng lên 3,001 thì $\hat y = 3{,}001$, loss = 4,004001. Tăng 0,004 khi $w_1$ tăng 0,001, đúng là gấp 4.
+
+
 Xuôi:
 
 $$
@@ -125,23 +149,36 @@ def hoc(x, y, lr):
 :::chay doc_chu_so.py
 import numpy as np
 from sklearn.datasets import load_digits
-
-X, y = load_digits(return_X_y=True); X = X / 16
-r = np.random.default_rng(0); tt = r.permutation(len(X)); a, b = tt[:1400], tt[1400:]
-W1, b1 = r.normal(0, (2 / 64) ** 0.5, (64, 48)), np.zeros(48)
-W2, b2 = r.normal(0, (1 / 48) ** 0.5, (48, 10)), np.zeros(10)
+X, y = load_digits(return_X_y=True)
+X = X / 16  #: Độ sáng từ 0 tới 16, đưa về 0 tới 1.
+r = np.random.default_rng(0)
+tt = r.permutation(len(X))
+a, b = tt[:1400], tt[1400:]  #: 1400 ảnh để train, phần còn lại để đo.
+W1, b1 = r.normal(0, (2 / 64) ** 0.5, (64, 48)), np.zeros(48)  #: Lớp giữa: 64 điểm ảnh vào, 48 neuron.
+W2, b2 = r.normal(0, (1 / 48) ** 0.5, (48, 10)), np.zeros(10)  #: Lớp cuối: 10 chữ số.
 def xuoi(X):
-    z = X @ W1 + b1; h = np.maximum(z, 0); s = h @ W2 + b2
-    e = np.exp(s - s.max(1, keepdims=True)); return z, h, e / e.sum(1, keepdims=True)
+    z = X @ W1 + b1
+    h = np.maximum(z, 0)
+    s = h @ W2 + b2  #: Điểm thô cho 10 chữ số.
+    e = np.exp(s - s.max(1, keepdims=True))
+    return z, h, e / e.sum(1, keepdims=True)  #: Trả cả `z` và `h`, vì lượt ngược cần dùng lại.
+def dung(i):
+    return (xuoi(X[i])[2].argmax(1) == y[i]).mean()
 for epoch in range(1, 21):
-    r.shuffle(a)
+    r.shuffle(a)  #: Mỗi epoch xáo lại thứ tự.
     for k in range(0, len(a), 32):
-        i = a[k:k + 32]; z, h, p = xuoi(X[i])
-        d2 = p; d2[np.arange(len(i)), y[i]] -= 1; d2 /= len(i)
-        d1 = (d2 @ W2.T) * (z > 0)
-        W2 -= 0.3 * h.T @ d2; b2 -= 0.3 * d2.sum(0); W1 -= 0.3 * X[i].T @ d1; b1 -= 0.3 * d1.sum(0)
+        i = a[k:k + 32]
+        z, h, p = xuoi(X[i])
+        d2 = p.copy()  #: $\delta_2 = (p - y)/n$. Trừ 1 ở đúng ô của đáp án.
+        d2[np.arange(len(i)), y[i]] -= 1
+        d2 /= len(i)
+        d1 = (d2 @ W2.T) * (z > 0)  #: $\delta_1$: đi ngược qua `W2`, rồi chỉ cho qua những neuron đang mở.
+        W2 -= 0.3 * h.T @ d2  #: Đầu vào của lớp nhân với $\delta$ của lớp.
+        b2 -= 0.3 * d2.sum(0)
+        W1 -= 0.3 * X[i].T @ d1
+        b1 -= 0.3 * d1.sum(0)
     if epoch in (1, 5, 10, 20):
-        print(f"epoch {epoch:2}: train {(xuoi(X[a])[2].argmax(1) == y[a]).mean():.1%}, mới {(xuoi(X[b])[2].argmax(1) == y[b]).mean():.1%}")
+        print(f"epoch {epoch:2}: train {dung(a):.1%}, mới {dung(b):.1%}")
 :::
 
 # 7. Lỗi hay gặp

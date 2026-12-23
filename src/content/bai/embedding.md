@@ -44,6 +44,24 @@ Không ai đặt tên cho từng con số. Bạn không tìm được ô "là đ
 # 3. Tra bảng là phép nhân ma trận trá hình
 > Hiểu câu này thì embedding hết bí ẩn.
 
+## Tính tay một lần
+
+Từ điển có 4 token: 0 là "mèo", 1 là "chó", 2 là "ăn", 3 là "ngủ". Bảng $E$ có 4 hàng, mỗi hàng 2 số:
+
+| Token | Vector |
+|---|---|
+| 0 mèo | (0,9; 0,1) |
+| 1 chó | (0,8; 0,2) |
+| 2 ăn | (0,1; 0,9) |
+| 3 ngủ | (0,2; 0,7) |
+
+Câu "mèo ngủ" thành số hiệu [0, 3], tra bảng ra hai hàng: (0,9; 0,1) và (0,2; 0,7). Hết. Đó là toàn bộ lượt xuôi.
+
+So độ giống bằng dot product: mèo và chó là $0{,}72 + 0{,}02 = 0{,}74$. Mèo và ăn là $0{,}09 + 0{,}09 = 0{,}18$. Hai con vật gần nhau hơn, dù số hiệu 0 và 1 chỉ là số thứ tự, không mang nghĩa gì.
+
+**Vì sao không dùng thẳng số hiệu?** Vì model sẽ tưởng token 3 "lớn gấp ba" token 1, và trung bình của "mèo" với "ăn" là "chó". Số hiệu chỉ là cái tên, phải đổi thành vector thì mới tính toán được.
+
+
 Bảng $E$ có $V$ hàng (số token), $d$ cột. Token số $i$ viết thành vector one-hot $o_i$ (toàn 0, một số 1 ở vị trí $i$):
 
 $$
@@ -107,23 +125,32 @@ def hoc(cau, lr):
 
 :::chay goi_y_phim.py
 import numpy as np
-
 r = np.random.default_rng(0)
 phim = ["Mắt Biếc", "Hai Phượng", "Bố Già", "Lật Mặt", "Em Và Trịnh", "Đất Rừng"]
-tinh_cam, hanh_dong = np.array([1, 0, .6, .1, 1, .3]), np.array([0, 1, .1, .9, 0, .5])
-gu = r.random((60, 2)) * 5                                         # gu thật, máy không được biết
-that = np.clip(gu[:, :1] * tinh_cam + gu[:, 1:] * hanh_dong, 1, 5)
-u, p = np.nonzero(r.random((60, 6)) < 0.6)                         # mỗi người chỉ chấm khoảng 60% số phim
-U, P = r.normal(0, .3, (60, 3)), r.normal(0, .3, (6, 3)); tb = that[u, p].mean()
+tinh_cam = np.array([1, 0, 0.6, 0.1, 1, 0.3])  #: Bản chất thật của từng phim. Máy **không được** xem hai dòng này.
+hanh_dong = np.array([0, 1, 0.1, 0.9, 0, 0.5])
+gu = r.random((60, 2)) * 5  #: 60 người, mỗi người thích tình cảm và hành động tới mức nào.
+that = np.clip(gu[:, :1] * tinh_cam + gu[:, 1:] * hanh_dong, 1, 5)  #: Số sao mà mỗi người **sẽ** chấm.
+u, p = np.nonzero(r.random((60, 6)) < 0.6)  #: Chỉ thấy khoảng 60% số ô. `u` là người, `p` là phim, của từng lượt chấm.
+U = r.normal(0, 0.3, (60, 3))  #: Embedding của người: 60 hàng, 3 số.
+P = r.normal(0, 0.3, (6, 3))  #: Embedding của phim.
+tb = that[u, p].mean()
 for _ in range(1500):
-    e = tb + (U[u] * P[p]).sum(1) - that[u, p]
+    e = tb + (U[u] * P[p]).sum(1) - that[u, p]  #: Đoán là trung bình cộng dot product của người với phim. `e` là sai số.
     gU, gP = np.zeros_like(U), np.zeros_like(P)
-    np.add.at(gU, u, e[:, None] * P[p]); np.add.at(gP, p, e[:, None] * U[u])
-    U -= 0.02 * (gU + .5 * U); P -= 0.005 * (gP + .5 * P)
-an = np.ones((60, 6), bool); an[u, p] = False
-print(f"sai số trên phim CHƯA chấm: {np.abs(tb + U @ P.T - that)[an].mean():.2f} sao, đoán bừa trung bình: {np.abs(tb - that)[an].mean():.2f}")
-N = P / np.linalg.norm(P, axis=1, keepdims=True); S = N @ N.T
-for i in (0, 1): j = np.argsort(-S[i])[1]; print(f"giống {phim[i]} nhất: {phim[j]} ({S[i, j]:.2f})")
+    np.add.at(gU, u, e[:, None] * P[p])  #: Cộng dồn gradient vào đúng hàng. Một người chấm 4 phim thì hàng của họ được cộng 4 lần.
+    np.add.at(gP, p, e[:, None] * U[u])  #: Viết `gP[p] += ...` là **sai**: hàng trùng nhau chỉ được cộng một lần.
+    U -= 0.02 * (gU + 0.5 * U)  #: Phần `0.5 * U` là weight decay, vì mỗi người có rất ít dữ liệu.
+    P -= 0.005 * (gP + 0.5 * P)
+an = np.ones((60, 6), bool)
+an[u, p] = False  #: Những ô chưa từng thấy, dùng để chấm.
+doan = tb + U @ P.T
+print(f"sai số trên phim CHƯA chấm: {np.abs(doan - that)[an].mean():.2f} sao, đoán bừa trung bình: {np.abs(tb - that)[an].mean():.2f}")
+N = P / np.linalg.norm(P, axis=1, keepdims=True)
+S = N @ N.T  #: Độ giống cosine giữa mọi cặp phim.
+for i in (0, 1):
+    j = np.argsort(-S[i])[1]  #: Vị trí 0 là chính nó, nên lấy vị trí 1.
+    print(f"giống {phim[i]} nhất: {phim[j]} ({S[i, j]:.2f})")
 :::
 
 Máy chưa từng được nghe chữ "tình cảm" hay "hành động". Nó tự suy ra từ việc ai chấm phim nào mấy sao.

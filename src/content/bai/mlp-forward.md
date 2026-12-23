@@ -47,6 +47,24 @@ Theo dõi một batch ảnh đi qua các lớp. Đoán shape trước khi bấm:
 # 3. Một lớp, viết ra
 > Hai dòng, lặp lại L lần.
 
+## Từ vựng
+
+- **Lớp** (*layer*): một nhóm neuron cùng nhìn một đầu vào. **Lớp ẩn** (*hidden layer*) là các lớp nằm giữa, vì ta không nhìn thấy trực tiếp đáp án đúng của chúng.
+- **MLP** (*multi-layer perceptron*): mạng gồm nhiều lớp như vậy nối đuôi nhau.
+- **Hàm kích hoạt** (*activation*): hàm cong áp lên từng con số sau phép nhân ma trận.
+
+**Vì sao phải có hàm kích hoạt?** Hai lớp tuyến tính nối nhau là $(xA)B = x(AB)$, và $AB$ cũng chỉ là một ma trận. Vậy 100 lớp tuyến tính cũng chỉ mạnh bằng một lớp. Phải có chỗ cong ở giữa thì thêm lớp mới có ích.
+
+## Tính tay một lần
+
+Đầu vào $x = (2, 1)$. Lớp giữa hai neuron, dùng ReLU:
+
+- Neuron 1: trọng số (1, −1), lệch 0. $z = 2 - 1 = 1$, qua ReLU còn 1.
+- Neuron 2: trọng số (−1, 1), lệch 0. $z = -2 + 1 = -1$, qua ReLU thành **0**.
+
+Lớp cuối: trọng số (3, 5), lệch 2. Ra $3 \times 1 + 5 \times 0 + 2 = 5$. Neuron 2 không bắn nên trọng số 5 của nó không có tác dụng gì cho mẫu này.
+
+
 $$
 z^{(l)} = h^{(l-1)} W^{(l)} + b^{(l)} \qquad h^{(l)} = \phi\big(z^{(l)}\big) \qquad h^{(0)} = x
 $$
@@ -121,17 +139,22 @@ Với ReLU, mạng này tính XOR: thử (0, 0), (1, 0), (0, 1), (1, 1). Bỏ h�
 
 :::chay gradient_bien_mat.py
 import numpy as np
-
 r = np.random.default_rng(0)
-f = {"sigmoid": (lambda z: 1 / (1 + np.exp(-z)), lambda h: h * (1 - h), 1.0), "tanh": (np.tanh, lambda h: 1 - h * h, 1.0), "ReLU": (lambda z: np.maximum(z, 0), lambda h: (h > 0) * 1.0, 2 ** 0.5)}
-n, L = 128, 15
-for ten, (phi, dao, he_so) in f.items():
+ham = {  #: Mỗi hàm gồm: công thức, đạo hàm viết theo đầu ra `h`, và hệ số khởi tạo phù hợp.
+    "sigmoid": (lambda z: 1 / (1 + np.exp(-z)), lambda h: h * (1 - h), 1.0),
+    "tanh": (np.tanh, lambda h: 1 - h * h, 1.0),
+    "ReLU": (lambda z: np.maximum(z, 0), lambda h: (h > 0) * 1.0, 2 ** 0.5),
+}
+n, L = 128, 15  #: Rộng 128, sâu 15 lớp.
+for ten, (phi, dao, he_so) in ham.items():
     W = [r.normal(0, he_so / n ** 0.5, (n, n)) for _ in range(L)]
-    h = [r.normal(size=(64, n))]
-    for w in W: h.append(phi(h[-1] @ w))
-    g, do = np.ones((64, n)), []
-    for w, a in zip(W[::-1], h[:0:-1]):
-        g = (g * dao(a)) @ w.T; do.append(np.abs(g).mean())
+    h = [r.normal(size=(64, n))]  #: 64 mẫu ngẫu nhiên.
+    for w in W:  #: Lượt xuôi. Giữ lại đầu ra của mọi lớp, vì lượt ngược cần tới.
+        h.append(phi(h[-1] @ w))
+    g, do = np.ones((64, n)), []  #: Giả vờ gradient ở đầu ra là toàn số 1.
+    for w, a in zip(W[::-1], h[:0:-1]):  #: Đi ngược từ lớp cuối về lớp đầu.
+        g = (g * dao(a)) @ w.T  #: Chain rule: nhân với đạo hàm hàm kích hoạt, rồi nhân với ma trận chuyển vị.
+        do.append(np.abs(g).mean())  #: Ghi lại cỡ trung bình của gradient ở lớp này.
     print(f"{ten:8} gradient tới lớp cuối {do[0]:.1e}, tới lớp đầu {do[-1]:.1e}")
 :::
 

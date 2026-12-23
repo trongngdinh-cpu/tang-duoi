@@ -44,6 +44,31 @@ Bạn không tính toán gì, chỉ là đã gặp quá nhiều lần. Nhìn m�
 # 3. Xác suất của cả câu
 > Nhân dồn từng bước đoán.
 
+## Mô hình ngôn ngữ là gì
+
+**Mô hình ngôn ngữ** (*language model*) là một hàm: đưa vào đoạn chữ đã có, trả ra xác suất cho **mọi** từ có thể đứng tiếp. Chỉ vậy thôi. GPT cũng đúng là hàm này, chỉ khác cách tính.
+
+Có hàm đó rồi thì làm được hai việc: chấm xem một câu có tự nhiên không, và viết tiếp bằng cách rút từng từ một.
+
+## Tính tay một lần
+
+Dữ liệu: "tôi ăn cơm", "tôi ăn phở", "tôi uống trà". Đếm bigram:
+
+| Sau "tôi" | Đếm | Xác suất |
+|---|---|---|
+| ăn | 2 | 2/3 |
+| uống | 1 | 1/3 |
+
+| Sau "ăn" | Đếm | Xác suất |
+|---|---|---|
+| cơm | 1 | 1/2 |
+| phở | 1 | 1/2 |
+
+Xác suất của "ăn phở" khi đã có "tôi" là $\frac{2}{3} \times \frac{1}{2} = \frac{1}{3}$.
+
+Còn "uống cơm"? Cặp này chưa từng gặp nên xác suất là 0. Nghe hợp lý, nhưng "uống nước" cũng bị 0, chỉ vì dữ liệu ít. Cộng thêm $k$ chính là để chừa chỗ cho những thứ chưa gặp.
+
+
 $$
 P(w_1, \dots, w_T) = \prod_{t=1}^{T} P(w_t \mid w_1, \dots, w_{t-1})
 $$
@@ -114,28 +139,36 @@ def hoc(chu, dai):
 > Train trên tên người, so loss khi tăng n.
 
 :::chay so_n.py
-from collections import Counter, defaultdict
-from math import log, exp
 import random
-
-ten = "an anh bao binh cam chau chi cuong dai dan dao dat diep dinh dong duc dung duong giang ha hai han hanh hao hien hiep hieu hoa hoai hoang hong hung huong huy huyen khai khang khanh khoa khoi kien lam lan linh loan loc long ly mai manh minh my nam nga ngan nghia ngoc nguyen nhan nhat nhi nhung oanh phat phong phu phuc phuong quan quang quyen quynh son tai tam tan thai thanh thao thi thien thinh thoa thu thuy tien tin toan tra trang tri trinh trong truc trung tu tuan tung tuyen tuyet uyen van viet vinh vu xuan yen".split()
-random.Random(1).shuffle(ten); train, val = ten[:80], ten[80:]
-V = len(set("".join(ten))) + 1
-def loss(n, tap, dem, k=0.02):
-    t = c = 0
+from collections import Counter, defaultdict
+from math import exp, log
+ten = """an anh bao binh cam chau chi cuong dai dan dao dat diep dinh dong duc dung duong giang ha hai han hanh
+hao hien hiep hieu hoa hoai hoang hong hung huong huy huyen khai khang khanh khoa khoi kien lam lan linh loan loc
+long ly mai manh minh my nam nga ngan nghia ngoc nguyen nhan nhat nhi nhung oanh phat phong phu phuc phuong quan
+quang quyen quynh son tai tam tan thai thanh thao thi thien thinh thoa thu thuy tien tin toan tra trang tri trinh
+trong truc trung tu tuan tung tuyen tuyet uyen van viet vinh vu xuan yen""".split()
+random.Random(1).shuffle(ten)
+train, val = ten[:80], ten[80:]
+V = len(set("".join(ten))) + 1  #: Số chữ cái, cộng một dấu chấm đánh dấu đầu và cuối tên.
+def cap(tap, n):  #: Sinh ra từng cặp (ngữ cảnh, chữ tiếp theo).
     for s in tap:
-        s = "." * (n - 1) + s + "."
+        s = "." * (n - 1) + s + "."  #: Thêm dấu chấm ở đầu để chữ đầu tiên cũng có ngữ cảnh.
         for i in range(n - 1, len(s)):
-            d = dem[s[i - n + 1:i]]; t -= log((d[s[i]] + k) / (sum(d.values()) + k * V)); c += 1
-    return t / c
+            yield s[i - n + 1:i], s[i]
+def loss(n, tap, dem, k=0.02):
+    ds = []
+    for canh, chu in cap(tap, n):
+        d = dem[canh]
+        p = (d[chu] + k) / (sum(d.values()) + k * V)  #: Xác suất có cộng thêm `k`, nên không bao giờ bằng 0.
+        ds.append(-log(p))
+    return sum(ds) / len(ds)
 print(f"đoán bừa: loss {log(V):.2f}, perplexity {V}")
 for n in (1, 2, 3, 4, 6):
-    dem = defaultdict(Counter)
-    for s in train:
-        s = "." * (n - 1) + s + "."
-        for i in range(n - 1, len(s)): dem[s[i - n + 1:i]][s[i]] += 1
+    dem = defaultdict(Counter)  #: Mỗi ngữ cảnh một bảng đếm.
+    for canh, chu in cap(train, n):
+        dem[canh][chu] += 1
     a, b = loss(n, train, dem), loss(n, val, dem)
-    print(f"n = {n}: train {a:.2f}, val {b:.2f}, perplexity val {exp(b):.1f}")
+    print(f"n = {n}: train {a:.2f}, val {b:.2f}, perplexity val {exp(b):.1f}")  #: Train giảm mãi, val giảm rồi tăng lại. Lại là overfitting.
 :::
 
 # 7. Lỗi hay gặp

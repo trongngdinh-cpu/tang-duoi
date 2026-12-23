@@ -47,6 +47,28 @@ Cả hai đều có tên trong AI: *reward hacking* và trôi quá xa bản gố
 # 3. Hai con đường
 > Cùng dữ liệu: câu hỏi, câu được chọn, câu bị loại.
 
+## Vì sao SFT là chưa đủ
+
+SFT dạy bằng cách cho xem **câu trả lời mẫu**. Nhưng với câu "viết lời chúc sinh nhật cho mẹ" thì có cả nghìn câu trả lời tốt, và rất khó viết ra câu tốt nhất. Trong khi đó, cho hai câu rồi hỏi **câu nào hay hơn** thì ai cũng trả lời được.
+
+Dữ liệu của bước này là các bộ ba: câu hỏi, câu được chọn, câu bị loại.
+
+- **Reward model** (mô hình chấm điểm): đọc câu hỏi và câu trả lời, ra một con số.
+- **Policy**: chính là LLM đang được train.
+- **KL**: đo hai phân phối xác suất khác nhau bao nhiêu. Dùng làm "dây buộc", để model không trôi quá xa bản đầu.
+
+## Tính tay một lần: DPO
+
+Log xác suất mà model gán cho hai câu trả lời, lấy $\beta = 1$:
+
+| | Model đang train | Bản tham chiếu | $\Delta$ |
+|---|---|---|---|
+| Câu được chọn | −8 | −10 | +2 |
+| Câu bị loại | −9 | −9 | 0 |
+
+Hiệu là $2 - 0 = 2$, loss là $-\log \sigma(2) \approx 0{,}13$: khá tốt, model đã nghiêng về câu được chọn. Lúc mới bắt đầu, hai model giống hệt nhau nên hiệu bằng 0, loss là $\ln 2 \approx 0{,}69$.
+
+
 **RLHF**, ba bước:
 
 1. SFT.
@@ -124,20 +146,27 @@ def hoc(beta, buoc):
 
 :::chay thien_vi_do_dai.py
 import numpy as np
-
-r = np.random.default_rng(0); n = 3000
-dung, dai = r.integers(0, 2, (n, 2)), r.normal(0, 1, (n, 2))                  # mỗi cặp: có đúng không, dài bao nhiêu
-that = 1.5 * (dung[:, 0] - dung[:, 1]) + 0.8 * (dai[:, 0] - dai[:, 1])        # người chấm: thích đúng, nhưng cũng thích dài
+r = np.random.default_rng(0)
+n = 3000
+dung = r.integers(0, 2, (n, 2))  #: Mỗi cặp có hai câu trả lời: câu nào đúng (1), câu nào sai (0).
+dai = r.normal(0, 1, (n, 2))  #: Và mỗi câu dài bao nhiêu, đã chuẩn hóa.
+hon_dung = dung[:, 0] - dung[:, 1]
+hon_dai = dai[:, 0] - dai[:, 1]
+that = 1.5 * hon_dung + 0.8 * hon_dai  #: Người chấm thích câu đúng, nhưng **cũng** hơi thích câu dài. Họ không nhận ra điều đó.
 chon = r.random(n) < 1 / (1 + np.exp(-that))
-D = np.stack([dung[:, 0] - dung[:, 1], dai[:, 0] - dai[:, 1]], 1) * np.where(chon, 1, -1)[:, None]
+D = np.stack([hon_dung, hon_dai], 1) * np.where(chon, 1, -1)[:, None]  #: Đổi chiều sao cho luôn là "câu thắng trừ câu thua".
 w = np.zeros(2)
-for _ in range(500): w += 0.5 * (D / (1 + np.exp(D @ w))[:, None]).mean(0)
-print(f"mô hình chấm học được: đúng +{w[0]:.2f} điểm, dài thêm một bậc +{w[1]:.2f} điểm")
-ung_vien = np.stack([r.integers(0, 2, (2000, 64)), r.normal(0, 1, (2000, 64))], -1)
-for k in (1, 4, 16, 64):                                                        # viết k câu, lấy câu điểm cao nhất
-    i = (ung_vien[:, :k] @ w).argmax(1); c = ung_vien[np.arange(2000), i]
+for _ in range(500):  #: Train mô hình chấm điểm bằng logistic regression trên các hiệu.
+    w += 0.5 * (D / (1 + np.exp(D @ w))[:, None]).mean(0)
+print(f"mô hình chấm học được: đúng +{w[0]:.2f} điểm, dài thêm một bậc +{w[1]:.2f} điểm")  #: Nó học luôn cả thiên kiến.
+ung_vien = np.stack([r.integers(0, 2, (2000, 64)), r.normal(0, 1, (2000, 64))], -1)  #: 2000 câu hỏi, mỗi câu có sẵn 64 câu trả lời để chọn.
+hang = np.arange(2000)
+for k in (1, 4, 16, 64):  #: Viết `k` câu rồi giữ câu được mô hình chấm cho điểm cao nhất. `k` càng lớn là tối ưu càng mạnh tay.
+    i = (ung_vien[:, :k] @ w).argmax(1)
+    c = ung_vien[hang, i]
     print(f"chọn tốt nhất trong {k:2}: đúng {c[:, 0].mean():.0%}, độ dài trung bình {c[:, 1].mean():+.1f}")
-c = ung_vien[np.arange(2000), (ung_vien @ [0, 1]).argmax(1)]; print(f"chỉ cần viết thật dài: điểm {(c @ w).mean():.1f}, câu đúng mà ngắn: điểm {w[0]:.1f}")
+c = ung_vien[hang, (ung_vien @ [0, 1]).argmax(1)]  #: Chỉ chọn câu dài nhất, không quan tâm đúng sai.
+print(f"chỉ cần viết thật dài: điểm {(c @ w).mean():.1f}, câu đúng mà ngắn: điểm {w[0]:.1f}")
 :::
 
 Càng tối ưu mạnh, câu trả lời càng dài ra. Dòng cuối: một câu **không cần đúng**, chỉ cần dài, được điểm cao hơn một câu đúng mà ngắn. Đó là reward hacking.

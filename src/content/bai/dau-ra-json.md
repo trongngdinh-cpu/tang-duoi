@@ -53,6 +53,36 @@ Schema là tờ khai. Bộ kiểm tra là cô văn thư. Model là người đi�
 # 3. Ba mức đảm bảo
 > Từ "xin đấy" tới "không thể khác được".
 
+## Vấn đề
+
+Chương trình của bạn cần `so_tien` để cộng vào sổ. Model trả về:
+
+> Dạ, dựa trên hóa đơn thì tổng số tiền là khoảng **1,2 triệu** ạ!
+
+Người đọc hiểu, code thì không. Bạn cần một **object JSON** có đúng tên trường, đúng kiểu, lần nào cũng vậy.
+
+**Schema** là bản mô tả hình dạng của JSON: có những trường nào, kiểu gì, trường nào bắt buộc, giá trị được phép nằm trong khoảng nào.
+
+:::chay json_hong_kieu_gi.py
+import json
+kieu = {  #: Bốn cách hỏng hay gặp nhất, model lớn hay nhỏ đều từng mắc.
+    "kèm lời dẫn": 'Đây là kết quả: {"tien": 5}',
+    "bọc trong markdown": '```json\n{"tien": 5}\n```',
+    "phẩy thừa ở cuối": '{"tien": 5,}',
+    "bị cắt ngang": '{"tien": 5, "mon": ["phở", "tr',
+}
+for ten, chu in kieu.items():
+    try:
+        json.loads(chu)
+    except json.JSONDecodeError as e:
+        giua = chu[chu.find("{"):chu.rfind("}") + 1]  #: Mẹo đơn giản: chỉ lấy từ dấu `{` đầu tiên tới dấu `}` cuối cùng.
+        try:
+            print(f"{ten:20} hỏng, cắt ra thì được: {json.loads(giua)}")
+        except json.JSONDecodeError:
+            print(f"{ten:20} hỏng hẳn: {e.msg}")  #: Hai kiểu sau thì không cứu được bằng cách cắt, phải bảo model viết lại.
+:::
+
+
 **Mức 1, dặn trong prompt.** Model nhỏ hay quên, model lớn thỉnh thoảng quên.
 
 **Mức 2, dặn, kiểm tra, sửa.** Khai báo bằng Pydantic:
@@ -126,21 +156,24 @@ def lay(tra_loi):
 > Chạy ngay ở đây với Pydantic thật.
 
 :::chay co_van_thu.py
-from pydantic import BaseModel, Field, ValidationError
 from typing import Literal
-
-class PhanHoi(BaseModel):
-    ly_do: str = Field(min_length=5)
-    loai: Literal["giao_cham", "hong_hang", "khen", "khac"]
-    muc_do: int = Field(ge=1, le=5)
-
-for chu in ['{"ly_do": "Khách chờ 5 ngày", "loai": "giao_cham", "muc_do": 4}',
-            '{"ly_do": "ok", "loai": "giao chậm", "muc_do": "4"}',
-            '{"loai": "khen", "muc_do": 9}']:
+from pydantic import BaseModel, Field, ValidationError
+class PhanHoi(BaseModel):  #: Tờ khai: ba ô, mỗi ô có luật.
+    ly_do: str = Field(min_length=5)  #: Bắt nêu lý do **trước**, để model suy nghĩ rồi mới chọn nhãn.
+    loai: Literal["giao_cham", "hong_hang", "khen", "khac"]  #: Chỉ được chọn một trong bốn.
+    muc_do: int = Field(ge=1, le=5)  #: Từ 1 tới 5.
+ba_cau = [
+    '{"ly_do": "Khách chờ 5 ngày", "loai": "giao_cham", "muc_do": 4}',
+    '{"ly_do": "ok", "loai": "giao chậm", "muc_do": "4"}',
+    '{"loai": "khen", "muc_do": 9}',
+]
+for chu in ba_cau:
     try:
-        print("đạt:", PhanHoi.model_validate_json(chu))
+        print("đạt:", PhanHoi.model_validate_json(chu))  #: Đọc JSON, kiểm mọi luật, trả về một object.
     except ValidationError as e:
-        print("trả lại:"); [print("   ", ".".join(map(str, l["loc"])), "|", l["msg"]) for l in e.errors()]
+        print("trả lại:")
+        for l in e.errors():  #: Lỗi nói rõ **ô nào** và **sai gì**. Gửi nguyên văn cho model thì nó sửa được.
+            print("   ", ".".join(map(str, l["loc"])), "|", l["msg"])
 print("schema gửi cho model có các trường:", list(PhanHoi.model_json_schema()["properties"]))
 :::
 

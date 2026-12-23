@@ -45,6 +45,26 @@ Nhắc bài Phân phối. Cộng 100 số độc lập, mỗi số có phương 
 # 3. Công thức
 > Mỗi thứ một dòng.
 
+## Vì sao tín hiệu nổ hoặc tắt
+
+Một neuron cộng $n$ số ngẫu nhiên, mỗi số có độ lệch chuẩn 1. Tổng của chúng có độ lệch chuẩn $\sqrt{n}$, không phải $n$, vì số dương số âm bù trừ bớt.
+
+Mạng rộng 100: qua một lớp, tín hiệu to lên **10 lần**. Qua 10 lớp, to lên $10^{10}$ lần. Nếu chia trọng số cho 100 thay vì cho 10 thì ngược lại, qua 10 lớp còn $10^{-10}$. Chia đúng cho $\sqrt{100} = 10$ thì giữ nguyên cỡ.
+
+:::chay qua_cac_lop.py
+import numpy as np
+r = np.random.default_rng(0)
+n = 100
+for ten, co in [("để nguyên 1", 1.0), ("chia cho n", 1 / n), ("chia cho căn n", 1 / n ** 0.5)]:
+    h = r.normal(size=(200, n))
+    for _ in range(10):  #: Mười lớp tuyến tính nối nhau, chưa có hàm kích hoạt cho dễ thấy.
+        h = h @ r.normal(0, co, (n, n))
+    print(f"{ten:16} sau 10 lớp, độ lệch chuẩn = {h.std():.1e}")  #: Một cái nổ, một cái tắt, một cái giữ được cỡ ban đầu.
+:::
+
+ReLU tắt đi phần âm, tức là mất khoảng một nửa năng lượng mỗi lớp, nên phải nhân thêm $\sqrt 2$. Đó là toàn bộ sự khác nhau giữa Xavier và He.
+
+
 Một neuron cộng $n$ đầu vào. Muốn đầu ra có cùng độ lệch chuẩn với đầu vào:
 
 $$
@@ -123,28 +143,40 @@ def di_qua(he_so, chuan_hoa):
 
 :::chay co_va_khong_chuan_hoa.py
 import numpy as np
-
 def train(chuan, he_so, buoc=300):
-    r = np.random.default_rng(0); n = 32
-    X = r.normal(size=(128, n)); y = np.sin(X[:, :1]) + X[:, 1:2] * X[:, 2:3]
-    W = [r.normal(0, he_so / n ** 0.5, (n, n)) for _ in range(7)] + [r.normal(0, 0.1, (n, 1))]
+    r = np.random.default_rng(0)
+    n = 32
+    X = r.normal(size=(128, n))
+    y = np.sin(X[:, :1]) + X[:, 1:2] * X[:, 2:3]  #: Hàm cần học, chỉ dùng 3 cột đầu.
+    W = [r.normal(0, he_so / n ** 0.5, (n, n)) for _ in range(7)]  #: `he_so` 1.41 là khởi tạo He. 0.5 là khởi tạo **quá nhỏ**, cố tình làm sai.
+    W.append(r.normal(0, 0.1, (n, 1)))
     loss = []
     for _ in range(buoc):
         h, nho = X, []
         for w in W[:-1]:
-            z = h @ w; k = np.sqrt((z ** 2).mean(1, keepdims=True)) + 1e-5 if chuan else 1.0
-            nho.append((h, z / k, k)); h = np.maximum(z / k, 0)
-        e = h @ W[-1] - y; loss.append((e ** 2).mean())
-        G = 2 * e / len(X); gW = [h.T @ G]; G = G @ W[-1].T
-        for (vao, z, k), w in zip(nho[::-1], W[-2::-1]):
+            z = h @ w
+            k = np.sqrt((z ** 2).mean(1, keepdims=True)) + 1e-5 if chuan else 1.0  #: RMSNorm: đo độ lớn của từng hàng.
+            nho.append((h, z / k, k))
+            h = np.maximum(z / k, 0)  #: Chia cho độ lớn đó, nên lớp nào nhận vào cũng là tín hiệu cỡ 1.
+        e = h @ W[-1] - y
+        loss.append((e ** 2).mean())
+        G = 2 * e / len(X)
+        gW = [h.T @ G]
+        G = G @ W[-1].T
+        for (vao, z, k), w in zip(nho[::-1], W[-2::-1]):  #: Đi ngược qua từng lớp.
             G = G * (z > 0)
-            if chuan: G = G - z * (G * z).mean(1, keepdims=True)      # đi ngược qua RMSNorm
-            G = G / k; gW.append(vao.T @ G); G = G @ w.T
-        for w, g in zip(W, gW[::-1]): w -= 0.05 * g
+            if chuan:
+                G = G - z * (G * z).mean(1, keepdims=True)  #: Đạo hàm của phép chuẩn hóa: bỏ phần gradient chỉ muốn phóng to cả hàng, vì chuẩn hóa sẽ xóa mất nó.
+            G = G / k
+            gW.append(vao.T @ G)
+            G = G @ w.T
+        for w, g in zip(W, gW[::-1]):
+            w -= 0.05 * g
     return loss
 for he_so in (0.5, 1.41):
     for chuan in (False, True):
-        l = train(chuan, he_so); print(f"hệ số {he_so:4}, chuẩn hóa {str(chuan):5}: loss {l[0]:.3f} → {l[-1]:.3f}")
+        l = train(chuan, he_so)
+        print(f"hệ số {he_so:4}, chuẩn hóa {str(chuan):5}: loss {l[0]:.3f} → {l[-1]:.3f}")  #: Khởi tạo sai mà không chuẩn hóa thì loss đứng yên. Thêm chuẩn hóa thì học được như thường.
 :::
 
 # 7. Lỗi hay gặp

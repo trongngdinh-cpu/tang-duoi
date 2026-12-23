@@ -55,6 +55,28 @@ Hay hơn nữa: muốn biết hai thời điểm cách nhau bao lâu thì chỉ 
 # 3. Ba thế hệ
 > Cộng vào, học lấy, rồi xoay.
 
+## Vấn đề
+
+Attention là trung bình có trọng số, mà trung bình thì **không biết thứ tự**. "Chó cắn người" và "người cắn chó" đưa vào đúng ba vector giống nhau, chỉ đổi chỗ, nên mỗi từ nhận về kết quả y hệt. Mặt nạ nhân quả có giúp chút ít, nhưng vẫn không phân biệt được "ngay trước tôi" với "trước tôi 5 chỗ".
+
+Phải nhét thông tin vị trí vào đâu đó. Sao không cộng thẳng số thứ tự 1, 2, 3...? Vì câu dài 1000 thì số 1000 to hơn mọi con số khác trong vector, làm lu mờ nghĩa của từ.
+
+## Tính tay một lần: xoay
+
+Lấy vector $(1, 0)$, và mỗi vị trí xoay thêm 30°:
+
+| Vị trí | Góc | Sau khi xoay |
+|---|---|---|
+| 0 | 0° | (1; 0) |
+| 1 | 30° | (0,87; 0,5) |
+| 2 | 60° | (0,5; 0,87) |
+| 3 | 90° | (0; 1) |
+
+Dot product giữa vị trí 0 và 1: 0,87. Giữa vị trí 2 và 3: $0{,}5 \times 0 + 0{,}87 \times 1 = 0{,}87$. **Bằng nhau**, vì cả hai cặp đều cách nhau một bước. Giữa 0 và 2, cách hai bước: 0,5.
+
+Vậy điểm số chỉ phụ thuộc vào khoảng cách, đúng thứ ta cần.
+
+
 **1. Sóng sin** (Transformer gốc 2017), cộng vào embedding:
 
 $$
@@ -128,19 +150,32 @@ def xoay(m, n, w):
 
 :::chay can_vi_tri.py
 import numpy as np
-
-def softmax(s): e = np.exp(s - s.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
-def rope(x, w, dau=0):                              # x (T, d), xoay từng cặp số theo vị trí
-    t = (dau + np.arange(len(x)))[:, None] * w; a, b = x[:, ::2], x[:, 1::2]; y = np.empty_like(x)
-    y[:, ::2], y[:, 1::2] = a * np.cos(t) - b * np.sin(t), a * np.sin(t) + b * np.cos(t); return y
-r = np.random.default_rng(0); d, T = 32, 24; w = 1 / 100 ** (np.arange(0, d, 2) / d)
-m = np.ones((T, d))                                 # mọi token có query và key GIỐNG HỆT nhau, chỉ khác vị trí
-diem = rope(m, w) @ rope(m, w, 1).T                 # key xoay thêm một nấc, để điểm cao nhất rơi vào "ngay trước tôi"
-a = softmax(np.where(np.triu(np.ones((T, T), bool), 1), -np.inf, 1.5 * diem))
-chu = r.integers(0, 10, T); doan = (a @ np.eye(10)[chu]).argmax(1)
-print("chữ      :", *chu); print("chép trước:", "·", *doan[1:])
+def softmax(s):
+    e = np.exp(s - s.max(-1, keepdims=True))
+    return e / e.sum(-1, keepdims=True)
+def che(s):  #: Che tương lai.
+    return np.where(np.triu(np.ones(s.shape, bool), 1), -np.inf, s)
+def rope(x, w, dau=0):  #: Xoay từng cặp số của mỗi token, góc tỉ lệ với vị trí.
+    t = (dau + np.arange(len(x)))[:, None] * w  #: Bảng góc: mỗi token một hàng, mỗi cặp số một tốc độ quay.
+    a, b = x[:, ::2], x[:, 1::2]  #: Cột chẵn và cột lẻ ghép thành từng cặp.
+    y = np.empty_like(x)
+    y[:, ::2] = a * np.cos(t) - b * np.sin(t)  #: Công thức xoay một điểm trên mặt phẳng.
+    y[:, 1::2] = a * np.sin(t) + b * np.cos(t)
+    return y
+r = np.random.default_rng(0)
+d, T = 32, 24
+w = 1 / 100 ** (np.arange(0, d, 2) / d)  #: 16 tốc độ quay, từ nhanh tới chậm.
+m = np.ones((T, d))  #: Mọi token có query và key **giống hệt nhau**. Khác biệt duy nhất là vị trí.
+diem = rope(m, w) @ rope(m, w, 1).T  #: Key được xoay sẵn thêm một nấc, nên điểm cao nhất rơi vào "ngay trước tôi".
+a = softmax(che(1.5 * diem))
+chu = r.integers(0, 10, T)  #: 24 chữ số ngẫu nhiên. Việc cần làm: mỗi chỗ chép lại chữ số đứng trước.
+doan = (a @ np.eye(10)[chu]).argmax(1)
+print("chữ      :", *chu)
+print("chép trước:", "·", *doan[1:])
 print(f"có RoPE: đúng {(doan[1:] == chu[:-1]).mean():.0%}")
-a0 = softmax(np.where(np.triu(np.ones((T, T), bool), 1), -np.inf, np.zeros((T, T)))); print(f"không có vị trí: đúng {((a0 @ np.eye(10)[chu]).argmax(1)[1:] == chu[:-1]).mean():.0%}")
+a0 = softmax(che(np.zeros((T, T))))  #: Không có vị trí thì mọi điểm bằng nhau, chú ý chia đều cho cả quá khứ.
+doan0 = (a0 @ np.eye(10)[chu]).argmax(1)
+print(f"không có vị trí: đúng {(doan0[1:] == chu[:-1]).mean():.0%}")
 :::
 
 # 7. Lỗi hay gặp
