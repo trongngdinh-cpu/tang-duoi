@@ -42,6 +42,24 @@ Nhân viên không ngồi trong đầu trưởng nhóm. Agent phụ cũng vậy:
 # 3. Được gì, mất gì
 > Ba lý do chính đáng, và một hóa đơn.
 
+## Vấn đề mà nhiều agent giải quyết
+
+Một agent đọc 40 trang web. Tới trang 30, context đã đầy chữ của 29 trang trước, phần lớn không còn cần. Nó chậm dần, đắt dần, và bắt đầu quên câu hỏi ban đầu.
+
+Chia cho bốn agent, mỗi agent đọc 10 trang trong context **riêng**, rồi mỗi agent gửi về nửa trang tóm tắt. Agent điều phối chỉ đọc hai trang.
+
+## Tính tay chi phí context
+
+Một agent, 4 việc, mỗi việc thêm 5 nghìn token. Mỗi lượt phải đọc lại mọi thứ đã có:
+
+- Một agent: $5 + 10 + 15 + 20 = 50$ nghìn token.
+- Bốn agent, mỗi agent một việc: $5 \times 4 = 20$ nghìn, cộng phần giao việc và đọc kết quả.
+
+Chia nhỏ context có thể **rẻ hơn**. Nhưng nếu việc 2 cần kết quả của việc 1 thì phải chép qua chép lại, và lợi thế biến mất.
+
+**Định luật Amdahl**: phần không chia được quyết định tốc độ tối đa. Một nửa công việc phải làm lần lượt thì có 100 agent cũng không nhanh quá 2 lần.
+
+
 **Lý do chính đáng:**
 
 1. **Song song** những việc độc lập.
@@ -106,15 +124,25 @@ def lam(viec, tho):
 > Đổi tỉ lệ phần độc lập, đúng tinh thần định luật Amdahl.
 
 :::chay hoa_von.py
-def mot(n, doc, lam): t = tok = 0; ctx = 2; return n * (doc + lam), sum(ctx + (doc + lam) * k for k in range(1, n + 1))          # context dài dần
-def nhieu(n, doc, lam, phan, tho=5):
-    song, noi = round(n * phan), n - round(n * phan)
-    t = -(-song // tho) * (doc + lam) + noi * (doc + lam) + 2 + .5 * song                                                         # chia việc, đọc kết quả gửi về
-    tok = song * (2 + 3 + doc + lam) + sum(5 + (doc + lam) * k for k in range(1, noi + 1)) + song * 1.5
+def mot(n, doc, lam):  #: Một agent làm lần lượt `n` việc. Mỗi việc đọc `doc`, làm `lam` (đơn vị nghìn token, cũng là phút).
+    t = n * (doc + lam)
+    tok = sum(2 + (doc + lam) * k for k in range(1, n + 1))  #: Việc thứ `k` phải cõng context của mọi việc trước.
+    return t, tok
+def nhieu(n, doc, lam, phan, tho=5):  #: `phan` là tỉ lệ việc độc lập, chia được cho 5 agent phụ.
+    song = round(n * phan)
+    noi = n - song  #: Phần còn lại phải làm nối tiếp.
+    dot = -(-song // tho)  #: Chia lấy số đợt, làm tròn lên.
+    t = dot * (doc + lam) + noi * (doc + lam)
+    t += 2 + 0.5 * song  #: Thời gian giao việc và đọc báo cáo gửi về.
+    tok = song * (2 + 3 + doc + lam)  #: Mỗi agent phụ: lời dặn, lời giao việc, rồi việc của nó. Context sạch.
+    tok += sum(5 + (doc + lam) * k for k in range(1, noi + 1))
+    tok += song * 1.5
     return t, tok
 print("20 việc nhỏ, 5 agent phụ\nphần độc lập    nhanh hơn     token so với một agent")
-for p in (0, .25, .5, .75, .9, 1):
-    a, b = mot(20, 3, 1), nhieu(20, 3, 1, p); print(f"{p:9.0%} {a[0] / b[0]:11.1f} lần {b[1] / a[1]:15.0%}")
+a = mot(20, 3, 1)
+for p in (0, 0.25, 0.5, 0.75, 0.9, 1):
+    b = nhieu(20, 3, 1, p)
+    print(f"{p:9.0%} {a[0] / b[0]:11.1f} lần {b[1] / a[1]:15.0%}")
 :::
 
 Bất ngờ nhỏ: khi mọi việc độc lập, nhiều agent có thể **rẻ hơn** một agent, vì một agent phải cõng context của việc cũ sang từng việc mới. Nhưng đó là khi agent phụ không lạc đường và không làm trùng nhau. Ngoài đời, các con số đo được thường đắt hơn nhiều.

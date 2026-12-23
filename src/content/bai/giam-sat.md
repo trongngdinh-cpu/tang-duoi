@@ -40,6 +40,25 @@ Canh hệ thống là so **hôm nay** với **bình thường**. Bình thường
 # 3. Bốn lớp canh
 > Từ rẻ và nhanh tới đắt và chậm.
 
+## Vì sao điểm lúc thử chưa đủ
+
+Lúc thử, bot đạt 91%. Ba tháng sau khách bắt đầu hỏi về học kỳ hè, một chủ đề không có trong tài liệu lẫn bộ vàng. Không có dòng lỗi nào, máy chủ xanh hết, mà khách thì nhận toàn câu trả lời vô ích.
+
+**Trôi** (*drift*) là khi đầu vào ngày hôm nay khác với đầu vào lúc bạn thử. Có hai loại: khách hỏi chuyện khác, hoặc cùng câu hỏi mà đáp án đúng đã đổi (học phí tăng).
+
+## Tính tay PSI
+
+Ba chủ đề, tháng trước và hôm nay:
+
+| | Trước $e$ | Nay $a$ | $(a - e)\ln(a/e)$ |
+|---|---|---|---|
+| Học phí | 0,5 | 0,3 | $-0{,}2 \times -0{,}51 = 0{,}102$ |
+| Lịch thi | 0,4 | 0,4 | 0 |
+| Học kỳ hè | 0,1 | 0,3 | $0{,}2 \times 1{,}10 = 0{,}220$ |
+
+PSI = 0,322, trên 0,25: đầu vào đã đổi hẳn. Mỗi dòng đều ra số dương, vì tăng hay giảm đều là lạ. Dòng góp nhiều nhất cho biết chuyện gì đang xảy ra: học kỳ hè.
+
+
 **1. Số liệu máy.** Lỗi, độ trễ, tiền. Biết sau vài giây.
 
 **2. Dấu hiệu gián tiếp.** Người dùng hỏi lại cùng một ý, bấm không thích, đòi gặp người, câu trả lời "không có trong tài liệu" tăng. Miễn phí, biết sau vài phút.
@@ -114,23 +133,45 @@ def tha(hong_moi):
 > 60 ngày chạy. Từ ngày 31, khách bắt đầu hỏi chủ đề mới. Lớp canh nào thấy sớm nhất?
 
 :::chay ai_bao_truoc.py
-import math, random
-
-r = random.Random(0); CD = ["học phí", "lịch thi", "ký túc xá", "điểm chuẩn"]; DUNG = {"học phí": .92, "lịch thi": .9, "ký túc xá": .88, "điểm chuẩn": .35}
-def ngay(d): m = min(.4, max(0, (d - 30) * .02)); return [r.choices(CD, [.4 * (1 - m), .35 * (1 - m), .25 * (1 - m), m + .005])[0] for _ in range(800)]
-def psi(a, b): return sum((x - y) * math.log(x / y) for c in CD for x, y in [((a.count(c) + .5) / (len(a) + 2), (b.count(c) + .5) / (len(b) + 2))])
-goc = [c for d in range(1, 15) for c in ngay(d)]; LUAT = {"PSI trên 0,1": None, "chấm mẫu 5%, tụt dưới khoảng thường": None, "khách bấm không thích (3% chịu bấm)": None, "lỗi máy chủ": None}
-lich = {"cham": [], "bam": []}; that = []
+import math
+import random
+r = random.Random(0)
+CD = ["học phí", "lịch thi", "ký túc xá", "điểm chuẩn"]
+DUNG = {"học phí": 0.92, "lịch thi": 0.9, "ký túc xá": 0.88, "điểm chuẩn": 0.35}  #: Bot trả lời rất kém về điểm chuẩn, vì chưa ai nạp tài liệu đó.
+def ngay(d):  #: 800 câu hỏi của ngày thứ `d`. Từ ngày 31, phần hỏi về điểm chuẩn tăng dần.
+    m = min(0.4, max(0, (d - 30) * 0.02))
+    w = [0.4 * (1 - m), 0.35 * (1 - m), 0.25 * (1 - m), m + 0.005]
+    return [r.choices(CD, w)[0] for _ in range(800)]
+def psi(a, b):
+    tong = 0
+    for c in CD:
+        x = (a.count(c) + 0.5) / (len(a) + 2)  #: Cộng 0.5 để không bao giờ lấy log của 0.
+        y = (b.count(c) + 0.5) / (len(b) + 2)
+        tong += (x - y) * math.log(x / y)
+    return tong
+def lech(ds, dau):  #: Trung bình 7 ngày gần nhất có lệch hẳn khỏi 21 ngày đầu không. `dau` là chiều đáng lo.
+    if len(ds) <= 21:
+        return False
+    dau_ky = ds[:21]
+    tb = sum(dau_ky) / 21
+    s = math.sqrt(sum((x - tb) ** 2 for x in dau_ky) / 20) / math.sqrt(7)
+    return dau * (sum(ds[-7:]) / 7 - tb) > 3 * s
+goc = [c for d in range(1, 15) for c in ngay(d)]  #: Hai tuần đầu làm mốc "bình thường".
+bao = {"PSI trên 0,1": None, "chấm mẫu 5%, tụt dưới khoảng thường": None, "khách bấm không thích (3% chịu bấm)": None, "lỗi máy chủ": None}
+cham, bam, that = [], [], []
 for d in range(1, 61):
-    h = ngay(d); ok = [r.random() < DUNG[c] for c in h]; that.append(sum(ok) / len(ok))
-    mau = r.sample(ok, 40); lich["cham"].append(sum(mau) / 40); lich["bam"].append(sum(not x and r.random() < .03 for x in ok))
-    def lech(ds, dau):                                          # trung bình 7 ngày gần nhất so với 21 ngày đầu
-        if d <= 21: return False
-        g = ds[:21]; tb = sum(g) / 21; s = math.sqrt(sum((x - tb) ** 2 for x in g) / 20) / math.sqrt(7); return dau * (sum(ds[-7:]) / 7 - tb) > 3 * s
-    for ten, keu in zip(LUAT, (psi(h, goc) > .1, lech(lich["cham"], -1), lech(lich["bam"], 1), False)):
-        if keu and LUAT[ten] is None: LUAT[ten] = d
+    h = ngay(d)
+    ok = [r.random() < DUNG[c] for c in h]
+    that.append(sum(ok) / len(ok))  #: Chất lượng thật, ngoài đời không ai thấy con số này.
+    cham.append(sum(r.sample(ok, 40)) / 40)  #: Chấm mẫu 40 câu mỗi ngày.
+    bam.append(sum(not x and r.random() < 0.03 for x in ok))  #: Gặp câu dở, chỉ 3% khách chịu bấm nút.
+    keu = (psi(h, goc) > 0.1, lech(cham, -1), lech(bam, 1), False)  #: Lỗi máy chủ thì không bao giờ kêu: về mặt kỹ thuật mọi thứ đều chạy.
+    for ten, k in zip(bao, keu):
+        if k and bao[ten] is None:
+            bao[ten] = d
 print(f"chất lượng thật: ngày 1-30 {sum(that[:30]) / 30:.0%}, ngày 40 {that[39]:.0%}, ngày 60 {that[59]:.0%}\n")
-for ten, d in LUAT.items(): print(f"{ten:40} {'ngày ' + str(d) if d else 'không bao giờ'}" + (f", lúc đó chất lượng còn {that[d - 1]:.0%}" if d else ""))
+for ten, d in bao.items():
+    print(f"{ten:40} " + (f"ngày {d}, lúc đó chất lượng còn {that[d - 1]:.0%}" if d else "không bao giờ"))
 :::
 
 Nhìn **đầu vào** thấy trước cả khi chất lượng tụt rõ, vì không cần chờ ai chấm. Còn bảng lỗi máy chủ thì xanh suốt 60 ngày.

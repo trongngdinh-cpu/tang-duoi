@@ -44,6 +44,19 @@ B dùng được ngay. A thì không. Điểm trung bình không phân biệt đ
 # 3. Đo độ ổn định
 > Muốn biết ổn định thì phải lặp lại cùng một việc.
 
+## Tính tay: pass^k
+
+Một việc chạy 10 lần, xong 8 lần. Hỏi: bốc 3 lần bất kỳ thì khả năng **cả ba** đều xong là bao nhiêu?
+
+Số cách chọn 3 lần trong 8 lần xong: $\binom{8}{3} = 56$. Số cách chọn 3 lần trong 10: $\binom{10}{3} = 120$. Vậy pass^3 = 56/120 ≈ **47%**.
+
+Nghe 80% thì tưởng là khá đáng tin. Nhưng một khách dùng ba lần thì quá nửa số khách sẽ gặp ít nhất một lần hỏng.
+
+Ngược lại, pass@3 (ít nhất một lần xong): $1 - \binom{2}{3}/120 = 100\%$, vì chỉ có 2 lần hỏng nên không cách nào bốc trúng cả ba lần hỏng.
+
+Cùng một agent, hai con số 47% và 100%. Dùng số nào thì tùy: có máy kiểm kết quả không? Có thì cứ chạy ba lần rồi lấy bản đúng.
+
+
 **pass@k**: chạy $k$ lần, có **ít nhất một** lần đúng. Hợp với việc kiểm được kết quả, như viết code có test.
 
 **pass^k**: chạy $k$ lần, **cả $k$ lần** đều đúng. Hợp với việc làm thẳng cho khách, không ai kiểm lại.
@@ -117,21 +130,38 @@ def xet(kq):
 :::chay hai_agent.py
 import random
 from math import comb, log
-
-r = random.Random(0); VIEC, N = 50, 10
-A = [sum(r.random() < .8 for _ in range(N)) for _ in range(VIEC)]                         # việc nào cũng 80%
-B = [sum(r.random() < (.98 if v < 40 else .08) for _ in range(N)) for v in range(VIEC)]    # 40 việc rất chắc, 10 việc gần như luôn hỏng
-tat = lambda c, k: comb(c, k) / comb(N, k); mot = lambda c, k: 1 - comb(N - c, k) / comb(N, k)
+r = random.Random(0)
+VIEC, N = 50, 10  #: 50 việc, mỗi việc chạy 10 lần.
+A = [sum(r.random() < 0.8 for _ in range(N)) for _ in range(VIEC)]  #: Agent A: việc nào cũng khoảng 80%.
+B = [sum(r.random() < (0.98 if v < 40 else 0.08) for _ in range(N)) for v in range(VIEC)]  #: Agent B: 40 việc rất chắc, 10 việc gần như luôn hỏng.
+def ca_k(c, k):  #: pass^k: bốc `k` lần thì đều xong.
+    return comb(c, k) / comb(N, k)
+def mot_trong_k(c, k):  #: pass@k: ít nhất một lần xong.
+    return 1 - comb(N - c, k) / comb(N, k)
+def tb(ds):
+    ds = list(ds)
+    return sum(ds) / len(ds)
 print(f"{'':10}{'trung bình':>12}{'pass@3':>9}{'pass^3':>9}{'pass^8':>9}{'việc lúc được lúc không':>26}")
 for ten, c in (("agent A", A), ("agent B", B)):
-    tb = lambda f: sum(f(x) for x in c) / VIEC; print(f"{ten:10}{tb(lambda x: x / N):12.0%}{tb(lambda x: mot(x, 3)):9.0%}{tb(lambda x: tat(x, 3)):9.0%}{tb(lambda x: tat(x, 8)):9.0%}{sum(2 <= x <= 8 for x in c):23}/50")
-tien = lambda p, chay, don: (chay + (1 - p) * don) / p; print(f"\nmỗi việc xong, lần chạy 0,02 đô, mỗi lần hỏng tốn 5 đô để dọn: A {tien(.8, .02, 5):.2f} đô; B nếu giao 10 việc khó cho người (3 đô): {(40 * tien(.98, .02, 5) + 10 * 3) / 50:.2f} đô")
-def sprt(p, tot=.95, xau=.85, a=.05):
-    kim = n = 0; v = log((1 - a) / a)
-    while abs(kim) < v: x = r.random() < p; kim += log(tot / xau) if x else log((1 - tot) / (1 - xau)); n += 1
+    lung_chung = sum(2 <= x <= 8 for x in c)  #: Số việc không biết trước là sẽ được hay hỏng.
+    print(f"{ten:10}{tb(x / N for x in c):12.0%}{tb(mot_trong_k(x, 3) for x in c):9.0%}{tb(ca_k(x, 3) for x in c):9.0%}{tb(ca_k(x, 8) for x in c):9.0%}{lung_chung:23}/50")
+def tien(p, chay, don):  #: Tiền cho mỗi việc **xong**, tính cả tiền dọn dẹp những lần hỏng.
+    return (chay + (1 - p) * don) / p
+b_va_nguoi = (40 * tien(0.98, 0.02, 5) + 10 * 3) / 50  #: B làm 40 việc chắc, 10 việc còn lại giao cho người, mỗi việc 3 đô.
+print(f"\nmỗi việc xong, lần chạy 0,02 đô, mỗi lần hỏng tốn 5 đô để dọn: A {tien(0.8, 0.02, 5):.2f} đô; B nếu giao 10 việc khó cho người (3 đô): {b_va_nguoi:.2f} đô")
+def sprt(p, tot=0.95, xau=0.85, sai=0.05):  #: Chạy từng lần, cộng dồn bằng chứng, chạm vạch nào thì dừng.
+    kim = n = 0
+    vach = log((1 - sai) / sai)
+    while abs(kim) < vach:
+        if r.random() < p:
+            kim += log(tot / xau)  #: Một lần xong đẩy kim lên một chút.
+        else:
+            kim += log((1 - tot) / (1 - xau))  #: Một lần hỏng kéo kim xuống mạnh hơn nhiều.
+        n += 1
     return kim > 0, n
-for p in (.97, .95, .85, .75):
-    g = [sprt(p) for _ in range(2000)]; print(f"agent thật {p:.0%}: SPRT nói 'tốt' {sum(x for x, _ in g) / 2000:4.0%}, trung bình {sum(n for _, n in g) / 2000:3.0f} lần chạy")
+for p in (0.97, 0.95, 0.85, 0.75):
+    g = [sprt(p) for _ in range(2000)]
+    print(f"agent thật {p:.0%}: SPRT nói 'tốt' {tb(x for x, _ in g):4.0%}, trung bình {tb(n for _, n in g):3.0f} lần chạy")
 :::
 
 Hai agent gần bằng điểm trung bình, nhưng chạy 8 lần liền không hỏng thì A gần như không làm nổi, và tính cả tiền dọn dẹp thì A đắt gần gấp đôi B. Và khi agent rất tốt hoặc rất tệ, SPRT chỉ cần vài chục lần chạy là biết.

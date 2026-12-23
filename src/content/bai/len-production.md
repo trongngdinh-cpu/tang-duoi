@@ -42,6 +42,31 @@ Khi có sự cố, thứ tự là: **biết** có chuyện, **giảm nhẹ** cho
 # 3. Danh sách trước khi mở cửa
 > In ra, dán lên tường.
 
+## Demo và sản phẩm khác nhau ở đâu
+
+| | Demo | Sản phẩm |
+|---|---|---|
+| Ai dùng | Bạn, đã biết phải gõ gì | Người lạ, gõ đủ thứ |
+| Hỏng thì | Chạy lại | Khách mất việc, mất tiền |
+| Chạy | Lúc bạn ngồi trước máy | 3 giờ sáng chủ nhật |
+| Đo | "Nhìn có vẻ ổn" | SLO, bộ vàng, cảnh báo |
+
+- **SLO** (*service level objective*): con số mình tự hứa, đo được, ví dụ 99,5% lượt có trả lời trong 3 giây.
+- **Ngân sách lỗi** (*error budget*): phần được phép hỏng. Hứa 99,5% thì mỗi tháng được hỏng 0,5%.
+
+## Tính tay
+
+Một tháng có $30 \times 24 \times 60 = 43\,200$ phút.
+
+| Hứa | Được phép hỏng mỗi tháng |
+|---|---|
+| 99% | 432 phút, hơn 7 tiếng |
+| 99,9% | 43 phút |
+| 99,99% | 4,3 phút |
+
+Mỗi số 9 thêm vào là khó gấp mười. Bốn phút thì con người chưa kịp mở máy tính, nên phải tự động hoàn toàn. Với một chatbot trường học, 99,5% là quá đủ, và phần công sức tiết kiệm được nên dành cho chất lượng câu trả lời.
+
+
 **Hứa cái gì?** Chọn một hai con số khách cảm nhận được (*SLO*): "99,5% lượt chat có chữ đầu tiên trong 3 giây". Đừng hứa 100%: vài thứ nối tiếp nhau thì độ tin cậy **nhân** với nhau.
 
 $$
@@ -111,20 +136,39 @@ def dem(co_canh_bao, co_nut_lui):
 
 :::chay thang_giam_dan.py
 import random
-
-r = random.Random(0); GIO = 24 * 365
-def nam(hong, tb):                                   # chuỗi giờ: True là đang hỏng. Hỏng theo đợt, mỗi đợt trung bình tb giờ
+r = random.Random(0)
+GIO = 24 * 365
+def nam(hong, tb):  #: Một năm của một dịch vụ, từng giờ một. Hỏng `hong` phần thời gian, mỗi đợt kéo dài trung bình `tb` giờ.
     ds, h = [], False
-    for _ in range(GIO): h = (r.random() > 1 / tb) if h else (r.random() < hong / tb / (1 - hong)); ds.append(h)
+    for _ in range(GIO):
+        if h:
+            h = r.random() > 1 / tb
+        else:
+            h = r.random() < hong / tb / (1 - hong)
+        ds.append(h)
     return ds
-chinh, phu, tim = nam(.01, 3), nam(.02, 5), nam(.002, 2)
-BAC = [("model chính", .90, lambda i: not chinh[i]), ("model nhỏ của hãng khác", .78, lambda i: not phu[i]), ("chỉ tìm kiếm, đưa trích đoạn", .45, lambda i: not tim[i]), ("xin lỗi, gọi số này", .05, lambda i: True)]
+chinh, phu, tim = nam(0.01, 3), nam(0.02, 5), nam(0.002, 2)
+BAC = [  #: Thang giảm dần: tên, giúp được bao nhiêu phần khách, và lúc nào thì dùng được.
+    ("model chính", 0.90, lambda i: not chinh[i]),
+    ("model nhỏ của hãng khác", 0.78, lambda i: not phu[i]),
+    ("chỉ tìm kiếm, đưa trích đoạn", 0.45, lambda i: not tim[i]),
+    ("xin lỗi, gọi số này", 0.05, lambda i: True),
+]
+def chon(thang, i):  #: Bậc đầu tiên còn sống ở giờ thứ `i`.
+    return next(b for b in thang if b[2](i))
 for ten, thang in (("chỉ có model chính", [BAC[0], BAC[3]]), ("đủ bốn bậc", BAC)):
-    dem, ich = {b[0]: 0 for b in thang}, 0
+    dem = {b[0]: 0 for b in thang}
+    ich = 0
     for i in range(GIO):
-        b = next(b for b in thang if b[2](i)); dem[b[0]] += 1; ich += b[1]
-    print(f"{ten}: hữu ích trung bình {ich / GIO:.1%}"); [print(f"    {k:32}{v:6} giờ") for k, v in dem.items()]
-dem = [i for i in range(GIO) if chinh[i]]; print(f"\nriêng {len(dem)} giờ model chính chết: không có thang thì giúp được 5% số khách, có thang thì {sum(next(b[1] for b in BAC if b[2](i)) for i in dem) / len(dem):.0%}")
+        b = chon(thang, i)
+        dem[b[0]] += 1
+        ich += b[1]
+    print(f"{ten}: hữu ích trung bình {ich / GIO:.1%}")
+    for k, v in dem.items():
+        print(f"    {k:32}{v:6} giờ")
+hong = [i for i in range(GIO) if chinh[i]]  #: Chỉ nhìn riêng những giờ model chính chết.
+co = sum(chon(BAC, i)[1] for i in hong) / len(hong)
+print(f"\nriêng {len(hong)} giờ model chính chết: không có thang thì giúp được 5% số khách, có thang thì {co:.0%}")
 :::
 
 Tính trung bình cả năm thì chênh chưa tới 1%, trông như không đáng làm. Nhìn riêng những giờ hỏng thì khác nhau một trời một vực. Và khách nhớ những giờ đó.

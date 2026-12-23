@@ -42,6 +42,31 @@ Nhắc bài Hồi quy prompt. Trong một dự án AI, cổng CI cần chặn th
 # 3. Một dây chuyền đủ dùng
 > Rẻ và nhanh đứng trước, đắt và chậm đứng sau.
 
+## Đưa code lên bằng tay thì hỏng ở đâu
+
+Tối thứ sáu: nối vào máy chủ, `git pull`, cài thư viện, khởi động lại. Quên chạy test. Quên một biến môi trường. Bản cũ đã bị ghi đè nên không lùi được. Hai người cùng làm thì không ai biết máy chủ đang chạy bản nào.
+
+Viết các bước đó thành **file**, để máy làm y như nhau mỗi lần. Một workflow GitHub Actions trông thế này:
+
+```yaml
+on: { push: { branches: [main] } }     # chạy mỗi khi có code mới vào nhánh main
+jobs:
+  test:
+    runs-on: ubuntu-latest             # một máy ảo sạch, dùng xong vứt
+    steps:
+      - uses: actions/checkout@v7      # lấy code về
+      - run: pip install -r requirements.txt
+      - run: pytest                    # lệnh nào trả mã khác 0 thì cả job đỏ
+  deploy:
+    needs: test                        # chỉ chạy khi job test xanh
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./dua_len.sh
+```
+
+Chữ `needs` là cái cổng: test đỏ thì `deploy` không bao giờ chạy. Đó là toàn bộ sự khác biệt giữa "nhớ chạy test nhé" và "không thể quên chạy test".
+
+
 ```
 push → lint, type (10 giây) → test đơn vị (1 phút) → build image, gắn mã commit
      → test tích hợp với PostgreSQL thật → đánh giá 50 ca → lên môi trường thử
@@ -125,21 +150,27 @@ jobs:
 
 :::chay cang_nho_cang_an_toan.py
 import random
-
 r = random.Random(0)
-def thang(moi_lan, p_hong=.03, co_canary=True, tim_moi=.25):
-    """300 thay đổi. Mỗi thay đổi có 3% khả năng gây sự cố. Gom moi_lan thay đổi vào một lần phát hành."""
+def thang(moi_lan, p_hong=0.03, tim_moi=0.25):  #: 300 thay đổi trong tháng, mỗi thay đổi có 3% gây sự cố. Gom `moi_lan` thay đổi vào một lần phát hành.
     gio_hong = su_co = 0
     for _ in range(300 // moi_lan):
-        hong = sum(r.random() < p_hong for _ in range(moi_lan))
-        if hong: su_co += 1; gio_hong += (.1 if co_canary else .5) + (tim_moi * moi_lan ** .5 if moi_lan > 1 else .05) + hong * .2   # phát hiện + tìm thủ phạm + sửa
+        hong = sum(r.random() < p_hong for _ in range(moi_lan))  #: Lần phát hành này có mấy thay đổi hỏng.
+        if not hong:
+            continue
+        su_co += 1
+        gio_hong += 0.1  #: Thời gian phát hiện.
+        gio_hong += tim_moi * moi_lan ** 0.5 if moi_lan > 1 else 0.05  #: Tìm thủ phạm: gom càng nhiều càng khó lần ra. Chỉ có một thay đổi thì biết ngay.
+        gio_hong += hong * 0.2  #: Sửa từng cái.
     return su_co, gio_hong
 print(f"{'gom mấy thay đổi':>17}{'số lần phát hành':>18}{'lần có sự cố':>14}{'giờ hỏng':>10}")
 for k in (1, 5, 25, 100):
-    g = [thang(k) for _ in range(300)]; print(f"{k:17}{300 // k:18}{sum(a for a, _ in g) / 300:14.1f}{sum(b for _, b in g) / 300:10.1f}")
+    g = [thang(k) for _ in range(300)]  #: Mô phỏng 300 tháng rồi lấy trung bình.
+    a = sum(x for x, _ in g) / 300
+    b = sum(x for _, x in g) / 300
+    print(f"{k:17}{300 // k:18}{a:14.1f}{b:10.1f}")
 :::
 
-Gom 100 thay đổi thì ít lần phát hành hơn, nhưng gần như lần nào cũng có sự cố. Phát hành từng cái nhỏ thì tổng số sự cố cao hơn một chút, mỗi cái lại ngắn và biết ngay thủ phạm.
+Gom 100 thay đổi thì ít lần phát hành hơn, nhưng gần như lần nào cũng có sự cố. Phát hành từng cái nhỏ thì nhiều lần có sự cố hơn, nhưng mỗi lần rất ngắn và biết ngay thủ phạm, nên tổng số giờ hỏng chỉ bằng một phần ba.
 
 # 7. Lỗi hay gặp
 > Bản cũ và bản mới gặp nhau.

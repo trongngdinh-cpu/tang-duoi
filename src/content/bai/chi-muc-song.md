@@ -45,6 +45,26 @@ Mỗi tài liệu có một **phiếu**: mã băm nội dung, danh sách đoạn
 # 3. Bốn vấn đề của kho sống
 > Demo không gặp cái nào. Sản phẩm thật gặp cả bốn.
 
+## Mã băm làm việc gì
+
+Kho có 1000 tài liệu, sáng nay sửa 3 cái. Nhúng lại cả nghìn thì tốn tiền và mất nửa tiếng. Làm sao biết 3 cái nào đã đổi mà không phải so từng chữ?
+
+**Mã băm** (*hash*, đã học ở bài Hash table) biến cả tài liệu thành một chuỗi ngắn cố định. Đổi một dấu phẩy thì ra chuỗi khác hẳn. Chỉ cần lưu chuỗi đó, hôm sau băm lại và so.
+
+:::chay bam_noi_dung.py
+import hashlib
+def bam(s):
+    return hashlib.sha256(s.encode()).hexdigest()[:12]  #: SHA-256 cho 64 ký tự, in 12 ký tự cho gọn.
+print(bam("Học phí 1.250 nghìn"))
+print(bam("Học phí 1.250 nghìn"))  #: Cùng nội dung thì luôn ra cùng mã, dù chạy ở máy nào, ngày nào.
+print(bam("Học phí 1.350 nghìn"))  #: Đổi một chữ số, mã khác hoàn toàn.
+:::
+
+Đừng dùng hàm `hash()` có sẵn của Python cho việc này: với chuỗi, nó cho số **khác nhau** ở mỗi lần khởi động chương trình.
+
+**Vì sao không tin ngày sửa file?** Vì chép file, tải lại, hay mở ra lưu lại đều đổi ngày mà nội dung vẫn y nguyên.
+
+
 **1. Cập nhật từng phần.** Sửa một câu trong tài liệu 100 trang thì chỉ một hai đoạn đổi. Băm từng **đoạn**, chỉ nhúng đoạn mới. Lưu ý thứ tự: thêm đoạn mới **trước**, xóa đoạn cũ **sau**, để không có lúc nào kho bị trống.
 
 **2. Quyền xem.** Nhân viên hỏi, chatbot trả lời bằng nội dung bảng lương của giám đốc. Quyền phải được lọc **khi tìm**, bằng điều kiện trong truy vấn, không phải bằng lời dặn trong prompt. Quyền đổi thì phải có hiệu lực ngay, nên lưu nhóm được xem, đừng lưu danh sách từng người.
@@ -110,27 +130,43 @@ def dong_bo(cu, moi):
 > Kho 1 000 tài liệu, mỗi ngày 2% được sửa hoặc chèn thêm một câu.
 
 :::chay tiet_kiem_nhung.py
-import random, hashlib
-
-r = random.Random(0); bam = lambda s: hashlib.sha256(s.encode()).hexdigest()
-kho = [[f"{i}-{j}-{r.random()}" for j in range(r.randint(20, 200))] for i in range(1000)]       # mỗi tài liệu vài chục tới vài trăm câu
-def cat(d, n=8): return [" ".join(d[i:i + n]) for i in range(0, len(d), n)]
-def theo_noi_dung(d):                                                                             # ranh giới đoạn do chính nội dung quyết định
+import hashlib
+import random
+r = random.Random(0)
+def bam(s):
+    return hashlib.sha256(s.encode()).hexdigest()
+kho = [[f"{i}-{j}-{r.random()}" for j in range(r.randint(20, 200))] for i in range(1000)]  #: 1000 tài liệu, mỗi tài liệu 20 tới 200 câu.
+def cat_deu(d, n=8):  #: Cứ 8 câu một đoạn.
+    return [" ".join(d[i:i + n]) for i in range(0, len(d), n)]
+def theo_noi_dung(d):  #: Ngắt đoạn ở những câu mà mã băm chia hết cho 8. Chỗ ngắt do **chính nội dung** quyết định, không do vị trí.
     ra, dang = [], []
     for c in d:
         dang.append(c)
-        if int(bam(c)[:4], 16) % 8 == 0 or len(dang) == 20: ra.append(" ".join(dang)); dang = []
+        if int(bam(c)[:4], 16) % 8 == 0 or len(dang) == 20:
+            ra.append(" ".join(dang))
+            dang = []
     return ra + ([" ".join(dang)] if dang else [])
-def ngay(cach_cat, kieu):
+def ngay(cat, kieu):  #: Một ngày: 2% số tài liệu bị sửa hoặc bị chèn thêm một câu.
     het = tai_lieu = doan = 0
     for d in kho:
-        cu = {bam(x) for x in cach_cat(d)}; moi = list(d)
-        if r.random() < .02:
-            k = r.randrange(len(d)); moi = d[:k] + ["câu sửa"] + d[k + 1:] if kieu == "sửa" else d[:k] + ["câu chèn thêm"] + d[k:]
-        ds = cach_cat(moi); het += len(ds); tai_lieu += len(ds) if moi != d else 0; doan += sum(bam(x) not in cu for x in ds)
+        cu = {bam(x) for x in cat(d)}
+        moi = list(d)
+        if r.random() < 0.02:
+            k = r.randrange(len(d))
+            if kieu == "sửa":
+                moi[k] = "câu sửa"
+            else:
+                moi.insert(k, "câu chèn thêm")
+        ds = cat(moi)
+        het += len(ds)  #: Cách 1: nhúng lại tất cả.
+        if moi != d:
+            tai_lieu += len(ds)  #: Cách 2: nhúng lại mọi đoạn của tài liệu đã đổi.
+        doan += sum(bam(x) not in cu for x in ds)  #: Cách 3: chỉ nhúng những đoạn có mã băm chưa từng thấy.
     return het, tai_lieu, doan
 print("                                  nhúng lại hết   theo tài liệu   theo đoạn")
-for ten, c, k in (("sửa một câu, cắt đều", cat, "sửa"), ("chèn một câu, cắt đều", cat, "chèn"), ("chèn một câu, cắt theo nội dung", theo_noi_dung, "chèn")): print(f"{ten:34}{'{:13}{:16}{:12}'.format(*ngay(c, k))}")
+for ten, c, k in (("sửa một câu, cắt đều", cat_deu, "sửa"), ("chèn một câu, cắt đều", cat_deu, "chèn"), ("chèn một câu, cắt theo nội dung", theo_noi_dung, "chèn")):
+    a, b, e = ngay(c, k)
+    print(f"{ten:34}{a:13}{b:16}{e:12}")
 :::
 
 Chèn một câu vào đầu tài liệu làm **mọi** đoạn phía sau lệch đi nếu cắt đều. Cắt theo cấu trúc hoặc theo nội dung thì chỉ vài đoạn quanh đó thay đổi.

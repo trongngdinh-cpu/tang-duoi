@@ -42,6 +42,36 @@ Cái giá: sổ dài dần, nên thỉnh thoảng ghi một dòng "tính tới g
 # 3. Chạy bền
 > Viết code như thể không bao giờ sập, để lớp bên dưới lo.
 
+## Vấn đề
+
+Agent chạy 40 phút, tới bước 27 thì máy chủ khởi động lại. Chạy lại từ đầu thì mất 40 phút, tốn tiền gọi model lần nữa, và tệ nhất: **gửi email cho khách lần thứ hai**.
+
+**Trạng thái** (*state*) là mọi thứ cần để chạy tiếp: đã làm bước nào, kết quả ra sao. Nếu nó chỉ nằm trong biến của Python thì chương trình chết là mất.
+
+**Sống sót qua sự cố** nghĩa là ghi trạng thái ra ngoài (file, database) **sau mỗi bước**, để khởi động lại thì đọc lên và đi tiếp.
+
+:::chay nho_viec_da_lam.py
+so = {}  #: Đóng vai database: còn nguyên khi chương trình chết.
+def buoc(ten, f):
+    if ten in so:
+        print(f"   {ten}: đã có, không làm lại")
+        return so[ten]
+    so[ten] = f()  #: Làm xong mới ghi.
+    print(f"   {ten}: vừa làm")
+    return so[ten]
+def quy_trinh(chet_sau=None):
+    for ten in ("tìm vé", "viết thư", "gửi thư"):
+        buoc(ten, lambda: f"kết quả {ten}")
+        if ten == chet_sau:
+            print("   (sập)")
+            return
+print("lần 1")
+quy_trinh(chet_sau="viết thư")
+print("lần 2, chạy lại từ đầu cùng một hàm")
+quy_trinh()  #: Hai bước đầu lướt qua, chỉ làm phần còn dở.
+:::
+
+
 Mỗi việc có hậu quả hoặc tốn tiền được bọc trong một **bước có tên**:
 
 ```
@@ -119,17 +149,26 @@ def hai_lan(sap, luc):
 
 :::chay co_va_khong_checkpoint.py
 import random
-
 r = random.Random(0)
-def chay(n, p, moi, tai=0):                    # moi: checkpoint sau mỗi bao nhiêu bước (0 là không có), tai: giá ghi một checkpoint
-    lam = i = luu = 0
+def chay(n, p, moi, tai=0):  #: `n` bước, mỗi bước có xác suất sập `p`. `moi`: lưu sau mỗi mấy bước, 0 là không lưu. `tai`: giá của một lần lưu.
+    lam = i = luu = 0  #: Tổng công đã bỏ ra, đang ở bước mấy, và lần lưu gần nhất ở bước mấy.
     while i < n:
-        lam += 1; i += 1
-        if r.random() < p: i = luu; continue
-        if moi and i % moi == 0: luu = i; lam += tai
+        lam += 1
+        i += 1
+        if r.random() < p:
+            i = luu  #: Sập: quay về chỗ đã lưu. Không lưu gì thì về 0.
+            continue
+        if moi and i % moi == 0:
+            luu = i
+            lam += tai
     return lam
+cach = [("không lưu", 0, 0), ("lưu mỗi 10 bước", 10, 0.1), ("lưu từng bước", 1, 0.1)]
 for n in (10, 30, 100, 300):
-    print(f"{n:4} bước: ", "   ".join(f"{t} {sum(chay(n, .01, m, g) for _ in range(400)) / 400:7.0f}" for t, m, g in (("không lưu", 0, 0), ("lưu mỗi 10 bước", 10, .1), ("lưu từng bước", 1, .1))))
+    cot = []
+    for ten, moi, tai in cach:
+        tb = sum(chay(n, 0.01, moi, tai) for _ in range(400)) / 400
+        cot.append(f"{ten} {tb:7.0f}")
+    print(f"{n:4} bước: ", "   ".join(cot))  #: Cột đầu bùng nổ, hai cột sau gần như bằng chính số bước.
 :::
 
 Không có checkpoint thì công sức tăng theo **hàm mũ** của độ dài: quy trình 300 bước phải làm gần 1 900 bước mới xong.

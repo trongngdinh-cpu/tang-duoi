@@ -45,6 +45,26 @@ Tách hai việc. Xác thực làm một lần ở cửa. Phân quyền làm ở
 # 3. Ba mảnh ghép
 > Mảnh nào cũng có thư viện tốt. Bài tập viết tay để hiểu, sản phẩm thật thì dùng thư viện.
 
+## Vì sao HTTP cần tới chuyện này
+
+HTTP **không nhớ gì**: request thứ hai không biết request thứ nhất là ai gửi. Đăng nhập xong, máy chủ phải đưa cho trình duyệt một thứ gì đó để lần sau chìa ra. Thứ đó gọi là **token**, và ai cầm được nó thì **là** người đó.
+
+**Băm mật khẩu** khác mã hóa: mã hóa thì có khóa để giải ra, còn băm thì chỉ có một chiều. Lúc đăng nhập, máy chủ băm mật khẩu vừa nhập rồi so với bản băm đã lưu. Máy chủ không bao giờ biết mật khẩu thật là gì, và kẻ trộm database cũng vậy.
+
+**Muối** (*salt*) là chuỗi ngẫu nhiên khác nhau cho từng người, trộn vào trước khi băm. Nhờ nó, hai người cùng đặt `123456` vẫn có hai bản băm khác nhau.
+
+:::chay jwt_doc_duoc.py
+import base64
+import json
+def ma(x):  #: JSON → base64, bỏ dấu `=` ở cuối.
+    return base64.urlsafe_b64encode(json.dumps(x).encode()).decode().rstrip("=")
+token = ma({"alg": "HS256"}) + "." + ma({"sub": "lan", "vai": "sinh viên", "exp": 1798000000}) + ".chu-ky-o-day"
+print(token)
+than = token.split(".")[1]
+print(json.loads(base64.urlsafe_b64decode(than + "=" * (-len(than) % 4))))  #: Không cần khóa nào cả vẫn đọc được. JWT chống **sửa**, không chống **đọc**. Đừng để bí mật trong đó.
+:::
+
+
 **1. Lưu mật khẩu.** Không lưu mật khẩu, cũng không lưu SHA-256 của nó: card đồ họa thử được hàng tỉ SHA-256 mỗi giây. Dùng hàm băm **cố tình chậm**, có **muối** riêng cho từng người: argon2id, scrypt, bcrypt, hoặc PBKDF2 với vài trăm nghìn vòng. Muối làm hai người cùng mật khẩu có hai bản băm khác nhau, nên bảng tính sẵn vô dụng.
 
 **2. Nhớ người đã đăng nhập.** Hai cách:
@@ -125,20 +145,32 @@ def soat(tk, viec):
 > Đo tốc độ thử mật khẩu ngay trên máy bạn, rồi nhân lên.
 
 :::chay thu_mat_khau.py
-import hashlib, hmac, time
-
+import hashlib
+import hmac
+import time
+def sha(s):
+    return hashlib.sha256(s.encode()).hexdigest()
 PHO_BIEN = ["123456", "matkhau", "iloveyou", "quynhanh2006", "admin123", "thuyloi", "12345678", "anhyeuem"]
-db = {"lan": hashlib.sha256(b"anhyeuem").hexdigest(), "nam": hashlib.sha256(b"123456").hexdigest(), "ha": hashlib.sha256(b"123456").hexdigest(), "my": hashlib.sha256(b"x9$Kq!vT2m#L").hexdigest()}
-tra = {hashlib.sha256(p.encode()).hexdigest(): p for p in PHO_BIEN}
-print("rò database SHA-256, tra bảng tính sẵn:", {u: tra.get(h, "chưa ra") for u, h in db.items()}, "\nNam và Hà cùng một bản băm: không có muối nên lộ luôn là trùng mật khẩu\n")
-def cham(mk, muoi, vong):
+db = {"lan": sha("anhyeuem"), "nam": sha("123456"), "ha": sha("123456"), "my": sha("x9$Kq!vT2m#L")}  #: Database bị lộ, lưu bằng SHA-256 không có muối.
+tra = {sha(p): p for p in PHO_BIEN}  #: Bảng tính sẵn: băm một lần, dùng cho mọi database trên đời.
+print("rò database SHA-256, tra bảng tính sẵn:", {u: tra.get(h, "chưa ra") for u, h in db.items()})
+print("Nam và Hà cùng một bản băm: không có muối nên lộ luôn là trùng mật khẩu\n")
+def cham(mk, muoi, vong):  #: PBKDF2 viết tay: băm đi băm lại `vong` lần, cố tình cho chậm.
     u = kq = hmac.digest(mk, muoi + b"\0\0\0\1", "sha256")
-    for _ in range(vong - 1): u = hmac.digest(mk, u, "sha256"); kq = bytes(a ^ b for a, b in zip(kq, u))
+    for _ in range(vong - 1):
+        u = hmac.digest(mk, u, "sha256")
+        kq = bytes(a ^ b for a, b in zip(kq, u))
     return kq
-t = time.perf_counter(); [hashlib.sha256(b"x%d" % i).digest() for i in range(50000)]; nhanh = 50000 / (time.perf_counter() - t)
-t = time.perf_counter(); cham(b"x", b"muoi", 2000); mot = (time.perf_counter() - t) / 2000 * 600_000
+t = time.perf_counter()
+for i in range(50000):
+    hashlib.sha256(b"x%d" % i).digest()
+nhanh = 50000 / (time.perf_counter() - t)
+t = time.perf_counter()
+cham(b"x", b"muoi", 2000)
+mot = (time.perf_counter() - t) / 2000 * 600_000  #: Đo 2000 vòng rồi suy ra 600 nghìn vòng.
 print(f"Python trên máy này: SHA-256 thử được khoảng {nhanh:,.0f} mật khẩu mỗi giây. PBKDF2 600 000 vòng: {mot:.1f} giây cho MỘT mật khẩu (thư viện viết bằng C nhanh hơn nhiều, nhưng tỉ lệ vẫn vậy)")
-print(f"8 ký tự thường: {26 ** 8:,} khả năng. Với card đồ họa 10 tỉ lần mỗi giây: SHA-256 hết {26 ** 8 / 1e10:.0f} giây; chậm đi 600 000 lần thì hết {26 ** 8 / 1e10 * 6e5 / 86400:.0f} ngày cho MỖI người")
+tong = 26 ** 8  #: Mọi mật khẩu 8 chữ cái thường.
+print(f"8 ký tự thường: {tong:,} khả năng. Với card đồ họa 10 tỉ lần mỗi giây: SHA-256 hết {tong / 1e10:.0f} giây; chậm đi 600 000 lần thì hết {tong / 1e10 * 6e5 / 86400:.0f} ngày cho MỖI người")
 :::
 
 Người dùng thật chỉ đăng nhập vài lần, chờ 0,2 giây không ai để ý. Kẻ dò mật khẩu cần hàng tỉ lần, và với họ thì thành nhiều tháng.

@@ -44,6 +44,30 @@ Cách giải: lấy **nhiều hơn tỉ lệ thật** ở nhóm hiếm và quan 
 # 3. Quy trình
 > Bắt đầu nhỏ, lớn dần từ lỗi thật.
 
+## Bộ vàng là gì
+
+**Bộ vàng** (*golden dataset*) là danh sách câu hỏi kèm đáp án hoặc tiêu chí chấm, do người hiểu việc soạn và đã kiểm. Nó là **cái thước**. Mọi câu hỏi kiểu "đổi model có tốt hơn không" đều trả lời bằng cách chạy lại trên cái thước này.
+
+Một dòng trông như thế này:
+
+```
+{"id": "hp-017", "tang": "học phí", "do_kho": "vừa",
+ "hoi": "Học lại môn thì có phải đóng tiền không?",
+ "can_co": ["phải đóng", "theo tín chỉ"], "khong_duoc_co": ["miễn phí"],
+ "nguon": "quy_che_2026.pdf, điều 9"}
+```
+
+## Tính tay: kappa
+
+Hai người chấm 100 câu. Trùng nhau 90 câu. Nghe rất tốt. Nhưng cả hai đều bấm "đạt" 90% số lần. Nếu cả hai chỉ bấm bừa theo tỉ lệ đó thì xác suất trùng là $0{,}9 \times 0{,}9 + 0{,}1 \times 0{,}1 = 0{,}82$.
+
+$$
+\kappa = \frac{0{,}90 - 0{,}82}{1 - 0{,}82} = 0{,}44
+$$
+
+Chỉ hơn bấm bừa một chút. Tiêu chí chấm còn mơ hồ, phải ngồi lại viết rõ.
+
+
 1. **Đọc 100 cuộc trò chuyện thật.** Ghi lại các kiểu câu hỏi, các kiểu lỗi. Chưa có người dùng thì nhờ 5 người lạ hỏi thử.
 2. **Chia tầng** theo kiểu câu hỏi, độ khó, ngôn ngữ, có đáp án hay không.
 3. **Lấy mẫu**: mỗi tầng ít nhất vài chục, tầng nguy hiểm nhiều hơn.
@@ -116,23 +140,39 @@ def chon(cach, n):
 :::chay ba_nguoi_cham.py
 import random
 from collections import Counter
-
-r = random.Random(0); n = 400; that = [r.random() < .5 for _ in range(n)]
-def nguoi(p): return [t if r.random() < p else not t for t in that]
-def dung(x): return sum(a == b for a, b in zip(x, that)) / n
-def bau(ds): return [Counter(x).most_common(1)[0][0] for x in zip(*ds)]
-def em(ds, vong=20):                                         # đoán nhãn, từ đó đoán ai giỏi, từ đó đoán lại nhãn
-    p = [sum(x) / len(x) for x in zip(*ds)]
+r = random.Random(0)
+n = 400
+that = [r.random() < 0.5 for _ in range(n)]  #: Đáp án thật, không ai trong chuyện này được biết.
+def nguoi(p):  #: Một người chấm, đúng với xác suất `p`.
+    return [t if r.random() < p else not t for t in that]
+def dung(x):
+    return sum(a == b for a, b in zip(x, that)) / n
+def bau(ds):  #: Bỏ phiếu đều: đa số thắng.
+    return [Counter(x).most_common(1)[0][0] for x in zip(*ds)]
+def em(ds, vong=20):  #: Vừa đoán nhãn vừa đoán ai giỏi, lặp cho tới khi ổn định.
+    p = [sum(x) / len(x) for x in zip(*ds)]  #: Ban đầu: xác suất là "đạt" bằng tỉ lệ phiếu.
     for _ in range(vong):
-        gioi = [sum(pi if v else 1 - pi for v, pi in zip(d, p)) / n for d in ds]; q = []
-        for x in zip(*ds):
+        gioi = []
+        for d in ds:  #: Ai hay đồng ý với nhãn đang đoán thì được coi là giỏi.
+            gioi.append(sum(pi if v else 1 - pi for v, pi in zip(d, p)) / n)
+        moi = []
+        for x in zip(*ds):  #: Rồi đoán lại nhãn, phiếu của người giỏi nặng hơn.
             a = b = 1.0
-            for v, g in zip(x, gioi): a *= g if v else 1 - g; b *= 1 - g if v else g
-            q.append(a / (a + b))
-        p = q
-    return [x > .5 for x in p], gioi
-for ten, ps in (("ba người như nhau", (.8, .8, .8)), ("một giỏi, hai ẩu", (.95, .6, .6)), ("bốn ẩu, một giỏi", (.55, .55, .55, .55, .92))):
-    ds = [nguoi(p) for p in ps]; nh, g = em(ds); print(f"{ten:20} bỏ phiếu đều {dung(bau(ds)):.0%}   cân theo độ giỏi {dung(nh):.0%}   máy đoán độ giỏi: {', '.join(f'{x:.0%}' for x in g)}")
+            for v, g in zip(x, gioi):
+                a *= g if v else 1 - g
+                b *= 1 - g if v else g
+            moi.append(a / (a + b))
+        p = moi
+    return [x > 0.5 for x in p], gioi
+nhom = [
+    ("ba người như nhau", (0.8, 0.8, 0.8)),
+    ("một giỏi, hai ẩu", (0.95, 0.6, 0.6)),
+    ("bốn ẩu, một giỏi", (0.55, 0.55, 0.55, 0.55, 0.92)),
+]
+for ten, ps in nhom:
+    ds = [nguoi(p) for p in ps]
+    nh, g = em(ds)
+    print(f"{ten:20} bỏ phiếu đều {dung(bau(ds)):.0%}   cân theo độ giỏi {dung(nh):.0%}   máy đoán độ giỏi: {', '.join(f'{x:.0%}' for x in g)}")
 :::
 
 Không cần đáp án đúng, chỉ từ việc ai hay đồng ý với ai, máy đoán ra người nào đáng tin. Bài tập cuối là bản đầy đủ của ý này.

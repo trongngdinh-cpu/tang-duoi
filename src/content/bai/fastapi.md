@@ -40,6 +40,27 @@ Một API có hàng chục hàm, hàm nào cũng cần: kiểm đầu vào, ki�
 # 3. Bốn thứ bên trong
 > Không có thứ nào mới. Bạn đã học đủ để tự viết.
 
+## Backend là gì
+
+Trang web chạy trên máy của khách. **Backend** là chương trình chạy trên máy của bạn, nhận request từ khắp nơi, kiểm tra, làm việc, rồi trả lời. Khóa API của LLM phải nằm ở đây, vì mọi thứ gửi xuống trình duyệt thì khách đều đọc được.
+
+Một **endpoint** là một địa chỉ cộng một phương thức: `POST /hoi`, `GET /don/17`. Mỗi endpoint ứng với một hàm Python.
+
+Bản nhỏ nhất, chạy bằng `uvicorn main:app`:
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/don/{id}")            # {id} trong đường dẫn thành tham số id
+def xem_don(id: int, dai: bool = False):    # int: "abc" bị từ chối với mã 422, hàm không hề chạy
+    return {"id": id, "dai": dai}           # dict tự thành JSON
+```
+
+Gọi `/don/17?dai=true`: `id` lấy từ đường dẫn, `dai` không có trong đường dẫn nên lấy từ phần sau dấu `?`. Mở `/docs` thì có sẵn trang tài liệu bấm thử được, sinh ra từ chính type hint.
+
+
 **1. Tìm đường (*router*).** Danh sách mẫu như `/don/{id}`, thử lần lượt từ trên xuống. Mẫu nào khớp **trước** thì thắng.
 
 **2. Đọc chữ ký hàm.** `inspect.signature` cho biết tên, kiểu, mặc định của từng tham số. Tên có trong đường dẫn thì lấy ở đường dẫn, kiểu là một model Pydantic thì lấy ở thân request, còn lại lấy ở phần sau dấu `?`.
@@ -126,34 +147,48 @@ def phuc_vu(duong, khoa):
 > Chạy ngay trong trang, không cần máy chủ: httpx nói thẳng ASGI với ứng dụng.
 
 :::chay fastapi_that.py
-import asyncio, httpx
+import asyncio
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-
 app = FastAPI()
-class Hoi(BaseModel): cau: str = Field(min_length=1, max_length=200); nhiet_do: float = Field(0.0, ge=0, le=2)
-async def khach(x_khoa: str = Header("")):
-    if x_khoa != "k-lan": raise HTTPException(401, "khóa không hợp lệ")
+class Hoi(BaseModel):  #: Hình dạng của thân request. Sai luật thì trả 422, hàm không chạy.
+    cau: str = Field(min_length=1, max_length=200)
+    nhiet_do: float = Field(0.0, ge=0, le=2)
+async def khach(x_khoa: str = Header("")):  #: Một **phụ thuộc**: kiểm khóa trong header `X-Khoa`, trả về tên khách.
+    if x_khoa != "k-lan":
+        raise HTTPException(401, "khóa không hợp lệ")
     return "Lan"
-async def goi_model():
-    async def that(cau): raise RuntimeError("test mà gọi API thật")
+async def goi_model():  #: Phụ thuộc thứ hai: đưa ra hàm gọi LLM.
+    async def that(cau):
+        raise RuntimeError("test mà gọi API thật")
     return that
 @app.post("/hoi")
-async def hoi(h: Hoi, ai: str = Depends(khach), model=Depends(goi_model)):
+async def hoi(h: Hoi, ai: str = Depends(khach), model=Depends(goi_model)):  #: `Depends` nghĩa là: chạy hàm kia trước, rồi đưa kết quả vào đây.
     async def chay():
-        async for tu in model(h.cau): yield f"data: {tu}\n\n"
+        async for tu in model(h.cau):
+            yield f"data: {tu}\n\n"  #: Mỗi từ là một sự kiện SSE, gửi đi ngay.
     return StreamingResponse(chay(), media_type="text/event-stream")
-
-async def gia(cau):
-    for t in ("Chào", "bạn", "nhé"): yield t
-async def tra_gia(): return gia
-app.dependency_overrides[goi_model] = tra_gia                         # thay model thật bằng model giả, không sửa code
+async def gia(cau):  #: Model giả để test.
+    for t in ("Chào", "bạn", "nhé"):
+        yield t
+async def tra_gia():
+    return gia
+app.dependency_overrides[goi_model] = tra_gia  #: Thay model thật bằng model giả, không sửa một dòng nào trong hàm `hoi`.
 async def main():
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
-        for ten, dau, than in (("thiếu khóa", {}, {"cau": "hi"}), ("nhiệt độ 9", {"X-Khoa": "k-lan"}, {"cau": "hi", "nhiet_do": 9}), ("ổn", {"X-Khoa": "k-lan"}, {"cau": "hi"})):
-            r = await c.post("/hoi", json=than, headers=dau); print(f"{ten:12} {r.status_code}", r.json()["detail"] if r.status_code == 401 else r.json()["detail"][0]["msg"] if r.status_code == 422 else r.text.split("\n\n"))
-        d = (await c.get("/openapi.json")).json(); print("tài liệu tự sinh:", list(d["paths"]), "| ràng buộc nhiet_do:", {k: v for k, v in d["components"]["schemas"]["Hoi"]["properties"]["nhiet_do"].items() if k != "title"})
+    noi = httpx.ASGITransport(app=app)  #: Nói chuyện thẳng với ứng dụng trong bộ nhớ, không cần mở cổng mạng.
+    async with httpx.AsyncClient(transport=noi, base_url="http://t") as c:
+        khoa = {"X-Khoa": "k-lan"}
+        r = await c.post("/hoi", json={"cau": "hi"})
+        print("thiếu khóa  ", r.status_code, r.json()["detail"])
+        r = await c.post("/hoi", json={"cau": "hi", "nhiet_do": 9}, headers=khoa)
+        print("nhiệt độ 9  ", r.status_code, r.json()["detail"][0]["msg"])
+        r = await c.post("/hoi", json={"cau": "hi"}, headers=khoa)
+        print("ổn          ", r.status_code, r.text.split("\n\n"))
+        d = (await c.get("/openapi.json")).json()  #: Tài liệu tự sinh. Ràng buộc `ge=0, le=2` hiện luôn trong đó.
+        o = d["components"]["schemas"]["Hoi"]["properties"]["nhiet_do"]
+        print("tài liệu tự sinh:", list(d["paths"]), "| nhiet_do từ", o["minimum"], "tới", o["maximum"])
 asyncio.run(main())
 :::
 

@@ -42,6 +42,31 @@ Cách đơn giản: bỏ điểm, chỉ dùng **thứ hạng**. "Em này A xếp
 # 3. Reciprocal Rank Fusion
 > Một dòng công thức, hầu như không cần chỉnh gì.
 
+## Mỗi cách mù một kiểu
+
+| Người dùng hỏi | Tìm theo chữ (BM25) | Tìm theo nghĩa (embedding) |
+|---|---|---|
+| "lỗi ERR_4417" | Trúng ngay, vì mã đó chỉ có ở một chỗ | Hay trượt: với nó mọi mã lỗi đều giống nhau |
+| "xe hơi" mà tài liệu viết "ô tô" | Trượt hoàn toàn | Trúng |
+| "CSE122" | Trúng | Hay lẫn với CSE121, CSE123 |
+| "làm sao để được nghỉ mà không bị phạt" | Trượt, tài liệu viết "vắng có phép" | Trúng |
+
+Hai cách sai ở **những chỗ khác nhau**, nên ghép lại thì bù được cho nhau. Đúng ý của random forest.
+
+**BM25** là TF-IDF được chỉnh cho khéo: từ lặp lại nhiều lần thì điểm tăng chậm dần, và đoạn dài không được lợi chỉ vì dài.
+
+## Tính tay RRF
+
+Theo chữ xếp: A, B, C. Theo nghĩa xếp: C, A, D. Lấy $k = 60$.
+
+- A: $1/61 + 1/62 = 0{,}03252$
+- C: $1/63 + 1/61 = 0{,}03227$
+- B: $1/62 = 0{,}01613$
+- D: $1/63 = 0{,}01587$
+
+A và C có mặt ở cả hai danh sách nên vượt hẳn lên trên.
+
+
 $$
 \text{RRF}(d) = \sum_{i} \frac{w_i}{k + \text{hạng}_i(d)}
 $$
@@ -101,21 +126,29 @@ def ghep(chu, nghia, k):
 
 :::chay hai_loai_cau_hoi.py
 import numpy as np
-
-r = np.random.default_rng(0); n = 3000
-nghia = r.normal(size=(n, 24)); nghia /= np.linalg.norm(nghia, axis=1, keepdims=True); ma = r.permutation(n)            # mỗi đoạn có một nghĩa và một mã
-def hang(s): return np.argsort(np.argsort(-s))
-def hoi(kieu, i):
-    q = nghia[i] + r.normal(0, .15 if kieu == "nghĩa" else .6, 24)                                                      # câu hỏi mã số thì nghĩa rất mờ
-    chu = r.exponential(1, n) * (r.random(n) < .1); chu[i] += 9 if kieu == "mã" else r.exponential(.5)                  # câu đồng nghĩa thì hầu như không trùng chữ
+r = np.random.default_rng(0)
+n = 3000  #: 3000 đoạn, mỗi đoạn có một vector nghĩa.
+nghia = r.normal(size=(n, 24))
+nghia /= np.linalg.norm(nghia, axis=1, keepdims=True)
+def hang(s):  #: Đổi điểm thành thứ hạng: 0 là cao nhất.
+    return np.argsort(np.argsort(-s))
+def hoi(kieu, i):  #: Tạo một câu hỏi mà đáp án là đoạn `i`, trả về thứ hạng của mọi đoạn theo hai cách tìm.
+    mo = 0.15 if kieu == "nghĩa" else 0.6  #: Hỏi bằng mã số thì phần nghĩa rất mờ.
+    q = nghia[i] + r.normal(0, mo, 24)
+    chu = r.exponential(1, n) * (r.random(n) < 0.1)  #: Điểm theo chữ: 10% số đoạn tình cờ trùng vài từ.
+    chu[i] += 9 if kieu == "mã" else r.exponential(0.5)  #: Hỏi bằng mã thì đoạn đúng trùng chữ rất mạnh. Hỏi bằng từ khác thì hầu như không trùng.
     return hang(chu), hang(nghia @ q)
 kq = {k: {"chữ": 0, "nghĩa": 0, "RRF": 0} for k in ("mã", "nghĩa")}
 for kieu in kq:
     for i in r.choice(n, 400, replace=False):
-        a, b = hoi(kieu, i); s = 1 / (61 + a) + 1 / (61 + b)
-        for t, h in (("chữ", a), ("nghĩa", b), ("RRF", hang(s))): kq[kieu][t] += h[i] < 5
+        a, b = hoi(kieu, i)
+        s = 1 / (61 + a) + 1 / (61 + b)  #: RRF. Hạng ở đây đếm từ 0 nên cộng 61.
+        for t, h in (("chữ", a), ("nghĩa", b), ("RRF", hang(s))):
+            kq[kieu][t] += h[i] < 5  #: Đoạn đúng có nằm trong 5 kết quả đầu không.
 print("trong 5 kết quả đầu   hỏi bằng mã   hỏi bằng từ khác   trung bình")
-for t in ("chữ", "nghĩa", "RRF"): a, b = kq["mã"][t] / 400, kq["nghĩa"][t] / 400; print(f"{t:20}{a:12.0%}{b:17.0%}{(a + b) / 2:14.0%}")
+for t in ("chữ", "nghĩa", "RRF"):
+    a, b = kq["mã"][t] / 400, kq["nghĩa"][t] / 400
+    print(f"{t:20}{a:12.0%}{b:17.0%}{(a + b) / 2:14.0%}")
 :::
 
 RRF không phải lúc nào cũng thắng ở **từng** loại câu hỏi, nhưng nó không bị mù ở loại nào.

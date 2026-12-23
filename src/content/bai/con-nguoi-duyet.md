@@ -42,6 +42,21 @@ Câu hỏi hay của trợ lý cũng khác. Không phải "em gửi nhé?" mà l
 # 3. Hỏi khi nào, hỏi thế nào
 > Hai trục: hậu quả và khả năng quay lại.
 
+## Hỏi tất cả cũng là không an toàn
+
+Tưởng rằng càng hỏi nhiều càng an toàn. Thực tế: ngày đầu bạn đọc kỹ từng lời hỏi. Tới lời thứ 40, tay bấm "Đồng ý" trước khi mắt đọc xong. Người ta gọi là *approval fatigue*, mệt vì phải duyệt. Lúc đó lời hỏi thứ 41, cái thật sự nguy hiểm, cũng được bấm qua.
+
+Vậy số lần hỏi là một **ngân sách**. Chỉ tiêu nó cho những việc đáng.
+
+## Một lời hỏi dở và một lời hỏi tốt
+
+Dở: *"Agent muốn chạy công cụ `transfer`. Cho phép?"*
+
+Tốt: *"Chuyển **500.000 đồng** cho **Lan Nguyễn**, tài khoản đuôi 4417, nội dung 'hoàn tiền đơn A17'. Lý do: khách trả hàng hôm 12/03. [Đồng ý] [Sửa số tiền] [Từ chối, vì...]"*
+
+Lời thứ hai đọc 5 giây là quyết được. Con số trong đó phải lấy từ **đúng tham số sắp chạy**, không lấy từ câu tóm tắt do model viết, vì model có thể tóm tắt sai.
+
+
 | | Quay lại được | Không quay lại được |
 | --- | --- | --- |
 | **Hậu quả nhỏ** | Tự làm, ghi nhật ký | Tự làm, báo ngay sau đó |
@@ -104,23 +119,30 @@ def chay(chinh_sach):
 > Mệt mỏi là một phần của mô hình, không phải ngoại lệ.
 
 :::chay nguong_hoi.py
-import random, math
-
+import math
+import random
 r = random.Random(0)
-def ngay(nguong, n=60):
+def ngay(nguong, n=60):  #: Một ngày agent làm 60 việc. Việc nào có điểm rủi ro từ `nguong` trở lên thì hỏi người.
     hoi = hai = 0
     for _ in range(n):
-        xau = r.random() < .06; diem = min(1, max(0, r.gauss(.75 if xau else .3, .17)))      # điểm rủi ro do luật chấm, không hoàn hảo
-        gay = r.choice((1, 1, 2, 5, 20)) if xau else 0
+        xau = r.random() < 0.06  #: 6% số việc thật sự có hại.
+        diem = r.gauss(0.75 if xau else 0.3, 0.17)  #: Điểm rủi ro do luật chấm. Việc có hại thường điểm cao, nhưng không phải lúc nào cũng vậy.
+        diem = min(1, max(0, diem))
+        gay = r.choice((1, 1, 2, 5, 20)) if xau else 0  #: Thiệt hại: đa số nhỏ, thỉnh thoảng rất lớn.
         if diem >= nguong:
             hoi += 1
-            if xau and r.random() < .1 + .85 * math.exp(-hoi / 12): gay = 0                    # càng bị hỏi nhiều càng ít đọc
+            chu_y = 0.1 + 0.85 * math.exp(-hoi / 12)  #: Càng bị hỏi nhiều trong ngày, càng ít đọc kỹ.
+            if xau and r.random() < chu_y:
+                gay = 0  #: Đọc kỹ thì chặn được.
         hai += gay
     return hoi, hai
 print("hỏi khi điểm từ    số lần hỏi mỗi ngày   thiệt hại   cả hai (mỗi lần hỏi tính 0,2)")
-for ng in (0, .2, .35, .5, .65, .8, 1.01):
-    kq = [ngay(ng) for _ in range(3000)]; h, t = sum(a for a, _ in kq) / 3000, sum(b for _, b in kq) / 3000
-    print(f"{ng if ng <= 1 else 'không hỏi':>12} {h:18.1f} {t:14.1f} {h * .2 + t:14.1f}   " + "█" * round((h * .2 + t) * 2))
+for ng in (0, 0.2, 0.35, 0.5, 0.65, 0.8, 1.01):
+    kq = [ngay(ng) for _ in range(3000)]
+    h = sum(a for a, _ in kq) / 3000
+    t = sum(b for _, b in kq) / 3000
+    tong = h * 0.2 + t  #: Cộng cả công của người duyệt vào, vì thời gian của họ cũng là chi phí.
+    print(f"{ng if ng <= 1 else 'không hỏi':>12} {h:18.1f} {t:14.1f} {tong:14.1f}   " + "█" * round(tong * 2))
 :::
 
 Đáy nằm ở giữa. Hỏi tất cả vẫn để lọt phần lớn thiệt hại, và tính cả công người duyệt thì còn tệ hơn không hỏi gì.

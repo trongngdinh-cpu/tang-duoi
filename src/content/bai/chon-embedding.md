@@ -43,6 +43,23 @@ Nhờ vậy có thể tìm nhanh bằng búp bê nhỏ trước, rồi xem kỹ 
 # 3. Đọc bảng thông số
 > Sáu dòng cần xem trước khi chọn.
 
+## Đừng chọn theo bảng xếp hạng
+
+Bảng xếp hạng (như MTEB) đo trên dữ liệu của **người khác**, đa số là tiếng Anh. Model đứng thứ 3 ở đó có thể đứng thứ 10 trên quy chế đào tạo của trường bạn.
+
+Cách chọn đúng, mất khoảng một buổi:
+1. Viết 50 câu hỏi thật, ghi mỗi câu đoạn nào trong kho là đáp án.
+2. Chọn 3 tới 4 model có tiếng Việt.
+3. Nhúng cả kho bằng từng model, đo recall@5 trên 50 câu đó.
+4. Hai model gần bằng nhau thì lấy cái nhỏ hơn, rẻ hơn.
+
+## Tính tay bộ nhớ
+
+1 triệu đoạn, mỗi vector 1024 số, mỗi số 4 byte: $10^6 \times 1024 \times 4 \approx$ **4 GB**, phải nằm trong RAM. Cắt còn 256 chiều: 1 GB. Nén mỗi số còn 1 byte nữa: 256 MB.
+
+Từ 4 GB xuống 256 MB, và nếu làm hai vòng (tìm thô bằng bản nhỏ, chấm lại vài chục ứng viên bằng bản đủ) thì gần như không mất gì.
+
+
 | Thông số | Vì sao quan trọng |
 | --- | --- |
 | Ngôn ngữ | Không có tiếng Việt trong lúc train thì bỏ |
@@ -112,20 +129,30 @@ def so(m, thu):
 
 :::chay cat_chieu.py
 import numpy as np
-
-r = np.random.default_rng(0); n, d = 4000, 256
-def kho(kieu):
-    w = np.ones(d) if kieu == "thường" else (np.arange(d) + 8.0) ** -.6                   # Matryoshka: phương sai giảm dần theo chiều
-    X = r.normal(size=(n, d)) * w; q = X[r.choice(n, 100, replace=False)] + r.normal(size=(100, d)) * w * 1.1
+r = np.random.default_rng(0)
+n, d = 4000, 256
+def kho(kieu):  #: Tạo kho vector và 100 câu hỏi, mỗi câu là một vector trong kho cộng nhiễu.
+    if kieu == "thường":
+        w = np.ones(d)  #: Mọi chiều quan trọng như nhau.
+    else:
+        w = (np.arange(d) + 8.0) ** -0.6  #: Kiểu Matryoshka: chiều đầu mang nhiều thông tin, giảm dần về sau.
+    X = r.normal(size=(n, d)) * w
+    q = X[r.choice(n, 100, replace=False)] + r.normal(size=(100, d)) * w * 1.1
     return X, q
-cd = lambda x: x / np.linalg.norm(x, axis=-1, keepdims=True)
-print("số chiều giữ      thường   Matryoshka   Matryoshka, lấy 100 rồi chấm lại đủ chiều")
-K = {k: kho(k) for k in ("thường", "Matryoshka")}
+def cd(x):  #: Đưa về độ dài 1.
+    return x / np.linalg.norm(x, axis=-1, keepdims=True)
 def recall(X, q, m, thu=10):
-    that = np.argpartition(-(cd(q) @ cd(X).T), 10)[:, :10]; tho = np.argpartition(-(cd(q[:, :m]) @ cd(X[:, :m]).T), thu)[:, :thu]
+    that = np.argpartition(-(cd(q) @ cd(X).T), 10)[:, :10]  #: 10 kết quả tốt nhất khi dùng **đủ** chiều.
+    nho = cd(q[:, :m]) @ cd(X[:, :m]).T  #: Chỉ dùng `m` chiều đầu, và phải chuẩn hóa **lại**.
+    tho = np.argpartition(-nho, thu)[:, :thu]  #: Lấy `thu` ứng viên. Lấy 100 thì vòng hai chấm lại đủ chiều sẽ nhặt đúng ra.
     return np.mean([len(set(a) & set(b)) / 10 for a, b in zip(that, tho)])
+K = {k: kho(k) for k in ("thường", "Matryoshka")}
+print("số chiều giữ      thường   Matryoshka   Matryoshka, lấy 100 rồi chấm lại đủ chiều")
 for m in (16, 32, 64, 128):
-    print(f"{m:8} ({d // m:2} lần) {recall(*K['thường'], m):10.0%} {recall(*K['Matryoshka'], m):12.0%} {recall(*K['Matryoshka'], m, 100):18.0%}")
+    a = recall(*K["thường"], m)
+    b = recall(*K["Matryoshka"], m)
+    c = recall(*K["Matryoshka"], m, 100)
+    print(f"{m:8} ({d // m:2} lần) {a:10.0%} {b:12.0%} {c:18.0%}")
 :::
 
 Con số là tỉ lệ trùng với 10 kết quả tốt nhất khi dùng đủ chiều. Hai vòng lấy lại gần hết phần mất.

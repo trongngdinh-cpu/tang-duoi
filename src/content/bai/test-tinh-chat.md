@@ -44,6 +44,33 @@ Bạn không tính trước đáp án cho từng ca, nhưng bạn biết **một
 # 3. Năm kiểu tính chất
 > Không nghĩ ra tính chất nào thì đi qua danh sách này.
 
+## Test bằng ví dụ có chỗ mù nào
+
+Hàm sắp xếp của bạn có 5 test: `[3, 1, 2]`, `[]`, `[1]`, `[5, 5]`, `[2, 1]`. Xanh hết. Đưa lên chạy thì hỏng với list có 1000 phần tử, hoặc có số âm, hoặc có hai số 0. Test chỉ kiểm những gì **bạn đã nghĩ ra**, mà lỗi thì nằm ở chỗ bạn chưa nghĩ tới.
+
+**Test bằng tính chất** (*property-based testing*): bạn viết một điều luôn đúng, máy sinh ra hàng trăm đầu vào kỳ quặc để tìm cách bác bỏ nó.
+
+:::chay tinh_chat_dau_tien.py
+import random
+def bo_trung(a):  #: Hàm cần thử: bỏ phần tử trùng, giữ thứ tự. Trong đây có một lỗi.
+    ra = []
+    for x in a:
+        if not ra or x != ra[-1]:  #: Chỉ so với phần tử **ngay trước**.
+            ra.append(x)
+    return ra
+def khong_con_trung(a):  #: Tính chất: kết quả không còn phần tử nào lặp lại.
+    kq = bo_trung(a)
+    return len(kq) == len(set(kq))
+print("ba ví dụ tự nghĩ:", all(khong_con_trung(a) for a in ([], [1, 2], [3, 3])))  #: Xanh hết.
+r = random.Random(0)
+for lan in range(1000):
+    a = [r.randrange(5) for _ in range(r.randrange(6))]  #: Máy tự sinh list ngắn, số nhỏ, để dễ trùng nhau.
+    if not khong_con_trung(a):
+        print(f"lần thứ {lan + 1}, máy tìm ra:", a, "→", bo_trung(a))
+        break
+:::
+
+
 1. **Đi rồi về**: `giai_ma(ma_hoa(x)) == x`.
 2. **Bất biến**: độ dài, tổng, tập phần tử không đổi.
 3. **Làm hai lần như một lần**: `chuan_hoa(chuan_hoa(x)) == chuan_hoa(x)`.
@@ -106,17 +133,30 @@ def thu(a):
 
 :::chay test_bien_doi.py
 import random
-
-r = random.Random(0); TOT, XAU = {"tốt", "hay", "thích", "đẹp"}, {"tệ", "dở", "chán", "hỏng"}
-def cam_xuc(s):                                                  # bộ phân loại có vài bug giấu kín
-    w = s.split(); d = sum(x in TOT for x in w) - sum(x in XAU for x in w)
-    if "không" in w: d = -d
+r = random.Random(0)
+TOT, XAU = {"tốt", "hay", "thích", "đẹp"}, {"tệ", "dở", "chán", "hỏng"}
+def cam_xuc(s):  #: Bộ phân loại cần thử. Trong đây có vài lỗi giấu kín.
+    w = s.split()
+    d = sum(x in TOT for x in w) - sum(x in XAU for x in w)
+    if "không" in w:
+        d = -d
     return "tốt" if d > 0 else "xấu" if d < 0 else "giữa"
-CAU = [" ".join(r.sample(["phim", "này", "tốt", "hay", "tệ", "chán", "không", "rất", "đẹp", "diễn", "viên"], r.randint(3, 6))) for _ in range(300)]
-DOI = {"viết hoa chữ đầu": lambda s: s.capitalize(), "thêm dấu chấm": lambda s: s + ".", "thêm câu vô thưởng vô phạt": lambda s: s + " hôm nay thứ hai", "nói lặp lại hai lần": lambda s: s + " " + s, "đổi tên phim": lambda s: s.replace("phim", "vở kịch")}
+TU = ["phim", "này", "tốt", "hay", "tệ", "chán", "không", "rất", "đẹp", "diễn", "viên"]
+CAU = [" ".join(r.sample(TU, r.randint(3, 6))) for _ in range(300)]  #: 300 câu ngẫu nhiên, **không ai biết nhãn đúng**.
+DOI = {  #: Năm cách đổi câu mà cảm xúc **không được** thay đổi.
+    "viết hoa chữ đầu": lambda s: s.capitalize(),
+    "thêm dấu chấm": lambda s: s + ".",
+    "thêm câu vô thưởng vô phạt": lambda s: s + " hôm nay thứ hai",
+    "nói lặp lại hai lần": lambda s: s + " " + s,
+    "đổi tên phim": lambda s: s.replace("phim", "vở kịch"),
+}
 for ten, f in DOI.items():
-    hong = [s for s in CAU if cam_xuc(f(s)) != cam_xuc(s)]; ca = min(hong, key=len) if hong else ""
-    print(f"{ten:28} hỏng {len(hong):3}/300" + (f"   ví dụ: '{ca}' là {cam_xuc(ca)}, còn '{f(ca)}' là {cam_xuc(f(ca))}" if hong else ""))
+    hong = [s for s in CAU if cam_xuc(f(s)) != cam_xuc(s)]  #: Nhãn đổi theo thì chắc chắn có lỗi, dù không biết nhãn nào mới đúng.
+    dong = f"{ten:28} hỏng {len(hong):3}/300"
+    if hong:
+        ca = min(hong, key=len)  #: Lấy ca ngắn nhất cho dễ đọc.
+        dong += f"   ví dụ: '{ca}' là {cam_xuc(ca)}, còn '{f(ca)}' là {cam_xuc(f(ca))}"
+    print(dong)
 :::
 
 Không câu nào có nhãn đúng, mà vẫn chỉ ra được hai bug: bộ phân loại sợ chữ hoa và sợ dấu chấm.

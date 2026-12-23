@@ -44,6 +44,23 @@ Mỗi tập hồ sơ chỉ nói một mẩu: "A gặp B ngày 3/5", "B làm ở 
 # 3. Dựng và dùng
 > Phần đắt nằm ở lúc dựng.
 
+## Khi nào đoạn văn là không đủ
+
+Hai câu nằm ở hai tài liệu khác nhau:
+- "Dự án Sông Hồng do **Lan** quản lý."
+- "**Lan** ngồi ở phòng 304."
+
+Hỏi: "Tìm người phụ trách dự án Sông Hồng ở phòng nào?" Câu hỏi không nhắc tên Lan. Tìm theo nghĩa thì ra câu một. Câu hai không giống câu hỏi chút nào, nên không bao giờ được lấy ra.
+
+**Đồ thị tri thức** (*knowledge graph*) ghi lại mối liên hệ thay vì đoạn văn:
+
+```
+Sông Hồng ──quản lý bởi──▶ Lan ──ngồi ở──▶ phòng 304
+```
+
+Bắt đầu từ "Sông Hồng", đi hai bước là tới. Đó chỉ là **BFS** của Phase 3, trên một đồ thị do LLM đọc văn bản mà dựng ra.
+
+
 **Dựng:**
 
 1. Mỗi đoạn, nhờ LLM rút các **bộ ba**: (chủ thể, quan hệ, đối tượng), kèm câu gốc.
@@ -117,17 +134,34 @@ def lan(dau, buoc, tran):
 
 :::chay noi_du_kien.py
 import random
-
-r = random.Random(0); n = 300
-ql = {f"dự án {i}": f"người {r.randrange(n)}" for i in range(n)}; phong = {f"người {i}": f"phòng {i % 90}" for i in range(n)}
-doan = [f"{d} do {p} quản lý" for d, p in ql.items()] + [f"{p} ngồi ở {k}" for p, k in phong.items()]; r.shuffle(doan)
-def giong(q, d): a, b = set(q.split()), set(d.split()); return len(a & b) / len(b)
-def mot_lan(da, k): return set(sorted(doan, key=lambda d: -giong(f"phòng của người quản lý {da}", d))[:k])
-def nhieu_chang(da):
-    a = max(doan, key=lambda d: (d.startswith(da + " "), giong(da, d))); p = a.split(" do ")[1].removesuffix(" quản lý"); return {a, next((d for d in doan if d.startswith(p + " ngồi")), "")}
-def du(da, ds): return f"{da} do {ql[da]} quản lý" in ds and f"{ql[da]} ngồi ở {phong[ql[da]]}" in ds
+r = random.Random(0)
+n = 300
+ql = {f"dự án {i}": f"người {r.randrange(n)}" for i in range(n)}  #: Dữ kiện 1: ai quản lý dự án nào.
+phong = {f"người {i}": f"phòng {i % 90}" for i in range(n)}  #: Dữ kiện 2: ai ngồi ở đâu.
+doan = [f"{d} do {p} quản lý" for d, p in ql.items()]
+doan += [f"{p} ngồi ở {k}" for p, k in phong.items()]  #: Mỗi dữ kiện là một đoạn riêng trong kho.
+r.shuffle(doan)
+def giong(q, d):  #: Tỉ lệ từ của đoạn có mặt trong câu hỏi.
+    a, b = set(q.split()), set(d.split())
+    return len(a & b) / len(b)
+def mot_lan(da, k):  #: Tìm một lần bằng nguyên câu hỏi, lấy `k` đoạn.
+    q = f"phòng của người quản lý {da}"
+    return set(sorted(doan, key=lambda d: -giong(q, d))[:k])
+def hai_chang(da):
+    a = next(d for d in doan if d.startswith(da + " "))  #: Chặng 1: tìm đoạn nói về dự án.
+    p = a.split(" do ")[1].removesuffix(" quản lý")  #: Đọc ra tên người quản lý. Đây là thứ câu hỏi không hề nhắc.
+    b = next(d for d in doan if d.startswith(p + " ngồi"))  #: Chặng 2: tìm đoạn nói về **người đó**.
+    return {a, b}
+def du(da, ds):  #: Đã có đủ cả hai dữ kiện chưa.
+    return f"{da} do {ql[da]} quản lý" in ds and f"{ql[da]} ngồi ở {phong[ql[da]]}" in ds
 thu = r.sample(list(ql), 100)
-for ten, f in (("tìm một lần, lấy 5 đoạn", lambda d: mot_lan(d, 5)), ("tìm một lần, lấy 50 đoạn", lambda d: mot_lan(d, 50)), ("đi hai chặng, 2 đoạn", nhieu_chang)): print(f"{ten:28} đủ cả hai dữ kiện: {sum(du(d, f(d)) for d in thu)}%")
+cach = [
+    ("tìm một lần, lấy 5 đoạn", lambda d: mot_lan(d, 5)),
+    ("tìm một lần, lấy 50 đoạn", lambda d: mot_lan(d, 50)),
+    ("đi hai chặng, 2 đoạn", hai_chang),
+]
+for ten, f in cach:
+    print(f"{ten:28} đủ cả hai dữ kiện: {sum(du(d, f(d)) for d in thu)}%")
 :::
 
 Câu hỏi không nhắc tên người quản lý, nên không cách tìm một lần nào biết phải lấy đoạn thứ hai. Đi trên đồ thị hay tìm nhiều chặng đều giải được, và cách sau rẻ hơn nhiều để dựng.

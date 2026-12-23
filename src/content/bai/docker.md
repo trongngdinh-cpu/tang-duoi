@@ -46,6 +46,25 @@ Vứt container là mất lớp mỏng đó. Vì vậy dữ liệu cần giữ p
 # 3. Một Dockerfile tử tế
 > Mỗi dòng ở đây đều có lý do.
 
+## Vấn đề
+
+"Trên máy em chạy được mà!" Máy bạn có Python 3.14, có thư viện hệ thống cài từ năm ngoái mà bạn quên mất. Máy chủ có Python 3.11 và không có thư viện đó.
+
+`requirements.txt` chỉ ghi gói Python. **Docker** đóng gói **cả**: phiên bản Python, thư viện hệ thống, gói Python, và code. Chạy được ở đây thì chạy được ở kia.
+
+Container không phải máy ảo. Máy ảo giả lập cả phần cứng và chạy một hệ điều hành riêng, nặng vài GB. Container chỉ là một tiến trình bình thường, được nhân Linux cho xem một hệ thống file riêng và một mạng riêng. Vì vậy bật lên trong một phần giây.
+
+Vài lệnh dùng hằng ngày:
+
+```
+docker build -t web .              # làm image từ Dockerfile ở thư mục này
+docker run -p 8000:8000 web        # chạy, nối cổng 8000 của máy vào cổng 8000 bên trong
+docker logs -f <tên>               # xem log
+docker exec -it <tên> sh           # chui vào bên trong xem
+docker compose up                  # bật cả nhóm: web, database, Redis
+```
+
+
 ```
 FROM python:3.14-slim AS build
 WORKDIR /app
@@ -121,18 +140,33 @@ def build(thu_tu, vua_sua):
 
 :::chay mot_thang.py
 import random
-
-r = random.Random(0); GIAY = {"base": 5, "thư viện nặng (torch)": 210, "thư viện nhẹ": 25, "tải model": 90, "code": 2}
-doi = [{"code"} | ({"thư viện nhẹ"} if r.random() < .08 else set()) | ({"thư viện nặng (torch)"} if r.random() < .01 else set()) | ({"tải model"} if r.random() < .02 else set()) for _ in range(200)]
-CACH = {"chép hết rồi cài": [("code", "base"), ("code", "thư viện nặng (torch)"), ("code", "thư viện nhẹ"), ("code", "tải model")],
-        "cài rồi mới chép code": [("base", "base"), ("tv", "thư viện nặng (torch)"), ("tv", "thư viện nhẹ"), ("tải model", "tải model"), ("code", "code")],
-        "tách riêng nặng, model, nhẹ": [("base", "base"), ("thư viện nặng (torch)", "thư viện nặng (torch)"), ("tải model", "tải model"), ("thư viện nhẹ", "thư viện nhẹ"), ("code", "code")]}
-def giay(cach, d):                                      # (cái gì đổi thì lớp này hỏng, việc phải làm)
-    d = d | ({"tv"} if d & {"thư viện nhẹ", "thư viện nặng (torch)"} else set()); hong = tong = 0
-    for vi, viec in cach: hong |= vi in d; tong += hong * GIAY[viec]
+r = random.Random(0)
+GIAY = {"base": 5, "thư viện nặng (torch)": 210, "thư viện nhẹ": 25, "tải model": 90, "code": 2}  #: Mỗi việc mất bao nhiêu giây nếu phải làm lại.
+doi = []  #: 200 lần đẩy code trong tháng, mỗi lần đổi những gì.
+for _ in range(200):
+    d = {"code"}  #: Lần nào cũng đổi code.
+    if r.random() < 0.08:
+        d |= {"thư viện nhẹ", "tv"}  #: `tv` nghĩa là file `requirements.txt` có đổi.
+    if r.random() < 0.01:
+        d |= {"thư viện nặng (torch)", "tv"}
+    if r.random() < 0.02:
+        d.add("tải model")
+    doi.append(d)
+CACH = {  #: Mỗi lớp là một cặp: (thứ gì đổi thì lớp này hỏng, việc phải làm lại).
+    "chép hết rồi cài": [("code", "base"), ("code", "thư viện nặng (torch)"), ("code", "thư viện nhẹ"), ("code", "tải model")],
+    "cài rồi mới chép code": [("base", "base"), ("tv", "thư viện nặng (torch)"), ("tv", "thư viện nhẹ"), ("tải model", "tải model"), ("code", "code")],
+    "tách riêng nặng, model, nhẹ": [("base", "base"), ("thư viện nặng (torch)", "thư viện nặng (torch)"), ("tải model", "tải model"), ("thư viện nhẹ", "thư viện nhẹ"), ("code", "code")],
+}
+def giay(cach, d):
+    hong, tong = False, 0
+    for vi, viec in cach:
+        hong = hong or vi in d  #: Một lớp hỏng thì **mọi** lớp sau nó cũng phải làm lại.
+        if hong:
+            tong += GIAY[viec]
     return tong
 for ten, c in CACH.items():
-    t = sorted(giay(c, d) for d in doi); print(f"{ten:30} thường {t[100]:4} giây   lâu nhất {t[-1]:4} giây   cả tháng {sum(t) / 3600:5.1f} giờ chờ")
+    t = sorted(giay(c, d) for d in doi)
+    print(f"{ten:30} thường {t[100]:4} giây   lâu nhất {t[-1]:4} giây   cả tháng {sum(t) / 3600:5.1f} giờ chờ")
 :::
 
 Cùng một nội dung image, chỉ đổi thứ tự lệnh. Người phải chờ là bạn, 200 lần.

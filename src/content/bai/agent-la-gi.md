@@ -79,6 +79,25 @@ Việc: nhận email, phân loại, trả lời theo mẫu. Agent hay workflow?
 - [ ] Không dùng LLM được :: Phân loại và viết là việc LLM làm tốt.
 :::
 
+## Tính tay: 20 bước, mỗi bước đúng 95%
+
+$0{,}95^{20}$: tính nhanh bằng cách nhân đôi. $0{,}95^2 = 0{,}90$, mũ 4 là 0,81, mũ 8 là 0,66, mũ 16 là 0,44. Nhân thêm mũ 4: $0{,}44 \times 0{,}81 \approx 0{,}36$.
+
+Mỗi bước gần như hoàn hảo, mà cả việc thì **hỏng nhiều hơn xong**. Muốn cả việc đạt 90% với 20 bước thì mỗi bước phải đúng 99,5%.
+
+## Nhìn một lần chạy
+
+```
+nhiệm vụ:   "Khách Lan muốn đổi địa chỉ giao hàng, nếu còn kịp"
+bước 1      model → gọi tim_don(khach="Lan")
+            kết quả: "đơn A17, đang đóng gói"
+bước 2      model → gọi doi_dia_chi(don="A17", moi="...")
+            kết quả: "lỗi: thiếu số nhà"
+bước 3      model → hỏi lại khách số nhà
+```
+
+Bước 3 không có trong kịch bản nào. Model chọn nó **vì đã đọc** kết quả của bước 2. Đó là điểm khác nhau giữa agent và workflow: đường đi được quyết định lúc đang chạy.
+
 # 4. Robot tìm kính
 > Nó chỉ biết phòng đang đứng có cửa sang đâu.
 
@@ -130,19 +149,31 @@ def tim(kinh, phep, kieu):
 
 :::chay luat_nhan.py
 import random
-
 r = random.Random(0)
-def chay(p, n, kiem=0.0, lai=2):                                # mỗi bước đúng với xác suất p; sai thì có `kiem` cơ hội bị phát hiện và làm lại
+def chay(p, n, kiem=0.0, lai=2):  #: `p` là xác suất đúng mỗi bước, `n` số bước, `kiem` là khả năng phát hiện khi làm sai, `lai` là số lần được làm lại.
     goi = 0
     for _ in range(n):
         for lan in range(lai + 1):
             goi += 1
-            if r.random() < p: break
-            if r.random() >= kiem: return False, goi             # sai mà không ai biết, đi tiếp trên nền sai
-        else: return False, goi
+            if r.random() < p:  #: Bước này đúng, sang bước sau.
+                break
+            if r.random() >= kiem:  #: Sai mà không ai biết. Các bước sau xây trên nền sai, coi như hỏng cả việc.
+                return False, goi
+        else:  #: `else` của vòng `for` chạy khi đã hết lượt mà không gặp `break`: làm lại mãi vẫn sai.
+            return False, goi
     return True, goi
-for ten, a in (("95% mỗi bước, không kiểm tra", (.95, 15)), ("99% mỗi bước, không kiểm tra", (.99, 15)), ("95%, bắt được 80% lỗi và làm lại", (.95, 15, .8)), ("95%, bắt được 98% lỗi và làm lại", (.95, 15, .98)), ("95%, nhưng chỉ 5 bước", (.95, 5))):
-    kq = [chay(*a) for _ in range(20000)]; print(f"{ten:36} xong đúng {sum(x for x, _ in kq) / 20000:.0%}, trung bình {sum(g for _, g in kq) / 20000:.1f} lần gọi")
+truong_hop = [
+    ("95% mỗi bước, không kiểm tra", (0.95, 15)),
+    ("99% mỗi bước, không kiểm tra", (0.99, 15)),
+    ("95%, bắt được 80% lỗi và làm lại", (0.95, 15, 0.8)),
+    ("95%, bắt được 98% lỗi và làm lại", (0.95, 15, 0.98)),
+    ("95%, nhưng chỉ 5 bước", (0.95, 5)),
+]
+for ten, a in truong_hop:
+    kq = [chay(*a) for _ in range(20000)]  #: Chạy thử 20 nghìn lần rồi đếm.
+    xong = sum(x for x, _ in kq) / 20000
+    goi = sum(g for _, g in kq) / 20000
+    print(f"{ten:36} xong đúng {xong:.0%}, trung bình {goi:.1f} lần gọi")
 :::
 
 Kiểm tra được giữa chừng đáng giá hơn model giỏi hơn một chút. Đó là lý do agent viết code tiến bộ nhanh nhất: có compiler và test để biết mình sai.

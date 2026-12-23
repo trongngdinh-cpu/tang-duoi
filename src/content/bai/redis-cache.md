@@ -42,6 +42,31 @@ Một máy chủ web thường chạy vài tiến trình, và có vài máy. Dic
 # 3. Bốn quyết định
 > Mỗi lần thêm cache là trả lời bốn câu này.
 
+## Redis là gì
+
+Redis là một chương trình giữ **một dict khổng lồ trong RAM**, và mọi máy của bạn đều nối vào được qua mạng.
+
+```
+SET  phien:a81f  "lan"  EX 3600     # ghi, tự xóa sau 3600 giây
+GET  phien:a81f                      # đọc
+INCR goi:lan:2026-12-23              # tăng một đơn vị, an toàn khi nhiều người cùng tăng
+```
+
+Vì sao `INCR` quan trọng? Đọc ra 5, cộng 1, ghi 6: hai người cùng làm thì mất một lượt, y như chuyện rút tiền ở bài trước. `INCR` làm cả ba việc trong **một** lệnh.
+
+**Cache** là cất kết quả đã tính để khỏi tính lại. **Trúng** (*hit*) là có sẵn, **trượt** (*miss*) là phải đi tính. **TTL** (*time to live*) là thời gian sống.
+
+## Tính tay
+
+Gọi LLM mất 3 giây, đọc cache mất 5 ms, trúng 40%:
+
+$$
+0{,}4 \times 0{,}005 + 0{,}6 \times 3 = 1{,}8 \text{ giây}
+$$
+
+Trung bình giảm từ 3 còn 1,8 giây, và tiền giảm 40%.
+
+
 **1. Khóa gồm những gì?** Mọi thứ ảnh hưởng tới kết quả: câu hỏi, model, phiên bản prompt, và **quyền của người hỏi**. Quên cái cuối là Nam đọc được câu trả lời của Lan.
 
 **2. Sống bao lâu (*TTL*)?** Ngắn thì hay trượt, dài thì hay cũ. Dữ liệu đổi thì chủ động xóa khóa, còn TTL là lưới đỡ khi quên xóa.
@@ -118,28 +143,41 @@ def chay(cach, so):
 :::chay cache_chatbot.py
 import random
 from collections import OrderedDict
-
-r = random.Random(0); N = 5000; w = [1 / (i + 1) ** .9 for i in range(N)]; cau = r.choices(range(N), w, k=40000)
-def lru(co):
+r = random.Random(0)
+N = 5000  #: 5000 câu hỏi khác nhau.
+w = [1 / (i + 1) ** 0.9 for i in range(N)]  #: Câu đầu được hỏi rất nhiều, càng về sau càng hiếm. Lượt truy cập ngoài đời hầu như luôn lệch kiểu này.
+cau = r.choices(range(N), w, k=40000)  #: 40 nghìn lượt hỏi.
+def lru(co):  #: Đầy thì bỏ câu lâu không ai hỏi nhất.
     c, trung = OrderedDict(), 0
     for x in cau:
-        if x in c: c.move_to_end(x); trung += 1
+        if x in c:
+            c.move_to_end(x)  #: Vừa được hỏi thì đưa về cuối hàng.
+            trung += 1
         else:
             c[x] = 1
-            if len(c) > co: c.popitem(False)
+            if len(c) > co:
+                c.popitem(False)  #: Bỏ câu ở đầu hàng.
     return trung / len(cau)
-def gan_dung(co, mau=5):                                          # cách của Redis: bốc vài khóa, bỏ khóa cũ nhất trong số đó
-    c, ds, trung = {}, [], 0
+def gan_dung(co, mau=5):  #: Cách của Redis: bốc 5 câu ngẫu nhiên, bỏ câu cũ nhất trong 5 câu đó. Khỏi phải giữ thứ tự.
+    luc, ds, trung = {}, [], 0
     for t, x in enumerate(cau):
-        if x in c: trung += 1
+        if x in luc:
+            trung += 1
         else:
-            if len(ds) >= co: i = min((r.randrange(len(ds)) for _ in range(mau)), key=lambda i: c[ds[i]]); del c[ds[i]]; ds[i] = ds[-1]; ds.pop()
+            if len(ds) >= co:
+                i = min((r.randrange(len(ds)) for _ in range(mau)), key=lambda i: luc[ds[i]])
+                del luc[ds[i]]
+                ds[i] = ds[-1]  #: Lấp chỗ trống bằng phần tử cuối, đỡ phải dồn cả list.
+                ds.pop()
             ds.append(x)
-        c[x] = t
+        luc[x] = t
     return trung / len(cau)
 print(f"{'nhớ bao nhiêu câu':>18}{'trúng (LRU)':>13}{'trúng (kiểu Redis)':>20}{'tiền LLM còn':>14}{'trung bình chờ':>16}")
 for co in (0, 50, 250, 1000, 5000):
-    a = lru(co) if co else 0; b = gan_dung(co) if co else 0; print(f"{co:18}{a:13.0%}{b:20.0%}{1 - a:14.0%}{a * 5 + (1 - a) * 3000:13.0f} ms")
+    a = lru(co) if co else 0
+    b = gan_dung(co) if co else 0
+    cho = a * 5 + (1 - a) * 3000  #: Trúng thì 5 ms, trượt thì 3 giây.
+    print(f"{co:18}{a:13.0%}{b:20.0%}{1 - a:14.0%}{cho:13.0f} ms")
 :::
 
 Nhớ 250 câu, tức 5% số câu khác nhau, đã trúng hơn 40% số lượt. Cách gần đúng của Redis chỉ kém LRU thật một chút, mà không tốn công giữ danh sách thứ tự.

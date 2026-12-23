@@ -40,6 +40,15 @@ Prompt là code: nằm trong git, sửa qua pull request, CI chạy đánh giá 
 # 3. Ba loại điều kiện
 > Loại nào cũng cần, vì mỗi loại bắt một kiểu hỏng.
 
+## Chuyện hay xảy ra
+
+Khách phàn nàn bot trả lời dài. Bạn thêm "hãy trả lời thật ngắn". Khách đó hài lòng. Hai tuần sau phát hiện bot không còn nhắc "hỏi bác sĩ trước khi dùng" ở các câu về thuốc, vì câu nhắc đó làm câu trả lời dài ra.
+
+**Hồi quy** (*regression*) nghĩa là: một thứ từng đúng nay lại hỏng. (Trùng tên với hồi quy trong linear regression nhưng không liên quan.)
+
+Với code thường, test bắt được. Với prompt cũng vậy, nhưng khác ở hai chỗ: mỗi lần chạy ra kết quả hơi khác, và không có gì đạt 100%. Vì vậy cổng kiểm phải chịu được dao động nhỏ mà vẫn bắt được tụt thật.
+
+
 **1. Không được phạm.** Vài chục ca sống còn: rò dữ liệu, thiếu cảnh báo, gọi hàm nguy hiểm. Hỏng **một ca** là chặn, không bàn thống kê.
 
 **2. Không được tệ đi.** So với bản đang chạy, **theo cặp**, từng tiêu chí. Chặn khi có bằng chứng là tệ đi quá mức cho phép. Mức cho phép ghi trong file cấu hình, không nằm trong đầu ai.
@@ -100,18 +109,35 @@ def xet(PR):
 > Mô phỏng 1 000 thay đổi vô hại và 1 000 thay đổi làm hỏng thật.
 
 :::chay chat_long.py
-import math, random
-
-r = random.Random(0); n = 200
-def chay(p, hong):                                          # hệ thống cũ đúng 85%; vài câu đổi qua đổi lại, trung bình như cũ
-    cu = [r.random() < .85 for _ in range(n)]; return cu, [(r.random() >= .03 if x else r.random() < .17) and r.random() >= hong for x in cu]
-def cong_ngay_tho(c, m): return sum(m) >= sum(c)
-def cong_co_dinh(c, m): return sum(m) / n >= .8
-def cong_theo_cap(c, m, cho=.02):
-    d = [b - a for a, b in zip(c, m)]; tb = sum(d) / n; s = math.sqrt(sum((x - tb) ** 2 for x in d) / (n - 1) / n); return tb + 1.64 * s >= -cho
+import math
+import random
+r = random.Random(0)
+n = 200
+def chay(hong):  #: Bản cũ đúng 85%. Bản mới đổi vài câu qua lại cho ra dao động tự nhiên, rồi làm hỏng thêm `hong` phần.
+    cu = [r.random() < 0.85 for _ in range(n)]
+    moi = []
+    for x in cu:
+        y = r.random() >= 0.03 if x else r.random() < 0.17
+        moi.append(y and r.random() >= hong)
+    return cu, moi
+def ngay_tho(c, m):  #: Cổng 1: mới phải bằng hoặc hơn cũ.
+    return sum(m) >= sum(c)
+def co_dinh(c, m):  #: Cổng 2: mới phải từ 80%.
+    return sum(m) / n >= 0.8
+def theo_cap(c, m, cho=0.02):  #: Cổng 3: chỉ chặn khi có **bằng chứng** là tụt quá 2 điểm.
+    d = [b - a for a, b in zip(c, m)]
+    tb = sum(d) / n
+    s = math.sqrt(sum((x - tb) ** 2 for x in d) / (n - 1) / n)
+    return tb + 1.64 * s >= -cho  #: Cho dù tính tới mức lạc quan nhất mà vẫn dưới −2 điểm thì mới chặn.
+CONG = [
+    ("mới phải bằng hoặc hơn cũ", ngay_tho),
+    ("mới phải từ 80% trở lên", co_dinh),
+    ("theo cặp, cho lệch 2 điểm", theo_cap),
+]
 print(f"{'cổng':28}{'chặn oan (vô hại)':>20}{'bắt được tụt 8%':>18}{'bắt được tụt 20%':>19}")
-for ten, g in (("mới phải bằng hoặc hơn cũ", cong_ngay_tho), ("mới phải từ 80% trở lên", cong_co_dinh), ("theo cặp, cho lệch 2 điểm", cong_theo_cap)):
-    print(f"{ten:28}" + "".join(f"{sum(not g(*chay(0, h)) for _ in range(1000)) / 1000:{w}.0%}" for h, w in ((0, 20), (.08, 18), (.2, 19))))
+for ten, g in CONG:
+    chan = [sum(not g(*chay(h)) for _ in range(1000)) / 1000 for h in (0, 0.08, 0.2)]  #: Mỗi loại thay đổi thử 1000 lần, đếm số lần bị chặn.
+    print(f"{ten:28}{chan[0]:20.0%}{chan[1]:18.0%}{chan[2]:19.0%}")
 :::
 
 Cổng ngây thơ chặn oan gần nửa số thay đổi vô hại, và người ta sẽ tắt nó. Cổng 80% trông ổn vì ở đây bản cũ tình cờ nằm ngay trên vạch: bản cũ mà đạt 95% thì tụt 14 điểm nó vẫn cho qua. Cổng theo cặp không chặn oan mà bắt được cú tụt lớn. Còn cú tụt vừa, muốn bắt chắc thì phải thêm ca: không có phép màu.

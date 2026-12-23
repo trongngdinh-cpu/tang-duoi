@@ -45,6 +45,19 @@ MCP là hình dạng ổ cắm giữa **ứng dụng AI** (host, bên trong có 
 # 3. Gói tin
 > Đọc ba cái này là hiểu tám phần mười.
 
+## Vấn đề mà nó giải quyết
+
+Có 5 ứng dụng AI và 20 dịch vụ (GitHub, lịch, database...). Mỗi cặp tự viết một đoạn nối riêng: $5 \times 20 = 100$ đoạn. Có một chuẩn chung thì mỗi bên chỉ viết một lần: $5 + 20 = 25$.
+
+**MCP** (*Model Context Protocol*) là chuẩn đó. Bên dưới nó là **JSON-RPC**: một cách rất đơn giản để gọi hàm ở chương trình khác bằng cách gửi JSON.
+
+- `method`: muốn làm gì.
+- `params`: tham số.
+- `id`: số hiệu của câu hỏi, để biết câu trả lời nào ứng với câu hỏi nào.
+
+Bạn đã có đủ kiến thức để đọc: tên, mô tả, schema của công cụ (bài Gọi hàm), và một vòng lặp đọc JSON, chạy hàm, trả JSON.
+
+
 Liệt kê công cụ:
 
 ```
@@ -159,20 +172,36 @@ p.kill()
 Đoạn này đã chạy thật với `mcp` 2.4.1. Bản 1.x dùng tên khác (`FastMCP`), nên gặp ví dụ cũ thì xem số phiên bản trước. Thử gọi một công cụ không tồn tại: thư viện báo bằng `isError` chứ không phải mã -32602, vậy máy khách của bạn nên xử lý được cả hai.
 
 :::chay goi_tin_mcp.py
-import json, inspect
-
+import inspect
+import json
 def tim_sach(tu: str, toi_da: int = 5) -> str:
     """Tìm sách trong thư viện theo từ khóa trong tên."""
     return f"3 cuốn có chữ {tu}, hiện tối đa {toi_da}"
 KIEU = {str: "string", int: "integer", float: "number", bool: "boolean"}
-def mo_ta(f):
+def mo_ta(f):  #: Hàm Python thành bản mô tả công cụ, y như bài Gọi hàm. Khác mỗi chữ `inputSchema`.
     ts = inspect.signature(f).parameters.values()
-    return {"name": f.__name__, "description": inspect.getdoc(f), "inputSchema": {"type": "object", "properties": {p.name: {"type": KIEU[p.annotation]} for p in ts}, "required": [p.name for p in ts if p.default is p.empty]}}
-meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}
-goi = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "tim_sach", "arguments": {"tu": "python"}, "_meta": meta}}
-print(json.dumps(mo_ta(tim_sach), ensure_ascii=False, indent=1)); print("\ngửi  ", json.dumps(goi, ensure_ascii=False))
-kq = {"resultType": "complete", "content": [{"type": "text", "text": tim_sach(**goi["params"]["arguments"])}], "isError": False}
-print("nhận ", json.dumps({"jsonrpc": "2.0", "id": goi["id"], "result": kq}, ensure_ascii=False))
+    return {
+        "name": f.__name__,
+        "description": inspect.getdoc(f),
+        "inputSchema": {
+            "type": "object",
+            "properties": {p.name: {"type": KIEU[p.annotation]} for p in ts},
+            "required": [p.name for p in ts if p.default is p.empty],
+        },
+    }
+print(json.dumps(mo_ta(tim_sach), ensure_ascii=False, indent=1))  #: Đây là thứ máy chủ trả về khi được hỏi `tools/list`.
+meta = {  #: Từ bản 2026-07-28, gói tin nào cũng tự mang phiên bản và khả năng của mình.
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientCapabilities": {},
+}
+goi = {
+    "jsonrpc": "2.0", "id": 2, "method": "tools/call",  #: Câu hỏi số 2: hãy chạy một công cụ.
+    "params": {"name": "tim_sach", "arguments": {"tu": "python"}, "_meta": meta},
+}
+print("\ngửi  ", json.dumps(goi, ensure_ascii=False))
+chu = tim_sach(**goi["params"]["arguments"])  #: Phía máy chủ: đọc tham số, chạy hàm.
+kq = {"resultType": "complete", "content": [{"type": "text", "text": chu}], "isError": False}
+print("nhận ", json.dumps({"jsonrpc": "2.0", "id": goi["id"], "result": kq}, ensure_ascii=False))  #: Trả lời mang **cùng `id`** với câu hỏi.
 :::
 
 # 7. Lỗi hay gặp

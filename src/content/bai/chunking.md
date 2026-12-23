@@ -69,6 +69,25 @@ Code Python thì nên cắt thế nào?
 - [ ] Mỗi dòng một đoạn :: Một dòng code không có ngữ cảnh.
 :::
 
+## Tính tay: cắt đều
+
+Văn bản 1000 token, mỗi đoạn $N = 300$, chồng $O = 50$. Mỗi đoạn mới tiến thêm $300 - 50 = 250$ token.
+
+Đoạn bắt đầu ở 0, 250, 500, 750. Đoạn cuối phủ tới 1050, đủ. Vậy **4 đoạn**. Công thức: $\lceil (1000 - 50) / 250 \rceil = \lceil 3{,}8 \rceil = 4$.
+
+**Chồng để làm gì?** Câu trả lời dài 40 token nằm từ 290 tới 330. Không chồng thì nó bị chém đôi ở vị trí 300: đoạn một có 10 token đầu, đoạn hai có 30 token cuối, chẳng đoạn nào đủ nghĩa. Có chồng 50 thì đoạn hai bắt đầu từ 250 nên chứa trọn.
+
+:::chay cat_deu.py
+tu = [f"t{i}" for i in range(20)]
+def cat(tu, N, O):
+    ra = []
+    for d in range(0, len(tu) - O, N - O):  #: Mỗi lần tiến `N - O`. Dừng khi phần còn lại đã nằm gọn trong đoạn trước.
+        ra.append(tu[d:d + N])
+    return ra
+for d in cat(tu, 8, 2):
+    print(d[0], "tới", d[-1], f"({len(d)} từ)")  #: Để ý từ cuối của đoạn này gặp lại ở đầu đoạn sau.
+:::
+
 # 4. Ba con dao
 > Vùng sáng là câu trả lời cần tìm: buổi nghỉ và ngoại lệ của nó.
 
@@ -118,20 +137,32 @@ def cat(cach, co):
 
 :::chay chon_co.py
 import random
-
-r = random.Random(0); L = 20000                                         # văn bản 20 nghìn token
-hoi = [(s := r.randrange(L - 200), s + r.choice((20, 40, 80, 150))) for _ in range(1500)]          # khúc chứa câu trả lời
-def do(N, O, k=3):
-    dau = list(range(0, L - O, N - O)); phu = thua = 0
+r = random.Random(0)
+L = 20000  #: Văn bản dài 20 nghìn token.
+hoi = []  #: Mỗi câu hỏi có đáp án là một khúc liền, dài từ 20 tới 150 token.
+for _ in range(1500):
+    s = r.randrange(L - 200)
+    hoi.append((s, s + r.choice((20, 40, 80, 150))))
+def do(N, O, k=3):  #: Cắt đoạn `N` token chồng `O`, lấy 3 đoạn điểm cao nhất, rồi xem được gì.
+    dau = list(range(0, L - O, N - O))
+    phu = thua = 0
     for a, b in hoi:
-        diem = [((min(b, d + N) - max(a, d)) / N ** .5 if d < b and a < d + N else 0) + abs(r.gauss(0, .55)) for d in dau]    # đoạn to loãng hơn nên điểm bị chia
-        lay = sorted(range(len(dau)), key=lambda i: -diem[i])[:k]; tok = set()
-        for i in lay: tok |= set(range(dau[i], min(L, dau[i] + N)))
-        trung = len(tok & set(range(a, b))); phu += trung / (b - a); thua += trung / len(tok)
+        diem = []
+        for d in dau:
+            chung = max(0, min(b, d + N) - max(a, d))  #: Đoạn này chứa bao nhiêu token của đáp án.
+            diem.append(chung / N ** 0.5 + abs(r.gauss(0, 0.55)))  #: Đoạn càng to thì vector càng loãng, nên chia cho căn của cỡ. Cộng nhiễu, vì khâu tìm không hoàn hảo.
+        lay = sorted(range(len(dau)), key=lambda i: -diem[i])[:k]
+        tok = set()
+        for i in lay:
+            tok |= set(range(dau[i], min(L, dau[i] + N)))  #: Tập token thật sự được đưa vào prompt.
+        trung = len(tok & set(range(a, b)))
+        phu += trung / (b - a)  #: Đáp án được phủ bao nhiêu phần.
+        thua += trung / len(tok)  #: Bao nhiêu phần của prompt là có ích.
     return len(dau), phu / len(hoi), thua / len(hoi)
 print("cỡ  chồng   số đoạn   phủ câu trả lời   phần có ích trong prompt")
 for N, O in ((50, 0), (100, 0), (200, 0), (200, 50), (400, 0), (400, 100), (800, 0), (1600, 0)):
-    n, p, t = do(N, O); print(f"{N:5}{O:6}{n:10}{p:14.0%}{t:20.1%}")
+    n, p, t = do(N, O)
+    print(f"{N:5}{O:6}{n:10}{p:14.0%}{t:20.1%}")
 :::
 
 Phủ tốt nhất ở cỡ vừa và có chồng. Đoạn càng to thì prompt càng nhiều phần thừa, mà phần phủ lại không tăng vì vector loãng đi. Con số tốt nhất của bạn sẽ khác, nên hãy đo trên câu hỏi thật.

@@ -42,6 +42,34 @@ Giống như nhặt các mẩu báo bị xé vụn và ghép lại: nhìn cỡ c
 # 3. Những thứ phải xử lý
 > Theo thứ tự hay gặp với tài liệu tiếng Việt.
 
+## Nhìn tận mắt cái hỏng
+
+Một trang PDF hai cột, máy đọc ngang qua cả hai:
+
+```
+Điều 5. Sinh viên nghỉ quá          Điều 6. Học phí đóng trước
+20% số buổi thì không được          ngày 15 của tháng đầu học
+dự thi.                             kỳ.
+```
+
+Ra thành: *"Điều 5. Sinh viên nghỉ quá Điều 6. Học phí đóng trước 20% số buổi thì không được ngày 15 của tháng đầu học dự thi. kỳ."*
+
+Đoạn này đem đi nhúng thì vector chẳng nói về chuyện gì. Hỏi "đóng học phí trước ngày nào" thì model có thể trả lời "trước 20%". Không prompt nào cứu được.
+
+:::chay bang_thanh_cau.py
+bang = [  #: Một bảng đọc ra từ PDF: hàng đầu là tên cột.
+    ["Ngành", "Học phí", "Số tín chỉ"],
+    ["CNTT", "1.250 nghìn", "150"],
+    ["Kế toán", "980 nghìn", "130"],
+]
+print("cắt thô  :", " ".join(bang[2]))  #: Đứng một mình thì "980 nghìn" là cái gì?
+dau, *hang = bang  #: Tách hàng tiêu đề ra khỏi phần còn lại.
+for h in hang:
+    phan = [f"{cot} là {o}" for cot, o in zip(dau[1:], h[1:])]  #: Ghép mỗi ô với tên cột của nó.
+    print("thành câu:", f"{dau[0]} {h[0]}: " + ", ".join(phan) + ".")  #: Câu này tự đứng một mình được, nên tìm được.
+:::
+
+
 | Loại rác | Hậu quả | Cách xử lý |
 | --- | --- | --- |
 | Đầu trang, chân trang, số trang | Chen giữa câu, lặp ở mọi đoạn | Dòng lặp ở nhiều trang thì bỏ |
@@ -113,27 +141,40 @@ def go(trang):
 > Cùng một kho, ba mức sạch.
 
 :::chay rac_va_tim.py
-import random, math
+import math
+import random
 from collections import Counter
-
-r = random.Random(0); AM = "ba be bi bo ca ce co da di do ga go ha he ho la le li lo ma me mi mo na ne no ra re ro sa se so ta te ti to va ve vi vo".split()
-tu = lambda: r.choice(AM) + r.choice(AM); TU = [tu() for _ in range(1500)]
-kho = [[r.choice(TU) for _ in range(40)] for _ in range(400)]; hoi = [(i, r.sample(kho[i], 4)) for i in range(400)]
+r = random.Random(0)
+AM = "ba be bi bo ca ce co da di do ga go ha he ho la le li lo ma me mi mo na ne no ra re ro sa se so ta te ti to va ve vi vo".split()
+TU = [r.choice(AM) + r.choice(AM) for _ in range(1500)]  #: Bịa ra 1500 từ hai âm tiết.
+kho = [[r.choice(TU) for _ in range(40)] for _ in range(400)]  #: 400 đoạn, mỗi đoạn 40 từ.
+hoi = [(i, r.sample(kho[i], 4)) for i in range(400)]  #: Mỗi câu hỏi là 4 từ lấy từ một đoạn. Máy phải tìm lại đúng đoạn đó.
+DAU_TRANG = "trường đại học trang quy chế đào tạo ban hành".split()
+def hong(w):  #: Lỗi OCR: một phần tư số từ bị tách đôi hoặc mất chữ cuối.
+    if r.random() > 0.25:
+        return w
+    return w[:2] + " " + w[2:] if r.random() < 0.5 else w[:-1]
 def ban(kieu):
     ra = []
     for d in kho:
         d = list(d)
-        if kieu != "sạch": d = d[:20] + "trường đại học trang quy chế đào tạo ban hành".split() + d[20:]            # đầu trang chen giữa
-        if kieu == "rất bẩn": d = [w if r.random() > .25 else w[:2] + " " + w[2:] if r.random() < .5 else w[:-1] for w in d]; d = " ".join(d).split()   # OCR tách chữ, mất chữ
+        if kieu != "sạch":
+            d = d[:20] + DAU_TRANG + d[20:]  #: Đầu trang chen vào giữa đoạn.
+        if kieu == "rất bẩn":
+            d = " ".join(hong(w) for w in d).split()
         ra.append(d)
     return ra
-def recall(ds, k=3):
-    df = Counter(w for d in ds for w in set(d)); idf = {w: math.log(len(ds) / n) for w, n in df.items()}
-    dem = [Counter(d) for d in ds]; trung = 0
+def recall(ds, k=3):  #: Tìm bằng TF-IDF, đếm số lần đoạn đúng nằm trong 3 kết quả đầu.
+    df = Counter(w for d in ds for w in set(d))
+    idf = {w: math.log(len(ds) / n) for w, n in df.items()}  #: Từ có mặt ở mọi đoạn thì trọng số bằng 0. Đó là lý do đầu trang không gây hại nhiều.
+    dem = [Counter(d) for d in ds]
+    trung = 0
     for i, q in hoi:
-        s = [sum(min(c[w], 2) * idf.get(w, 0) for w in q) / len(d) for c, d in zip(dem, ds)]; trung += i in sorted(range(len(ds)), key=lambda j: -s[j])[:k]
+        s = [sum(min(c[w], 2) * idf.get(w, 0) for w in q) / len(d) for c, d in zip(dem, ds)]
+        trung += i in sorted(range(len(ds)), key=lambda j: -s[j])[:k]
     return trung / len(hoi)
-for k in ("sạch", "dính đầu trang", "rất bẩn"): print(f"{k:16} tìm đúng trong 3 kết quả đầu: {recall(ban(k)):.0%}")
+for k in ("sạch", "dính đầu trang", "rất bẩn"):
+    print(f"{k:16} tìm đúng trong 3 kết quả đầu: {recall(ban(k)):.0%}")
 :::
 
 Đầu trang lặp lại thì tìm vẫn được, vì từ có ở mọi đoạn gần như không có trọng lượng. Chữ bị hỏng thì mất thật. Biết loại rác nào đáng sợ để dành công sức đúng chỗ.

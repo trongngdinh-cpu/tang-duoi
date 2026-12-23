@@ -44,6 +44,18 @@ Hai con cùng một cha thì chỉ đưa cha một lần. Nhiều con cùng trú
 # 3. Bốn cách thêm ngữ cảnh
 > Từ rẻ tới đắt.
 
+## Ví dụ về một đoạn "mồ côi"
+
+Tài liệu gốc:
+
+> **Quy chế 2026 › Điều 12. Nghỉ học**
+> Sinh viên được nghỉ tối đa 20% số buổi. Quá số này thì không được dự thi. **Trừ khi có giấy xác nhận của bệnh viện.**
+
+Cắt theo câu, câu cuối thành một đoạn riêng: *"Trừ khi có giấy xác nhận của bệnh viện."* Người dùng hỏi "nghỉ ốm nhiều có được thi không", đoạn này khớp rất tốt, được đưa cho model. Model đọc xong không biết "trừ" khỏi cái gì, và trả lời bừa.
+
+Đoạn nhỏ tìm **trúng**, đoạn to đọc **hiểu**. Không cần chọn một: tìm bằng con, đọc bằng cha.
+
+
 **1. Đường dẫn đề mục.** `Quy chế 2026 > Điều 12 > Nghỉ học`. Miễn phí, làm ngay từ khâu cắt.
 
 **2. Nối hàng xóm.** Tìm trúng đoạn 17 thì lấy luôn 16 và 18. Hai khoảng chồng nhau thì gộp lại. Hợp với văn xuôi liền mạch.
@@ -97,24 +109,41 @@ def lay(diem, k):
 > Một nửa số đoạn không nhắc tên chủ thể. Đo khi có và không có câu giới thiệu.
 
 :::chay cuu_doan_mo_coi.py
-import random, math
+import math
+import random
 from collections import Counter
-
-r = random.Random(0); CTY = [f"cty{i}" for i in range(60)]; MUC = ["doanh thu", "nhân sự", "chi phí", "kế hoạch", "rủi ro"]; TU = [f"t{i}" for i in range(400)]
+r = random.Random(0)
+CTY = [f"cty{i}" for i in range(60)]
+MUC = ["doanh thu", "nhân sự", "chi phí", "kế hoạch", "rủi ro"]
+TU = [f"t{i}" for i in range(400)]
 kho, hoi = [], []
-for c in CTY:
+for c in CTY:  #: 60 công ty, mỗi công ty 5 mục, mỗi mục một đoạn.
     for m in MUC:
-        ten = r.random() < .5                                                     # chỉ nửa số đoạn có nhắc tên công ty
-        kho.append((c, m, ([c] if ten else ["công", "ty"]) + (m.split() if r.random() < .8 else ["nó"]) + r.choices(TU, k=25))); hoi.append((len(kho) - 1, [c] + m.split()))
-def recall(ds, k=3):
-    df = Counter(w for d in ds for w in set(d)); tb = sum(map(len, ds)) / len(ds); dem = [Counter(d) for d in ds]; trung = 0
+        dau = [c] if r.random() < 0.5 else ["công", "ty"]  #: Một nửa số đoạn chỉ viết "công ty", không nhắc tên. Đó là các đoạn mồ côi.
+        muc = m.split() if r.random() < 0.8 else ["nó"]
+        kho.append((c, m, dau + muc + r.choices(TU, k=25)))
+        hoi.append((len(kho) - 1, [c] + m.split()))  #: Câu hỏi: tên công ty và mục cần tìm.
+def recall(ds, k=3):  #: Tìm bằng BM25, đếm số lần đoạn đúng vào 3 kết quả đầu.
+    N = len(ds)
+    df = Counter(w for d in ds for w in set(d))
+    tb = sum(map(len, ds)) / N
+    dem = [Counter(d) for d in ds]
+    def bm25(c, q):
+        dai = sum(c.values()) / tb
+        diem = 0
+        for w in q:
+            if c[w]:
+                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))
+                diem += idf * c[w] * 2.5 / (c[w] + 1.5 * (0.25 + 0.75 * dai))
+        return diem
+    trung = 0
     for i, q in hoi:
-        s = [sum(math.log(1 + (len(ds) - df[w] + .5) / (df[w] + .5)) * c[w] * 2.5 / (c[w] + 1.5 * (.25 + .75 * sum(c.values()) / tb)) for w in q if c[w]) for c in dem]
-        trung += i in sorted(range(len(ds)), key=lambda j: -s[j])[:k]
+        s = [bm25(c, q) for c in dem]
+        trung += i in sorted(range(N), key=lambda j: -s[j])[:k]
     return trung / len(hoi)
 print(f"đoạn trần                      {recall([d for _, _, d in kho]):.0%}")
-print(f"thêm tên tài liệu              {recall([[c] + d for c, _, d in kho]):.0%}")
-print(f"thêm câu ngữ cảnh đầy đủ       {recall([[c] + m.split() + d for c, m, d in kho]):.0%}")
+print(f"thêm tên tài liệu              {recall([[c] + d for c, _, d in kho]):.0%}")  #: Ghép tên công ty vào đầu mỗi đoạn.
+print(f"thêm câu ngữ cảnh đầy đủ       {recall([[c] + m.split() + d for c, m, d in kho]):.0%}")  #: Ghép cả tên mục.
 :::
 
 Không đổi mô hình, không đổi thuật toán. Chỉ là mỗi đoạn tự giới thiệu mình là ai.

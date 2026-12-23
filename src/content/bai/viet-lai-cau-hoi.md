@@ -45,6 +45,29 @@ Tất cả đều là việc LLM làm tốt, với một lần gọi ngắn và 
 # 3. Năm kỹ thuật
 > Dùng từng cái khi có lý do, không phải dùng hết.
 
+## Vấn đề, nhìn qua một cuộc trò chuyện
+
+```
+Người dùng:  Học phí ngành CNTT bao nhiêu?
+Trợ lý:      1.250 nghìn mỗi tín chỉ.
+Người dùng:  Thế còn kế toán?
+```
+
+Lấy nguyên câu "Thế còn kế toán?" đem đi tìm thì ra bài giới thiệu ngành kế toán, tuyển dụng kế toán, đủ thứ trừ học phí. Câu hỏi thật nằm ở **lượt trước**.
+
+Viết lại: "Học phí ngành kế toán là bao nhiêu mỗi tín chỉ?". Câu này đứng một mình được, và tìm trúng ngay.
+
+Prompt để viết lại chỉ cần vài dòng:
+
+```
+Dưới đây là cuộc trò chuyện. Viết lại câu cuối của người dùng thành một câu hỏi
+đứng một mình được: thay "nó", "cái đó", "thế còn" bằng tên cụ thể.
+Câu đã rõ thì giữ nguyên. Chỉ trả về câu hỏi, không giải thích.
+```
+
+Câu "đã rõ thì giữ nguyên" quan trọng: không có nó, model hay thêm thắt chi tiết mà người dùng không hề hỏi.
+
+
 **1. Viết lại theo lịch sử.** Bắt buộc với mọi chatbot. Đưa vài lượt gần nhất, yêu cầu một câu hỏi **đứng một mình được**.
 
 **2. Nhiều cách hỏi.** Sinh 3 cách diễn đạt, tìm song song, ghép bằng RRF. Tăng recall, đổi lại thêm một lần gọi model.
@@ -108,18 +131,25 @@ def hoi(chang, toi_da):
 
 :::chay nhieu_kieu_hoi.py
 import numpy as np
-
-r = np.random.default_rng(0); n, d = 5000, 48
-X = r.normal(size=(n, d)); X /= np.linalg.norm(X, axis=1, keepdims=True)
-def hang(q): return np.argsort(np.argsort(-(X @ q)))
-def thu(so_cau, lech, lan=300):
+r = np.random.default_rng(0)
+n, d = 5000, 48
+X = r.normal(size=(n, d))
+X /= np.linalg.norm(X, axis=1, keepdims=True)  #: 5000 đoạn, mỗi đoạn một vector dài 1.
+def hang(q):  #: Thứ hạng của mọi đoạn với câu hỏi `q`.
+    return np.argsort(np.argsort(-(X @ q)))
+def thu(so_cau, lech, lan=300):  #: Hỏi `so_cau` cách, mỗi cách lệch khỏi ý thật một kiểu.
     trung = 0
     for i in r.choice(n, lan, replace=False):
-        chung = r.normal(0, .08, d)                                                       # hiểu lầm chung mà mọi cách viết đều mắc
-        s = sum(1 / (61 + hang(X[i] + chung + r.normal(0, lech, d))) for _ in range(so_cau)); trung += (s > s[i]).sum() < 5
+        chung = r.normal(0, 0.08, d)  #: Phần hiểu lầm mà **mọi** cách viết đều mắc. Hỏi thêm không chữa được phần này.
+        s = np.zeros(n)
+        for _ in range(so_cau):
+            q = X[i] + chung + r.normal(0, lech, d)  #: Phần lệch riêng của từng cách viết.
+            s += 1 / (61 + hang(q))  #: Ghép bằng RRF.
+        trung += (s > s[i]).sum() < 5  #: Có dưới 5 đoạn xếp trên đoạn đúng, tức là nó nằm trong 5 đầu.
     return trung / lan
 print("số cách hỏi   mỗi cách lệch ít   mỗi cách lệch nhiều")
-for k in (1, 2, 3, 5, 8): print(f"{k:7}{thu(k, .12):19.0%}{thu(k, .28):20.0%}")
+for k in (1, 2, 3, 5, 8):
+    print(f"{k:7}{thu(k, 0.12):19.0%}{thu(k, 0.28):20.0%}")
 :::
 
 Lợi nhất là từ một lên ba. Sau đó mỗi cách thêm vào chỉ được chút ít. Câu hỏi vốn đã rõ thì gần như chẳng được gì.

@@ -48,6 +48,25 @@ Thiếu metric thì khách báo trước bạn. Thiếu trace thì các nhóm đ
 # 3. Ghi thế nào cho dùng được
 > Quy tắc chung: ghi để máy lọc, không phải để người đọc từng dòng.
 
+## Vì sao không dùng trung bình
+
+100 lượt: 95 lượt mất 1 giây, 5 lượt mất 30 giây. Trung bình là $(95 + 150)/100 = 2{,}45$ giây. Con số đó không tả được ai cả: đa số nhanh hơn nhiều, còn 5 người kia chờ 30 giây và đã bỏ đi.
+
+**Phân vị** (*percentile*): **p50** là 1 giây (một nửa số lượt nhanh hơn mức này). **p99** là 30 giây (99% nhanh hơn hoặc bằng). Nhìn p50 để biết người bình thường, nhìn p95 hoặc p99 để biết người khổ nhất.
+
+## Tính tay: p95 từ histogram
+
+| Ngăn | Số lượt | Cộng dồn |
+|---|---|---|
+| 0 tới 1 giây | 80 | 80 |
+| 1 tới 3 giây | 18 | 98 |
+| trên 3 giây | 2 | 100 |
+
+Người thứ 95 nằm trong ngăn 1 tới 3 giây. Trong ngăn đó có 18 người, và ta cần người thứ $95 - 80 = 15$. Coi như họ rải đều: $1 + 2 \times 15/18 \approx$ **2,67 giây**.
+
+Không giữ từng con số nào cả, chỉ ba con số đếm.
+
+
 **Log có cấu trúc.** Mỗi dòng một JSON, có mã lượt, tên sự kiện, số liệu. `{"su_kien": "goi_llm", "ms": 2140, "token": 812, "luot": "a81f"}` lọc được. `"Gọi xong LLM rồi nhé, hơi lâu"` thì không. Đừng ghi mật khẩu, khóa, nội dung riêng tư.
 
 **Bốn metric cho mỗi dịch vụ:** bao nhiêu lượt, bao nhiêu lỗi, chậm cỡ nào (phân vị), đầy cỡ nào (CPU, hồ kết nối, tuổi việc trong hàng). Dịch vụ AI thêm: token, tiền, tỉ lệ từ chối.
@@ -117,19 +136,33 @@ def p(ds, vach, q):
 
 :::chay p95_ba_may.py
 import random
-
-r = random.Random(0); pv = lambda ds, q: sorted(ds)[min(len(ds) - 1, int(q * len(ds)))]
-may = {"máy 1": [r.lognormvariate(0, .4) for _ in range(9000)], "máy 2": [r.lognormvariate(0, .4) for _ in range(9000)], "máy 3 (chậm)": [r.lognormvariate(1.8, .5) for _ in range(900)]}
-for t, ds in may.items(): print(f"{t:14} {len(ds):5} lượt   trung bình {sum(ds) / len(ds):5.2f}   p50 {pv(ds, .5):5.2f}   p95 {pv(ds, .95):6.2f}")
-tat = [x for ds in may.values() for x in ds]; VACH = [.25 * 1.5 ** i for i in range(12)]
-def dem(ds): return [sum(a < x <= b for x in ds) for a, b in zip([0] + VACH, VACH + [1e9])]
-def tu_ngan(n, q):
+r = random.Random(0)
+def pv(ds, q):  #: Phân vị tính đúng: xếp lại rồi lấy người ở vị trí `q`.
+    return sorted(ds)[min(len(ds) - 1, int(q * len(ds)))]
+may = {
+    "máy 1": [r.lognormvariate(0, 0.4) for _ in range(9000)],
+    "máy 2": [r.lognormvariate(0, 0.4) for _ in range(9000)],
+    "máy 3 (chậm)": [r.lognormvariate(1.8, 0.5) for _ in range(900)],  #: Máy chậm, nhưng chỉ có ít khách.
+}
+for t, ds in may.items():
+    print(f"{t:14} {len(ds):5} lượt   trung bình {sum(ds) / len(ds):5.2f}   p50 {pv(ds, 0.5):5.2f}   p95 {pv(ds, 0.95):6.2f}")
+VACH = [0.25 * 1.5 ** i for i in range(12)]  #: Các vạch chia ngăn, mỗi vạch gấp rưỡi vạch trước.
+def dem(ds):  #: Mỗi máy chỉ gửi về 13 con số đếm.
+    return [sum(a < x <= b for x in ds) for a, b in zip([0] + VACH, VACH + [1e9])]
+def tu_ngan(n, q):  #: Đoán phân vị từ bảng đếm, đúng cách tính tay ở trên.
     can, tong = q * sum(n), 0
     for i, c in enumerate(n):
-        if tong + c >= can: lo = VACH[i - 1] if i else 0; return lo + (VACH[min(i, 11)] - lo) * (can - tong) / c
+        if tong + c >= can:
+            duoi = VACH[i - 1] if i else 0
+            tren = VACH[min(i, 11)]
+            return duoi + (tren - duoi) * (can - tong) / c
         tong += c
-gop = [sum(c) for c in zip(*map(dem, may.values()))]
-print(f"\np95 thật của mọi khách         {pv(tat, .95):6.2f} giây\ntrung bình ba con số p95       {sum(pv(d, .95) for d in may.values()) / 3:6.2f} giây, SAI\ncộng ba bảng đếm rồi mới tính  {tu_ngan(gop, .95):6.2f} giây, chỉ giữ 13 con số mỗi máy thay vì {len(tat)}")
+tat = [x for ds in may.values() for x in ds]
+gop = [sum(c) for c in zip(*map(dem, may.values()))]  #: Cộng ba bảng đếm, ngăn nào vào ngăn nấy.
+sai = sum(pv(d, 0.95) for d in may.values()) / 3
+print(f"\np95 thật của mọi khách         {pv(tat, 0.95):6.2f} giây")
+print(f"trung bình ba con số p95       {sai:6.2f} giây, SAI")
+print(f"cộng ba bảng đếm rồi mới tính  {tu_ngan(gop, 0.95):6.2f} giây, chỉ giữ 13 con số mỗi máy thay vì {len(tat)}")
 :::
 
 Lấy trung bình các p95 cho ra con số gấp đôi sự thật, vì máy chậm chỉ có ít khách mà được tính ngang phần. Cộng bảng đếm thì đúng gần như hoàn hảo.

@@ -40,6 +40,22 @@ Dùng list của Redis: `pop` một việc ra rồi làm. Worker chết lúc đa
 # 3. Một hàng đợi đáng tin
 > Năm khái niệm. Dịch vụ nào cũng có đủ, chỉ khác tên gọi.
 
+## Vấn đề
+
+Người dùng tải lên file PDF 200 trang. Đọc, cắt, nhúng mất 90 giây. Làm ngay trong request thì trình duyệt chờ 90 giây rồi báo quá giờ, và nếu máy chủ khởi động lại thì mất trắng.
+
+Cách đúng: ghi một dòng "cần xử lý file X" vào **hàng đợi**, trả lời ngay "đã nhận, đang xử lý". Một chương trình khác, gọi là **worker**, lấy việc từ hàng ra làm.
+
+```
+trình duyệt ──▶ web ──ghi việc──▶ [ hàng đợi ] ──▶ worker ──▶ database
+                 └──▶ "đã nhận, mã việc 81"
+```
+
+Được ba điều: web trả lời trong vài mili giây, khách đông thì việc xếp hàng chứ không làm sập, và muốn nhanh hơn thì bật thêm worker.
+
+**Giao ít nhất một lần** (*at-least-once*): gần như mọi hàng đợi đều hứa như vậy. Nghĩa là một việc **có thể bị giao hai lần**, khi worker làm xong mà chưa kịp báo thì chết. Vì vậy việc phải viết sao cho làm hai lần cũng như làm một lần.
+
+
 **1. Thuê có hạn (*visibility timeout*).** Worker nhận việc thì việc bị **ẩn** trong, ví dụ, 60 giây. Xong thì xóa. Quá hạn mà chưa xóa thì việc hiện lại cho người khác. Việc lâu thì worker phải **gia hạn** đều đặn, như nhịp tim.
 
 **2. Báo hỏng.** Biết chắc là hỏng thì trả việc lại ngay với thời gian chờ tăng dần, khỏi đợi hết hạn.
@@ -121,28 +137,58 @@ def chay(so_viec, chet_luc):
 > 60 file PDF, 4 worker, LLM giới hạn 5 lượt cùng lúc, có file hỏng, có worker chết.
 
 :::chay nap_tai_lieu.py
-import asyncio, random, sqlite3
-
-r = random.Random(3); db = sqlite3.connect(":memory:", isolation_level=None)
-db.execute("CREATE TABLE viec(id INTEGER PRIMARY KEY, ten TEXT UNIQUE, han REAL DEFAULT 0, lan INT DEFAULT 0, tt TEXT DEFAULT 'chờ', loi TEXT)"); db.execute("CREATE TABLE doan(ten TEXT, so INT, PRIMARY KEY(ten, so))")
-db.executemany("INSERT OR IGNORE INTO viec(ten) VALUES (?)", [(f"tl{i}.pdf",) for i in range(60)] + [("tl7.pdf",)])       # gửi trùng tl7
-gio = lambda: asyncio.get_running_loop().time(); llm = asyncio.Semaphore(5); HAN = .05
-def nhan(): return db.execute("UPDATE viec SET han = ?, lan = lan + 1 WHERE id = (SELECT id FROM viec WHERE tt = 'chờ' AND han <= ? ORDER BY id LIMIT 1) RETURNING id, ten, lan", (gio() + HAN, gio())).fetchone()
+import asyncio
+import random
+import sqlite3
+r = random.Random(3)
+db = sqlite3.connect(":memory:", isolation_level=None)
+db.execute("CREATE TABLE viec(id INTEGER PRIMARY KEY, ten TEXT UNIQUE, han REAL DEFAULT 0, lan INT DEFAULT 0, tt TEXT DEFAULT 'chờ', loi TEXT)")  #: Bảng việc. `han` là tới lúc nào thì việc hiện ra cho người khác nhận.
+db.execute("CREATE TABLE doan(ten TEXT, so INT, PRIMARY KEY(ten, so))")
+ds = [(f"tl{i}.pdf",) for i in range(60)] + [("tl7.pdf",)]  #: 60 file, và `tl7` bị gửi hai lần.
+db.executemany("INSERT OR IGNORE INTO viec(ten) VALUES (?)", ds)  #: Tên là duy nhất, nên lần gửi trùng bị bỏ qua.
+HAN = 0.05
+llm = asyncio.Semaphore(5)  #: Chỉ được gọi LLM 5 lượt cùng lúc.
+def gio():
+    return asyncio.get_running_loop().time()
+def nhan():  #: Nhận một việc: đánh dấu là của mình trong `HAN` giây, và tăng số lần thử. Tất cả trong **một** câu SQL.
+    return db.execute(
+        "UPDATE viec SET han = ?, lan = lan + 1 WHERE id = "
+        "(SELECT id FROM viec WHERE tt = 'chờ' AND han <= ? ORDER BY id LIMIT 1) RETURNING id, ten, lan",
+        (gio() + HAN, gio()),
+    ).fetchone()
+def con_viec():
+    return db.execute("SELECT count(*) FROM viec WHERE tt = 'chờ'").fetchone()[0]
 async def worker(w, chet):
-    while db.execute("SELECT count(*) FROM viec WHERE tt = 'chờ'").fetchone()[0]:
+    while con_viec():
         v = nhan()
-        if v is None: await asyncio.sleep(.005); continue
+        if v is None:  #: Còn việc nhưng đang có người giữ hết: nghỉ một chút rồi hỏi lại.
+            await asyncio.sleep(0.005)
+            continue
         i, ten, lan = v
-        if w == 0 and i > 20 and not chet: chet.append(ten); return                                                   # mất điện, không kịp báo gì
+        if w == 0 and i > 20 and not chet:
+            chet.append(ten)
+            return  #: Worker 0 mất điện giữa chừng, không kịp báo gì. Việc sẽ tự hiện lại khi hết hạn.
         try:
-            async with llm: await asyncio.sleep(.004)
-            if ten == "tl13.pdf": raise ValueError("file hỏng")
-            db.execute("BEGIN"); db.executemany("INSERT OR IGNORE INTO doan VALUES (?, ?)", [(ten, k) for k in range(3)]); db.execute("UPDATE viec SET tt = 'xong' WHERE id = ?", (i,)); db.execute("COMMIT")
-        except ValueError as e: db.execute("UPDATE viec SET tt = ?, loi = ?, han = ? WHERE id = ?", ("chết" if lan >= 3 else "chờ", str(e), gio() + .003 * 2 ** lan, i))
-async def main(): chet = []; await asyncio.gather(*(worker(w, chet) for w in range(4))); return chet
+            async with llm:
+                await asyncio.sleep(0.004)  #: Giả vờ đang gọi LLM.
+            if ten == "tl13.pdf":
+                raise ValueError("file hỏng")
+            db.execute("BEGIN")  #: Ghi kết quả **và** đánh dấu xong trong cùng một giao dịch.
+            db.executemany("INSERT OR IGNORE INTO doan VALUES (?, ?)", [(ten, k) for k in range(3)])
+            db.execute("UPDATE viec SET tt = 'xong' WHERE id = ?", (i,))
+            db.execute("COMMIT")
+        except ValueError as e:
+            tt = "chết" if lan >= 3 else "chờ"  #: Hỏng 3 lần thì cho vào hàng chết để người xem.
+            db.execute("UPDATE viec SET tt = ?, loi = ?, han = ? WHERE id = ?", (tt, str(e), gio() + 0.003 * 2 ** lan, i))  #: Chưa thì hẹn lần sau, chờ gấp đôi.
+async def main():
+    chet = []
+    await asyncio.gather(*(worker(w, chet) for w in range(4)))  #: Bốn worker chạy cùng lúc.
+    return chet
 chet = asyncio.run(main())
-print("trạng thái:", dict(db.execute("SELECT tt, count(*) FROM viec GROUP BY tt"))); print(f"worker 0 chết khi đang làm {chet[0]}, việc đó:", db.execute("SELECT tt, lan FROM viec WHERE ten = ?", chet).fetchone())
-print("hàng chết:", db.execute("SELECT ten, lan, loi FROM viec WHERE tt = 'chết'").fetchall()); print("số đoạn đã lưu:", db.execute("SELECT count(*) FROM doan").fetchone()[0], "= 59 file × 3, không thừa không thiếu")
+print("trạng thái:", dict(db.execute("SELECT tt, count(*) FROM viec GROUP BY tt")))
+print(f"worker 0 chết khi đang làm {chet[0]}, việc đó:", db.execute("SELECT tt, lan FROM viec WHERE ten = ?", chet).fetchone())
+print("hàng chết:", db.execute("SELECT ten, lan, loi FROM viec WHERE tt = 'chết'").fetchall())
+print("số đoạn đã lưu:", db.execute("SELECT count(*) FROM doan").fetchone()[0], "= 59 file × 3, không thừa không thiếu")
 :::
 
 Một file hỏng không chặn 59 file kia. Một worker chết không làm mất việc nào. Và "ghi đoạn" cùng "đánh dấu xong" nằm trong một giao dịch nên làm lại cũng không bị nhân đôi.

@@ -40,6 +40,29 @@ Bấm chuột trên trang quản trị thì nhanh, cho tới khi: ai đó hỏi 
 # 3. Bốn quyết định
 > Tên dịch vụ mỗi hãng một khác, bản chất thì giống nhau.
 
+## Cloud thật ra bán gì
+
+Máy tính của người khác, thuê theo giờ. Ba thứ cơ bản:
+
+- **Tính toán**: máy để chạy code.
+- **Lưu trữ**: ổ đĩa, kho file, database.
+- **Mạng**: để mọi thứ nói chuyện với nhau và với khách.
+
+Mọi dịch vụ có tên lạ đều là ba thứ đó, cộng thêm phần **người khác lo giúp** một số việc. Lo giúp càng nhiều thì càng đắt mỗi đơn vị, nhưng bạn đỡ công.
+
+## Tính tay tiền một tháng
+
+| Thứ | Giá giả định | Mỗi tháng |
+|---|---|---|
+| 2 container nhỏ chạy web, luôn bật | 0,03 đô mỗi giờ mỗi cái | $2 \times 0{,}03 \times 730 = 44$ |
+| Database có quản lý, cỡ nhỏ | 0,05 đô mỗi giờ | 37 |
+| 50 GB file | 0,023 đô mỗi GB | 1 |
+| 200 GB dữ liệu đi ra | 0,09 đô mỗi GB | 18 |
+| **Tổng** | | **100 đô** |
+
+Để ý dòng cuối: dữ liệu **đi ra** đắt gấp bốn lần tiền giữ nó cả tháng. Còn máy GPU quên tắt, 2 đô mỗi giờ, thì hết tháng là 1460 đô.
+
+
 **1. Chạy code ở đâu?**
 
 | Kiểu | Bạn lo | Hợp khi |
@@ -111,15 +134,20 @@ def ke_hoach(muon, co):
 > Giá thật đổi hằng tháng, nên đoạn này để bạn tự điền. Hình dạng của câu trả lời thì không đổi.
 
 :::chay thue_hay_goi.py
-GIA_API_VAO, GIA_API_RA = 0.5, 2.0          # đô mỗi triệu token. Thay bằng giá hôm nay
-GPU_GIO, TOKEN_GIAY = 2.0, 1500             # đô mỗi giờ, số token sinh ra mỗi giây khi chạy theo lô
-VAO, RA = 1500, 300                         # token mỗi lượt
-api = lambda luot: luot * (VAO * GIA_API_VAO + RA * GIA_API_RA) / 1e6
-def tu_chay(luot, ban=.6, it_nhat=2):       # ít nhất 2 máy để hỏng một còn một, mỗi máy bận 60%
-    may = max(it_nhat, -(-luot * RA // (TOKEN_GIAY * ban * 86400))); return may * GPU_GIO * 24, may
+GIA_API_VAO, GIA_API_RA = 0.5, 2.0  #: Đô mỗi triệu token. Số giả định, thay bằng giá hôm nay.
+GPU_GIO, TOKEN_GIAY = 2.0, 1500  #: Đô mỗi giờ thuê GPU, và số token sinh ra mỗi giây khi chạy theo lô.
+VAO, RA = 1500, 300  #: Token mỗi lượt hỏi.
+def api(luot):  #: Gọi API: dùng bao nhiêu trả bấy nhiêu.
+    return luot * (VAO * GIA_API_VAO + RA * GIA_API_RA) / 1e6
+def tu_chay(luot, ban=0.6, it_nhat=2):  #: Tự chạy: trả tiền theo giờ, dù có khách hay không.
+    suc = TOKEN_GIAY * ban * 86400  #: Mỗi máy một ngày sinh được bao nhiêu token, khi chỉ bận 60%.
+    may = max(it_nhat, -(-luot * RA // suc))  #: Làm tròn lên, và ít nhất 2 máy để hỏng một còn một.
+    return may * GPU_GIO * 24, may
 print(f"{'lượt mỗi ngày':>14}{'API, đô/ngày':>14}{'tự chạy, đô/ngày':>18}{'GPU':>5}   rẻ hơn")
 for luot in (1000, 10_000, 50_000, 200_000, 1_000_000):
-    a, (b, m) = api(luot), tu_chay(luot); print(f"{luot:14,}{a:14.2f}{b:18.2f}{int(m):5}   {'API' if a < b else 'tự chạy'}")
+    a = api(luot)
+    b, m = tu_chay(luot)
+    print(f"{luot:14,}{a:14.2f}{b:18.2f}{int(m):5}   {'API' if a < b else 'tự chạy'}")  #: Ít khách thì API rẻ hơn hẳn, vì GPU vẫn tính tiền lúc ngồi không.
 print("\nchưa tính: người trực GPU, model nhỏ hơn có thể trả lời kém hơn, và dữ liệu có được phép gửi ra ngoài không")
 :::
 

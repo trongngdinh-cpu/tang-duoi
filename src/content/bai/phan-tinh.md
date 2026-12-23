@@ -45,6 +45,22 @@ Sổ phải ngắn. Sổ 200 trang thì không ai đọc, kể cả model.
 # 3. Vòng làm, chấm, ghi, làm lại
 > Bốn vai, có thể cùng một model đóng.
 
+## Tự soát chỉ có ích khi có người chấm đáng tin
+
+Hỏi model "bạn chắc chưa?" thì nó hay đổi ý, kể cả khi đang đúng. Vì câu hỏi đó, trong dữ liệu train, thường xuất hiện khi có gì đó sai.
+
+Người chấm tốt nhất là thứ **không biết nói dối**:
+
+| Việc | Chấm bằng |
+|---|---|
+| Viết code | Chạy test, trình kiểm kiểu |
+| Trích dữ liệu | Schema, tổng các dòng có bằng dòng tổng không |
+| Viết SQL | Chạy thử trên dữ liệu mẫu |
+| Viết văn | Không có. Phải dùng model khác chấm theo tiêu chí, kém chắc hơn |
+
+Đây là lý do agent viết code tiến bộ nhanh hơn agent viết báo cáo: thế giới của nó có sẵn người chấm.
+
+
 1. **Làm**: tạo ra bản nháp.
 2. **Chấm**: chạy test, kiểm schema, so với yêu cầu. Càng nhiều phần chấm bằng **code** càng tốt.
 3. **Rút kinh nghiệm**: viết một câu về nguyên nhân, không phải về triệu chứng. "Quên rằng danh sách có thể rỗng", không phải "test 3 đỏ".
@@ -108,18 +124,29 @@ def lam(ghi_so, max_lan):
 
 :::chay chat_luong_nguoi_cham.py
 import random
-
 r = random.Random(0)
-def chay(bat, oan, lan=3, p_dung=0.6, p_sua=0.5, p_hong=0.4):          # bat: thấy lỗi thật; oan: chê nhầm bài đúng
-    dung = r.random() < p_dung
+def chay(bat, oan, lan=3, p_dung=0.6, p_sua=0.5, p_hong=0.4):  #: `bat`: khả năng thấy được bài sai. `oan`: khả năng chê nhầm bài đúng.
+    dung = r.random() < p_dung  #: Bản nháp đầu đúng 60%.
     for _ in range(lan):
-        if r.random() < (oan if dung else bat):                          # bị chê thì sửa
-            dung = r.random() > p_hong if dung else r.random() < p_sua   # sửa bài đúng có thể thành sai
-        else: break
+        bi_che = r.random() < (oan if dung else bat)
+        if not bi_che:  #: Người chấm cho qua thì dừng.
+            break
+        if dung:
+            dung = r.random() > p_hong  #: Sửa một bài **đang đúng** thì có 40% làm hỏng nó.
+        else:
+            dung = r.random() < p_sua  #: Sửa một bài sai thì 50% thành đúng.
     return dung
-print(f"không soát lại: {sum(chay(0, 0) for _ in range(20000)) / 20000:.0%} đúng")
-for ten, b, o in (("chạy test thật", .95, .02), ("model khác chấm theo tiêu chí", .7, .15), ("tự hỏi mình 'chắc chưa?'", .3, .3), ("người chấm khó tính, chê mọi thứ", .9, .7)):
-    print(f"{ten:36} {sum(chay(b, o) for _ in range(20000)) / 20000:.0%} đúng")
+def ti_le(bat, oan):
+    return sum(chay(bat, oan) for _ in range(20000)) / 20000
+print(f"không soát lại: {ti_le(0, 0):.0%} đúng")
+nguoi_cham = [
+    ("chạy test thật", 0.95, 0.02),
+    ("model khác chấm theo tiêu chí", 0.7, 0.15),
+    ("tự hỏi mình 'chắc chưa?'", 0.3, 0.3),
+    ("người chấm khó tính, chê mọi thứ", 0.9, 0.7),
+]
+for ten, b, o in nguoi_cham:
+    print(f"{ten:36} {ti_le(b, o):.0%} đúng")
 :::
 
 Tự hỏi mình "chắc chưa?" không hơn gì không soát. Người chấm chê mọi thứ chỉ khá hơn chút ít, vì nó bắt sửa luôn cả những bài đang đúng. Đáng tiền nhất là khả năng **phân biệt** đúng sai.

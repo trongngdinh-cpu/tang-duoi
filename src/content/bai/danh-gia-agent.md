@@ -44,6 +44,25 @@ Nhắc bài Kiểm định. Agent mới đúng 9/10, agent cũ 7/10. Kết luậ
 # 3. Các thước đo
 > Từ quan trọng nhất trở xuống.
 
+## Vì sao khó hơn đánh giá một câu trả lời
+
+Một câu hỏi thì so với đáp án. Agent thì cùng một việc có thể đi mười đường khác nhau, đường nào cũng đúng. Và nó để lại hậu quả: đơn hàng đã hủy, file đã sửa.
+
+Từ vựng:
+- **Vết** (*trajectory, trace*): danh sách mọi bước đã làm.
+- **Trạng thái cuối**: thế giới trông thế nào sau khi agent xong.
+- **Môi trường thử** (*sandbox*): bản sao của hệ thống thật, dựng lại sạch trước mỗi lần chạy.
+
+## Tính tay chi phí mỗi việc xong
+
+| | Giá mỗi lần chạy | Tỉ lệ xong | Giá mỗi việc xong |
+|---|---|---|---|
+| Agent A | 0,02 đô | 40% | 0,02 / 0,4 = **0,05** |
+| Agent B | 0,04 đô | 90% | 0,04 / 0,9 = **0,044** |
+
+B đắt gấp đôi mỗi lần chạy nhưng lại rẻ hơn. Chưa kể công người đi dọn 60% số lần A làm hỏng.
+
+
 **Tỉ lệ xong việc**, chấm bằng code trên trạng thái cuối.
 
 **Độ ổn định.** Chạy mỗi việc $k$ lần. Nếu mỗi lần đúng với xác suất $p$:
@@ -119,13 +138,15 @@ def cham(vet):
 
 :::chay cung_80_phan_tram.py
 import random
-
-r = random.Random(0); K, N = 5, 200
-A = [0.8] * N                                  # việc nào cũng lúc được lúc không
-B = [1.0] * 160 + [0.0] * 40                   # 160 việc luôn được, 40 việc không bao giờ được
+r = random.Random(0)
+K, N = 5, 200  #: 200 việc, mỗi việc chạy 5 lần.
+A = [0.8] * N  #: Agent A: việc nào cũng có 80% cơ hội xong.
+B = [1.0] * 160 + [0.0] * 40  #: Agent B: 160 việc luôn xong, 40 việc không bao giờ xong. Trung bình cũng là 80%.
 for ten, ps, gia in (("A: thất thường", A, 0.02), ("B: rõ ràng", B, 0.03)):
-    kq = [[r.random() < p for _ in range(K)] for p in ps]
-    tb = sum(map(sum, kq)) / N / K; mot = sum(map(any, kq)) / N; het = sum(map(all, kq)) / N
+    kq = [[r.random() < p for _ in range(K)] for p in ps]  #: Mỗi việc một hàng gồm 5 kết quả đúng sai.
+    tb = sum(map(sum, kq)) / N / K
+    mot = sum(map(any, kq)) / N  #: pass@5: ít nhất một lần xong.
+    het = sum(map(all, kq)) / N  #: pass^5: lần nào cũng xong.
     print(f"{ten:16} trung bình {tb:.0%}   pass@{K} {mot:.0%}   pass^{K} {het:.0%}   tiền mỗi việc xong {gia / tb:.4f}")
 :::
 

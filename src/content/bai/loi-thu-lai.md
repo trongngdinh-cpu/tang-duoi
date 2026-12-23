@@ -46,6 +46,21 @@ Lợi cả hai bên: bạn không phải chờ 30 giây cho mỗi yêu cầu ch�
 # 3. Bốn lớp phòng thủ
 > Từ trong ra ngoài.
 
+## Phân loại lỗi trước khi thử lại
+
+| Lỗi | Ví dụ | Thử lại? |
+|---|---|---|
+| **Tạm thời** | 429 quá nhanh, 503 quá tải, mạng chập chờn | Có, chờ rồi thử |
+| **Do mình** | 400 sai tham số, 401 sai khóa | Không, thử nghìn lần vẫn vậy |
+| **Không rõ** | Quá giờ mà chưa nhận trả lời | Cẩn thận: có thể bên kia **đã làm rồi** |
+
+Dòng cuối là chỗ nguy hiểm. "Chuyển 500 nghìn", quá giờ, gửi lại, thành 1 triệu. Chỉ được thử lại khi việc đó **idempotent** (*làm nhiều lần cũng như một lần*), hoặc có kèm khóa chống trùng để bên kia nhận ra.
+
+## Tính tay chờ gấp đôi
+
+Chờ 1, 2, 4, 8 giây: bốn lần thử lại mất 15 giây. Vì sao cộng thêm phần ngẫu nhiên? Một nghìn máy khách cùng hỏng lúc 10:00:00 thì cùng thử lại lúc 10:00:01, rồi 10:00:03. Máy chủ vừa đứng dậy lại bị đạp ngã. Rải ngẫu nhiên thì tải dàn đều ra.
+
+
 **1. Giới hạn thời gian** cho mọi lời gọi ra ngoài. Không có nó thì một kết nối treo làm agent đứng hình mãi mãi.
 
 **2. Thử lại có chọn lọc.** Chỉ lỗi tạm thời, chờ gấp đôi mỗi lần cộng phần ngẫu nhiên, và có **ngân sách thử lại chung**: khi hơn 10% lưu lượng là thử lại thì ngừng thử. Để ý phép nhân: ba tầng, mỗi tầng thử 3 lần là
@@ -120,24 +135,38 @@ def chay(ben_kia, nguong, nghi):
 :::chay bao_thu_lai.py
 import random
 from collections import Counter
-
 r = random.Random(0)
-def mo_phong(kieu, giay=60, moi=90, suc=100):
-    lich, xong, ve = Counter(), Counter(), []
-    lich = {t: [0] * moi for t in range(giay * 3)}                             # mỗi giây 90 yêu cầu mới, số là lần thử thứ mấy
+def mo_phong(kieu, giay=60, moi=90, suc=100):  #: Mỗi giây 90 yêu cầu mới, máy chủ chịu được 100.
+    lich = {t: [0] * moi for t in range(giay * 3)}  #: Mỗi giây có những yêu cầu nào tới. Con số là đã thử mấy lần.
+    xong, tai = Counter(), []
     for t in range(giay):
-        den = lich[t]; r.shuffle(den); duoc = 0 if 10 <= t < 15 else suc if len(den) <= suc * 1.5 else suc // 3      # quá tải thì xử lý được ít đi
-        ve.append(len(den)); xong[t] = min(duoc, len(den))
-        for lan in den[duoc:]:
-            if kieu == "không thử lại" or lan >= 6: continue
-            c = 1 if kieu == "thử lại ngay" else r.uniform(0, 2 ** (lan + 1)) if kieu == "chờ gấp đôi, ngẫu nhiên" else None
-            if c is None:
-                if r.random() > .1: continue                                  # ngân sách: chỉ 10% được thử lại
-                c = r.uniform(1, 8)
-            lich[t + max(1, round(c))].append(lan + 1)
-    return ve, sum(xong.values()) / (giay * moi)
+        den = lich[t]
+        r.shuffle(den)
+        if 10 <= t < 15:  #: Cú vấp: 5 giây không phục vụ được ai.
+            duoc = 0
+        elif len(den) <= suc * 1.5:
+            duoc = suc
+        else:  #: Quá tải nặng thì máy chủ còn làm được **ít hơn** bình thường.
+            duoc = suc // 3
+        tai.append(len(den))
+        xong[t] = min(duoc, len(den))
+        for lan in den[duoc:]:  #: Những yêu cầu không được phục vụ.
+            if kieu == "không thử lại" or lan >= 6:
+                continue
+            if kieu == "thử lại ngay":
+                cho = 1
+            elif kieu == "chờ gấp đôi, ngẫu nhiên":
+                cho = r.uniform(0, 2 ** (lan + 1))
+            else:
+                if r.random() > 0.1:  #: Ngân sách chung: chỉ 10% số yêu cầu hỏng được thử lại.
+                    continue
+                cho = r.uniform(1, 8)
+            lich[t + max(1, round(cho))].append(lan + 1)
+    return tai, sum(xong.values()) / (giay * moi)
 for k in ("không thử lại", "thử lại ngay", "chờ gấp đôi, ngẫu nhiên", "có ngân sách 10%"):
-    ve, p = mo_phong(k); print(f"{k:26} phục vụ được {p:4.0%}   tải: " + "".join(" ▁▂▃▄▅▆▇█"[min(8, v // 60)] for v in ve))
+    tai, p = mo_phong(k)
+    ve = "".join(" ▁▂▃▄▅▆▇█"[min(8, v // 60)] for v in tai)  #: Mỗi cột là một giây, cột càng cao tải càng nặng.
+    print(f"{k:26} phục vụ được {p:4.0%}   tải: {ve}")
 :::
 
 Cú vấp 5 giây thành sự cố kéo dài vì tải do thử lại giữ máy chủ quỳ mãi không dậy được. Để ý dòng thứ ba: máy chủ vốn đã chạy gần hết sức thì chờ gấp đôi có phần ngẫu nhiên cũng chỉ **dời** cơn bão ra xa. Phải có ngân sách chung mới chặn được.

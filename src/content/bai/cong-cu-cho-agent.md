@@ -42,6 +42,27 @@ Lập trình viên bực mình thì mở mã nguồn ra xem. Model chỉ có dò
 # 3. Năm nguyên tắc
 > Mỗi điều đều đo được bằng số bước và tỉ lệ xong việc.
 
+## Cùng một việc, hai bộ công cụ
+
+Việc: "Đơn gần nhất của Lan tới đâu rồi?"
+
+**Bộ thô**, bọc nguyên API có sẵn:
+```
+get_customers(page=1)          → 50 khách, 4000 token
+get_customers(page=2)          → tìm thấy Lan, id a8f3-91c2-...
+get_orders(customer_id="a8f3-91c2-...")   → 30 đơn, 6000 token, chưa xếp theo ngày
+get_shipment(order_id="...")   → {"status": 3}      (3 nghĩa là gì?)
+```
+
+**Bộ theo việc:**
+```
+don_moi_nhat(ten_khach="Lan Nguyễn")
+→ "Đơn A17, đặt 12/03, đang giao, dự kiến 15/03"
+```
+
+Bốn bước thành một. Nhớ luật nhân ở bài trước: mỗi bước bớt đi là một cơ hội sai bớt đi. Số token đọc vào cũng giảm từ hơn 10 nghìn xuống vài chục.
+
+
 **1. Theo việc, không theo bảng dữ liệu.** Đừng bọc từng endpoint thành một hàm. Một hàm `don_moi_nhat(ten_khach)` thay cho ba bước tìm khách, liệt kê đơn, lọc theo ngày.
 
 **2. Kết quả ngắn và có nghĩa.** Trả `"Lan Nguyễn, 3 đơn, mới nhất 12/03"` thay vì mã `a8f3-...`. Có giới hạn, có trang kế tiếp.
@@ -99,20 +120,34 @@ def lam(bo):
 > Mô phỏng agent gõ sai tên khách, với ba kiểu báo lỗi.
 
 :::chay gia_tri_loi_bao.py
-import random, difflib
-
-r = random.Random(0); TEN = ["Lan Nguyễn", "Lan Ngô", "Nam Trần", "Hà Lê", "Minh Phạm", "Mai Vũ"]
-def go_sai(t): i = r.randrange(len(t)); return t[:i] + r.choice("aeiou") + t[i + 1:]
+import difflib
+import random
+r = random.Random(0)
+TEN = ["Lan Nguyễn", "Lan Ngô", "Nam Trần", "Hà Lê", "Minh Phạm", "Mai Vũ"]
+def go_sai(t):  #: Đổi ngẫu nhiên một chữ cái, như khi agent nghe nhầm tên.
+    i = r.randrange(len(t))
+    return t[:i] + r.choice("aeiou") + t[i + 1:]
 def chay(kieu, toi_da=8):
-    dich = r.choice(TEN); doan = go_sai(dich)
+    dich = r.choice(TEN)
+    doan = go_sai(dich)
     for buoc in range(1, toi_da + 1):
-        if doan == dich: return True, buoc
-        if kieu == "404": doan = go_sai(dich) if r.random() < .5 else dich if r.random() < .15 else doan   # mò lại, thỉnh thoảng trúng
-        elif kieu == "không tìm thấy, hãy kiểm tra chính tả": doan = dich if r.random() < .35 else go_sai(dich)
-        else: doan = difflib.get_close_matches(doan, TEN, 1, 0)[0]                                          # lỗi kèm tên gần giống
+        if doan == dich:
+            return True, buoc
+        if kieu == "404":  #: Không biết sai ở đâu, phần lớn là gõ lại y như cũ hoặc đoán mò.
+            if r.random() < 0.5:
+                doan = go_sai(dich)
+            elif r.random() < 0.15:
+                doan = dich
+        elif kieu == "không tìm thấy, hãy kiểm tra chính tả":  #: Biết là sai chính tả, đoán trúng được nhiều hơn.
+            doan = dich if r.random() < 0.35 else go_sai(dich)
+        else:  #: Lỗi kèm sẵn tên gần giống nhất: chỉ việc chép lại.
+            doan = difflib.get_close_matches(doan, TEN, 1, 0)[0]
     return False, toi_da
 for k in ("404", "không tìm thấy, hãy kiểm tra chính tả", "không có 'Lan Nguyen', gần giống: Lan Nguyễn"):
-    kq = [chay(k) for _ in range(5000)]; print(f"{k:48} xong {sum(a for a, _ in kq) / 5000:4.0%}, trung bình {sum(b for _, b in kq) / 5000:.1f} bước")
+    kq = [chay(k) for _ in range(5000)]
+    xong = sum(a for a, _ in kq) / 5000
+    buoc = sum(b for _, b in kq) / 5000
+    print(f"{k:48} xong {xong:4.0%}, trung bình {buoc:.1f} bước")
 :::
 
 Các tỉ lệ mò mẫm là giả định, nhưng hướng thì thật: thêm một dòng gợi ý vào lỗi thường có lợi hơn cả trang dặn dò trong prompt.

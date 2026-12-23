@@ -44,6 +44,28 @@ Ngược lại, kim tự tháp lộn đầu (toàn test đầu cuối) thì ch�
 # 3. Bốn công cụ
 > Mỗi cái trả lời một câu hỏi khác nhau.
 
+## Vì sao test hệ thống LLM khó hơn
+
+| Hàm bình thường | Hàm gọi LLM |
+|---|---|
+| Cùng đầu vào, cùng đầu ra | Mỗi lần một khác |
+| Vài micro giây | Vài giây |
+| Miễn phí | Mỗi lần chạy tốn tiền |
+| Luôn chạy được | Có lúc 429, có lúc đứt mạng |
+
+Test chậm và lúc đỏ lúc xanh thì sau một tuần không ai chạy nữa. Vì vậy phải tách: **phần code của bạn** thì test nhanh, không cần mạng. **Phần model** thì đo bằng bộ đánh giá, ít khi chạy.
+
+Mẹo để tách được: đừng gọi API ở giữa hàm. Hãy **nhận hàm gọi API như một tham số**.
+
+```python
+def tom_tat(van_ban, goi):          # goi là hàm gửi request
+    r = goi({"messages": [...]})
+    ...
+```
+
+Lúc chạy thật thì đưa hàm thật vào. Lúc test thì đưa một hàm giả, trả về đúng thứ bạn muốn thử: câu trả lời đẹp, JSON hỏng, lỗi 429.
+
+
 **1. Hàm giả.** Trả về đúng thứ bạn soạn sẵn. "Code của tôi xử lý đúng khi model trả lời thế này không?" Dùng cho mọi nhánh lỗi: 429, JSON hỏng, bị cắt.
 
 **2. Ghi và phát lại.** Lần đầu gọi thật, lưu vào file. Từ đó đọc file. "Code của tôi chạy đúng với câu trả lời thật không?" Khóa là nội dung request: đổi prompt thì phải ghi lại, và đó là điều **tốt**: bạn thấy ngay prompt đã đổi.
@@ -106,25 +128,41 @@ def chay(goi_lan, che_do):
 
 :::chay may_chu_gia.py
 import json
-
-class MayChuGia:                                                     # kịch bản: mỗi phần tử là một response, lấy lần lượt
-    def __init__(self, *kb): self.kb, self.nhan = list(kb), []
-    def __call__(self, req): self.nhan.append(json.loads(json.dumps(req))); return self.kb.pop(0)
-OK = lambda chu: (200, {"content": [{"type": "text", "text": chu}], "stop_reason": "end_turn"})
-GOI = lambda ten, d: (200, {"content": [{"type": "tool_use", "id": "t1", "name": ten, "input": d}], "stop_reason": "tool_use"})
-def tro_ly(gui, hoi, cho=lambda s: None):                           # code cần test
+class MayChuGia:  #: Nhận một kịch bản: danh sách các câu trả lời, lấy ra lần lượt.
+    def __init__(self, *kich_ban):
+        self.kich_ban = list(kich_ban)
+        self.nhan = []  #: Ghi lại mọi request đã nhận, để lát nữa kiểm.
+    def __call__(self, req):
+        self.nhan.append(json.loads(json.dumps(req)))  #: Chép lại qua JSON, để sau này có sửa bản gốc cũng không ảnh hưởng.
+        return self.kich_ban.pop(0)
+def noi(chu):  #: Câu trả lời bình thường.
+    return 200, {"content": [{"type": "text", "text": chu}], "stop_reason": "end_turn"}
+def goi_ham(ten, d):  #: Câu trả lời đòi chạy hàm.
+    return 200, {"content": [{"type": "tool_use", "id": "t1", "name": ten, "input": d}], "stop_reason": "tool_use"}
+def tro_ly(gui, hoi, cho=lambda s: None):  #: Đây là **code cần test**. `gui` và `cho` được đưa từ ngoài vào.
     tin, thu = [{"role": "user", "content": hoi}], 0
     while True:
         ma, r = gui({"messages": tin})
-        if ma == 429 and thu < 3: thu += 1; cho(2 ** thu); continue
-        if ma != 200: return f"lỗi {ma}"
-        if r["stop_reason"] != "tool_use": return r["content"][0]["text"]
-        g = r["content"][0]; tin += [{"role": "assistant", "content": r["content"]}, {"role": "user", "content": [{"type": "tool_result", "tool_use_id": g["id"], "content": str(sum(g["input"]["so"]))}]}]
-s = MayChuGia((429, {}), GOI("cong", {"so": [2, 3]}), OK("Bằng 5.")); ngu = []
-assert tro_ly(s, "2+3?", ngu.append) == "Bằng 5." and ngu == [2]; print("gặp 429 rồi gọi hàm rồi trả lời: đúng, chờ", ngu, "giây (đồng hồ giả)")
-assert s.nhan[2]["messages"][-1]["content"][0] == {"type": "tool_result", "tool_use_id": "t1", "content": "5"}; print("gói tin thứ ba mang đúng kết quả hàm")
-assert tro_ly(MayChuGia(*[(429, {})] * 9), "?") == "lỗi 429"; print("quá tải mãi: bỏ cuộc đúng lúc")
-assert tro_ly(MayChuGia((401, {})), "?") == "lỗi 401"; print("sai khóa: không thử lại")
+        if ma == 429 and thu < 3:
+            thu += 1
+            cho(2 ** thu)
+            continue
+        if ma != 200:
+            return f"lỗi {ma}"
+        if r["stop_reason"] != "tool_use":
+            return r["content"][0]["text"]
+        g = r["content"][0]
+        kq = {"type": "tool_result", "tool_use_id": g["id"], "content": str(sum(g["input"]["so"]))}
+        tin += [{"role": "assistant", "content": r["content"]}, {"role": "user", "content": [kq]}]
+s, ngu = MayChuGia((429, {}), goi_ham("cong", {"so": [2, 3]}), noi("Bằng 5.")), []  #: Kịch bản: quá tải, rồi đòi chạy hàm, rồi trả lời.
+assert tro_ly(s, "2+3?", ngu.append) == "Bằng 5." and ngu == [2]  #: `ngu.append` là đồng hồ giả: chỉ ghi lại số giây phải chờ, không chờ thật.
+print("gặp 429 rồi gọi hàm rồi trả lời: đúng, chờ", ngu, "giây (đồng hồ giả)")
+assert s.nhan[2]["messages"][-1]["content"][0]["content"] == "5"  #: Kiểm cả **thứ đã gửi đi**, không chỉ thứ nhận về.
+print("gói tin thứ ba mang đúng kết quả hàm")
+assert tro_ly(MayChuGia(*[(429, {})] * 9), "?") == "lỗi 429"
+print("quá tải mãi: bỏ cuộc đúng lúc")
+assert tro_ly(MayChuGia((401, {})), "?") == "lỗi 401"
+print("sai khóa: không thử lại")
 :::
 
 Bốn tình huống mà ngoài đời phải chờ may mắn mới gặp, ở đây chạy trong một mili giây.

@@ -42,6 +42,24 @@ Nhắc bài Kiểm định. p-value = 0,03 nghĩa là gì?
 # 3. Ba công thức đủ dùng
 > Không cần học thuộc. Cần nhớ khi nào dùng cái nào.
 
+## Tính tay: 82% trên 100 câu nghĩa là gì
+
+Sai số chuẩn: $\sqrt{0{,}82 \times 0{,}18 / 100} = 0{,}038$. Khoảng 95% rộng chừng $\pm 2 \times 3{,}8 = \pm 7{,}7$ điểm. Điểm thật có thể nằm đâu đó từ **74% tới 90%**.
+
+Prompt mới được 84%. Khoảng của nó là 76% tới 91%. Hai khoảng gần như trùng nhau, nên con số "hơn 2 điểm" chưa nói lên gì.
+
+## Vì sao so theo cặp lại mạnh hơn
+
+100 câu, cùng cho hai prompt làm:
+
+| | Mới đúng | Mới sai |
+|---|---|---|
+| **Cũ đúng** | 78 | 4 |
+| **Cũ sai** | 16 | 2 |
+
+Cũ được 82, mới được 94. Chỉ cần nhìn 20 câu mà hai bên khác nhau: 16 so với 4. Nếu ngang nhau thì phải như tung 20 đồng xu, và ra lệch cỡ 16-4 trở lên chỉ có khoảng 1% khả năng. 80 câu còn lại không cho biết ai hơn ai, nên bỏ đi là đúng.
+
+
 **1. Khoảng tin cậy cho một tỉ lệ (Wilson).** Đúng $k$ trên $n$ câu, $\hat p = k/n$, $z = 1{,}96$:
 
 $$
@@ -114,25 +132,39 @@ def so(cu, moi):
 > Hai prompt **giống hệt nhau** về chất lượng. Mô phỏng 2 000 lần so sánh.
 
 :::chay bi_lua.py
-import math, random
-
+import math
+import random
 r = random.Random(0)
-def mot(n, pc, pm, tuong_quan=.8):                         # mỗi câu có độ khó riêng nên hai bên hay đúng sai cùng nhau
+def mot(n, p_cu, p_moi, giong=0.8):  #: Cho hai prompt làm cùng `n` câu. Câu khó thì cả hai hay cùng sai, nên kết quả đi cùng nhau.
     ds = []
     for _ in range(n):
-        u = r.random(); v = u if r.random() < tuong_quan else r.random(); ds.append((u < pc, v < pm))
+        u = r.random()
+        v = u if r.random() < giong else r.random()
+        ds.append((u < p_cu, v < p_moi))
     return ds
-def mcnemar(ds):
-    b = sum(x and not y for x, y in ds); c = sum(y and not x for x, y in ds); n = b + c
-    return min(1, 2 * sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2 ** n) if n else 1
-def tach(ds):                                              # so hai tỉ lệ như hai bộ câu hỏi khác nhau
-    n = len(ds); a = sum(x for x, _ in ds) / n; b = sum(y for _, y in ds) / n; s = math.sqrt((a * (1 - a) + b * (1 - b)) / n)
+def mcnemar(ds):  #: Chỉ nhìn các câu khác nhau, rồi hỏi: tung đồng xu có ra lệch cỡ này không.
+    b = sum(x and not y for x, y in ds)
+    c = sum(y and not x for x, y in ds)
+    n = b + c
+    if not n:
+        return 1
+    return min(1, 2 * sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2 ** n)
+def tach(ds):  #: Cách so vụng: coi như hai bộ câu hỏi chẳng liên quan gì tới nhau.
+    n = len(ds)
+    a, b = sum(x for x, _ in ds) / n, sum(y for _, y in ds) / n
+    s = math.sqrt((a * (1 - a) + b * (1 - b)) / n)
     return math.erfc(abs(a - b) / s / math.sqrt(2)) if s else 1
-L = 1000; g = [mot(100, .8, .8) for _ in range(L)]
-print(f"hai bên NGANG nhau, 100 câu: thấy mới hơn từ 3 điểm trở lên {sum(sum(y - x for x, y in d) >= 3 for d in g) / L:.0%}; McNemar kêu nhầm {sum(mcnemar(d) < .05 for d in g) / L:.1%}")
+L = 1000
+g = [mot(100, 0.8, 0.8) for _ in range(L)]  #: Hai prompt **giống hệt** nhau về chất lượng.
+hon3 = sum(sum(y - x for x, y in d) >= 3 for d in g) / L
+keu = sum(mcnemar(d) < 0.05 for d in g) / L
+print(f"hai bên NGANG nhau, 100 câu: thấy mới hơn từ 3 điểm trở lên {hon3:.0%}; McNemar kêu nhầm {keu:.1%}")  #: Chỉ nhìn chênh lệch thì bị lừa thường xuyên.
 print(f"\nmới hơn THẬT 5 điểm (80% lên 85%), phát hiện được bao nhiêu phần trăm số lần:\n{'số câu':>8}{'so tách rời':>14}{'so theo cặp':>14}")
 for n in (100, 300, 900):
-    g = [mot(n, .8, .85) for _ in range(300)]; print(f"{n:8}{sum(tach(d) < .05 for d in g) / 300:14.0%}{sum(mcnemar(d) < .05 for d in g) / 300:14.0%}")
+    g = [mot(n, 0.8, 0.85) for _ in range(300)]
+    a = sum(tach(d) < 0.05 for d in g) / 300
+    b = sum(mcnemar(d) < 0.05 for d in g) / 300
+    print(f"{n:8}{a:14.0%}{b:14.0%}")  #: Cùng số câu, cùng chi phí, chỉ khác cách so.
 :::
 
 Với 100 câu, cứ năm lần so hai thứ giống hệt nhau thì có một lần bạn thấy "hơn 3 điểm". Và so theo cặp phát hiện khác biệt thật nhanh hơn hẳn, chỉ nhờ dùng cùng bộ câu hỏi.

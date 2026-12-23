@@ -42,6 +42,42 @@ SQLite trên máy bạn có một người dùng. PostgreSQL ở production có 
 # 3. Bốn thói quen
 > Mỗi thói quen chặn một sự cố có thật.
 
+## Hai người cùng sửa một dòng
+
+Ví có 100 đồng. Hai request cùng rút 80:
+
+| Thời điểm | Request A | Request B |
+|---|---|---|
+| 1 | đọc số dư: 100 | |
+| 2 | | đọc số dư: 100 |
+| 3 | 100 ≥ 80, ghi 20 | |
+| 4 | | 100 ≥ 80, ghi 20 |
+
+Rút được 160 đồng từ ví 100 đồng. Code của mỗi bên đều đúng khi đứng một mình. Lỗi nằm ở **khoảng trống** giữa lúc đọc và lúc ghi.
+
+**Giao dịch** (*transaction*) gói nhiều câu lệnh thành một khối: hoặc tất cả xảy ra, hoặc không gì xảy ra. Nhưng chỉ gói lại thôi chưa đủ chữa lỗi trên, phải thêm khóa hoặc để database tự tính trong **một** câu lệnh:
+
+:::chay hai_nguoi_rut.py
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE vi(id INTEGER, du INTEGER)")
+db.execute("INSERT INTO vi VALUES (1, 100)")
+def du():
+    return db.execute("SELECT du FROM vi WHERE id = 1").fetchone()[0]
+a, b = du(), du()  #: Cả hai cùng đọc trước khi ai kịp ghi.
+for thay in (a, b):
+    if thay >= 80:
+        db.execute("UPDATE vi SET du = ? WHERE id = 1", (thay - 80,))  #: Ghi đè bằng con số tính từ lúc nãy, giờ đã cũ.
+        print("rút được 80")
+print("cách sai, còn lại:", du())
+db.execute("UPDATE vi SET du = 100")
+for _ in range(2):
+    c = db.execute("UPDATE vi SET du = du - 80 WHERE id = 1 AND du >= 80")  #: Kiểm và trừ trong **một** câu, không ai chen vào giữa được.
+    print("rút được 80" if c.rowcount else "từ chối, không đủ tiền")  #: `rowcount` là số dòng thật sự bị sửa.
+print("cách đúng, còn lại:", du())
+:::
+
+
 **1. Hồ kết nối (*connection pool*).** Mở một kết nối PostgreSQL mất vài chục mili giây và vài MB RAM, mỗi kết nối là một tiến trình. Mở sẵn vài cái, mượn rồi trả. Hồ to hơn **không** nhanh hơn: vượt quá số việc mà CPU và ổ đĩa làm nổi thì chỉ thêm tranh giành. Bắt đầu từ khoảng gấp đôi số nhân CPU của máy database. **Đừng gọi LLM khi đang cầm kết nối.**
 
 **2. Giao dịch và khóa.** Trừ tiền an toàn, ba cách:
@@ -110,21 +146,30 @@ def chay(viec, co):
 > Database 8 nhân. 400 truy vấn đổ vào cùng lúc. Thử nhiều cỡ hồ.
 
 :::chay co_ho.py
-def mo_phong(co, viec=400, nhan=8, ms=10.0):
-    """Mỗi truy vấn cần 10 ms CPU. Quá số nhân thì chia nhau, và mất thêm công chuyển qua lại, tranh khóa."""
+def mo_phong(co, viec=400, nhan=8, ms=10.0):  #: 400 truy vấn đổ vào cùng lúc, mỗi cái cần 10 ms CPU, database có 8 nhân. `co` là cỡ hồ.
     dang, xep, t, xong = [], viec, 0.0, []
     while dang or xep:
-        while xep and len(dang) < co: dang.append([ms, t]); xep -= 1
-        n = len(dang); toc = min(1, nhan / n) / (1 + 0.012 * max(0, n - nhan)); b = min(x[0] for x in dang) / toc
-        t += b; con = []
+        while xep and len(dang) < co:  #: Còn chỗ trong hồ thì cho truy vấn tiếp theo vào.
+            dang.append([ms, t])
+            xep -= 1
+        n = len(dang)
+        toc = min(1, nhan / n)  #: Quá 8 truy vấn thì phải chia nhau 8 nhân.
+        toc /= 1 + 0.012 * max(0, n - nhan)  #: Và còn mất thêm công chuyển qua chuyển lại, tranh khóa.
+        buoc = min(x[0] for x in dang) / toc  #: Nhảy thẳng tới lúc có truy vấn đầu tiên xong.
+        t += buoc
+        con = []
         for x in dang:
-            x[0] -= b * toc
-            if x[0] > 1e-9: con.append(x)
-            else: xong.append((t - x[1], t))
+            x[0] -= buoc * toc
+            if x[0] > 1e-9:
+                con.append(x)
+            else:
+                xong.append(t - x[1])
         dang = con
-    return t, sorted(a for a, _ in xong)
+    return t, sorted(xong)
 print(f"{'cỡ hồ':>6}{'xong 400 việc':>15}{'mỗi truy vấn':>14}{'RAM cho kết nối':>17}")
-for co in (2, 8, 16, 50, 100, 400): t, l = mo_phong(co); print(f"{co:6}{t:12.0f} ms{l[len(l) // 2]:11.0f} ms{co * 10:14} MB")
+for co in (2, 8, 16, 50, 100, 400):
+    t, l = mo_phong(co)
+    print(f"{co:6}{t:12.0f} ms{l[len(l) // 2]:11.0f} ms{co * 10:14} MB")
 :::
 
 Từ 2 lên 8 thì nhanh hẳn. Từ 16 lên 400 thì **chậm đi**, vì 400 người chen nhau dùng 8 nhân. Hàng chờ nằm ở ứng dụng rẻ hơn hàng chờ nằm trong database.

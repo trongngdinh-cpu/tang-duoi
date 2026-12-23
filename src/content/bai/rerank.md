@@ -45,6 +45,21 @@ Nhắc bài Self-attention. Vì sao cho câu hỏi và đoạn văn vào **cùng
 # 3. Cái phễu
 > Mỗi tầng bỏ đi phần lớn, và chỉ được phép bỏ nhầm rất ít.
 
+## Vì sao embedding xếp chưa chuẩn
+
+Embedding nén cả đoạn văn thành **một** vector, trước khi biết người ta sẽ hỏi gì. Hai câu "được nghỉ tối đa 6 buổi" và "không được nghỉ quá 6 buổi trừ khi có phép" ra hai vector gần như nhau. Câu hỏi "có phép thì sao?" cần phân biệt chúng, nhưng chi tiết đó đã mất lúc nén.
+
+**Reranker** đọc câu hỏi và đoạn văn **cùng một lúc**, từng từ của bên này nhìn từng từ của bên kia bằng attention. Chính xác hơn hẳn. Cái giá: 1 triệu đoạn thì phải chạy model 1 triệu lần cho **mỗi** câu hỏi.
+
+Vì vậy phải ghép: cách nhanh lọc từ 1 triệu còn 100, cách kỹ xếp lại 100.
+
+```python
+from sentence_transformers import CrossEncoder
+m = CrossEncoder("BAAI/bge-reranker-v2-m3")
+diem = m.predict([(cau_hoi, d) for d in uv])     # mỗi cặp một điểm
+```
+
+
 $$
 10^6 \xrightarrow{\text{BM25 + vector}} 100 \xrightarrow{\text{rerank}} 5 \xrightarrow{\text{LLM}} \text{câu trả lời}
 $$
@@ -106,17 +121,24 @@ def chon(lam, k):
 
 :::chay pheu.py
 import numpy as np
-
-r = np.random.default_rng(0); n, cau = 20000, 400
-def mot(m1, m2, vong1):                                               # sai số của hai vòng, số ứng viên
-    trung1 = trung2 = dau = 0
+r = np.random.default_rng(0)
+n, cau = 20000, 400
+def mot(m1, m2, vong1):  #: `m1`, `m2` là độ mờ của hai vòng. `vong1` là số ứng viên giữ lại sau vòng một.
+    dau = con = cuoi = 0
     for _ in range(cau):
-        that = r.normal(size=n); that[0] = 5                        # đoạn 0 là đoạn đúng, các đoạn khác liên quan ngẫu nhiên
-        s = that + r.normal(0, m1, n); uv = np.argpartition(-s, vong1)[:vong1]; trung1 += 0 in uv; dau += 0 in uv[np.argsort(-s[uv])[:5]]
-        t = that[uv] + r.normal(0, m2, vong1); trung2 += 0 in uv[np.argsort(-t)[:5]]
-    return dau / cau, trung1 / cau, trung2 / cau
+        that = r.normal(size=n)  #: Độ liên quan thật của 20 nghìn đoạn.
+        that[0] = 5  #: Đoạn số 0 là đoạn đúng.
+        s = that + r.normal(0, m1, n)  #: Vòng một nhìn mờ.
+        uv = np.argpartition(-s, vong1)[:vong1]
+        dau += 0 in uv[np.argsort(-s[uv])[:5]]  #: Chỉ dùng vòng một thì đoạn đúng có vào 5 đầu không.
+        con += 0 in uv  #: Sau vòng một, đoạn đúng còn trong tay không.
+        t = that[uv] + r.normal(0, m2, vong1)  #: Vòng hai nhìn rõ hơn, nhưng chỉ thấy các ứng viên.
+        cuoi += 0 in uv[np.argsort(-t)[:5]]
+    return dau / cau, con / cau, cuoi / cau
 print("số ứng viên   chỉ vòng một (5 đầu)   còn lại sau vòng một   sau rerank (5 đầu)   số lần chạy reranker")
-for v in (10, 30, 100, 300, 1000): a, b, c = mot(1.0, .8, v); print(f"{v:8}{a:18.0%}{b:23.0%}{c:22.0%}{v:20}")
+for v in (10, 30, 100, 300, 1000):
+    a, b, c = mot(1.0, 0.8, v)
+    print(f"{v:8}{a:18.0%}{b:23.0%}{c:22.0%}{v:20}")
 :::
 
 Cột thứ ba là trần của cột thứ tư: rerank không bao giờ vượt qua được những gì vòng một để lọt. Nhìn dòng cuối: 1 000 ứng viên thì trần gần 100%, mà kết quả lại **tụt**, vì có thêm quá nhiều đoạn lạ để reranker chọn nhầm. Tốn gấp ba để được kém hơn.

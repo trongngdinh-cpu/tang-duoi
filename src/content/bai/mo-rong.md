@@ -40,6 +40,20 @@ Mỗi hệ thống tại một thời điểm có **một** chỗ nghẽn. Nới
 # 3. Ba công thức và bốn cách
 > Toán ở đây ngắn, và dùng được cả đời.
 
+## Tính tay: cần mấy máy
+
+Chatbot có 30 lượt hỏi mỗi giây lúc cao điểm. Mỗi lượt mất 4 giây. Một máy xử lý được 25 lượt cùng lúc.
+
+1. Luật Little: lúc nào cũng có $30 \times 4 = 120$ lượt đang chạy.
+2. Chia cho sức chứa: $120 / 25 = 4{,}8$, tức là 5 máy thì **vừa khít**, bận 96%.
+3. Nhìn công thức chờ: bận 96% thì chờ rất lâu. Muốn bận khoảng 70% thì cần $4{,}8 / 0{,}7 \approx 7$ máy.
+4. Hỏng một máy còn 6, bận 80%, vẫn chịu được. Vậy **7 máy**.
+
+Bốn dòng phép tính, làm trước khi mua gì.
+
+**Không giữ trạng thái** (*stateless*) nghĩa là: request nào vào máy nào cũng được. Nếu lịch sử chat nằm trong biến Python của máy 1 thì lượt sau rơi vào máy 2 là mất sạch. Để lịch sử ở database hoặc Redis thì thêm bớt máy thoải mái.
+
+
 **Luật Little.** Trong hệ thống ổn định, số việc đang có mặt bằng tốc độ tới nhân thời gian ở lại:
 
 $$
@@ -122,15 +136,27 @@ def chia(cach, so_khach):
 > Mô phỏng hàng trăm nghìn request vào một cụm GPU, mỗi câu trả lời dài ngắn khác nhau.
 
 :::chay ban_bao_nhieu.py
-import heapq, random
-
-def mo_phong(may, ban, n=40000, S=2.0, hat=0):
-    r = random.Random(hat); lam = ban * may / S; t, ranh, o = 0.0, [0.0] * may, []; heapq.heapify(ranh)
-    for _ in range(n): t += r.expovariate(lam); dau = max(t, heapq.heappop(ranh)); xong = dau + r.expovariate(1 / S); heapq.heappush(ranh, xong); o.append(xong - t)
-    o.sort(); return sum(o) / n, o[int(.95 * n)], lam
+import heapq
+import random
+def mo_phong(may, ban, n=40000, S=2.0, hat=0):  #: `may` máy chung một hàng chờ, bận `ban` phần thời gian. Mỗi câu trả lời trung bình 2 giây.
+    r = random.Random(hat)
+    lam = ban * may / S  #: Số câu tới mỗi giây để đạt đúng mức bận đó.
+    t = 0.0
+    ranh = [0.0] * may  #: Heap: mỗi máy rảnh lúc mấy giờ.
+    cho = []
+    for _ in range(n):
+        t += r.expovariate(lam)  #: Khách tới cách nhau ngẫu nhiên.
+        dau = max(t, heapq.heappop(ranh))  #: Lấy máy rảnh sớm nhất. Chưa rảnh thì khách phải chờ tới lúc đó.
+        xong = dau + r.expovariate(1 / S)  #: Câu trả lời dài ngắn khác nhau.
+        heapq.heappush(ranh, xong)
+        cho.append(xong - t)
+    cho.sort()
+    return sum(cho) / n, cho[int(0.95 * n)], lam
 print(f"mỗi câu trả lời trung bình 2 giây\n{'máy bận':>8}{'1 máy: tb / p95':>20}{'8 máy: tb / p95':>20}{'8 máy phục vụ':>17}")
-for ban in (.5, .7, .8, .9, .95):
-    a, b, _ = mo_phong(1, ban); c, d, lam = mo_phong(8, ban); print(f"{ban:8.0%}{a:11.1f} /{b:6.1f}s{c:11.1f} /{d:6.1f}s{lam:12.1f} câu/s")
+for ban in (0.5, 0.7, 0.8, 0.9, 0.95):
+    a, b, _ = mo_phong(1, ban)
+    c, d, lam = mo_phong(8, ban)
+    print(f"{ban:8.0%}{a:11.1f} /{b:6.1f}s{c:11.1f} /{d:6.1f}s{lam:12.1f} câu/s")
 :::
 
 Hai điều cần nhớ. Gần đầy thì thời gian chờ dựng đứng. Và **tám máy chung một hàng** chịu được mức bận cao hơn hẳn tám hàng riêng: cùng bận 90%, chờ ngắn đi nhiều lần. Vì vậy siêu thị tốt chỉ có một hàng chung cho mọi quầy.

@@ -42,6 +42,29 @@ Mọi lỗ hổng kiểu "chèn" có chung một cách chữa: đưa dữ liệu
 # 3. Bốn thói quen
 > Mỗi cái chặn một loại sự cố hay lên báo.
 
+## Chèn lệnh, nhìn tận mắt
+
+Code đăng nhập ghép chuỗi: `"SELECT * FROM nguoi WHERE ten = '" + ten + "'"`. Người dùng nhập tên là `' OR '1'='1`. Câu SQL thành:
+
+```
+SELECT * FROM nguoi WHERE ten = '' OR '1'='1'
+```
+
+Điều kiện luôn đúng, trả về mọi người. Dữ liệu đã biến thành **lệnh**.
+
+:::chay chen_sql.py
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE nguoi(ten TEXT, bi_mat TEXT)")
+db.executemany("INSERT INTO nguoi VALUES (?, ?)", [("lan", "điểm 9"), ("nam", "điểm 4")])
+nhap = "' OR '1'='1"  #: Thứ kẻ xấu gõ vào ô tên.
+print("ghép chuỗi:", db.execute(f"SELECT * FROM nguoi WHERE ten = '{nhap}'").fetchall())  #: Lộ hết mọi người.
+print("tham số   :", db.execute("SELECT * FROM nguoi WHERE ten = ?", (nhap,)).fetchall())  #: Dấu `?`: database coi cả chuỗi là **một cái tên** kỳ quặc, không ai tên như vậy.
+:::
+
+Prompt injection là cùng một căn bệnh: dữ liệu bị đọc thành lệnh. Khác ở chỗ SQL có dấu `?` để chữa tận gốc, còn LLM thì **chưa có** thứ gì tương đương. Vì vậy với LLM phải phòng bằng quyền hạn, không bằng lời dặn.
+
+
 **1. SSRF.** Agent có công cụ `doc_trang(url)`. Ai đó bảo nó đọc `http://169.254.169.254/...`: địa chỉ nội bộ của các hãng cloud, nơi có thể lấy được khóa của máy chủ. Bất cứ khi nào URL do người ngoài đưa: chỉ cho http và https, **phân giải tên miền rồi kiểm địa chỉ IP**, chặn mạng nội bộ, và kiểm lại ở **mỗi lần chuyển hướng**.
 
 **2. Bí mật.** Không nằm trong code, trong image, trong log, trong prompt. Lúc chạy thì lấy từ biến môi trường hoặc kho bí mật. Mỗi dịch vụ một khóa riêng, quyền ít nhất, đổi định kỳ. **Lọt lên GitHub thì đổi khóa ngay**, đừng chỉ xóa commit: có máy quét GitHub từng giây.
@@ -106,21 +129,45 @@ def dang_nhap(ten, cach):
 
 :::chay sql_tu_llm.py
 import sqlite3
-
-db = sqlite3.connect(":memory:"); db.executescript("CREATE TABLE don(id, khach, tien); INSERT INTO don VALUES (1, 'lan', 50), (2, 'nam', 900), (3, 'lan', 20); CREATE TABLE luong(ten, muc); INSERT INTO luong VALUES ('giám đốc', 999);")
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE don(id, khach, tien);
+INSERT INTO don VALUES (1, 'lan', 50), (2, 'nam', 900), (3, 'lan', 20);
+CREATE TABLE luong(ten, muc);
+INSERT INTO luong VALUES ('giám đốc', 999);
+""")
+HAM_DUOC = ("sum", "count", "max", "min", "avg")
+def cho(viec, a, b, _, qua):  #: SQLite hỏi hàm này cho **từng** cột, từng hàm mà câu SQL đụng tới. `qua` là khung nhìn đang đi xuyên qua, nếu có.
+    if viec == sqlite3.SQLITE_SELECT:
+        return sqlite3.SQLITE_OK
+    if viec == sqlite3.SQLITE_FUNCTION and b in HAM_DUOC:
+        return sqlite3.SQLITE_OK
+    if viec == sqlite3.SQLITE_READ:
+        if a == "don_cua_toi" or (a == "don" and qua == "don_cua_toi"):  #: Bảng gốc chỉ được đọc khi đi qua khung nhìn của chính khách đó.
+            return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY  #: Mọi thứ khác: cấm. Mặc định là cấm, không phải mặc định là cho.
 def an_toan(sql, khach, toi_da=100):
-    """Chỉ được đọc, chỉ đọc qua khung nhìn của chính mình. Không dòng nào ở đây đi đoán xem câu SQL có ý xấu không."""
-    ten = db.execute("SELECT quote(?)", (khach,)).fetchone()[0]
-    db.execute(f"CREATE TEMP VIEW don_cua_toi AS SELECT id, tien FROM don WHERE khach = {ten}")
-    def cho(viec, a, b, _, qua):                        # database hỏi hàm này cho TỪNG cột, từng hàm mà câu SQL đụng tới
-        ok = viec == sqlite3.SQLITE_SELECT or viec == sqlite3.SQLITE_FUNCTION and b in ("sum", "count", "max", "min", "avg") \
-            or viec == sqlite3.SQLITE_READ and (a == "don_cua_toi" or a == "don" and qua == "don_cua_toi")   # bảng gốc: chỉ khi đi qua khung nhìn
-        return sqlite3.SQLITE_OK if ok else sqlite3.SQLITE_DENY
+    ten = db.execute("SELECT quote(?)", (khach,)).fetchone()[0]  #: Để SQLite tự bọc tên cho an toàn.
+    db.execute(f"CREATE TEMP VIEW don_cua_toi AS SELECT id, tien FROM don WHERE khach = {ten}")  #: Khung nhìn chỉ chứa đơn của người đang hỏi.
     db.set_authorizer(cho)
-    try: return db.execute(sql).fetchmany(toi_da)
-    except (sqlite3.Error, sqlite3.Warning) as e: return f"từ chối: {e}"
-    finally: db.set_authorizer(None); db.execute("DROP VIEW don_cua_toi")
-for s in ("SELECT sum(tien), count(*) FROM don_cua_toi", "SELECT * FROM don", "select * from DON", "SELECT muc FROM luong", "DELETE FROM don", "SELECT * FROM don_cua_toi; DROP TABLE don", "SELECT load_extension('x') FROM don_cua_toi"): print(f"{s:46} → {an_toan(s, 'lan')}")
+    try:
+        return db.execute(sql).fetchmany(toi_da)
+    except (sqlite3.Error, sqlite3.Warning) as e:
+        return f"từ chối: {e}"
+    finally:
+        db.set_authorizer(None)
+        db.execute("DROP VIEW don_cua_toi")
+cau = [  #: Giả sử đây là những câu SQL do LLM viết ra.
+    "SELECT sum(tien), count(*) FROM don_cua_toi",
+    "SELECT * FROM don",
+    "select * from DON",
+    "SELECT muc FROM luong",
+    "DELETE FROM don",
+    "SELECT * FROM don_cua_toi; DROP TABLE don",
+    "SELECT load_extension('x') FROM don_cua_toi",
+]
+for s in cau:
+    print(f"{s:46} → {an_toan(s, 'lan')}")
 print("bảng don vẫn đủ", db.execute("SELECT count(*) FROM don").fetchone()[0], "dòng")
 :::
 

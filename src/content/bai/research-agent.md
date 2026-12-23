@@ -42,6 +42,21 @@ Và khi ba nhân chứng cùng kể đúng một câu chuyện với đúng mộ
 # 3. Bốn việc của agent nghiên cứu
 > Vòng ngoài là kế hoạch, vòng trong là tìm và ghi.
 
+## Vì sao không chỉ "tìm một lần rồi viết"
+
+Hỏi: "Có nên dùng HNSW cho 50 nghìn vector không?" Tìm một lần thì ra vài bài quảng cáo sản phẩm. Muốn trả lời tử tế phải biết: so hết 50 nghìn vector mất bao lâu, HNSW tốn thêm bao nhiêu RAM, dữ liệu có cập nhật thường xuyên không. Mỗi câu nhỏ đó cần một lần tìm riêng, và đọc xong câu này mới nảy ra câu kia.
+
+## Sổ ghi trông như thế nào
+
+| Ý | Nguồn | Trích |
+|---|---|---|
+| So hết 100 nghìn vector 384 chiều mất vài mili giây | bài đo của X | "..." |
+| HNSW phải xây lại khi xóa nhiều | tài liệu của Y | "..." |
+| (trống) RAM tốn thêm bao nhiêu? | | |
+
+Dòng trống nói cho agent biết vòng sau phải tìm gì. Cột trích để lát nữa **kiểm lại bằng code** xem câu đó có thật trong nguồn không.
+
+
 1. **Tách** câu hỏi thành 3 tới 7 câu nhỏ, mỗi câu trả lời được bằng một vài nguồn.
 2. **Tìm song song**, đọc, rút ra các **ý** ngắn, mỗi ý kèm nguồn và đoạn trích gốc. Không mang cả trang vào context.
 3. **Nhìn chỗ trống**: câu nào chưa có ý nào? Câu nào các nguồn nói trái nhau? Sinh câu hỏi mới cho vòng sau.
@@ -106,17 +121,23 @@ def tim(vong, kien_nhan):
 :::chay bao_nhieu_nguon.py
 import random
 from collections import Counter
-
 r = random.Random(0)
-def trang():                                                     # (nguồn gốc, nói gì); sự thật là "A"
-    if r.random() < .4: return "nguồn X", "B"                     # trang chép lại từ X, mà X sai
-    return f"gốc {r.randrange(10**6)}", "A" if r.random() < .8 else r.choice("BC")
-def bau(n, khu):
+def trang():  #: Trả về (nguồn gốc, trang này nói gì). Sự thật là "A".
+    if r.random() < 0.4:
+        return "nguồn X", "B"  #: 40% số trang chép lại từ cùng một nguồn, và nguồn đó **sai**.
+    goc = f"gốc {r.randrange(10 ** 6)}"  #: Còn lại là các trang tự tìm hiểu, đúng 80%.
+    return goc, "A" if r.random() < 0.8 else r.choice("BC")
+def bau(n, khu_trung):
     ds = [trang() for _ in range(n)]
-    if khu: ds = list(dict(ds).items())                          # mỗi nguồn gốc một phiếu
-    d = Counter(y for _, y in ds); return d.most_common(1)[0][0] == "A"
+    if khu_trung:
+        ds = list(dict(ds).items())  #: Đổi sang dict thì mỗi nguồn gốc chỉ còn **một** dòng.
+    dem = Counter(y for _, y in ds)
+    return dem.most_common(1)[0][0] == "A"  #: Đa số nói gì thì tin nấy.
 print("số trang   đếm mọi trang   mỗi nguồn gốc một phiếu")
-for n in (1, 3, 5, 9, 15, 31): print(f"{n:6} {sum(bau(n, 0) for _ in range(4000)) / 4000:14.0%} {sum(bau(n, 1) for _ in range(4000)) / 4000:20.0%}")
+for n in (1, 3, 5, 9, 15, 31):
+    a = sum(bau(n, False) for _ in range(4000)) / 4000
+    b = sum(bau(n, True) for _ in range(4000)) / 4000
+    print(f"{n:6} {a:14.0%} {b:20.0%}")
 :::
 
 Đọc nhiều hơn mà không lọc trùng thì mãi không khá lên. Lọc rồi thì càng đọc càng chắc.

@@ -43,6 +43,22 @@ Agent tốt làm cả hai: có danh sách, và sẵn sàng sửa khi thực tế
 # 3. Ba kiểu
 > Đánh đổi giữa linh hoạt và nhìn xa.
 
+## Kế hoạch là một đồ thị
+
+Việc: so giá vé Hà Nội đi Huế và Hà Nội đi Đà Nẵng, rồi viết tóm tắt.
+
+```
+A: tìm vé Huế        (2 giây)
+B: tìm vé Đà Nẵng    (3 giây)
+C: so sánh, cần A và B   (1 giây)
+D: viết tóm tắt, cần C   (2 giây)
+```
+
+Làm lần lượt: $2 + 3 + 1 + 2 = 8$ giây. A và B không cần nhau nên chạy cùng lúc: $\max(2, 3) + 1 + 2 = 6$ giây.
+
+Đây đúng là **topological sort** của Phase 3: mỗi đợt lấy ra những việc mà mọi thứ nó cần đã xong. Khác một chỗ: việc có thể hỏng. B hỏng thì C không có đủ đầu vào, nên C và D phải bỏ, còn A thì vẫn giữ được kết quả.
+
+
 **ReAct.** Mỗi vòng: suy nghĩ một câu, làm một việc, nhìn kết quả. Linh hoạt nhất. Chậm vì mỗi bước một lần gọi model, và dễ quên mục tiêu ban đầu khi đường dài.
 
 ```
@@ -115,31 +131,50 @@ def chay(can, hong):
 
 :::chay ba_kieu.py
 import random
-
-r = random.Random(0); MODEL, HAM = 2.0, 1.5                                # giây cho một lần gọi model, một lần chạy hàm
-def nhiem_vu(): n = r.randint(4, 10); return {i: [j for j in range(i) if r.random() < .3] for i in range(n)}
-def react(can):
+r = random.Random(0)
+MODEL, HAM = 2.0, 1.5  #: Giây cho một lần gọi model, và cho một lần chạy hàm.
+def nhiem_vu():  #: Một nhiệm vụ là 4 tới 10 việc, mỗi việc có thể cần vài việc đứng trước.
+    n = r.randint(4, 10)
+    return {i: [j for j in range(i) if r.random() < 0.3] for i in range(n)}
+def react(can):  #: Từng bước: mỗi việc một lần gọi model và một lần chạy hàm. Hỏng thì làm lại ngay.
     t = goi = 0
     for _ in can:
         while True:
-            t += MODEL + HAM; goi += 1
-            if r.random() > .08: break
+            t += MODEL + HAM
+            goi += 1
+            if r.random() > 0.08:
+                break
     return True, t + MODEL, goi + 1
-def ke_hoach(can, sua):
-    t, goi, xong = MODEL, 1, set()
+def ke_hoach(can, sua):  #: `sua` là số lần được phép lập lại kế hoạch.
+    t, goi, xong = MODEL, 1, set()  #: Gọi model một lần để ra kế hoạch.
     while True:
         hong = False
-        while (dot := [v for v in can if v not in xong and set(can[v]) <= xong]) and not hong:
-            t += HAM
+        while not hong:
+            dot = [v for v in can if v not in xong and set(can[v]) <= xong]  #: Những việc đã đủ điều kiện để chạy.
+            if not dot:
+                break
+            t += HAM  #: Cả đợt chạy **song song** nên chỉ tốn thời gian của một việc.
             for v in dot:
-                if r.random() > .08: xong.add(v)
-                else: hong = True
-        if not hong: return True, t + MODEL, goi + 1
-        if goi > sua: return False, t, goi
-        t += MODEL; goi += 1                                                # lập lại phần còn thiếu
+                if r.random() > 0.08:
+                    xong.add(v)
+                else:
+                    hong = True
+        if not hong:
+            return True, t + MODEL, goi + 1  #: Gọi model lần cuối để viết kết luận.
+        if goi > sua:
+            return False, t, goi
+        t += MODEL  #: Có việc hỏng: gọi model lập lại phần còn thiếu, giữ nguyên phần đã xong.
+        goi += 1
 bo = [nhiem_vu() for _ in range(3000)]
-for ten, f in (("ReAct, từng bước", react), ("kế hoạch cứng", lambda c: ke_hoach(c, 0)), ("kế hoạch, lập lại tối đa 3 lần", lambda c: ke_hoach(c, 3))):
-    kq = [f(c) for c in bo]; print(f"{ten:32} xong {sum(k[0] for k in kq) / len(kq):4.0%}   {sum(k[1] for k in kq) / len(kq):5.1f} giây   {sum(k[2] for k in kq) / len(kq):.1f} lần gọi model")
+cach = [
+    ("ReAct, từng bước", react),
+    ("kế hoạch cứng", lambda c: ke_hoach(c, 0)),
+    ("kế hoạch, lập lại tối đa 3 lần", lambda c: ke_hoach(c, 3)),
+]
+for ten, f in cach:
+    kq = [f(c) for c in bo]
+    xong, giay, goi = (sum(k[i] for k in kq) / len(kq) for i in range(3))
+    print(f"{ten:32} xong {xong:4.0%}   {giay:5.1f} giây   {goi:.1f} lần gọi model")
 :::
 
 Mô phỏng này giả định kế hoạch ban đầu luôn đúng. Ngoài đời thì không, nên ReAct vẫn thắng ở những việc phải mò mẫm.

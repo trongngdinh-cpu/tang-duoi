@@ -42,6 +42,27 @@ Nhắc bài Metric cho phân loại. Precision và recall của khâu tìm nghĩ
 # 3. Năm con số
 > Hai số cho khâu tìm, ba số cho khâu viết.
 
+## Vì sao phải chấm từng khâu
+
+Chatbot trả lời sai. Sửa gì? Có người đổi model, có người đổi cỡ đoạn, có người viết lại prompt. Không đo từng khâu thì tất cả chỉ là đoán.
+
+## Tính tay một câu
+
+Câu hỏi: "Nghỉ bao nhiêu buổi thì bị cấm thi, có ngoại lệ không?"
+
+**Đáp án chuẩn** có 2 ý: (a) quá 20% số buổi, (b) trừ khi có giấy bệnh viện.
+
+**Các đoạn lấy ra** chỉ chứa ý (a).
+
+**Câu trả lời**: "Nghỉ quá 20% số buổi thì bị cấm thi. Có thể xin thi bù vào tuần sau." Gồm 2 ý: (a), và (c) thi bù.
+
+- Context recall: đoạn lấy ra ủng hộ 1 trong 2 ý của đáp án: **0,5**. Khâu tìm bỏ sót.
+- Faithfulness: 1 trong 2 ý đã nói có trong tài liệu: **0,5**. Ý (c) là bịa.
+- Correctness: trả lời được 1 trong 2 ý: **0,5**.
+
+Hai việc phải sửa, ở hai khâu khác nhau: làm sao để tìm ra cả đoạn ngoại lệ, và làm sao để model đừng thêm chuyện thi bù.
+
+
 Tách câu trả lời thành các **ý** nhỏ, mỗi ý kiểm được đúng hay sai.
 
 **Khâu tìm** (cần biết đoạn nào là đúng):
