@@ -110,7 +110,9 @@ Câu hỏi: {cau}""")
 for c in ("Vì sao tìm kiếm nhị phân phải có dãy đã sắp xếp?", "Dropout làm gì lúc train và lúc dùng thật?", "Học phí của Đại học Thủy lợi là bao nhiêu?"):
     hoi(c)
 # %% [markdown]
-# Đọc kỹ ba câu trên và tự hỏi: số đoạn nó ghi có đúng là đoạn chứa ý đó không? Câu thứ ba có bịa không? Để ý cả điểm cosine: câu ngoài lề vẫn có hàng xóm "gần nhất", chỉ là điểm thấp hơn.
+# Đọc kỹ ba câu trên. Nó có ghi số đoạn như đã dặn không? Model nhỏ rất hay quên, nên dặn là chưa đủ: code phải kiểm tra, hoặc ép đầu ra theo schema có trường nguồn. Ý nào sai so với đoạn được đọc? Câu thứ ba có bịa không?
+#
+# Để ý cả điểm cosine: câu ngoài lề vẫn có hàng xóm "gần nhất", chỉ là điểm thấp hơn.
 #
 # ## 4. Khâu tìm tốt tới đâu?
 # Ba câu trông ổn không chứng minh được gì. Cần một bộ câu hỏi có đáp án, cố tình viết **khác chữ** với bài học. So với cách tìm theo chữ (BM25).
@@ -157,7 +159,9 @@ H = np.array(H)
 for ten, h in (("BM25", H[:, 0]), ("nghĩa", H[:, 1])):
     print(f"{ten:6} đúng ngay hạng 1: {(h == 1).mean():.0%}   trong 5 bài đầu: {(h <= 5).mean():.0%}   MRR {(1 / h).mean():.2f}")
 # %% [markdown]
-# Con số là thứ hạng của bài đúng, 1 là tốt nhất. Bộ câu hỏi này cố ý tránh từ khóa nên nghiêng về phía tìm theo nghĩa. Thử với câu hỏi chứa mã lỗi hay tên hàm thì phần thắng có thể đổi chiều, và 16 câu là quá ít để kết luận chênh lệch nhỏ. Phase 10 và 11 nói kỹ chuyện này.
+# Con số là thứ hạng của bài đúng, 1 là tốt nhất. Hai cách sai ở **những câu khác nhau**: có câu tìm theo chữ rớt xuống tận vài chục mà theo nghĩa thì ngay đầu, và ngược lại. Ghép hai danh sách lại (hybrid search) thường hơn từng cách, Phase 10 sẽ làm.
+#
+# 16 câu là quá ít để kết luận cách nào hơn khi chênh lệch nhỏ. Phase 11 tính xem cần bao nhiêu.
 #
 # ## Tự làm
 # 1. Thêm 10 câu hỏi của chính bạn vào `BO`, trong đó có vài câu dùng tên hàm như `np.einsum`.
