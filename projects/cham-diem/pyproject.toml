@@ -1,0 +1,19 @@
+[project]
+name = "cham-diem"
+version = "0.1.0"
+description = "Bộ khung chấm điểm hệ thống AI, dùng được làm cổng CI"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

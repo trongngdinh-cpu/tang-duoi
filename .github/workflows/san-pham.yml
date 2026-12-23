@@ -1,0 +1,21 @@
+name: Project production
+# Dựng cả hệ thống bằng Docker Compose rồi chạy nghiệm thu: hỏi, giết worker, tắt database, đo tải
+on:
+  push: { branches: [main, thu], paths: ['projects/san-pham/**', '.github/workflows/san-pham.yml'] }
+  pull_request: { paths: ['projects/san-pham/**'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  nghiem-thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: projects/san-pham } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.14' }
+      - run: pip install -q httpx
+      - run: docker compose up -d --build --wait --wait-timeout 180 db redis model-gia web worker
+      - run: python tests/nghiem_thu.py
+      - if: failure()
+        run: docker compose ps -a; docker compose logs --tail 80

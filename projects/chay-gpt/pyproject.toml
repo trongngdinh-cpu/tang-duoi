@@ -1,0 +1,19 @@
+[project]
+name = "chay-gpt"
+version = "0.1.0"
+description = "Chạy một GPT thật bằng NumPy, có KV cache"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

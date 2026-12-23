@@ -1,0 +1,19 @@
+[project]
+name = "kho-ben"
+version = "0.1.0"
+description = "Kho khóa và giá trị ghi xuống đĩa, mất điện giữa chừng vẫn không hỏng"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

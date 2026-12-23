@@ -5,7 +5,7 @@ import { allProjects, html } from '../../lib/content';
 import { PHASES, stepUrl, url } from '../../lib/lessons';
 export async function getStaticPaths() { return (await allProjects()).map((x) => ({ params: { id: x.id }, props: { x } })); }
 const { x } = Astro.props;
-const files = import.meta.glob<string>('/projects/**/*.{py,toml,md,txt,json,ipynb}', { query: '?raw', import: 'default', eager: true });
+const files = import.meta.glob<string>('/projects/**/*.{py,toml,md,txt,json,ipynb,yaml}', { query: '?raw', import: 'default', eager: true });
 const file = (p: string) => files[`/projects/${x.id}/${p}`] ?? (() => { throw new Error(`Project ${x.id}: không có file ${p}`); })();
 ---
 <Base title={x.data.title} description={x.data.summary} section="map">
