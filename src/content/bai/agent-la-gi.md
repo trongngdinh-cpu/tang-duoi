@@ -150,6 +150,8 @@ Kiểm tra được giữa chừng đáng giá hơn model giỏi hơn một chú
 :::notebook llm-agent
 :::
 
+Kết quả chạy sẵn, cùng một model 3 tỉ tham số: đưa bộ hàm thô kiểu API thì đúng 0%, đưa một hàm thiết kế theo việc thì đúng 45%. Vẫn còn xa mới dùng được, và chỉ một phần tư số việc đúng cả 5 lần chạy. Model nhỏ thì vậy. Điều đáng nhớ là không đổi model, chỉ đổi công cụ, mà khác nhau tới thế. Hai bài sau nói về công cụ.
+
 # 7. Lỗi hay gặp
 > Hầu hết agent hỏng vì vòng lặp, không phải vì model.
 

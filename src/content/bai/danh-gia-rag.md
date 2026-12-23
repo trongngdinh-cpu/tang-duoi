@@ -128,6 +128,10 @@ def cham(tra_loi, tai_lieu, dap_an):
 :::notebook llm-rag-danh-gia
 :::
 
+Đọc kết quả chạy sẵn trên 40 câu: tắt tìm theo nghĩa mất 0,10 MRR, tắt tìm theo chữ mất 0,12, cả hai đáng giữ. Ghép tiêu đề vào đoạn trông có ích (0,06) nhưng khoảng tin cậy còn chứa số 0, nên chưa dám nói chắc.
+
+Và một cái bẫy: giám khảo cho qua câu "KV cache tiết kiệm bộ nhớ". Câu đó **sai**, KV cache tốn thêm bộ nhớ để đổi lấy thời gian. Vì vậy con số bám nguồn 81% chưa đáng tin bằng nó trông. Phase 11 có hẳn một bài về việc chấm giám khảo.
+
 # 7. Lỗi hay gặp
 > Tự chấm mình rất cao.
 

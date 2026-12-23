@@ -114,7 +114,7 @@ button.strata-name { background: none; border: 0; padding: 6px 0; color: inherit
 .stage input:not([type=range], [type=checkbox]), .stage textarea { width: 100%; min-height: 44px; padding: 8px 12px; background: var(--s-panel); border: 1px solid var(--s-edge); border-radius: 0; font-size: 16px; }
 .stage input[type=range] { accent-color: var(--hot); height: 44px; margin: 0; } .stage input[type=checkbox] { accent-color: var(--hot); width: 20px; height: 20px; margin: 0; }
 .stage-data { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-end; padding-bottom: 20px; border-bottom: 1px solid var(--s-line); }
-.field label, .own-code label { display: block; font-size: 14px; color: var(--s-soft); margin-bottom: 4px; } .field.grow { flex: 1 1 320px; } .field.small { flex: 0 0 104px; } .presets { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.field label, .own-code label { display: block; font-size: 14px; color: var(--s-soft); margin-bottom: 4px; } .field.grow { flex: 1 1 320px; } .field.small { flex: 0 0 144px; } .presets { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .stage-note { flex-basis: 100%; font-size: 15px; color: var(--s-soft); } .stage-note.bad { color: #ffc59b; } .stage-empty { color: var(--s-dim); }
 .stage-body { display: flex; flex-wrap: wrap; gap: 28px; padding: 22px 0; } .stage-view { flex: 999 1 460px; } .stage-side { flex: 1 1 290px; }
 .cells, .round { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
