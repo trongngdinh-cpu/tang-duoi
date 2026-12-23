@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import Review from '../../components/Review.tsx';
+import { url } from '../../lib/lessons';
+---
+<Base title="Ôn tập" section="review"><main id="noi-dung" class="plain"><h1>Ôn tập</h1><p class="lead">Thẻ hiện lại đúng lúc bạn sắp quên. Trả lời trước rồi mới xem giải thích.</p><Review client:load src={url('on-tap/')} home={url()} /></main></Base>

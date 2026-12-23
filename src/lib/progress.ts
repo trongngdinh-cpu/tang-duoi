@@ -9,13 +9,14 @@ export interface AnswerRecord { value: string; ok: boolean; at: number }
 export interface LessonRecord { last: number; steps: Record<string, number>; tasks: Record<string, TaskRecord>; answers: Record<string, AnswerRecord>; at: number }
 /** Một thẻ ôn. `s` là trạng thái của FSRS, `spaced` là đã từng trả lời đúng sau ít nhất 3 ngày */
 export interface CardRecord { s: CardState; first: number; spaced: boolean; at: number }
-export interface Progress { v: 1; current: string | null; at: number; lessons: Record<string, LessonRecord>; cards: Record<string, CardRecord>; days: Record<string, number> }
+export interface Progress { v: 1; current: string | null; at: number; lessons: Record<string, LessonRecord>; cards: Record<string, CardRecord>; days: Record<string, number>; /** Số ngày muốn học mỗi tuần */ goal: number }
 export interface LessonNeeds { mainTask: string; exercises: string[]; cards: string[] }
 export interface Backend { load(): Progress | null; save(p: Progress): boolean }
 
 export type Level = 'Not Started' | 'Learning' | 'Practicing' | 'Competent' | 'Mastered';
 
-export const empty = (): Progress => ({ v: 1, current: null, at: 0, lessons: {}, cards: {}, days: {} });
+export const GOAL = 5;
+export const empty = (): Progress => ({ v: 1, current: null, at: 0, lessons: {}, cards: {}, days: {}, goal: GOAL });
 export const emptyLesson = (): LessonRecord => ({ last: 1, steps: {}, tasks: {}, answers: {}, at: 0 });
 export const emptyTask = (): TaskRecord => ({ attempts: 0, passed: false, code: '', thinking: '', hints: 0, opened: false, at: 0 });
 
@@ -32,6 +33,7 @@ export function parseProgress(raw: unknown): Progress | null {
     v: 1,
     current: typeof raw.current === 'string' ? raw.current : null,
     at: num(raw.at),
+    goal: Math.min(7, Math.max(1, Math.round(num(raw.goal, GOAL)))),
     lessons: mapObj(raw.lessons, (l) => ({
       last: Math.min(10, Math.max(1, Math.round(num(l.last, 1)))),
       at: num(l.at),
@@ -72,7 +74,7 @@ export function merge(a: Progress, b: Progress): Progress {
   }
   const days: Record<string, number> = { ...a.days };
   for (const [k, n] of Object.entries(b.days)) days[k] = Math.max(days[k] ?? 0, n);
-  return { v: 1, current: newer.current ?? a.current ?? b.current, at: Math.max(a.at, b.at), lessons, cards, days };
+  return { v: 1, current: newer.current ?? a.current ?? b.current, at: Math.max(a.at, b.at), lessons, cards, days, goal: newer.goal };
 }
 
 const DAY = 86_400_000;
@@ -91,6 +93,8 @@ export function levelOf(p: Progress, id: string, need: LessonNeeds): Level {
   return share((c) => c.s.stability >= 21) >= 0.9 ? 'Mastered' : 'Competent';
 }
 export const dueCards = (p: Progress, now: number) => Object.entries(p.cards).filter(([, c]) => c.s.due <= now).sort((a, b) => a[1].s.due - b[1].s.due).map(([k]) => k);
+/** Bảy ngày của tuần này, thứ hai trước. `n` là số lượt làm bài và ôn thẻ trong ngày */
+export const thisWeek = (p: Progress, now: number) => { const d = new Date(now), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); const k = dayKey(x.getTime()); return { k, n: p.days[k] ?? 0, today: k === dayKey(now), future: x.getTime() > now }; }); };
 export const dayKey = (t: number) => { const d = new Date(t), z = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 
 /** Lời giải chỉ mở khi đã nộp ít nhất một lần và viết ra cách nghĩ */
@@ -125,6 +129,7 @@ export class ProgressStore {
   }
   private countDay() { const p = this.get(), k = dayKey(this.now()); this.commit({ ...p, days: { ...p.days, [k]: (p.days[k] ?? 0) + 1 } }); }
   replace = (p: Progress) => this.commit(p);
+  setGoal = (goal: number) => this.commit({ ...this.get(), at: this.now(), goal });
   visit = (id: string, step: number) => this.lesson(id, (l) => ({ ...l, last: step }));
   finishStep = (id: string, step: number) => this.lesson(id, (l, at) => ({ ...l, steps: { ...l.steps, [step]: l.steps[step] ?? at } }));
   /** Trả lời lần đầu trong bài thì câu đó trở thành thẻ ôn. Chọn lại sau khi đã đọc giải thích không tính. */

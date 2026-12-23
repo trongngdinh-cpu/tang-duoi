@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Shelf from '../components/Shelf.tsx';
-import { allBooks } from '../lib/content';
-const books = await allBooks(), day = books.map((b) => b.checked).sort().at(-1)!.split('-').reverse().join('/');
+import { allBooks, phaseMap } from '../lib/content';
+const phases = await phaseMap(), books = await allBooks(), day = books.map((b) => b.checked).sort().at(-1)!.split('-').reverse().join('/');
 ---
 <Base title="Kho sách" section="books"><main id="noi-dung" class="plain wide"><h1>Kho sách</h1><p class="lead">Mỗi phase một sách chính, đọc đúng chương, đúng lúc. Phần lớn không cần đọc hết.</p>
-<p class="soft">Các nhận xét viết từ mục lục, phần đọc thử và đánh giá công khai, không phải sau khi đọc trọn cuốn. Kiểm tra phiên bản gần nhất ngày {day}.</p><Shelf client:load books={books} /></main></Base>
+<p class="soft">Các nhận xét viết từ mục lục, phần đọc thử và đánh giá công khai, không phải sau khi đọc trọn cuốn. Kiểm tra phiên bản gần nhất ngày {day}.</p><Shelf client:load books={books} phases={phases} /></main></Base>

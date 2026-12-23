@@ -20,33 +20,45 @@ const { title, description = 'Web tự học AI Engineering bằng tiếng Việ
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title === 'Tầng Dưới' ? title : `${title} | Tầng Dưới`}</title>
+    {/* Nằm ngay trong trang chứ không ở file CSS: trình duyệt cần biết trước khi vẽ khung hình đầu tiên */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <script is:inline>
       try { const t = localStorage.getItem('tang-duoi:theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+      // Sang bước sau thì trang trượt từ phải vào, về bước trước thì từ trái vào. Hướng tính từ địa chỉ trang trước và trang này
+      addEventListener('pagereveal', (e) => {
+        const from = window.navigation?.activation?.from?.url, m = (u) => (u || '').match(/\/bai\/([^/]+)\/(\d+)\//), a = m(from), b = m(location.href);
+        if (e.viewTransition && a && b && a[1] === b[1] && a[2] !== b[2]) e.viewTransition.types.add(+b[2] > +a[2] ? 'toi' : 'lui');
+      });
     </script>
   </head>
   <body>
     <a class="skip" href="#noi-dung">Tới nội dung chính</a>
     <header class="top">
       <a class="brand" href={url()}>Tầng Dưới</a>
-      <nav aria-label="Trang chính">
+      <nav id="menu-chinh" aria-label="Trang chính">
         <a href={url()} aria-current={section === 'map' ? 'true' : undefined}>Bản đồ</a>
         <a href={url('thi-nghiem/')} aria-current={section === 'lab' ? 'true' : undefined}>Thí nghiệm</a>
-        <a href={url('on-tap/')} aria-current={section === 'review' ? 'true' : undefined}>Ôn tập</a>
+        <a href={url('on-tap/')} aria-current={section === 'review' ? 'true' : undefined}>Ôn tập<span id="toi-han" class="so" hidden></span></a>
         <a href={url('tien-do/')} aria-current={section === 'progress' ? 'true' : undefined}>Tiến độ</a>
         <a href={url('sach/')} aria-current={section === 'books' ? 'true' : undefined}>Sách</a>
         <a href={url('tin-moi/')} aria-current={section === 'news' ? 'true' : undefined}>Tin mới</a>
       </nav>
-      <button type="button" id="theme" class="btn-quiet">Đổi sáng tối</button>
+      <div class="top-nut">
+        <button type="button" id="tim-mo" class="tim-mo"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M12.8 12.8 18 18" /></svg>Tìm<kbd class="co-phim" aria-hidden="true">Ctrl K</kbd></button>
+        <button type="button" id="theme" class="btn-chu">Đổi sáng tối</button>
+        <button type="button" id="menu" class="btn-chu" aria-expanded="false" aria-controls="menu-chinh">Menu</button>
+      </div>
     </header>
     <slot />
     <footer class="bottom"><p>Thấy sai ở đâu thì ghi lại bước và câu đó. Nguồn của mỗi bài nằm ở bước 10.</p></footer>
-    <script>
-      const root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)'), b = document.getElementById('theme')!;
-      const now = () => root.dataset.theme ?? (dark.matches ? 'dark' : 'light');
-      const label = () => { b.textContent = now() === 'dark' ? 'Nền sáng' : 'Nền tối'; };
-      b.addEventListener('click', () => { const t = now() === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; try { localStorage.setItem('tang-duoi:theme', t); } catch {} label(); });
-      dark.addEventListener('change', label);
-      label();
-    </script>
+    <dialog id="tim" class="tim" aria-label="Tìm trong web" data-src={url('tim.json')}>
+      <div class="tim-hop">
+        <div class="tim-dau"><input id="tim-o" type="search" role="combobox" aria-expanded="true" aria-controls="tim-ds" aria-autocomplete="list" aria-label="Tìm bài, khái niệm, sách" placeholder="Tìm bài, khái niệm, sách. Không cần gõ dấu" autocomplete="off" spellcheck="false" /><button type="button" id="tim-dong" class="btn-chu">Đóng</button></div>
+        <div id="tim-ds" class="tim-ds" role="listbox" aria-label="Kết quả"></div>
+        <p id="tim-noi" class="soft" role="status"></p>
+        <p class="tim-chan co-phim"><span><kbd>↑</kbd> <kbd>↓</kbd> chọn</span><span><kbd>Enter</kbd> mở</span><span><kbd>Esc</kbd> đóng</span><span>Trong bài học: <kbd>←</kbd> <kbd>→</kbd> qua lại giữa các bước</span></p>
+      </div>
+    </dialog>
+    <script>import '../scripts/dau-trang';</script>
   </body>
 </html>

@@ -19,7 +19,7 @@ const day = (x: string) => x.split('-').reverse().join('/');
 ---
 <Base title={`${d.title}, bước ${s.step}: ${STEPS[s.step - 1].name}`} description={d.summary} section="map">
   <div class="lesson">
-    <Rail client:load lesson={l.id} step={s.step} title={d.title} phase={PHASES[d.phase - 1]} />
+    <Rail client:load lesson={l.id} step={s.step} title={d.title} phase={PHASES[d.phase - 1]} home={url(`#phase-${d.phase}`)} />
     <main id="noi-dung" class={`step step-${s.step}`}>
       <h1 set:html={htmlDong(s.title)} />
       {s.lead && <p class="lead" set:html={htmlDong(s.lead)} />}
@@ -35,7 +35,7 @@ const day = (x: string) => x.split('-').reverse().join('/');
           <ul class="sources">{d.sources.map((x) => <li><a href={x.url}>{x.title}</a><span>{x.note}. Kiểm tra ngày {day(x.checked)}.</span></li>)}</ul>
         </div>
       )}
-      <StepNav client:load lesson={l.id} step={s.step} home={url()} reading={!work} next={after && { href: stepUrl(after.id, 1), title: after.title }} />
+      <StepNav client:load lesson={l.id} step={s.step} home={url(`#phase-${d.phase}`)} reading={!work} next={after && { href: stepUrl(after.id, 1), title: after.title }} />
     </main>
   </div>
 </Base>

@@ -31,6 +31,15 @@ git push -u origin main
 
 Mỗi lần push lên `main`, GitHub chạy hết test rồi mới deploy. Test hỏng thì bản cũ vẫn giữ nguyên.
 
+## Phím tắt
+
+| Ở đâu | Phím | Làm gì |
+|---|---|---|
+| Mọi trang | `Ctrl K` hoặc `/` | Mở ô tìm |
+| Trong bài | `←` `→` | Về bước trước, sang bước sau |
+| Ô code | `Ctrl Enter` | Nộp bài hoặc chạy |
+| Ôn tập | `1` tới `4`, `Enter` | Chọn đáp án, chọn mức nhớ, sang thẻ sau |
+
 ## Kiến trúc
 
 ```
@@ -43,15 +52,20 @@ src/lib/py/           Máy ảo, theo dõi bộ nhớ, bộ chấm code, luồng
 src/lib/progress.ts   Cửa duy nhất để đọc và ghi tiến độ, tính mức của từng bài
 src/lib/srs.ts        Lịch ôn thẻ theo FSRS
 src/lib/sync.ts       Đồng bộ qua gist
+src/lib/search.ts     Tìm kiếm toàn web: bỏ dấu, tên Việt và Anh của cùng một thứ, xếp hạng
+src/pages/tim.json.ts Dựng danh mục tìm kiếm lúc build, trình duyệt chỉ tải khi mở ô tìm
+src/scripts/          Thanh đầu trang: ô tìm, menu, số thẻ tới hạn. Không dùng React
 src/components/       Player là bộ điều khiển chung, các Lab chỉ lo phần vẽ
 ```
 
-Bốn quyết định đáng nhớ:
+Sáu quyết định đáng nhớ:
 
 - **Thuật toán tách khỏi phần vẽ.** Vì mỗi bước là một ảnh chụp trạng thái nên lùi bước, tua và viết test đều dễ.
 - **Minh họa bộ nhớ chạy code thật.** `mem_trace.py` dùng `sys.settrace`, nên giá trị và thứ tự luôn đúng như Python. Đáp án của câu đoán cũng lấy từ kết quả chạy.
 - **Python chạy trong Web Worker.** Người học viết vòng lặp vô hạn thì sau 5 giây luồng đó bị tắt, trang không treo.
 - **Gộp thay vì ghi đè.** Hai máy học khác nhau rồi đồng bộ thì việc đã làm ở cả hai đều được giữ.
+- **Trang nào chỉ tải đồ của trang đó.** Đề bài và thẻ ôn được chia theo bài. Có test chặn việc vô tình kéo cả kho về trình duyệt.
+- **Chuyển động chỉ để trả lời thao tác.** Sang bước sau thì trang tới từ bên phải, về bước trước thì từ bên trái, dưới 0,2 giây. Máy bật giảm chuyển động thì tắt hết.
 
 ## Thêm một bài
 

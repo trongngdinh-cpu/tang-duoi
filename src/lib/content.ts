@@ -4,7 +4,7 @@ import katex from 'katex';
 import { Marked } from 'marked';
 import { choicesOf, parseSteps } from './lessonFile';
 import { checksOf, parseProject } from './projectFile';
-import type { LessonInfo } from './lessons';
+import { stepUrl, url, type LessonInfo } from './lessons';
 import { TASKS } from './tasks';
 
 /** Đọc mọi bài và kiểm tra chéo: bài tập phải tồn tại, câu hỏi không trùng tên */
@@ -28,6 +28,18 @@ export async function allLessons() {
 export async function lessonList(): Promise<LessonInfo[]> {
   const all = await allLessons(), by = new Map(all.map((l) => [l.id, l.data]));
   return all.map(({ id, data: d, choices, exercises }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, minutes: d.minutes, summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
+}
+/** Bài nào thuộc phase nào */
+export const phaseMap = async () => Object.fromEntries((await allLessons()).map((l) => [l.id, l.data.phase]));
+/** Mọi minh họa, dùng cho Phòng thí nghiệm và ô tìm kiếm */
+export async function labList() {
+  return [
+    { href: url('thi-nghiem/bo-nho/'), title: 'Bộ nhớ Python', text: 'Dán code của bạn vào, chạy từng dòng, thấy tên nào trỏ tới đâu.', pattern: 'tham chiếu, call stack, debug', phase: 1 },
+    ...(await allLessons()).flatMap(({ id, data: d, steps }) => [
+      ...(d.lab ? [{ href: url(`thi-nghiem/${d.lab.id}/`), title: d.lab.title, text: d.lab.text, pattern: d.pattern, phase: d.phase, lesson: d.title, lessonHref: stepUrl(id, 1) }] : []),
+      ...steps.filter((s) => s.blocks.some((b) => b.type === 'lab')).slice(0, 1).map((s) => ({ href: stepUrl(id, s.step), title: d.title, text: s.blocks.flatMap((b) => (b.type === 'lab' ? b.programs.map((p) => p.name) : [])).join(', ') + '.', pattern: d.pattern, phase: d.phase })),
+    ]),
+  ];
 }
 export async function allProjects() {
   const by = new Map((await allLessons()).map((l) => [l.id, l.data.title]));

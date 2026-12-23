@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { MIN_THINKING, canOpenSolution } from '../lib/progress';
 import { TimeoutError, runPython } from '../lib/py/client';
-import { TASKS, loadSolution } from '../lib/tasks';
-import type { PyError, TestResult } from '../lib/types';
+import { loadSolution } from '../lib/solutions';
+import type { PyError, TaskSpec, TestResult } from '../lib/types';
 import { store, useTask } from '../lib/useProgress';
 import { tachGiang } from '../lib/giang';
 import CodeEditor from './CodeEditor';
@@ -17,8 +17,8 @@ const Problem = ({ e }: { e: PyError }) => (
 );
 
 /** Đề bài, ô code, bài chấm, gợi ý và lời giải có khóa */
-export default function CodeLab({ task: id, finishes }: { task: string; finishes?: number }) {
-  const task = TASKS[id];
+export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?: number }) {
+  const id = task.id;
   const rec = useTask(task.lesson, id);
   const [code, setCode] = useState(task.starter);
   const [thinking, setThinking] = useState('');
@@ -28,7 +28,9 @@ export default function CodeLab({ task: id, finishes }: { task: string; finishes
   const [message, setMessage] = useState('');
   const [output, setOutput] = useState<{ out: string; error: PyError | null } | null>(null);
   const [solution, setSolution] = useState('');
-  const loaded = useRef(false);
+  /** Code vừa bị xóa khi bấm Viết lại từ đầu, để lấy lại được */
+  const [old, setOld] = useState('');
+  const loaded = useRef(false), result = useRef<HTMLDivElement>(null);
   const save = (change: Parameters<typeof store.task>[2]) => store.task(task.lesson, id, change);
 
   // Lấy lại code và cách nghĩ đã lưu
@@ -68,6 +70,9 @@ export default function CodeLab({ task: id, finishes }: { task: string; finishes
     setOutput(await runPython({ kind: 'run', code: job.code, stdin: JSON.stringify(job.stdin) }, status));
   });
 
+  // Kết quả nằm dưới mép màn hình thì cuộn vừa đủ để thấy
+  useEffect(() => { if (message || results) result.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [message, results]);
+
   const hints = rec?.hints ?? 0, enough = thinking.trim().length >= MIN_THINKING;
   const open = canOpenSolution(rec && { ...rec, thinking });
   const failed = results?.filter((r) => !r.ok) ?? [];
@@ -82,13 +87,22 @@ export default function CodeLab({ task: id, finishes }: { task: string; finishes
           <div className="example"><div><span>{task.mode === 'script' ? 'Nhập vào' : 'Gọi'}</span><pre>{task.example.input}</pre></div><div><span>{task.mode === 'script' ? 'In ra' : 'Trả về'}</span><pre>{task.example.output}</pre></div></div>
         )}
         <section className="code-box" aria-label={`Ô code: ${task.title}`}>
-          <header><span className="mono">{task.file}</span><span>{rec?.attempts ? `Đã nộp ${rec.attempts} lần` : 'Chưa nộp lần nào'}</span></header>
-          <CodeEditor value={code} onChange={setCode} label={`Code Python cho bài ${task.title}`} rows={task.mode === 'script' ? 7 : 11} />
+          <header><span className="mono">{task.file}</span>
+            {old ? <button type="button" className="btn-chu" onClick={() => { setCode(old); setOld(''); }}>Lấy lại code vừa xóa</button>
+              : code.trim() !== task.starter.trim() && <button type="button" className="btn-chu" onClick={() => { setOld(code); setCode(task.starter); setResults(null); setMessage(''); }}>Viết lại từ đầu</button>}
+            <span>{rec?.attempts ? `Đã nộp ${rec.attempts} lần` : 'Chưa nộp lần nào'}</span></header>
+          <CodeEditor value={code} onChange={(v) => { setCode(v); if (old && v !== task.starter && v !== old) setOld(''); }} onSubmit={() => !busy && submit()} label={`Code Python cho bài ${task.title}`} rows={task.mode === 'script' ? 7 : 11} />
           <div className="code-actions">
             <button type="button" className="btn-hot" disabled={!!busy} onClick={submit}>Nộp bài</button>
             <button type="button" className="btn-line" disabled={!!busy} onClick={run}>Chạy thử</button>
             <span role="status">{busy}</span>
           </div>
+          {(message || results) && <div className="ket-qua" data-ok={passed} ref={result}>
+            {message && <p role="alert">{message}</p>}
+            {passed && <p role="status"><b>Qua hết {results.length} test.</b> Giờ thử giải thích lại bằng lời, không nhìn code.</p>}
+            {failed.length > 0 && <p role="status"><b>{failed.length === results!.length ? `Cả ${failed.length} test đều sai.` : `Sai ${failed.length} trong ${results!.length} test:`}</b> {failed.length < results!.length && failed.map((r) => r.name).join(', ') + '.'} <a href={`#${id}-test`}>Xem bảng test</a></p>}
+            {firstError && <Problem e={firstError} />}
+          </div>}
           <div className="trial">
             <label htmlFor={`${id}-trial`}>{task.mode === 'script' ? 'Chạy thử với các dòng nhập này' : 'Chạy thử lời gọi này'}</label>
             <textarea id={`${id}-trial`} className="mono" rows={task.mode === 'script' ? trial.split('\n').length : 1} spellCheck={false} value={trial} onChange={(e) => setTrial(e.target.value)} />
@@ -96,13 +110,9 @@ export default function CodeLab({ task: id, finishes }: { task: string; finishes
             {output?.error && <Problem e={output.error} />}
           </div>
         </section>
-        <p className="tiny">Đang gõ trong ô code mà muốn dùng phím Tab để ra ngoài thì nhấn Esc trước.</p>
+        <p className="tiny co-phim">Nhấn <kbd>Ctrl</kbd> <kbd>Enter</kbd> để nộp, máy Mac là <kbd>Cmd</kbd> <kbd>Enter</kbd>. Muốn dùng phím Tab để ra khỏi ô code thì nhấn <kbd>Esc</kbd> trước.</p>
 
-        {message && <p className="notice bad" role="alert">{message}</p>}
-        {passed && <p className="notice good" role="status">Qua hết {results.length} test. Giờ thử giải thích lại bằng lời, không nhìn code.</p>}
-        {firstError && <Problem e={firstError} />}
-
-        <h2>Test case</h2>
+        <h2 id={`${id}-test`}>Test case</h2>
         <div className="scroll"><table className="tests">
           <thead><tr><th>Kiểm tra gì</th><th>Đầu vào</th><th>Phải ra</th><th>Kết quả</th></tr></thead>
           <tbody>{task.tests.map((t) => {

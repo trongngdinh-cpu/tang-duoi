@@ -42,6 +42,8 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
   test.setTimeout(400_000);
   const found: string[] = [];
   const scan = async (name: string) => {
+    // Đợi chuyển động ngắn xong rồi mới đo, đang mờ dần thì độ tương phản nào cũng thấp
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     found.push(...violations.map((v) => `${name} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
   };

@@ -1,44 +1,58 @@
-import { PHASES, stepUrl, url, type LessonInfo } from '../lib/lessons';
-import { type Level, dayKey, dueCards, levelOf } from '../lib/progress';
-import { useProgress } from '../lib/useProgress';
-import type { ProjectInfo } from './Home';
+import { useState, type CSSProperties } from 'react';
+import { PHASES, STEPS, minutesLeft, stepUrl, url, type LessonInfo } from '../lib/lessons';
+import { type Level, dayKey, dueCards, levelOf, thisWeek } from '../lib/progress';
+import { store, useProgress } from '../lib/useProgress';
+import { nextUp, type ProjectInfo } from './Home';
 import SyncPanel from './SyncPanel';
 
 const LEVELS: Level[] = ['Not Started', 'Learning', 'Practicing', 'Competent', 'Mastered'];
 const MEAN = ['Chưa mở', 'Đang đọc', 'Tự code qua hết test', 'Qua hết bài tập, ôn lại đúng sau vài ngày', 'Nhớ được từ 3 tuần trở lên'];
+const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export default function Progress({ lessons, projects, titles, reviewHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; titles: Record<string, string>; reviewHref: string }) {
-  const p = useProgress(), now = Date.now();
+  const p = useProgress(), now = Date.now(), [pick, setPick] = useState<Level | null>(null);
   const levels = Object.fromEntries(lessons.map((l) => [l.id, levelOf(p, l.id, l)]));
-  const due = dueCards(p, now).length;
+  const due = dueCards(p, now).length, up = nextUp(lessons, p);
   const weeks = 16, today = new Date(now), start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) - (weeks - 1) * 7);
-  const days = Array.from({ length: weeks * 7 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return { k: dayKey(d.getTime()), past: d.getTime() <= now }; });
-  const studied = Object.keys(p.days).length;
+  const days = Array.from({ length: weeks * 7 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return { k: dayKey(d.getTime()), past: d.getTime() <= now, d }; });
+  // Tên tháng đặt ở tuần đầu tiên có ngày 1 của tháng đó
+  const months = Array.from({ length: weeks }, (_, w) => { const f = days.slice(w * 7, w * 7 + 7).find((x) => x.d.getDate() === 1); return w === 0 && !f ? `Th${days[0].d.getMonth() + 1}` : f ? `Th${f.d.getMonth() + 1}` : ''; });
+  const studied = Object.keys(p.days).length, week = thisWeek(p, now), hit = week.filter((d) => d.n).length, togo = p.goal - hit, rest = week.filter((d) => d.future || (d.today && !d.n)).length;
   const redo = lessons.flatMap((l) => Object.entries(p.lessons[l.id]?.tasks ?? {}).filter(([k, t]) => titles[k] && (t.opened || (t.attempts >= 4 && !t.passed))).map(([k, t]) => ({ k, l, why: t.opened ? 'đã xem lời giải' : `nộp ${t.attempts} lần chưa qua` })));
   const weak = Object.entries(p.cards).filter(([, c]) => c.s.lapses >= 2).map(([k]) => k.split('/')[0]);
   const weakLessons = lessons.filter((l) => weak.includes(l.id));
+  const todo = [
+    ...(due > 0 ? [{ href: reviewHref, text: `Ôn ${due} thẻ tới hạn`, why: 'thẻ để quá hạn là phần dễ quên nhất', min: Math.max(1, Math.round(due * 0.5)) }] : []),
+    { href: stepUrl(up.now.id, up.step), text: `${up.started ? 'Học tiếp' : 'Bắt đầu'} ${up.now.title}`, why: `bước ${up.step}: ${STEPS[up.step - 1].name}`, min: minutesLeft(p.lessons[up.now.id]?.steps) },
+    ...redo.slice(0, 3).map(({ k, l, why }) => ({ href: stepUrl(l.id, k === l.mainTask ? 5 : 8), text: `Làm lại bài ${titles[k]}`, why, min: 15 })),
+    ...weakLessons.slice(0, 2).map((l) => ({ href: stepUrl(l.id, 4), text: `Đọc lại ${l.title}`, why: 'hay quên khi ôn', min: 10 })),
+  ];
   return (
     <>
-      <dl className="tally">{LEVELS.map((v, i) => <div key={v} data-level={v}><dt>{v}<small>{MEAN[i]}</small></dt><dd>{lessons.filter((l) => levels[l.id] === v).length}</dd></div>)}</dl>
-      <section className="two">
-        <div><h2>Những ngày đã học</h2>
-          <div className="heat" role="img" aria-label={`Đã học ${studied} ngày`}>{days.map((d) => <span key={d.k} title={`${d.k}: ${p.days[d.k] ?? 0} lượt`} className={!d.past ? 'future' : ''} data-n={Math.min(4, Math.ceil((p.days[d.k] ?? 0) / 4))} />)}</div>
-          <p className="soft">{studied} ngày trong tất cả. Mỗi cột là một tuần, càng đậm càng làm nhiều.</p></div>
+      <section className="two dau-bang">
         <div><h2>Nên làm tiếp</h2>
-          <ul className="todo">
-            {due > 0 && <li><a href={reviewHref}>Ôn {due} thẻ tới hạn</a></li>}
-            {redo.slice(0, 4).map(({ k, l, why }) => <li key={k}><a href={stepUrl(l.id, k === l.mainTask ? 5 : 8)}>Làm lại bài {titles[k]}</a>, {why}</li>)}
-            {weakLessons.slice(0, 3).map((l) => <li key={l.id}><a href={stepUrl(l.id, 4)}>Đọc lại {l.title}</a>, hay quên khi ôn</li>)}
-            {due === 0 && redo.length === 0 && weakLessons.length === 0 && <li>Chưa có gì phải sửa. Học bài tiếp theo.</li>}
-          </ul></div>
+          <ol className="todo viec">{todo.map((t) => <li key={t.href + t.text}><a href={t.href}>{t.text}</a><span className="soft">{t.why}</span><span className="soft viec-phut">{t.min} phút</span></li>)}</ol></div>
+        <div><h2>Tuần này</h2>
+          <ol className="tuan" aria-label={`Tuần này học ${hit} trên ${p.goal} ngày`}>{week.map((d, i) => <li key={d.k} className={d.n ? 'on' : d.future ? 'future' : ''} aria-current={d.today ? 'date' : undefined}><span>{DAYS[i]}</span><b>{d.n || ''}</b></li>)}</ol>
+          <p>{hit >= p.goal ? `Đủ ${p.goal} ngày như đã đặt.` : togo <= rest ? `Còn ${togo} ngày nữa là đủ.` : `Tuần này không kịp đủ ${p.goal} ngày. Học được ngày nào hay ngày đó, hoặc hạ mục tiêu xuống mức giữ được.`}</p>
+          <label className="muc-tieu">Mục tiêu<select value={p.goal} onChange={(e) => store.setGoal(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} ngày mỗi tuần</option>)}</select></label>
+          <div className="heat-khung"><div className="heat-thang" aria-hidden="true">{months.map((m, i) => <span key={i}>{m}</span>)}</div>
+            <div className="heat" role="img" aria-label={`Đã học ${studied} ngày`}>{days.map((d) => <span key={d.k} title={`${d.k.split('-').reverse().join('/')}: ${p.days[d.k] ?? 0} lượt`} className={!d.past ? 'future' : ''} data-n={Math.min(4, Math.ceil((p.days[d.k] ?? 0) / 4))} />)}</div></div>
+          <p className="soft">{studied} ngày học trong tất cả. Càng đậm càng làm nhiều bài và thẻ.</p></div>
       </section>
-      {PHASES.map((name, i) => ({ name, mine: lessons.filter((l) => l.phase === i + 1) })).filter((x) => x.mine.length).map(({ name, mine }) => (
-        <section key={name}><h2>{name}</h2>
-          <div className="scroll"><table className="levels"><thead><tr><th>Bài</th><th>Mức</th><th>Tự code</th><th>Bài tập</th><th>Thẻ nhớ được</th></tr></thead><tbody>
-            {mine.map((l) => { const t = p.lessons[l.id]?.tasks ?? {}; return (
-              <tr key={l.id}><td><a href={stepUrl(l.id, p.lessons[l.id]?.last ?? 1)}>{l.title}</a></td><td data-level={levels[l.id]} data-th="Mức"><b>{levels[l.id]}</b></td><td data-th="Tự code">{t[l.mainTask]?.passed ? 'đã qua' : t[l.mainTask]?.attempts ? 'đang làm' : 'chưa'}</td>
-                <td data-th="Bài tập">{l.exercises.filter((x) => t[x]?.passed).length}/{l.exercises.length}</td><td data-th="Thẻ nhớ">{l.cards.filter((k) => p.cards[k]?.spaced).length}/{l.cards.length}</td></tr>); })}
-          </tbody></table></div></section>
-      ))}
+      <section><h2>Các bài đang ở mức nào</h2>
+        <div className="tally" role="group" aria-label="Chọn một mức để chỉ xem các bài ở mức đó">{LEVELS.map((v, i) => { const n = lessons.filter((l) => levels[l.id] === v).length; return <button key={v} type="button" data-level={v} aria-pressed={pick === v} disabled={!n && pick !== v} onClick={() => setPick(pick === v ? null : v)}><b>{n}</b><span>{v}</span><small>{MEAN[i]}</small></button>; })}</div>
+        {pick && <p className="soft lab-dem" role="status">Đang chỉ xem các bài ở mức {pick}. <button type="button" className="btn-chu" onClick={() => setPick(null)}>Bỏ lọc</button></p>}
+        <div className="cac-phase">{PHASES.map((name, i) => { const all = lessons.filter((l) => l.phase === i + 1); return { name, n: i + 1, all, mine: all.filter((l) => !pick || levels[l.id] === pick) }; }).filter((x) => x.mine.length).map(({ name, n, all, mine }) => (
+          <details key={`${n}-${pick}`} open={n === up.now.phase || (!!pick && pick !== 'Not Started')}>
+            <summary><b>{n}. {name}</b><span className="thanh-muc" aria-hidden="true">{LEVELS.slice(1).reverse().map((v) => <i key={v} data-level={v} style={{ flexGrow: all.filter((l) => levels[l.id] === v).length } as CSSProperties} />)}<i style={{ flexGrow: all.filter((l) => levels[l.id] === 'Not Started').length }} /></span><span className="soft">{pick ? `${mine.length} bài` : `${all.filter((l) => !['Not Started', 'Learning'].includes(levels[l.id])).length}/${all.length} bài`}</span></summary>
+            <div className="scroll"><table className="levels"><thead><tr><th>Bài</th><th>Mức</th><th>Tự code</th><th>Bài tập</th><th>Thẻ nhớ được</th></tr></thead><tbody>
+              {mine.map((l) => { const t = p.lessons[l.id]?.tasks ?? {}; return (
+                <tr key={l.id}><td><a href={stepUrl(l.id, p.lessons[l.id]?.last ?? 1)}>{l.title}</a></td><td data-level={levels[l.id]} data-th="Mức"><b>{levels[l.id]}</b></td><td data-th="Tự code">{t[l.mainTask]?.passed ? 'đã qua' : t[l.mainTask]?.attempts ? 'đang làm' : 'chưa'}</td>
+                  <td data-th="Bài tập">{l.exercises.filter((x) => t[x]?.passed).length}/{l.exercises.length}</td><td data-th="Thẻ nhớ">{l.cards.filter((k) => p.cards[k]?.spaced).length}/{l.cards.length}</td></tr>); })}
+            </tbody></table></div>
+          </details>
+        ))}</div>
+      </section>
       <section><h2>Project</h2><ul className="todo">{projects.map((x) => <li key={x.id}><a href={url(`du-an/${x.id}/`)}>{x.title}</a>, {Object.values(p.lessons[`du-an-${x.id}`]?.answers ?? {}).filter((a) => a.ok).length}/{x.checks} việc</li>)}</ul></section>
       <SyncPanel />
     </>

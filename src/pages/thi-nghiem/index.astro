@@ -1,15 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import LabIndex from '../../components/LabIndex.tsx';
-import { allLessons } from '../../lib/content';
-import { PHASES, stepUrl, url } from '../../lib/lessons';
-const all = await allLessons();
-const labs = [
-  { href: url('thi-nghiem/bo-nho/'), title: 'Bộ nhớ Python', text: 'Dán code của bạn vào, chạy từng dòng, thấy tên nào trỏ tới đâu.', pattern: 'tham chiếu, call stack, debug', phase: 'Python' },
-  ...all.flatMap(({ id, data: d, steps }) => [
-    ...(d.lab ? [{ href: url(`thi-nghiem/${d.lab.id}/`), title: d.lab.title, text: d.lab.text, pattern: d.pattern, phase: PHASES[d.phase - 1], lesson: d.title, lessonHref: stepUrl(id, 1) }] : []),
-    ...steps.filter((s) => s.blocks.some((b) => b.type === 'lab')).slice(0, 1).map((s) => ({ href: stepUrl(id, s.step), title: d.title, text: s.blocks.flatMap((b) => (b.type === 'lab' ? b.programs.map((p) => p.name) : [])).join(', ') + '.', pattern: d.pattern, phase: PHASES[d.phase - 1] })),
-  ]),
-];
+import { labList, phaseMap } from '../../lib/content';
+const labs = await labList(), phases = await phaseMap();
 ---
-<Base title="Phòng thí nghiệm" section="lab"><main id="noi-dung" class="plain wide"><h1>Phòng thí nghiệm</h1><p class="lead">Mọi minh họa ở một chỗ, mở riêng để nghịch với dữ liệu của bạn.</p><LabIndex client:load labs={labs} /></main></Base>
+<Base title="Phòng thí nghiệm" section="lab"><main id="noi-dung" class="plain wide"><h1>Phòng thí nghiệm</h1><p class="lead">Mọi minh họa ở một chỗ, mở riêng để nghịch với dữ liệu của bạn.</p><LabIndex client:load labs={labs} phases={phases} /></main></Base>

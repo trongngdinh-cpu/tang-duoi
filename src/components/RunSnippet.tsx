@@ -10,6 +10,8 @@ export default function RunSnippet({ code: initial, title, giang }: { code: stri
   const [busy, setBusy] = useState('');
   const [res, setRes] = useState<{ out: string; error: PyError | null } | null>(null);
   const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false), base = initial.trimEnd();
+  const copy = async () => { try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { setMessage('Trình duyệt không cho chép. Bôi đen code rồi chép tay.'); } };
   const run = async () => {
     setMessage('');
     try { setRes(await runPython({ kind: 'run', code, stdin: '[]' }, (s) => setBusy(s === 'loading' ? 'Đang tải Python, lần đầu hơi lâu' : 'Đang chạy'))); }
@@ -18,9 +20,9 @@ export default function RunSnippet({ code: initial, title, giang }: { code: stri
   };
   return (
     <><section className="code-box" aria-label={title}>
-      <header><span>{title}</span><span>Sửa được</span></header>
-      <CodeEditor value={code} onChange={setCode} label={title} rows={initial.trimEnd().split('\n').length} />
-      <div className="code-actions"><button type="button" className="btn-hot" disabled={!!busy} onClick={run}>Chạy</button><span role="status">{busy}</span></div>
+      <header><span>{title}</span>{code !== base && <button type="button" className="btn-chu" onClick={() => setCode(base)}>Về code mẫu</button>}<button type="button" className="btn-chu" onClick={copy}>{copied ? 'Đã chép' : 'Chép code'}</button></header>
+      <CodeEditor value={code} onChange={setCode} onSubmit={() => !busy && run()} label={title} rows={initial.trimEnd().split('\n').length} />
+      <div className="code-actions"><button type="button" className="btn-hot" disabled={!!busy} onClick={run}>Chạy</button><span role="status">{busy || 'Sửa được, chạy lại bao nhiêu lần cũng được'}</span></div>
       {res && <div className="trial"><pre className="out" aria-label="Kết quả">{res.out || ' '}</pre>{res.error && <p className="problem"><b>{res.error.type}</b>: {res.error.message}. {res.error.friendly}</p>}</div>}
       {message && <p className="problem" role="alert">{message}</p>}
     </section>{giang.length > 0 && <DocCode giang={giang} />}</>

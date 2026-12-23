@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { BS_STEPS, binarySearchFrames, parseNumbers, worstCompares } from '../lib/algos/binarySearch';
 import { canOpenSolution } from '../lib/progress';
-import { loadSolution } from '../lib/tasks';
+import { loadSolution } from '../lib/solutions';
 import { useTask } from '../lib/useProgress';
 import { Narration, Stage, Transport, usePlayer } from './Player';
 import GrowthChart from './GrowthChart';

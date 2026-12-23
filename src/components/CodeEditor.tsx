@@ -14,9 +14,9 @@ const colors = HighlightStyle.define([
   { tag: [t.function(t.variableName), t.function(t.definition(t.variableName))], color: '#ffffff', fontWeight: '600' },
 ]);
 
-export default function CodeEditor({ value, onChange, label, rows = 9 }: { value: string; onChange: (v: string) => void; label: string; rows?: number }) {
-  const host = useRef<HTMLDivElement>(null), view = useRef<EditorView | null>(null), change = useRef(onChange);
-  change.current = onChange;
+export default function CodeEditor({ value, onChange, onSubmit, label, rows = 9 }: { value: string; onChange: (v: string) => void; /** Ctrl + Enter */ onSubmit?: () => void; label: string; rows?: number }) {
+  const host = useRef<HTMLDivElement>(null), view = useRef<EditorView | null>(null), change = useRef(onChange), send = useRef(onSubmit);
+  change.current = onChange; send.current = onSubmit;
   useEffect(() => {
     view.current = new EditorView({
       parent: host.current!,
@@ -24,7 +24,7 @@ export default function CodeEditor({ value, onChange, label, rows = 9 }: { value
         doc: value,
         extensions: [
           lineNumbers(), history(), drawSelection(), bracketMatching(), indentUnit.of('    '), EditorState.tabSize.of(4), python(), syntaxHighlighting(colors),
-          keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]), EditorView.lineWrapping,
+          keymap.of([{ key: 'Mod-Enter', run: () => { send.current?.(); return !!send.current; } }, ...defaultKeymap, ...historyKeymap, indentWithTab]), EditorView.lineWrapping,
           EditorView.contentAttributes.of({ 'aria-label': label, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
           EditorView.updateListener.of((u) => { if (u.docChanged) change.current(u.state.doc.toString()); }),
         ],

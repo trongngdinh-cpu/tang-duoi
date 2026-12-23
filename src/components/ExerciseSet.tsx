@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { TASKS } from '../lib/tasks';
 import { store, useProgress } from '../lib/useProgress';
 import CodeLab from './CodeLab';
 import StackPuzzle from './StackPuzzle';
+import type { TaskSpec } from '../lib/types';
 
-const PUZZLE = { id: 'xep-bytecode', title: 'Làm compiler một lần', level: 'Khó' };
-export default function ExerciseSet({ lesson, ids }: { lesson: string; ids: string[] }) {
+/** Bài xếp lệnh, không phải bài viết code nên không có đề trong tasks/ */
+export const PUZZLE = { id: 'xep-bytecode', title: 'Làm compiler một lần', level: 'Khó' };
+export default function ExerciseSet({ lesson, list }: { lesson: string; list: (TaskSpec | typeof PUZZLE)[] }) {
   const [at, setAt] = useState(0);
   const tasks = useProgress().lessons[lesson]?.tasks ?? {};
-  const list = ids.map((id) => (id === PUZZLE.id ? PUZZLE : TASKS[id]));
   const done = list.filter((t) => tasks[t.id]?.passed).length;
   useEffect(() => { if (done === list.length) store.finishStep(lesson, 8); }, [done]);
   return (
@@ -21,7 +21,7 @@ export default function ExerciseSet({ lesson, ids }: { lesson: string; ids: stri
         ))}
       </div>
       <div role="tabpanel" id="ex-panel" aria-labelledby={`ex-${list[at].id}`}>
-        {list[at].id === PUZZLE.id ? <StackPuzzle lesson={lesson} /> : <CodeLab key={list[at].id} task={list[at].id} />}
+        {'tests' in list[at] ? <CodeLab key={list[at].id} task={list[at]} /> : <StackPuzzle lesson={lesson} />}
       </div>
     </>
   );

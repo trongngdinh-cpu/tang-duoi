@@ -6,10 +6,12 @@ import { afterEach, vi } from 'vitest';
 import { loopFrames, totalTime } from '../../src/lib/algos/eventLoop';
 import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
 import { addDay, choose, parseFeed, parseNews, phaseOf, viSentence, type Raw } from '../../src/lib/news';
-import { layout } from '../../src/lib/roadmap';
+import { layout, related } from '../../src/lib/roadmap';
+import { group, pieces, prepare, search, terms, type Entry } from '../../src/lib/search';
+import { minutesLeft } from '../../src/lib/lessons';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
-import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, type Backend, type Progress } from '../../src/lib/progress';
+import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, thisWeek, type Backend, type Progress } from '../../src/lib/progress';
 
 const rand = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 
@@ -119,6 +121,18 @@ describe('Tiến độ', () => {
     expect(merge(m, m)).toEqual(m);
     expect(merge(empty(), m)).toEqual(m);
   });
+  test('mục tiêu tuần: bản cũ chưa có thì là 5, số lạ thì kéo về từ 1 tới 7, gộp thì lấy bản mới hơn', () => {
+    const { b, s } = make(); s.setGoal(3); expect(new ProgressStore(b).get().goal).toBe(3);
+    expect([undefined, 0, 99, 'x', 4].map((goal) => parseProgress({ v: 1, lessons: {}, goal })!.goal)).toEqual([5, 1, 7, 5, 4]);
+    expect(merge(empty(), s.get()).goal).toBe(3);
+  });
+  test('tuần này bắt đầu từ thứ hai, chủ nhật vẫn thuộc tuần cũ', () => {
+    const p = { ...empty(), days: { '2026-12-21': 4, '2026-12-27': 1, '2026-12-28': 9 } };
+    for (const day of [21, 24, 27]) { const w = thisWeek(p, new Date(2026, 11, day, 23, 30).getTime()); expect(w.map((d) => d.k)).toEqual([21, 22, 23, 24, 25, 26, 27].map((d) => `2026-12-${d}`)); expect(w.filter((d) => d.n)).toHaveLength(2); expect(w.filter((d) => d.today)).toHaveLength(1); expect(w.filter((d) => d.future)).toHaveLength(27 - day); }
+  });
+  test('thời gian còn lại giảm dần theo bước đã xong', () => {
+    expect(minutesLeft()).toBe(70); expect(minutesLeft({ 1: 1, 2: 1, 3: 1, 4: 1 })).toBe(45); expect(minutesLeft(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, 1])))).toBe(5);
+  });
   test('file lạ bị từ chối, không làm hỏng dữ liệu', () => {
     const { s } = make(); s.visit('l', 3); const before = s.exportText();
     for (const bad of ['', 'abc', '[]', '{"v":2}', '{"v":1}']) expect(s.importText(bad)).toBe(false);
@@ -196,6 +210,10 @@ describe('Sơ đồ bản đồ học', () => {
     for (let r = 0; r < m.rows; r++) { const xs = m.nodes.filter((x) => x.row === r).map((x) => x.x); expect(xs.length).toBeGreaterThan(0); expect(xs.length).toBeLessThanOrEqual(3); expect(new Set(xs).size).toBe(xs.length); }
   });
   test('cần một bài đứng sau thì báo lỗi', () => expect(() => layout([n('a', 'b'), n('b')])).toThrow('đứng sau'));
+  test('soi một bài: mọi bài phải học trước nó và bài nó mở ra, không kéo theo bài khác', () => {
+    const { edges } = layout([n('a'), n('b', 'a'), n('c', 'a'), n('d', 'b'), n('e', 'd'), n('f', 'c')]);
+    expect([...related(edges, 'd')].sort()).toEqual(['a', 'b', 'd', 'e']);
+  });
 });
 
 describe('Tin mới', () => {
@@ -243,4 +261,18 @@ describe('Đọc code từng dòng', () => {
   test('ô code sạch, không còn dấu giảng', () => expect(code).not.toContain('#:'));
   test('dòng mở khối mới đi với lời giảng kế tiếp', () => expect(giang.map((g) => [g.tu, g.dong.length, g.moc])).toEqual([[1, 3, 1], [5, 4, 2]]));
   test('mỗi dòng code chỉ nằm trong một nhóm', () => expect(giang.flatMap((g) => g.dong).join('\n')).toBe(code.replace('\n\n', '\n')));
+});
+
+describe('Tìm kiếm', () => {
+  const e = (kind: Entry['kind'], title: string, sub = '', more = ''): Entry => ({ kind, title, sub, more, href: `/${kind}/${title}` });
+  const list = prepare([e('bai', 'Vòng lặp', 'Phase 1: Python', 'for, while'), e('bai', 'Rẽ nhánh với if', 'Phase 1'), e('buoc', 'infinite loop', 'Vòng lặp, bước 4'), e('buoc', 'Ngã ba', 'Rẽ nhánh với if, bước 2'), e('bai', 'Lỗi và exception', 'Phase 1'), e('buoc', 'Lõi', 'Clean code, bước 2'), e('bai', 'Dot product', 'Phase 4'), e('bai', 'Hash table', 'Phase 3', 'different'), e('sach', 'AI Engineering', 'Chip Huyen')]);
+  const names = (q: string) => search(list, q).map((h) => h.title);
+  test('gõ không dấu, gõ dở, gõ hoa đều ra', () => { for (const q of ['Vòng lặp', 'vong lap', 'VONG', 'vòng lặ']) expect(names(q)[0], q).toBe('Vòng lặp'); });
+  test('gõ có dấu thì không lẫn chữ khác dấu', () => { expect(names('lỗi')).toEqual(['Lỗi và exception']); expect(names('loi')).toHaveLength(2); });
+  test('chữ ngắn chỉ khớp đầu từ, và tên bài không kéo theo mọi mục trong bài', () => expect(names('if')).toEqual(['Rẽ nhánh với if']));
+  test('tên tiếng Việt trong giáo trình ra đúng bài tên tiếng Anh', () => { expect(names('tích vô hướng')).toEqual(['Dot product']); expect(names('bang bam')).toEqual(['Hash table']); expect(names('vòng lặp vô hạn')).toEqual(['infinite loop']); });
+  test('thừa một chữ thì vẫn ra chỗ gần nhất, không liên quan thì không bịa', () => { expect(names('chip huyen sach')).toEqual(['AI Engineering']); expect(names('zzz')).toEqual([]); expect(names('  ')).toEqual([]); });
+  test('gom theo loại, loại khớp nhất đứng trước', () => expect(group(search(list, 'vong lap')).map((g) => g.kind)).toEqual(['bai']));
+  test('tô đúng phần khớp, kể cả khi gõ không dấu', () => { expect(pieces('Vòng lặp này', 'vong la')).toEqual([{ t: 'Vòng', on: true }, { t: ' ', on: false }, { t: 'lặ', on: true }, { t: 'p', on: false }, { t: ' ', on: false }, { t: 'này', on: false }]); expect(pieces('a<b>', 'x').map((p) => p.t).join('')).toBe('a<b>'); });
+  test('lấy cụm đáng tìm, bỏ phần trong khối code', () => expect(terms('## Khi nào dừng\nGọi là *infinite loop*, hay **vòng lặp vô hạn**. 2 * 3 * 4\n```\n## không\n```')).toEqual(['Khi nào dừng', 'infinite loop', 'vòng lặp vô hạn']));
 });

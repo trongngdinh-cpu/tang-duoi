@@ -8,6 +8,8 @@ export const LEGS = [
   { name: 'Chặng 2: Làm', time: '30 phút', from: 5, to: 8 },
   { name: 'Chặng 3: Nhớ', time: '15 phút', from: 9, to: 10 },
 ] as const;
+/** Số phút còn lại của một bài, chia đều thời gian mỗi chặng cho các bước, làm tròn 5 phút */
+export const minutesLeft = (done: Record<string, number> = {}) => Math.max(5, Math.round(STEPS.filter((s) => !done[s.n]).reduce((t, s) => { const l = LEGS.find((x) => s.n <= x.to)!; return t + parseInt(l.time) / (l.to - l.from + 1); }, 0) / 5) * 5);
 export const PHASES = [
   'Python', 'CS fundamentals', 'DSA', 'Toán cho AI', 'Machine Learning', 'Deep Learning',
   'NLP và LLM', 'LLM applications', 'AI agents', 'RAG', 'Evaluation', 'Production',

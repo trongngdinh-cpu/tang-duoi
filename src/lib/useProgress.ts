@@ -6,6 +6,8 @@ export const store = new ProgressStore(browserBackend);
 export const syncer = new Syncer(store);
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => { if (e.key === 'tang-duoi:progress') store.reload(); });
+  // Báo cho số thẻ tới hạn trên thanh menu, phần đó không dùng React
+  store.subscribe(() => window.dispatchEvent(new Event('tang-duoi:doi')));
   syncer.start();
 }
 const none = empty(), off: SyncStatus = { state: 'off', message: '', at: 0 };

@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { LEGS, STEPS, stepUrl } from '../lib/lessons';
 import { store, useProgress } from '../lib/useProgress';
 
 /** Danh sách 10 bước: cột bên trái trên màn hình rộng, dải số trên điện thoại */
-export function Rail({ lesson, step, title, phase }: { lesson: string; step: number; title: string; phase: string }) {
+export function Rail({ lesson, step, title, phase, home }: { lesson: string; step: number; title: string; phase: string; /** Bản đồ, mở đúng phase của bài */ home: string }) {
   const done = useProgress().lessons[lesson]?.steps ?? {};
   useEffect(() => { store.visit(lesson, step); }, [lesson, step]);
   return (
     <nav className="rail" aria-label="Các bước của bài">
-      <p className="soft">{phase}, khoảng 70 phút</p>
+      <p className="soft"><a href={home}>{phase}</a>, khoảng 70 phút</p>
       <p className="rail-title">{title}</p>
       <div className="rail-legs">{LEGS.map((leg) => (
         <div key={leg.name} className="leg">
@@ -26,14 +26,22 @@ export function Rail({ lesson, step, title, phase }: { lesson: string; step: num
 /** Bước chỉ có đọc (`reading`) thì bấm sang bước sau là xong. Bước có bài thì phải làm. */
 export function StepNav({ lesson, step, home, next, reading }: { lesson: string; step: number; home: string; reading: boolean; next?: { href: string; title: string } }) {
   const finish = () => { if (reading) store.finishStep(lesson, step); };
+  const done = useProgress().lessons[lesson]?.steps ?? {}, back = useRef<HTMLAnchorElement>(null), on = useRef<HTMLAnchorElement>(null);
+  const left = step === 10 ? STEPS.filter((s) => s.n < 10 && !done[s.n]) : [];
+  // Phím mũi tên qua lại giữa các bước, chỉ khi không đang ở ô nhập, nút hay thanh kéo nào
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target !== document.body) return; if (e.key === 'ArrowRight') on.current?.click(); if (e.key === 'ArrowLeft') back.current?.click(); };
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  }, []);
   const prev = STEPS[step - 2], following = STEPS[step];
   const leg = LEGS.find((l) => l.to === step);
   return (
+    <>{left.length > 0 && <p className="con-buoc">Bài này còn {left.length} bước chưa xong: {left.map((s, k) => <span key={s.n}>{k > 0 && ', '}<a href={stepUrl(lesson, s.n)}>{s.n}. {s.name}</a></span>)}.</p>}
     <nav className="step-nav" aria-label="Chuyển bước">
-      {prev ? <a href={stepUrl(lesson, prev.n)}>Về bước {prev.n}: {prev.name}</a> : <a href={home}>Về bản đồ</a>}
+      {prev ? <a ref={back} href={stepUrl(lesson, prev.n)}>Về bước {prev.n}: {prev.name}</a> : <a ref={back} href={home}>Về bản đồ</a>}
       {leg && step < 10 && <span className="soft">Hết {leg.name.split(':')[0].toLowerCase()}. Nghỉ được rồi đấy.</span>}
-      {following ? <a className="btn-main" href={stepUrl(lesson, following.n)} onClick={finish}>Bước {following.n}: {following.name}</a>
-        : next ? <a className="btn-main" href={next.href} onClick={finish}>Bài tiếp: {next.title}</a> : <a className="btn-main" href={home} onClick={finish}>Về bản đồ học</a>}
-    </nav>
+      {following ? <a ref={on} className="btn-main" href={stepUrl(lesson, following.n)} onClick={finish}>Bước {following.n}: {following.name}</a>
+        : next ? <a ref={on} className="btn-main" href={next.href} onClick={finish}>Bài tiếp: {next.title}</a> : <a className="btn-main" href={home} onClick={finish}>Về bản đồ học</a>}
+    </nav></>
   );
 }

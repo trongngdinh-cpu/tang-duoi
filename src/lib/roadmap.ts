@@ -27,3 +27,10 @@ export function layout(items: { id: string; needs: string[] }[]): MapLayout {
   }
   return { nodes: items.map((i) => ({ id: i.id, row: row.get(i.id)!, x: x.get(i.id)! })), edges, rows };
 }
+/** Bài đang soi, mọi bài phải học trước nó, và những bài nó mở ra ngay sau đó */
+export function related(edges: MapEdge[], id: string): Set<string> {
+  const out = new Set([id]), wait = [id];
+  while (wait.length) { const k = wait.pop()!; for (const e of edges) if (e.to === k && !out.has(e.from)) { out.add(e.from); wait.push(e.from); } }
+  for (const e of edges) if (e.from === id) out.add(e.to);
+  return out;
+}
