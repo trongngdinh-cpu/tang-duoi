@@ -17,15 +17,15 @@
 .strata .mo { --gian: 1; }
 
 /* Một tấm: mặt trên là hình vuông nhìn chéo từ trên xuống, thêm hai cạnh trước. Ma trận 2D nên nét luôn sắc */
-.tam { position: absolute; left: calc(50% - var(--W) / 2); width: var(--W); height: calc(var(--hh) + var(--t)); translate: calc(var(--e) * var(--lech)); } .tam i { position: absolute; transform-origin: 0 0; background: var(--nen); }
+.tam { position: absolute; left: calc(50% - var(--W) / 2); width: var(--W); height: calc(var(--hh) + var(--t)); translate: calc(min(1, var(--e) * 1.12) * var(--lech)); } .tam i { position: absolute; transform-origin: 0 0; background: var(--nen); }
 .tam-mat { left: 50%; top: 0; width: var(--S); height: var(--S); transform: matrix(.70711, .29698, -.70711, .29698, 0, 0); color: #fff; pointer-events: auto; cursor: pointer; overflow: hidden; }
 .tam-trai, .tam-phai { width: calc(var(--S) + .6px); height: var(--t); } .tam .tam-trai { left: 0; top: calc(var(--hh) / 2 - .4px); transform: matrix(.70711, .29698, 0, 1, 0, 0); background: color-mix(in srgb, var(--nen), #04121f 26%); } .tam .tam-phai { left: 50%; top: calc(var(--hh) - .4px); transform: matrix(.70711, -.29698, 0, 1, 0, 0); background: color-mix(in srgb, var(--nen), #04121f 46%); }
 .strata li:nth-child(-n+7) .tam-mat { color: #101820; } .strata li:nth-child(-n+8) { --tin: #a63a00; }
 .here .tam .tam-trai { background: #f0813a; } .here .tam .tam-phai { background: #cf6320; }
 .tam .hv use { stroke-width: 2.4px; } .tam .hv-nen { opacity: .55; transition: opacity .3s; } .mo .tam .hv-nen { opacity: 1; }
 
-/* Nhãn nằm trên đường kẻ dẫn ra từ góc phải của tấm. Tầng đang mở thì nhãn cao thêm đúng bằng khoảng vừa hở ra */
-.nhan { position: absolute; left: calc(50% + var(--W) / 2 + var(--lech)); right: 0; top: calc(var(--hh) / 2); translate: 0 -100%; height: calc(var(--d) + var(--gian) * var(--D)); display: grid; grid-template: var(--d) 1fr / 24px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding-left: 22px; overflow: hidden; border-bottom: 1px solid var(--edge); color: var(--soft); opacity: 0; transition: opacity .25s; }
+/* Nhãn nằm trên đường kẻ dẫn ra từ góc phải của tấm, cao đúng bằng khoảng cách hai tấm lúc đó (--buoc). Tầng đang mở thì cao thêm bằng khoảng vừa hở ra */
+.nhan { position: absolute; left: calc(50% + var(--W) / 2 + var(--lech)); right: 0; top: calc(var(--hh) / 2); translate: 0 -100%; --buoc: calc((1 - var(--e)) * var(--t) + var(--e) * var(--d)); height: calc(var(--buoc) + var(--gian) * var(--e) * var(--D)); display: grid; grid-template: var(--buoc) 1fr / 24px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding-left: 22px; overflow: hidden; border-bottom: 1px solid var(--edge); color: var(--soft); opacity: 0; transition: opacity .25s; }
 [data-tach=true] .nhan { opacity: 1; pointer-events: auto; transition: opacity .35s calc((12 - var(--k)) * 22ms); }
 .nhan .mono { font-size: 13px; } .strata-count { font-size: 14px; } .strata-count i { font-style: normal; } .strata-name { justify-self: start; min-height: 24px; padding: 0; background: none; border: 0; color: inherit; font-size: 16px; line-height: 1.4; text-align: left; } .strata-name:hover { text-decoration: underline; text-underline-offset: 4px; } .strata-name:focus-visible { outline-offset: -2px; }
 .mo .nhan { color: var(--ink); } .mo .strata-name { font-weight: 700; font-size: 19px; } .here .nhan .mono { color: var(--red); font-weight: 600; }

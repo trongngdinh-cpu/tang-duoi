@@ -416,6 +416,20 @@ test('khối 12 tầng: các tấm cách đều nhau, chữ không đè lên hì
     const size = `${width}x${height}`; await page.setViewportSize({ width, height }); await page.goto(''); await ready(page); await page.waitForTimeout(1300);
     const khit = steps(await tops()); for (const d of khit) expect(Math.abs(d - khit[0]), size).toBeLessThan(.6);
     expect(await page.evaluate(() => document.querySelector('.hero-text')!.getBoundingClientRect().bottom <= document.querySelector('.khoi')!.getBoundingClientRect().top + 1), size).toBe(true);
+    // Dừng cuộn ở chỗ nào thì các nhãn đang hiện cũng không được đè lên nhau
+    const de = await page.evaluate(async () => {
+      const k = document.querySelector<HTMLElement>('.khoi')!, dau = k.getBoundingClientRect().top + scrollY, out: string[] = []; let hien = 0;
+      for (let y = 0; y <= dau + innerHeight * .8; y += 12) {
+        scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (document.querySelector<HTMLElement>('.mat-cat')!.dataset.tach !== 'true') continue;
+        hien++; const o = [...document.querySelectorAll('.nhan')].map((e) => e.getBoundingClientRect()), mo = document.querySelector('.mo .nhan')!, ke = mo.querySelector('.ke')!.getBoundingClientRect();
+        o.slice(1).forEach((b, i) => { if (b.top < o[i].bottom - 1) out.push(`cuộn ${y}: nhãn ${12 - i} đè ${11 - i}`); if (b.height < 21) out.push(`cuộn ${y}: nhãn ${11 - i} quá thấp`); });
+        [...document.querySelectorAll('.tam')].forEach((t, i) => { if (t.getBoundingClientRect().right > o[i].left + 1.5) out.push(`cuộn ${y}: tấm ${12 - i} che nhãn`); });
+        if (ke.bottom > mo.getBoundingClientRect().bottom + 1) out.push(`cuộn ${y}: giải thích bị cắt`);
+      }
+      return hien > 5 ? out : ['khối không tách ra'];
+    });
+    expect(de.slice(0, 5), size).toEqual([]);
     await toiKhoi(page); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true'); await page.waitForTimeout(700);
     // Bài đang học ở tầng 1, nên chỉ khoảng giữa tầng 2 và tầng 1 được phép rộng hơn
     const tach = steps(await tops()); for (const d of tach.slice(0, 10)) expect(Math.abs(d - tach[0]), size).toBeLessThan(.6); expect(tach[0], size).toBeGreaterThanOrEqual(23.9); expect(tach[10], size).toBeGreaterThan(tach[0] + 60);
