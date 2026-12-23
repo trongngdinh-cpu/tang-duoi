@@ -34,7 +34,7 @@ Mỗi lần push lên `main`, GitHub chạy hết test rồi mới deploy. Test 
 ## Kiến trúc
 
 ```
-src/content/bai/      Mỗi bài một file .md, đủ 10 bước
+src/content/bai/      Mỗi bài một file .md, đủ 10 bước. Trong khối :::chay, chữ sau "#: " cuối dòng là lời giảng cho dòng đó
 src/tasks/            Đề bài, test case, gợi ý
 src/solutions/        Lời giải mẫu, chỉ tải về khi đã mở khóa
 src/lib/lessonFile.ts Đọc file bài học: câu hỏi, minh họa, bài tập
