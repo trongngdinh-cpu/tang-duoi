@@ -29,16 +29,23 @@ export function Rail({ lesson, step, title, phase, tang, home, phut }: { lesson:
 }
 
 /** Nhắc khi mở một bài mà các bài nó dựa vào chưa học. Chỉ nhắc, không chặn */
-export function CanTruoc({ lesson, needs }: { lesson: string; needs: { id: string; title: string; phase: number }[] }) {
+export function CanTruoc({ lesson, needs }: { lesson: string; needs: { id: string; title: string; phase: number; /** Có nằm trên đường ngắn không */ ngan: boolean }[] }) {
   const p = useProgress(), [an, setAn] = useState(true), key = `tang-duoi:biet:${lesson}`;
   useEffect(() => { let v = null; try { v = localStorage.getItem(key); } catch { /* trình duyệt chặn lưu */ } setAn(!!v); }, []);
-  const thieu = needs.filter((n) => { const l = p.lessons[n.id]; return !l || Object.keys(l.steps).length < 4; });
+  const thieu = needs.filter((n) => { const l = p.lessons[n.id]; return !l?.biet && (p.duong !== 'ngan' || n.ngan) && (!l || Object.keys(l.steps).length < 4); });
   if (an || !thieu.length) return null;
   const cat = () => { setAn(true); try { localStorage.setItem(key, '1'); } catch { /* trình duyệt chặn lưu */ } };
   return (
     <aside className="can-truoc"><p><b>Bài này xây trên {thieu.length === 1 ? 'một bài bạn chưa học' : `${thieu.length} bài bạn chưa học`}:</b> {thieu.map((n, i) => <span key={n.id}>{i > 0 && ', '}<a href={stepUrl(n.id, 1)}>{n.title}</a> (Phase {n.phase})</span>)}. Học trước thì đỡ vướng.</p>
       <p className="row"><a className="btn-main" href={stepUrl(thieu[0].id, 1)}>Học {thieu[0].title} trước</a><button type="button" className="btn-chu" onClick={cat}>Tôi biết phần đó rồi</button></p></aside>
   );
+}
+
+/** Ở bước 1: ai đã biết bài này thì thử vượt, khỏi đi đủ 10 bước */
+export function VuotBai({ lesson, href }: { lesson: string; href: string }) {
+  const l = useProgress().lessons[lesson], xong = l && Object.keys(l.steps).length >= 5;
+  if (xong && !l.biet) return null;
+  return <p className="vuot soft">{l?.biet ? 'Bạn đã chứng minh là biết bài này. Học lại để nhớ kỹ hơn cũng được.' : <>Đã biết phần này? <a href={href}>Thử vượt bài</a>: làm bài code chính và vài câu hỏi, không gợi ý, khoảng 15 phút.</>}</p>;
 }
 
 /** Ghi chú riêng của bài. Lưu cùng tiến độ nên cũng được đồng bộ sang máy khác */
@@ -62,9 +69,10 @@ export function TomTat({ lesson, y }: { lesson: string; y: string[] }) {
 }
 
 /** Bước chỉ có đọc (`reading`) thì bấm sang bước sau là xong. Bước có bài thì phải làm. */
-export function StepNav({ lesson, step, home, next, reading }: { lesson: string; step: number; home: string; reading: boolean; next?: { href: string; title: string } }) {
+export function StepNav({ lesson, step, home, next: du, nextNgan, reading }: { lesson: string; step: number; home: string; reading: boolean; next?: { href: string; title: string }; /** Bài kế trên đường ngắn */ nextNgan?: { href: string; title: string } }) {
   const finish = () => { if (reading) store.finishStep(lesson, step); };
-  const done = useProgress().lessons[lesson]?.steps ?? {}, back = useRef<HTMLAnchorElement>(null), on = useRef<HTMLAnchorElement>(null);
+  const p = useProgress(), next = p.duong === 'ngan' ? nextNgan : du;
+  const done = p.lessons[lesson]?.steps ?? {}, back = useRef<HTMLAnchorElement>(null), on = useRef<HTMLAnchorElement>(null);
   const left = step === 10 ? STEPS.filter((s) => s.n < 10 && !done[s.n]) : [];
   // Phím mũi tên qua lại giữa các bước, chỉ khi không đang ở ô nhập, nút hay thanh kéo nào
   useEffect(() => {

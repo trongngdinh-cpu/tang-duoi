@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { thieuTu } from '../lib/progress';
+import { THE_KE, thieuTu } from '../lib/progress';
 import { coY } from '../lib/yChinh';
 import { store, useProgress } from '../lib/useProgress';
 import { Rich } from './rich';
@@ -15,7 +15,7 @@ export default function Explain({ lesson, id, q, points, finishes }: { lesson: s
   useEffect(() => { if (saved && !loaded.current) { loaded.current = true; setText(saved.value); } }, [saved]);
   const left = MIN - text.trim().length, tu = thieuTu(text, TU), co = points.map((t) => coY(text, t));
   const reveal = () => { loaded.current = true; setShown(true); store.answer(lesson, id, text, false); };
-  const tick = (k: number) => { const n = ticks.map((v, i) => (i === k ? !v : v)); setTicks(n); store.answer(lesson, id, text, n.every(Boolean)); if (finishes && n.filter(Boolean).length * 2 >= n.length) store.finishStep(lesson, finishes); };
+  const tick = (k: number) => { const n = ticks.map((v, i) => (i === k ? !v : v)); setTicks(n); store.answer(lesson, id, text, n.every(Boolean)); if (finishes && n.filter(Boolean).length * 2 >= n.length) { store.finishStep(lesson, finishes); store.themThe(lesson, THE_KE); } };
   const missing = points.length - ticks.filter(Boolean).length;
   return (
     <section className="explain">

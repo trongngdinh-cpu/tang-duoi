@@ -174,6 +174,17 @@ print(sum(loss) / 3, round(sum(a * b for a, b in zip(loss, so)) / 68, 2))
 :::baitap dataloader do-learning-rate kham-loss
 :::
 
+## Làm thêm trên máy: PyTorch thật
+
+Trình duyệt không chạy được PyTorch, nên bài này làm trên máy bạn hoặc trên Colab, không cần GPU. Bạn viết vòng lặp train có AdamW, đo val đúng cách, early stopping và lấy lại bản tốt nhất.
+
+1. Tải repo về: `git clone https://github.com/trongngdinh-cpu/tang-duoi`, rồi vào thư mục `bai-tap-pytorch`.
+2. Cài: `pip install torch pytest numpy`.
+3. Mở [bt02_train.py](https://github.com/trongngdinh-cpu/tang-duoi/blob/main/bai-tap-pytorch/bt02_train.py), thay từng chỗ `raise NotImplementedError`.
+4. Chấm: `pytest tests/test_bt02.py -q`. Test đỏ sẽ nói sai ở đâu bằng tiếng Việt.
+
+Lời giải nằm ở thư mục `loi_giai`. Thử thật ít nhất hai lần rồi hãy mở.
+
 # 9. Kiểm tra
 > Giải thích như đang hướng dẫn một người bạn vừa bỏ cuộc vì loss không giảm.
 

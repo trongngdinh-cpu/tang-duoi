@@ -14,7 +14,7 @@ class Kho:
         return None
 
     def them(self, ten, code, thu):
-        if not thu:
+        if not thu:  #: Không có ca thử thì không nhận, vì không có cách nào biết nó đúng.
             return "chưa có ca thử"
         rieng = {}
         try:
@@ -23,15 +23,15 @@ class Kho:
             return f"hỏng: {type(e).__name__}"
         if ten not in rieng:
             return f"không định nghĩa {ten}"
-        moi, ns = self.kho | {ten: (code, thu)}, {}
+        moi, ns = self.kho | {ten: (code, thu)}, {}  #: Dựng thử kho mới ở một chỗ riêng, chưa đụng vào kho đang dùng.
         for c, _ in moi.values():
             exec(c, ns)
         if loi := self._thu(ns, ten, thu):
             return loi
-        hong = [t for t, (_, ca) in moi.items() if t != ten and self._thu(ns, t, ca)]
+        hong = [t for t, (_, ca) in moi.items() if t != ten and self._thu(ns, t, ca)]  #: Chạy lại ca thử của mọi kỹ năng **cũ**, xem kỹ năng mới có làm hỏng ai không.
         if hong:
             return f"làm hỏng: {', '.join(hong)}"
-        self.kho, self.ns = moi, ns
+        self.kho, self.ns = moi, ns  #: Qua hết mới đổi.
         return "ok"
 
     def goi(self, ten, *a):

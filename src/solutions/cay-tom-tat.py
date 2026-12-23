@@ -14,10 +14,10 @@ def dung(doan, nhung, tom, nhom=3, toi_da_tang=5):
         so, con_lai, moi = so + 1, list(tang), []
         while con_lai:
             g = con_lai.pop(0)
-            gan = sorted(con_lai, key=lambda i: (-sum(a * b for a, b in zip(nut[g]["v"], nut[i]["v"])), i))[:nhom - 1]
+            gan = sorted(con_lai, key=lambda i: (-sum(a * b for a, b in zip(nut[g]["v"], nut[i]["v"])), i))[:nhom - 1]  #: Gom các đoạn giống nhau nhất, không nhất thiết phải đứng cạnh nhau.
             con_lai = [i for i in con_lai if i not in gan]
             con = sorted([g] + gan)
-            moi.append((tom([nut[i]["chu"] for i in con]), con))
+            moi.append((tom([nut[i]["chu"] for i in con]), con))  #: Tóm tắt cả nhóm thành một nút mới, rồi lại gom các nút mới. Tầng càng cao thì càng khái quát.
         tang = them(moi, so)
     return nut
 
@@ -37,6 +37,6 @@ def tim(nut, q, k):
     for i in sorted(diem, key=lambda i: (-diem[i], i)):
         if len(chon) == k:
             break
-        if not any(i in to_tien(j) or j in to_tien(i) for j in chon):
+        if not any(i in to_tien(j) or j in to_tien(i) for j in chon):  #: Đã lấy bản tóm tắt thì không lấy thêm các đoạn bên dưới nó.
             chon.append(i)
     return chon

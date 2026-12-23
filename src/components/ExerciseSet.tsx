@@ -17,7 +17,7 @@ export default function ExerciseSet({ lesson, list }: { lesson: string; list: (T
       <div className="exercise-tabs" role="tablist" aria-label="Bài tập">
         {list.map((t, i) => (
           <button key={t.id} type="button" role="tab" id={`ex-${t.id}`} aria-controls="ex-panel" aria-selected={i === at} onClick={() => setAt(i)}>
-            <span>{t.level === 'Khó' ? 'Khó, làm thêm' : t.level}</span><strong>{t.title}</strong><small>{tasks[t.id]?.passed ? 'đã qua' : tasks[t.id]?.chep ? 'mai viết lại' : tasks[t.id]?.attempts ? 'đang làm' : 'chưa làm'}</small>
+            <span>{t.level === 'Khó' ? 'Khó, làm thêm' : t.level === 'Thư viện' ? 'Dùng thư viện thật' : t.level}</span><strong>{t.title}</strong><small>{tasks[t.id]?.passed ? 'đã qua' : tasks[t.id]?.chep ? 'mai viết lại' : tasks[t.id]?.attempts ? 'đang làm' : 'chưa làm'}</small>
           </button>
         ))}
       </div>

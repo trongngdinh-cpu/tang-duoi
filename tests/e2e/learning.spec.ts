@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
 import { history } from './lib';
+import { choicesOf, parseSteps } from '../../src/lib/lessonFile';
 
 /** Đợi trang chạy được rồi mới bấm. Máy chậm có thể bấm trước khi JavaScript tải xong */
 const ready = (page: Page) => page.waitForFunction(() => !document.querySelector('astro-island[ssr][client=load]'));
@@ -491,4 +492,41 @@ test('từ chưa dạy: bấm vào gạch chân thì hiện nghĩa, Esc đóng, 
   await tu.click(); await expect(hop).toContainText('Một hàm có nhiều con số chỉnh được'); await expect(hop.getByRole('link')).toHaveAttribute('href', /ml-la-gi\/1\/$/);
   await page.keyboard.press('Escape'); await expect(hop).toBeHidden(); await expect(tu).toBeFocused();
   await page.goto('tu-dien/'); await page.getByLabel('Lọc theo từ hoặc nghĩa').fill('hoc vet'); await expect(page.locator('#td-noi')).toHaveText('Có 1 từ'); await expect(page.locator('.td dt:visible')).toContainText('overfitting');
+});
+
+const giai = (id: string) => readFileSync(new URL(`../../src/solutions/${id}.py`, import.meta.url), 'utf8').replace(/\s*#: .*$/gm, '');
+test('thử vượt bài: đúng hết thì bài thành đã biết, sai thì chỉ ra chỗ hổng', async ({ page }) => {
+  test.setTimeout(90_000); await page.goto('bai/bien/1/'); await ready(page); await page.getByRole('link', { name: 'Thử vượt bài' }).click(); await page.waitForURL(/kiem-tra\/bai\/#bien$/);
+  await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
+  const de = parseSteps(readFileSync(new URL('../../src/content/bai/bien.md', import.meta.url), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '')), dung = new Map(choicesOf(de).map((c) => [c.id, c.options.findIndex((o) => o.ok)]));
+  const chon = async (sai: boolean) => { for (const [id, k] of dung) { const o = page.locator(`input[name="bien/${id}"]`); if (!(await o.count())) continue; const t = choicesOf(de).find((c) => c.id === id)!.options[sai ? (k + 1) % 3 : k].t.replace(/[`*]/g, ''); await page.locator('fieldset', { has: o.first() }).locator('label').filter({ hasText: t }).first().click(); } };
+  await chon(true); await page.locator('.thi-code .cm-content').fill(giai('hoan-doi')); await page.getByRole('button', { name: 'Nộp bài' }).first().click(); await expect(page.locator('.thi-code h3')).toContainText('đã qua', { timeout: 60_000 });
+  await page.reload(); await expect(page.locator('.thi-code h3')).toContainText('đã qua'); await page.locator('.thi-nop button').click();
+  await expect(page.locator('.thi-kq h2')).toContainText('Chưa đạt'); await expect(page.locator('.thi-sai')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Làm đề khác' }).click(); await page.getByRole('button', { name: 'Bắt đầu làm' }).click(); await chon(false);
+  await page.locator('.thi-code .cm-content').fill(giai('hoan-doi')); await page.getByRole('button', { name: 'Nộp bài' }).first().click(); await expect(page.locator('.thi-code h3')).toContainText('đã qua', { timeout: 60_000 }); await page.locator('.thi-nop button').click();
+  await expect(page.locator('.thi-kq h2')).toContainText(/^Đạt/); await page.goto('bai/bien/1/'); await expect(page.locator('.vuot')).toContainText('đã chứng minh là biết bài này');
+});
+
+test('kiểm tra phase: có luật rõ ràng, nộp khi chưa làm hết vẫn ra danh sách bài nên xem lại', async ({ page }) => {
+  await page.goto('kiem-tra/phase-3/'); await expect(page.locator('.thi-luat')).toContainText('80%'); await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
+  await expect(page.locator('.thi-lam fieldset')).toHaveCount(10); await expect(page.locator('.thi-code')).toHaveCount(2); await expect(page.locator('.thi-nop')).toContainText('Còn 10 câu chưa chọn, 2 bài code chưa qua');
+  await page.getByRole('button', { name: 'Nộp luôn' }).click(); await expect(page.locator('.thi-kq h2')).toHaveText('Chưa đạt: đúng 0/10 câu, qua 0/2 bài code'); expect(await page.locator('.thi-kq li a').count()).toBeGreaterThan(9);
+  await page.goto('tien-do/'); await expect(page.locator('.thi-ds li').nth(2)).toContainText('chưa đạt, đúng 0/10 câu');
+});
+
+test('đường ngắn: ẩn bớt bài, bài tiếp theo nhảy đúng, đổi lại được', async ({ page }) => {
+  await page.goto(''); await toiKhoi(page); const ngan = page.getByRole('button', { name: /Đường ngắn tới thực tập AI/ }); await ngan.click(); await expect(ngan).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.map li')).toHaveCount(22); await expect(page.locator('.duong-chu')).toContainText('đang ẩn 3 bài');
+  await page.goto('bai/ke-thua/10/'); await ready(page); await expect(page.locator('.step-nav .btn-main')).toHaveText('Bài tiếp: Decorator');
+  await page.goto(''); await toiKhoi(page); await page.getByRole('button', { name: /Đường đầy đủ/ }).click(); await expect(page.locator('.map li')).toHaveCount(25);
+});
+
+test('ôn tập: thẻ kể lại và thẻ viết lại code', async ({ page }) => {
+  test.setTimeout(90_000); const now = Date.now(), t = now - 5 * 86_400_000, s = { due: now - 1000, stability: 4, difficulty: 5, elapsed: 0, scheduled: 4, steps: 0, reps: 2, lapses: 0, state: 2, last: t }, the = { s, first: t, spaced: false, at: t };
+  await page.addInitScript((p) => { if (!localStorage.getItem('tang-duoi:progress')) localStorage.setItem('tang-duoi:progress', p); }, JSON.stringify({ v: 1, current: 'bien', at: t, goal: 5, days: {}, lessons: {}, cards: { 'bien/@code': the, 'bien/@ke': the } }));
+  await page.goto('on-tap/'); await page.getByLabel('Kể lại bằng lời của bạn').fill('Tên chỉ là nhãn trỏ tới một object. Gán b = a không chép gì, append sửa chính object đó nên tên nào cũng thấy.');
+  await page.getByRole('button', { name: 'So với các ý cần có' }).click(); await expect(page.locator('.ke-y li')).toHaveCount(4); await page.getByRole('button', { name: /Nhớ/ }).last().click();
+  await expect(page.locator('.review h2').first()).toHaveText('Viết lại từ ô trống: Hoán đổi'); await page.locator('.cm-content').fill(giai('hoan-doi')); await page.getByRole('button', { name: 'Nộp bài' }).click();
+  await expect(page.locator('.the-code')).toContainText('Qua ngay lần nộp đầu', { timeout: 60_000 }); await page.getByRole('button', { name: 'Thẻ tiếp theo' }).click(); await expect(page.locator('.review-end h2')).toHaveText('Hết thẻ hôm nay');
 });

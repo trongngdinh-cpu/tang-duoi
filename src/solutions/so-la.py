@@ -1,4 +1,4 @@
-MIEN_PHI_TU = 300000
+MIEN_PHI_TU = 300000  #: Con số có tên thì đọc là hiểu, và cần đổi thì chỉ đổi một chỗ.
 PHI_CO_BAN = 20000
 PHI_MOI_KG = 5000
 

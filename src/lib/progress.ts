@@ -7,10 +7,14 @@ import { type CardState, type Grade, grade, parseCard, startCard } from './srs';
 /** `passed`: tự làm được. `opened`: đã mở lời giải mà chưa tự viết lại được. `chep`: qua test ngay sau khi xem lời giải, chưa tính. `tries`: số lần thử thật, không kể nộp cho có */
 export interface TaskRecord { attempts: number; tries?: number; passed: boolean; code: string; thinking: string; hints: number; opened: boolean; openedAt?: number; chep?: boolean; at: number }
 export interface AnswerRecord { value: string; ok: boolean; at: number }
-export interface LessonRecord { last: number; steps: Record<string, number>; tasks: Record<string, TaskRecord>; answers: Record<string, AnswerRecord>; at: number; /** Ghi chú riêng của bài */ note?: string; noteAt?: number }
+export interface LessonRecord { last: number; steps: Record<string, number>; tasks: Record<string, TaskRecord>; answers: Record<string, AnswerRecord>; at: number; /** Ghi chú riêng của bài */ note?: string; noteAt?: number; /** Lúc chứng minh là đã biết bài này bằng bài kiểm tra, không học từng bước */ biet?: number }
 /** Một thẻ ôn. `s` là trạng thái của FSRS, `spaced` là đã từng trả lời đúng sau ít nhất 3 ngày */
 export interface CardRecord { s: CardState; first: number; spaced: boolean; at: number }
-export interface Progress { v: 1; current: string | null; at: number; lessons: Record<string, LessonRecord>; cards: Record<string, CardRecord>; days: Record<string, number>; /** Số ngày muốn học mỗi tuần */ goal: number }
+/** Lần kiểm tra gần nhất của một phase. `ok` giữ lại nếu từng đạt */
+export interface ThiRecord { at: number; dung: number; cau: number; code: number; bai: number; ok: boolean; lan: number }
+/** Đường học: đủ mọi bài, hay chỉ các bài cốt lõi để xin thực tập */
+export type Duong = 'du' | 'ngan';
+export interface Progress { thi?: Record<string, ThiRecord>; duong?: Duong; v: 1; current: string | null; at: number; lessons: Record<string, LessonRecord>; cards: Record<string, CardRecord>; days: Record<string, number>; /** Số ngày muốn học mỗi tuần */ goal: number }
 export interface LessonNeeds { mainTask: string; exercises: string[]; cards: string[] }
 export interface Backend { load(): Progress | null; save(p: Progress): boolean }
 
@@ -40,6 +44,7 @@ export function parseProgress(raw: unknown): Progress | null {
       at: num(l.at),
       steps: isObj(l.steps) ? Object.fromEntries(Object.entries(l.steps).filter(([, v]) => typeof v === 'number')) as Record<string, number> : {},
       tasks: mapObj(l.tasks, (t) => ({ attempts: num(t.attempts), passed: t.passed === true, code: str(t.code), thinking: str(t.thinking), hints: num(t.hints), opened: t.opened === true, at: num(t.at), ...(typeof t.tries === 'number' && { tries: num(t.tries) }), ...(typeof t.openedAt === 'number' && { openedAt: num(t.openedAt) }), ...(t.chep === true && { chep: true }) })),
+      ...(typeof l.biet === 'number' && { biet: num(l.biet) }),
       ...(typeof l.note === 'string' && l.note && { note: l.note, noteAt: num(l.noteAt) }),
       answers: mapObj(l.answers, (a) => ({ value: str(a.value), ok: a.ok === true, at: num(a.at) })),
     })),
@@ -47,6 +52,8 @@ export function parseProgress(raw: unknown): Progress | null {
       const s = isObj(c) ? parseCard(c.s) : null;
       return s && isObj(c) ? [[k, { s, first: num(c.first), spaced: c.spaced === true, at: num(c.at) }]] : [];
     })) : {},
+    ...(isObj(raw.thi) && { thi: mapObj(raw.thi, (t) => ({ at: num(t.at), dung: num(t.dung), cau: num(t.cau), code: num(t.code), bai: num(t.bai), ok: t.ok === true, lan: num(t.lan) })) }),
+    ...((raw.duong === 'ngan' || raw.duong === 'du') && { duong: raw.duong }),
     days: isObj(raw.days) ? Object.fromEntries(Object.entries(raw.days).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number')) as Record<string, number> : {},
   };
 }
@@ -68,7 +75,7 @@ export function merge(a: Progress, b: Progress): Progress {
     const answers: Record<string, AnswerRecord> = { ...p.answers };
     for (const [k, v] of Object.entries(q.answers)) if (!answers[k] || v.at > answers[k].at) answers[k] = v;
     const n = (p.noteAt ?? 0) >= (q.noteAt ?? 0) ? p : q;
-    lessons[id] = { last: (p.at >= q.at ? p : q).last, at: Math.max(p.at, q.at), steps, tasks, answers, ...(n.noteAt && { note: n.note ?? '', noteAt: n.noteAt }) };
+    lessons[id] = { last: (p.at >= q.at ? p : q).last, at: Math.max(p.at, q.at), steps, tasks, answers, ...((p.biet || q.biet) && { biet: Math.min(p.biet ?? Infinity, q.biet ?? Infinity) }), ...(n.noteAt && { note: n.note ?? '', noteAt: n.noteAt }) };
   }
   const cards: Record<string, CardRecord> = { ...a.cards };
   for (const [k, c] of Object.entries(b.cards)) {
@@ -77,22 +84,28 @@ export function merge(a: Progress, b: Progress): Progress {
   }
   const days: Record<string, number> = { ...a.days };
   for (const [k, n] of Object.entries(b.days)) days[k] = Math.max(days[k] ?? 0, n);
-  return { v: 1, current: newer.current ?? a.current ?? b.current, at: Math.max(a.at, b.at), lessons, cards, days, goal: newer.goal };
+  const thi: Record<string, ThiRecord> = { ...a.thi };
+  for (const [k, t] of Object.entries(b.thi ?? {})) { const m = thi[k]; thi[k] = !m ? t : { ...(t.at > m.at ? t : m), ok: t.ok || m.ok, lan: Math.max(t.lan, m.lan) }; }
+  const duong = newer.duong ?? a.duong ?? b.duong;
+  return { v: 1, current: newer.current ?? a.current ?? b.current, at: Math.max(a.at, b.at), lessons, cards, days, goal: newer.goal, ...(Object.keys(thi).length > 0 && { thi }), ...(duong && { duong }) };
 }
 
 const DAY = 86_400_000;
+/** Hai loại thẻ ôn không phải trắc nghiệm: viết lại code chính, và kể lại bài bằng lời */
+export const THE_CODE = '@code', THE_KE = '@ke';
 /**
  * Mức của một bài. Đọc xong không làm tăng mức.
- *   Practicing  tự code qua hết test, không tính lần vừa xem lời giải xong
- *   Competent   qua hết bài tập, và 70% thẻ ôn từng trả lời đúng sau ít nhất 3 ngày
+ *   Practicing  tự code qua hết test, không tính lần vừa xem lời giải xong. Đạt bài kiểm tra thì cũng tính
+ *   Competent   qua hết bài tập, 70% thẻ ôn từng trả lời đúng sau ít nhất 3 ngày, và đã viết lại được code chính từ ô trống
  *   Mastered    như trên, và 90% thẻ đã nhớ được từ 21 ngày trở lên
  */
 export function levelOf(p: Progress, id: string, need: LessonNeeds): Level {
   const l = p.lessons[id];
-  if (!l || !l.at) return 'Not Started';
-  if (!l.tasks[need.mainTask]?.passed) return 'Learning';
+  if (!l || (!l.at && !l.biet)) return 'Not Started';
+  if (!l.tasks[need.mainTask]?.passed) return l.biet ? 'Practicing' : 'Learning';
   const share = (ok: (c: CardRecord) => boolean) => (need.cards.length ? need.cards.filter((k) => p.cards[k] && ok(p.cards[k])).length / need.cards.length : 1);
-  if (!need.exercises.every((t) => l.tasks[t]?.passed) || share((c) => c.spaced) < 0.7) return 'Practicing';
+  const code = `${id}/${THE_CODE}`;
+  if (!need.exercises.every((t) => l.tasks[t]?.passed) || share((c) => c.spaced) < 0.7 || (need.cards.includes(code) && !p.cards[code]?.spaced)) return 'Practicing';
   return share((c) => c.s.stability >= 21) >= 0.9 ? 'Mastered' : 'Competent';
 }
 export const dueCards = (p: Progress, now: number) => Object.entries(p.cards).filter(([, c]) => c.s.due <= now).sort((a, b) => a[1].s.due - b[1].s.due).map(([k]) => k);
@@ -151,6 +164,12 @@ export class ProgressStore {
     const p = this.get(), k = `${id}/${key}`, at = this.now();
     if (card && !p.cards[k]) { this.commit({ ...p, cards: { ...p.cards, [k]: { s: startCard(at, ok), first: at, spaced: false, at } } }); this.countDay(); }
   };
+  /** Thêm một thẻ ôn mà không ghi vào bài: viết lại code, kể lại, hoặc câu đã trả lời ở bài kiểm tra. Có rồi thì thôi */
+  themThe = (id: string, loai: string, ok = true) => { const p = this.get(), k = `${id}/${loai}`, at = this.now(); if (!p.cards[k]) this.commit({ ...p, at, cards: { ...p.cards, [k]: { s: startCard(at, ok), first: at, spaced: false, at } } }); };
+  /** Đánh dấu các bài là đã biết, sau khi đạt bài kiểm tra */
+  biet = (ids: string[]) => { const p = this.get(), at = this.now(), lessons = { ...p.lessons }; for (const id of ids) lessons[id] = { ...emptyLesson(), ...lessons[id], biet: lessons[id]?.biet ?? at }; this.commit({ ...p, at, lessons }); };
+  thi = (n: string, r: Omit<ThiRecord, 'at' | 'lan'>) => { const p = this.get(), at = this.now(), cu = p.thi?.[n]; this.commit({ ...p, at, thi: { ...p.thi, [n]: { ...r, ok: r.ok || !!cu?.ok, at, lan: (cu?.lan ?? 0) + 1 } } }); this.countDay(); };
+  setDuong = (duong: Duong) => this.commit({ ...this.get(), at: this.now(), duong });
   review = (k: string, g: Grade) => {
     const p = this.get(), c = p.cards[k], at = this.now();
     if (!c) return;

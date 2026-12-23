@@ -7,7 +7,7 @@ class NganSach:
 
     def _don(self, luc):
         for d in (self.moi, self.lai):
-            while d and d[0] <= luc - self.cua_so:
+            while d and d[0] <= luc - self.cua_so:  #: Chỉ tính trong một cửa sổ thời gian gần đây.
                 d.popleft()
 
     def yeu_cau(self, luc):
@@ -16,7 +16,7 @@ class NganSach:
 
     def duoc_thu(self, luc):
         self._don(luc)
-        if len(self.lai) >= max(self.toi_thieu, self.ti_le * len(self.moi)):
+        if len(self.lai) >= max(self.toi_thieu, self.ti_le * len(self.moi)):  #: Số lần thử lại không vượt quá 10% số yêu cầu mới. Nhờ vậy lúc bên kia quá tải, ta không dồn thêm tải vào.
             return False
         self.lai.append(luc)
         return True

@@ -12,5 +12,5 @@ def tron(a, b):
 def tron_k(ds):
     ds = [list(d) for d in ds]
     while len(ds) > 1:
-        ds = [tron(ds[i], ds[i + 1]) if i + 1 < len(ds) else ds[i] for i in range(0, len(ds), 2)]
+        ds = [tron(ds[i], ds[i + 1]) if i + 1 < len(ds) else ds[i] for i in range(0, len(ds), 2)]  #: Trộn từng cặp cùng lúc, mỗi vòng số dãy còn một nửa. Trộn dồn lần lượt vào một dãy thì các số đầu bị chép đi chép lại k lần.
     return ds[0] if ds else []

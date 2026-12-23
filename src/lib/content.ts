@@ -1,10 +1,12 @@
 import { getCollection } from 'astro:content';
 import { CHUONG } from '../data/chuong-sach';
+import { DUONG_NGAN } from '../data/duong-ngan';
 import katex from 'katex';
 import { Marked } from 'marked';
 import { choicesOf, parseSteps } from './lessonFile';
 import { checksOf, parseProject } from './projectFile';
 import { stepUrl, url, type LessonInfo } from './lessons';
+import { THE_CODE, THE_KE } from './progress';
 import { TASKS } from './tasks';
 import { DAU } from './tuDien';
 import { phutTungBuoc } from './thoiGian';
@@ -29,8 +31,10 @@ export async function allLessons() {
 }
 export async function lessonList(): Promise<LessonInfo[]> {
   const all = await allLessons(), by = new Map(all.map((l) => [l.id, l.data]));
-  return all.map(({ id, data: d, choices, exercises, steps }) => ({ id, title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, phut: phutTungBuoc(steps), summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: choices.map((c) => `${id}/${c.id}`) }));
+  return all.map(({ id, data: d, choices, exercises, steps }) => ({ id, ngan: DUONG_NGAN.includes(id), title: d.title, phase: d.phase, order: d.order, mainTask: d.mainTask, phut: phutTungBuoc(steps), summary: d.summary, needs: d.needs, outside: d.needs.filter((n) => by.get(n)!.phase !== d.phase).map((n) => by.get(n)!.title), exercises, cards: [...choices.map((c) => `${id}/${c.id}`), ...theDai(steps, d.mainTask).map((k) => `${id}/${k}`)] }));
 }
+/** Bài này có thẻ viết lại code và thẻ kể lại không */
+export const theDai = (steps: Awaited<ReturnType<typeof allLessons>>[number]['steps'], mainTask: string) => [...(TASKS[mainTask] ? [THE_CODE] : []), ...(steps.some((s) => s.blocks.some((b) => b.type === 'giaithich')) ? [THE_KE] : [])];
 /** Bài nào thuộc phase nào */
 export const phaseMap = async () => Object.fromEntries((await allLessons()).map((l) => [l.id, l.data.phase]));
 /** Mọi minh họa, dùng cho Phòng thí nghiệm và ô tìm kiếm */

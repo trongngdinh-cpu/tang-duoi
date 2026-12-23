@@ -8,5 +8,5 @@ def tach(du, manh):
             return None
         return g if isinstance(g, dict) else None
 
-    *dong, du = (du + manh).split("\n")
-    return [doc(d) for d in dong if d.strip()], du
+    *dong, du = (du + manh).split("\n")  #: Mảnh cuối chưa có dấu xuống dòng nên có thể còn dở, giữ lại chờ phần sau.
+    return [doc(d) for d in dong if d.strip()], du  #: Dòng hỏng thì trả `None`, các dòng khác vẫn đọc được.

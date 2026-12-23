@@ -21,4 +21,4 @@ export const PHASES = [
 /** Ghép đường dẫn với base, để trang chạy đúng cả ở tên-miền/tang-duoi/ */
 export const url = (path = '') => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 export const stepUrl = (lesson: string, step: number) => url(`bai/${lesson}/${step}/`);
-export interface LessonInfo { id: string; title: string; phase: number; order: number; mainTask: string; phut: number[]; summary: string; /** Tên các bài cần trước ở phase khác */ needs: string[]; outside: string[]; exercises: string[]; cards: string[] }
+export interface LessonInfo { /** Có nằm trên đường ngắn tới thực tập không */ ngan: boolean; id: string; title: string; phase: number; order: number; mainTask: string; phut: number[]; summary: string; /** Tên các bài cần trước ở phase khác */ needs: string[]; outside: string[]; exercises: string[]; cards: string[] }

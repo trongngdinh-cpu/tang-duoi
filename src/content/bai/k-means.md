@@ -173,7 +173,7 @@ Phân cụm khách hàng theo (tuổi, thu nhập tính bằng đồng). Các c�
 # 8. Bài tập
 > Bài cuối là một thuật toán phân cụm khác, đi bằng BFS.
 
-:::baitap silhouette nen-mau dbscan
+:::baitap silhouette nen-mau tv-chon-k dbscan
 :::
 
 # 9. Kiểm tra

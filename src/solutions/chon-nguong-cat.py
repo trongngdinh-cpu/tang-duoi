@@ -5,8 +5,8 @@ def nguong(w, bit, n=100):
     for i in range(n, 0, -1):
         c = lon * i / n
         s = c / q
-        e = float(((np.clip(np.round(w / s), -q, q) * s - w) ** 2).mean())
-        if goc is None:
+        e = float(((np.clip(np.round(w / s), -q, q) * s - w) ** 2).mean())  #: Cắt bớt vài số quá lớn thì các số còn lại được chia bậc mịn hơn. Đo sai số tổng để biết nên cắt tới đâu.
+        if goc is None:  #: Lần đầu là không cắt gì, giữ lại để so.
             goc = e
         if tot is None or e < tot[1]:
             tot = (float(c), e)

@@ -11,7 +11,7 @@ def bm25(kho, hoi, k1=1.5, b=0.75):
         c, d = Counter(v), 0.0
         for t in hoi:
             if c[t]:
-                idf = log(1 + (N - df[t] + 0.5) / (df[t] + 0.5))
-                d += idf * c[t] * (k1 + 1) / (c[t] + k1 * (1 - b + b * len(v) / tb))
+                idf = log(1 + (N - df[t] + 0.5) / (df[t] + 0.5))  #: Từ càng hiếm trong kho thì càng có giá trị.
+                d += idf * c[t] * (k1 + 1) / (c[t] + k1 * (1 - b + b * len(v) / tb))  #: Lặp lại nhiều lần thì điểm tăng chậm dần (`k1`), và văn bản dài bị trừ bớt (`b`).
         ra.append(d)
     return ra

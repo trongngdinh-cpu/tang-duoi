@@ -11,13 +11,13 @@ def loc(cap, tim, tra_loi, toi_da_trung=0.6):
             return "trung"
         if not h.strip().endswith("?") or len(h.split()) < 4:
             return "dang"
-        if any(x in h.lower() for x in ("đoạn", "văn bản trên", "bài viết này", "theo tác giả")):
+        if any(x in h.lower() for x in ("đoạn", "văn bản trên", "bài viết này", "theo tác giả")):  #: Người dùng thật không nhìn thấy đoạn văn, nên không bao giờ hỏi "theo đoạn trên".
             return "nhac doan"
-        if len(tu(h) & tu(c["doan"])) / len(tu(h)) > toi_da_trung:
+        if len(tu(h) & tu(c["doan"])) / len(tu(h)) > toi_da_trung:  #: Câu hỏi chép gần hết chữ trong đoạn thì máy nào cũng tìm ra, không đo được gì.
             return "chep"
-        if chuan(tra_loi(h, None)) == chuan(c["dap"]):
+        if chuan(tra_loi(h, None)) == chuan(c["dap"]):  #: Không cần đọc tài liệu mà vẫn trả lời đúng thì câu này không kiểm tra RAG.
             return "tu biet"
-        if chuan(tra_loi(h, c["doan"])) != chuan(c["dap"]):
+        if chuan(tra_loi(h, c["doan"])) != chuan(c["dap"]):  #: Đưa đúng đoạn mà vẫn trả lời khác thì câu hỏi hoặc đáp án có vấn đề.
             return "khong ro"
         return None
 

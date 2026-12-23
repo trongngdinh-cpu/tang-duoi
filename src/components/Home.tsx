@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PHASES, STEPS, gioPhut, minutesLeft, phutKhoang, stepUrl, url, type LessonInfo } from '../lib/lessons';
 import { dueCards, levelOf, thisWeek, type Progress } from '../lib/progress';
-import { useProgress } from '../lib/useProgress';
+import { store, useProgress } from '../lib/useProgress';
 import { Loc, PhasePicker, usePhase } from './Loc';
 import HoaVan from './HoaVan';
 import MatCat from './MatCat';
@@ -13,8 +13,15 @@ type State = 'all' | 'new' | 'open' | 'done';
 const stateOf = (p: Progress, l: LessonInfo): State => { const v = levelOf(p, l.id, l); return v === 'Not Started' ? 'new' : v === 'Learning' ? 'open' : 'done'; };
 const missing = (steps: Record<string, number> = {}) => STEPS.filter((s) => !steps[s.n]).map((s) => s.n);
 /** Bài và bước nên học lúc này. Bước vừa đọc đã xong thì nhảy tới bước đầu tiên còn thiếu */
-export function nextUp(lessons: LessonInfo[], p: Progress) {
-  const open = lessons.filter((l) => missing(p.lessons[l.id]?.steps).length);
+/** Các bài nằm trên đường học đã chọn */
+export function tren(lessons: LessonInfo[], p: Progress): LessonInfo[] {
+  if (p.duong !== 'ngan') return lessons;
+  // Bài cần trước bị ẩn thì nối mũi tên sang bài gần nhất còn hiện, để sơ đồ không có bài mồ côi
+  const by = new Map(lessons.map((l) => [l.id, l])), noi = (id: string): string[] => { const l = by.get(id); return !l || l.ngan ? [id] : l.needs.flatMap(noi); };
+  return lessons.filter((l) => l.ngan).map((l) => ({ ...l, needs: [...new Set(l.needs.flatMap(noi))] }));
+}
+export function nextUp(all: LessonInfo[], p: Progress) {
+  const lessons = tren(all, p), open = lessons.filter((l) => !p.lessons[l.id]?.biet && missing(p.lessons[l.id]?.steps).length);
   const now = open.find((l) => l.id === p.current) ?? open.filter((l) => p.lessons[l.id]?.at).sort((a, b) => p.lessons[b.id].at - p.lessons[a.id].at)[0] ?? open[0] ?? lessons[0];
   const rec = p.lessons[now.id], left = missing(rec?.steps), last = rec?.last ?? 1;
   // Bước đang mở đã xong thì sang bước kế còn thiếu. Tới bước cuối mà phía trước còn bỏ dở thì quay về đó
@@ -22,8 +29,8 @@ export function nextUp(lessons: LessonInfo[], p: Progress) {
   return { now, step, left, started: !!rec?.at };
 }
 
-export default function Home({ lessons, projects, reviewHref, progressHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; reviewHref: string; progressHref: string }) {
-  const p = useProgress();
+export default function Home({ lessons: moiBai, projects, reviewHref, progressHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; reviewHref: string; progressHref: string }) {
+  const p = useProgress(), ngan = p.duong === 'ngan', lessons = tren(moiBai, p);
   const due = dueCards(p, Date.now()).length, { now, step, left, started } = nextUp(lessons, p);
   const [phase, setPhase] = usePhase(now.phase), mine = lessons.filter((l) => l.phase === phase), section = useRef<HTMLElement>(null);
   const [view, setView] = useState<'' | 'map' | 'list'>(''), [state, setState] = useState<State>('all');
@@ -53,6 +60,8 @@ export default function Home({ lessons, projects, reviewHref, progressHref }: { 
       <section className="lessons" aria-labelledby="lessons-h" ref={section}>
         <div className="bia ve" key={phase} style={{ '--k': phase } as CSSProperties}><HoaVan n={phase} xong={count(phase).ok / count(phase).all} /><h2 id="lessons-h">Phase {phase}: {PHASES[phase - 1]}</h2></div>
         <PhasePicker value={phase} onChange={pick} />
+        <div className="duong" role="group" aria-label="Chọn đường học">{([['du', 'Đường đầy đủ', moiBai], ['ngan', 'Đường ngắn tới thực tập AI', moiBai.filter((l) => l.ngan)]] as const).map(([k, ten, ds]) => <button key={k} type="button" aria-pressed={(k === 'ngan') === ngan} onClick={() => store.setDuong(k)}><b>{ten}</b><span>{ds.length} bài, khoảng {Math.round(ds.reduce((t, l) => t + phutKhoang(l.phut), 0) / 60)} giờ</span></button>)}</div>
+        {ngan && <p className="soft duong-chu">Đường ngắn giữ phần cần để viết được code, qua vòng thuật toán dễ và làm được ứng dụng LLM có đánh giá. {moiBai.filter((l) => l.phase === phase && !l.ngan).length > 0 && `Phase này đang ẩn ${moiBai.filter((l) => l.phase === phase && !l.ngan).length} bài, chuyển lại đường đầy đủ lúc nào cũng được.`}</p>}
         <div className="xem">
           <div className="xem-kieu" role="group" aria-label="Kiểu xem"><button type="button" aria-pressed={view === 'map'} onClick={() => look('map')}>Sơ đồ</button><button type="button" aria-pressed={view === 'list'} onClick={() => look('list')}>Danh sách</button></div>
           <div className="chi-ds" data-view={view}><Loc label="Lọc bài theo tình trạng" value={state} onChange={setState} options={[{ id: 'all', name: 'Tất cả', n: n('all') }, { id: 'new', name: 'Chưa mở', n: n('new') }, { id: 'open', name: 'Đang học', n: n('open') }, { id: 'done', name: 'Đã tự code', n: n('done') }]} /></div>
@@ -65,11 +74,12 @@ export default function Home({ lessons, projects, reviewHref, progressHref }: { 
             return (
               <li key={l.id}>
                 <div><h3><span className="mono">{mine.indexOf(l) + 1}</span><a href={stepUrl(l.id, r?.last ?? 1)}>{l.title}</a></h3><p>{l.summary}</p>{l.outside.length > 0 && <p className="soft">Cần từ phase trước: {l.outside.join(', ')}.</p>}</div>
-                <div className="lesson-state">{level === 'Not Started' ? <p className="soft">Chưa mở</p> : <p className="level" data-level={level}>{level}</p>}<div className="ticks" role="img" aria-label={`Xong ${k} trên 10 bước`}>{STEPS.map((s) => <span key={s.n} className={r?.steps[s.n] ? 'on' : ''} />)}</div></div>
+                <div className="lesson-state">{r?.biet && !Object.keys(r.steps).length ? <p className="level" data-level="Practicing">Đã biết sẵn</p> : level === 'Not Started' ? <p className="soft">Chưa mở</p> : <p className="level" data-level={level}>{level}</p>}<div className="ticks" role="img" aria-label={`Xong ${k} trên 10 bước`}>{STEPS.map((s) => <span key={s.n} className={r?.steps[s.n] ? 'on' : ''} />)}</div></div>
               </li>
             );
           })}</ol>
         </div>
+        <a className="thi-moi" href={url(`kiem-tra/phase-${phase}/`)}><b>Kiểm tra Phase {phase}</b><span>{p.thi?.[phase] ? `Lần gần nhất đúng ${p.thi[phase].dung}/${p.thi[phase].cau} câu, ${p.thi[phase].code}/${p.thi[phase].bai} bài code${p.thi[phase].ok ? '. Đã đạt' : ''}.` : '10 câu hỏi và 2 bài code, không gợi ý. Làm sau khi học xong phase, hoặc làm ngay nếu bạn đã biết phần này.'}</span></a>
         {projects.filter((x) => x.phase === phase).map((x) => {
           const a = p.lessons[`du-an-${x.id}`]?.answers ?? {}, done = Object.values(a).filter((v) => v.ok).length;
           return <a key={x.id} className="project-link" href={url(`du-an/${x.id}/`)}><span>Project cuối phase, {x.hours}</span><b>{x.title}</b><p>{x.summary}</p><small>{done ? `Đã xong ${done}/${x.checks} việc` : 'Chưa bắt đầu'}</small></a>;

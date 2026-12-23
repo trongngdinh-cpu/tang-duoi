@@ -10,4 +10,4 @@ def vi_tri_chen(a, x):
 
 
 def dem_so_lan(a, x):
-    return vi_tri_chen(a, x + 1) - vi_tri_chen(a, x)
+    return vi_tri_chen(a, x + 1) - vi_tri_chen(a, x)  #: Chỗ bắt đầu của số lớn hơn x trừ chỗ bắt đầu của x. Hai lần Binary Search, không phải đếm từng số dù có một triệu số trùng nhau.

@@ -12,7 +12,7 @@ export interface TaskSpec {
   id: string;
   lesson: string;
   title: string;
-  level?: 'Dễ' | 'Vừa' | 'Khó';
+  level?: 'Dễ' | 'Vừa' | 'Khó' | 'Thư viện';
   /** Mỗi phần tử là một đoạn. Chữ trong dấu `...` hiện dạng code */
   statement: string[];
   example?: { input: string; output: string };

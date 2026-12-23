@@ -11,7 +11,7 @@ def gop(nhan, vong=30):
     T = {}
     for c, ds in cau.items():
         d = Counter(l for _, l in ds)
-        T[c] = [d[k] / len(ds) for k in range(m)]
+        T[c] = [d[k] / len(ds) for k in range(m)]  #: Bắt đầu bằng cách đếm phiếu, ai cũng như ai.
 
     def buoc_m():
         P = [sum(t[k] for t in T.values()) / len(T) for k in range(m)]
@@ -20,14 +20,14 @@ def gop(nhan, vong=30):
             bang = [[0.01] * m for _ in range(m)]
             for c, l in ds:
                 for k in range(m):
-                    bang[k][l] += T[c][k]
+                    bang[k][l] += T[c][k]  #: Từ đáp án đang đoán, tính xem mỗi người hay nhầm lớp nào thành lớp nào.
             C[u] = [[x / sum(h) for x in h] for h in bang]
         return P, C
 
     for _ in range(vong):
         P, C = buoc_m()
         for c, ds in cau.items():
-            lg = [math.log(max(P[k], 1e-300)) + sum(math.log(C[u][k][l]) for u, l in ds) for k in range(m)]
+            lg = [math.log(max(P[k], 1e-300)) + sum(math.log(C[u][k][l]) for u, l in ds) for k in range(m)]  #: Rồi từ độ tin của từng người, đoán lại đáp án. Lặp đi lặp lại, hai bên sửa cho nhau.
             e = [math.exp(x - max(lg)) for x in lg]
             T[c] = [x / sum(e) for x in e]
     P, C = buoc_m()

@@ -2,7 +2,7 @@ class Lop:
     def forward(self, x):
         raise NotImplementedError
 
-    def __call__(self, x):
+    def __call__(self, x):  #: Nhờ `__call__` mà viết `lop(x)` được như gọi hàm. PyTorch cũng làm vậy, và thêm vài việc khác ở chỗ này.
         return self.forward(x)
 
     def so_tham_so(self):
@@ -26,11 +26,11 @@ class Sequential(Lop):
 
     def forward(self, x):
         for lop in self.lop:
-            x = lop(x)
+            x = lop(x)  #: Đầu ra của lớp này là đầu vào của lớp sau. Cả mạng chỉ là vòng lặp này.
         return x
 
     def so_tham_so(self):
-        return sum(lop.so_tham_so() for lop in self.lop)
+        return sum(lop.so_tham_so() for lop in self.lop)  #: Mỗi lớp tự biết mình có bao nhiêu tham số. Lớp ngoài chỉ hỏi rồi cộng, kể cả khi bên trong lại là một `Sequential` nữa.
 
     def __len__(self):
         return len(self.lop)

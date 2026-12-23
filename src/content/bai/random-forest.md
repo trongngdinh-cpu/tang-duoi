@@ -158,7 +158,7 @@ Dữ liệu có xu hướng tăng đều theo năm, random forest đoán năm t�
 # 8. Bài tập
 > Bài đầu chứng minh con số 37%.
 
-:::baitap ngoai-tui dam-dong xao-cot
+:::baitap ngoai-tui dam-dong tv-tim-tham-so xao-cot
 :::
 
 # 9. Kiểm tra

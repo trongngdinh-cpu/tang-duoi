@@ -222,7 +222,7 @@ print(hoi("Nam", "chào"))
 # 8. Bài tập
 > Ba mảnh còn lại của framework: lớp giữa, phụ thuộc, và giao kèo với máy chủ.
 
-:::baitap lop-giua tiem-phu-thuoc asgi
+:::baitap lop-giua tiem-phu-thuoc tv-fastapi asgi
 :::
 
 # 9. Kiểm tra

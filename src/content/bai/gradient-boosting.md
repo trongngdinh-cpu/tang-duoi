@@ -180,7 +180,7 @@ XGBoost cho xác suất, bạn đặt `scale_pos_weight=50` vì lớp hiếm. X�
 # 8. Bài tập
 > Bài giữa là trái tim của XGBoost.
 
-:::baitap phan-du-loss gain-xgboost boosting-phan-lop
+:::baitap phan-du-loss gain-xgboost tv-dung-som boosting-phan-lop
 :::
 
 # 9. Kiểm tra

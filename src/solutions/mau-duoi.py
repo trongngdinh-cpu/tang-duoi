@@ -7,11 +7,11 @@ class MauDuoi:
 
     def _quyet(self):
         c, (_, ds) = self.dang.popitem(False)
-        if any(b["loi"] for b in ds):
+        if any(b["loi"] for b in ds):  #: Quyết định khi chuyến **đã xong**, nên chuyến lỗi và chuyến chậm luôn được giữ.
             ly_do = "loi"
         elif any(b["goc"] and b["ms"] >= self.cham for b in ds):
             ly_do = "cham"
-        elif int(c[-8:], 16) % 10000 < self.ti_le * 10000:
+        elif int(c[-8:], 16) % 10000 < self.ti_le * 10000:  #: Phần bình thường thì giữ theo tỉ lệ. Tính từ mã chuyến nên mọi máy chủ cùng quyết định như nhau.
             ly_do = "mau"
         else:
             ly_do = "bo"
@@ -31,13 +31,13 @@ class MauDuoi:
     def them(self, buoc, luc):
         ra, c = self.het_gio(luc), buoc["chuyen"]
         if c in self.qd:
-            if self.qd[c]:
+            if self.qd[c]:  #: Bước tới muộn thì đi theo quyết định đã có.
                 ra.append((c, True, "muon", [buoc]))
             elif buoc["loi"]:
                 self.qd[c] = True
                 ra.append((c, True, "loi", [buoc]))
             return ra
         self.dang.setdefault(c, (luc, []))[1].append(buoc)
-        if len(self.dang) > self.toi_da:
+        if len(self.dang) > self.toi_da:  #: Quá nhiều chuyến đang chờ thì quyết sớm cho chuyến cũ nhất, để bộ nhớ không tràn.
             ra.append(self._quyet())
         return ra

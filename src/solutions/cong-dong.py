@@ -14,17 +14,17 @@ def cum(canh, vong=20):
         for i in sorted(ke):
             toi = defaultdict(float)
             for j, w in ke[i].items():
-                toi[c[j]] += w
+                toi[c[j]] += w  #: Từ nút này có bao nhiêu dây nối tới từng cụm.
             S[c[i]] -= k[i]
-            loi = lambda C: toi[C] - k[i] * S[C] / (2 * m)
+            loi = lambda C: toi[C] - k[i] * S[C] / (2 * m)  #: Lời của việc vào một cụm: số dây thật trừ đi số dây sẽ có nếu nối ngẫu nhiên.
             tot, diem = c[i], loi(c[i])
             for C in sorted(set(toi)):
-                if loi(C) > diem + 1e-12:
+                if loi(C) > diem + 1e-12:  #: Phải tốt hơn hẳn mới chuyển, để không nhảy qua nhảy lại mãi.
                     tot, diem = C, loi(C)
             doi |= tot != c[i]
             c[i] = tot
             S[tot] += k[i]
-        if not doi:
+        if not doi:  #: Đi hết một vòng mà không ai chuyển thì xong.
             break
     nhom = defaultdict(list)
     for i in sorted(c):

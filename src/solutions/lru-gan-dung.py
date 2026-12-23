@@ -14,7 +14,7 @@ class Lru:
         bo = None
         if k not in self.v and len(self.v) >= self.toi_da:
             ds = sorted(self.v)
-            bo = min(self.rng.sample(ds, min(self.mau, len(ds))), key=self.dung.get)
+            bo = min(self.rng.sample(ds, min(self.mau, len(ds))), key=self.dung.get)  #: Lấy vài khóa ngẫu nhiên rồi bỏ cái lâu không dùng nhất trong đó. Không phải giữ cả hàng đúng thứ tự, mà kết quả gần như tốt bằng.
             del self.v[bo], self.dung[bo]
         self.v[k], self.dung[k] = v, self.luc
         return bo

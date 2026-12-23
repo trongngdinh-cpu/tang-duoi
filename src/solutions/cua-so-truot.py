@@ -9,11 +9,11 @@ class GioiHan:
         o = int(luc // g)
         qua = luc / g - o
         try:
-            nay = self.redis.cong(f"{khach}:{o}", 2 * g)
+            nay = self.redis.cong(f"{khach}:{o}", 2 * g)  #: Đếm ở Redis nên mọi máy chủ dùng chung một con số.
             truoc = self.redis.lay(f"{khach}:{o - 1}")
         except Exception:
-            return True, 0, 0
-        uoc = truoc * (1 - qua) + nay
+            return True, 0, 0  #: Redis chết thì cho qua. Bộ giới hạn hỏng không được kéo cả dịch vụ chết theo.
+        uoc = truoc * (1 - qua) + nay  #: Cửa sổ trước chỉ tính phần còn nằm trong khoảng vừa qua. Nhờ vậy không ai dồn gấp đôi ở ranh giới hai phút.
         if uoc <= m:
             return True, max(0, int(m - uoc)), 0
         cho = None

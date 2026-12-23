@@ -7,7 +7,7 @@ def soi(chu):
         if not t or t.startswith("#"):
             continue
         dau = dau or i
-        if t.endswith("\\"):
+        if t.endswith("\\"):  #: Dấu `\` ở cuối dòng nối với dòng dưới, phải ghép lại thành một lệnh.
             noi += t[:-1] + " "
             continue
         ten, _, sau = (noi + t).strip().partition(" ")
@@ -19,7 +19,7 @@ def soi(chu):
         if l == "FROM":
             anh = next(p for p in phan if not p.startswith("--"))
             the = anh.rsplit("/", 1)[-1].partition(":")[2]
-            if "@sha256:" not in anh and anh != "scratch" and anh not in ten_chang and the in ("", "latest"):
+            if "@sha256:" not in anh and anh != "scratch" and anh not in ten_chang and the in ("", "latest"):  #: Không ghi phiên bản thì hôm nay build khác hôm qua.
                 loi.append((d, 0, "ban-chung"))
             if len(phan) > 2 and phan[-2].upper() == "AS":
                 ten_chang.add(phan[-1])
@@ -39,10 +39,10 @@ def soi(chu):
     for c in chang:
         cai = [i for i, (_, l, s) in enumerate(c) if l == "RUN" and re.search(r"pip install|npm install|npm ci", s)]
         for i, (d, l, s) in enumerate(c):
-            if l in ("COPY", "ADD") and s.split()[0] == "." and any(j > i for j in cai):
+            if l in ("COPY", "ADD") and s.split()[0] == "." and any(j > i for j in cai):  #: Chép hết code rồi mới cài thư viện: sửa một dòng code là phải cài lại từ đầu.
                 loi.append((d, 2, "chep-som"))
     if chang:
         nguoi = [s for _, l, s in chang[-1] if l == "USER"]
-        if not nguoi or nguoi[-1].split(":")[0] in ("root", "0"):
+        if not nguoi or nguoi[-1].split(":")[0] in ("root", "0"):  #: Không đổi người dùng thì chương trình chạy bằng quyền root.
             loi.append((chang[-1][0][0], 4, "root"))
     return [(d, m) for d, _, m in sorted(loi)]

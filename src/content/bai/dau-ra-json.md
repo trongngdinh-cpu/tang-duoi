@@ -206,7 +206,7 @@ except json.JSONDecodeError as e:
 # 8. Bài tập
 > Bài cuối là constrained decoding thu nhỏ.
 
-:::baitap tim-json kiem-schema ep-sinh
+:::baitap tim-json kiem-schema tv-pydantic ep-sinh
 :::
 
 # 9. Kiểm tra

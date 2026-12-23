@@ -13,11 +13,11 @@ def train(So, X, y, an=8, lr=0.1, buoc=100, hat=0):
 
     ra = []
     for _ in range(buoc):
-        loss = sum((du_doan(x) - t) ** 2 for x, t in zip(X, y)) * (1 / len(X))
+        loss = sum((du_doan(x) - t) ** 2 for x, t in zip(X, y)) * (1 / len(X))  #: Tính loss cũng chính là lúc đồ thị được ghi lại.
         for p in tham_so:
-            p.g = 0.0
+            p.g = 0.0  #: Xóa gradient cũ, vì `backward` cộng dồn vào `g`.
         loss.backward()
         for p in tham_so:
-            p.v -= lr * p.g
+            p.v -= lr * p.g  #: Một bước gradient descent cho từng số.
         ra.append(float(loss.v))
     return ra, lambda x: du_doan(x).v

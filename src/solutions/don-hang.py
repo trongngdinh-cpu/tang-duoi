@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 
-@dataclass
+@dataclass  #: `@dataclass` tự viết `__init__`, `__repr__` và `__eq__` từ danh sách tên bên dưới.
 class Mon:
     ten: str
     gia: int
@@ -14,7 +14,7 @@ class Mon:
 @dataclass
 class DonHang:
     khach: str
-    mon: list = field(default_factory=list)
+    mon: list = field(default_factory=list)  #: Không được viết `mon: list = []`, vì mọi đơn hàng sẽ dùng chung một list. `default_factory` tạo list mới cho từng đơn.
 
     def them(self, mon):
         self.mon.append(mon)

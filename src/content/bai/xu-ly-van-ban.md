@@ -170,7 +170,7 @@ Tính IDF trên toàn bộ dữ liệu rồi mới chia train và test. Vấn đ
 # 8. Bài tập
 > Bài giữa là BM25, thứ các công cụ tìm kiếm thật vẫn dùng.
 
-:::baitap tui-tu bo-dau-de-tim bm25
+:::baitap tui-tu bo-dau-de-tim tv-tim-tfidf bm25
 :::
 
 # 9. Kiểm tra

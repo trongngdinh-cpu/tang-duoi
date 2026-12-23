@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import KiemTra from '../../components/KiemTra.tsx';
+import HoaVanKho from '../../components/HoaVanKho.astro';
+import { PHASES, url } from '../../lib/lessons';
+export const getStaticPaths = () => PHASES.map((name, i) => ({ params: { phase: `phase-${i + 1}` }, props: { name, n: i + 1 } }));
+const { name, n } = Astro.props;
+---
+<Base title={`Kiểm tra Phase ${n}: ${name}`} description={`Bài kiểm tra tổng hợp của Phase ${n}: 10 câu hỏi và 2 bài code, không gợi ý.`} section="map">
+  <HoaVanKho tang={[n]} />
+  <main id="noi-dung" class="plain wide thi"><h1>Kiểm tra Phase {n}: {name}</h1><KiemTra client:load phase={n} src={url(`kiem-tra/phase-${n}.json`)} home={url(`#phase-${n}`)} /></main>
+</Base>

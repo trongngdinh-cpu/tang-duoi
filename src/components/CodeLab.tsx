@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MIN_THINKING, TU_NGHI, canOpenSolution, duocVietLai, soLanThu, thieuTu } from '../lib/progress';
+import { MIN_THINKING, THE_CODE, TU_NGHI, canOpenSolution, duocVietLai, soLanThu, thieuTu } from '../lib/progress';
 import { khungSuon } from '../lib/khung';
 import { chiaDe, tachY } from '../lib/de';
 import { TimeoutError, runPython } from '../lib/py/client';
@@ -88,7 +88,7 @@ export default function CodeLab({ task, finishes, onDone }: { task: TaskSpec; fi
     if (thi) { onDone(ok, code); return; }
     if (!ok) return;
     if (rec?.opened && !lai) save({ chep: true }); else { save({ passed: true, opened: false, chep: false }); setLai(false); }
-    if (finishes) store.finishStep(task.lesson, finishes);
+    if (finishes) { store.finishStep(task.lesson, finishes); if (!rec?.opened || lai) store.themThe(task.lesson, THE_CODE); }
   });
   const run = () => attempt(async () => {
     const job = task.mode === 'script' ? { code, stdin: trial.split('\n') } : { code: `${code}\nprint(${trial})`, stdin: [] };

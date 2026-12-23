@@ -2,7 +2,9 @@
 
 Web tự học AI Engineering bằng tiếng Việt. Mỗi bài đi theo 10 bước: đoán, hiểu, nhìn cơ chế chạy, tự code, tự giải thích.
 
-**Đã có trên web:** Phase 1 Python (25 bài), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), Phase 5 Machine Learning (19), Phase 6 Deep Learning (13), Phase 7 NLP và LLM (17, có mini GPT chạy trong trang), Phase 8 Ứng dụng LLM (13), Phase 9 AI Agents (11), Phase 10 RAG (10), Phase 11 Đánh giá (9), Phase 12 Production (12). Tổng cộng 185 bài, 12 project cuối phase (mỗi phase một, có bộ test), 6 notebook PyTorch, 5 notebook chạy LLM thật, trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy.
+**Đã có trên web:** Phase 1 Python (25 bài), Phase 2 CS fundamentals (14), Phase 3 DSA (26), Phase 4 Toán cho AI (17), Phase 5 Machine Learning (19), Phase 6 Deep Learning (13), Phase 7 NLP và LLM (17, có mini GPT chạy trong trang), Phase 8 Ứng dụng LLM (13), Phase 9 AI Agents (11), Phase 10 RAG (10), Phase 11 Đánh giá (9), Phase 12 Production (12). Tổng cộng 186 bài, 12 project cuối phase (mỗi phase một, có bộ test), 6 notebook PyTorch, 5 notebook chạy LLM thật, trang Thí nghiệm, Ôn tập, Tiến độ, Kho sách, Từ điển, Tin mới tự cập nhật mỗi sáng, đồng bộ giữa các máy.
+
+Hai đường học: đầy đủ (186 bài) hoặc đường ngắn cho người cần đi thực tập sớm (96 bài). Biết rồi thì làm bài thử để bỏ qua một bài. Hết mỗi phase có bài kiểm tra trộn. Muốn luyện PyTorch thật thì có thư mục [`bai-tap-pytorch`](bai-tap-pytorch) làm trên máy.
 
 ## Chạy trên máy
 
@@ -47,6 +49,12 @@ src/content/bai/      Mỗi bài một file .md, đủ 10 bước. Trong khối 
 src/tasks/            Đề bài, test case, gợi ý
 src/solutions/        Lời giải mẫu, chỉ tải về khi đã mở khóa
 src/lib/lessonFile.ts Đọc file bài học: câu hỏi, minh họa, bài tập
+src/lib/kiemTra.ts    Ra đề kiểm tra cuối phase và bài thử để bỏ qua một bài
+src/lib/tuDien.ts     Nhận ra thuật ngữ trong bài để mở hộp nghĩa. Danh sách từ ở src/data/tu-dien.ts
+src/lib/de.ts         Tách đề dài thành việc cần làm và các luật
+src/lib/giang.ts      Tách lời giảng ("#: " cuối dòng) ra khỏi code
+src/data/duong-ngan.ts Các bài của đường ngắn, và lý do bỏ những bài còn lại
+bai-tap-pytorch/      6 bài PyTorch làm trên máy, có test
 src/lib/algos/        Thuật toán. Chỉ sinh ra danh sách bước, không biết gì về giao diện
 src/lib/py/           Máy ảo, theo dõi bộ nhớ, bộ chấm code, luồng chạy Python (Pyodide)
 src/lib/progress.ts   Cửa duy nhất để đọc và ghi tiến độ, tính mức của từng bài
@@ -60,7 +68,7 @@ src/scripts/          Thanh đầu trang: ô tìm, menu, số thẻ tới hạn.
 src/components/       Player là bộ điều khiển chung, các Lab chỉ lo phần vẽ
 ```
 
-Sáu quyết định đáng nhớ:
+Những quyết định đáng nhớ:
 
 - **Thuật toán tách khỏi phần vẽ.** Vì mỗi bước là một ảnh chụp trạng thái nên lùi bước, tua và viết test đều dễ.
 - **Minh họa bộ nhớ chạy code thật.** `mem_trace.py` dùng `sys.settrace`, nên giá trị và thứ tự luôn đúng như Python. Đáp án của câu đoán cũng lấy từ kết quả chạy.
@@ -74,7 +82,8 @@ Sáu quyết định đáng nhớ:
 ## Thêm một bài
 
 1. Tạo `src/content/bai/<id>.md`, theo mẫu bài có sẵn. Các khối `:::` được mô tả ở đầu `src/lib/lessonFile.ts`.
-2. Tạo `src/tasks/<id>.ts` với một bài chính và ba bài tập, lời giải ở `src/solutions/<id bài tập>.py`.
+2. Tạo `src/tasks/<id>.ts` với một bài chính và ba bài tập, lời giải ở `src/solutions/<id bài tập>.py`. Mỗi lời giải phải có vài dòng giảng `#: `. Đề cấm dùng thứ gì thì khai báo để máy bắt được.
+   Đáp án đúng của câu trắc nghiệm không được luôn là câu dài nhất: có test chặn.
 3. Có khối `:::lab` hoặc `:::thuat` thì chạy `npm run gen:traces`.
 4. Bài cần PyTorch: viết `notebooks/<tên>.py` (ô ngăn bằng `# %%`), chạy `python scripts/notebooks.py <tên>` để có `.ipynb` kèm kết quả, rồi đặt `:::notebook <tên>` vào bài.
 5. Chạy `npm test`. Test sẽ chạy mọi code mẫu, mọi lời giải, và so đáp án đúng của các câu "In ra gì" với Python thật.

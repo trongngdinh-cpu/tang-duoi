@@ -18,7 +18,7 @@ class Phien:
 
     def _cap(self, h):
         t = self.sinh()
-        self.tk[self._bam(t)] = [h, None]
+        self.tk[self._bam(t)] = [h, None]  #: Chỉ lưu bản băm. Lộ database thì kẻ trộm cũng không có token để dùng.
         return t
 
     def mo(self, nguoi):
@@ -35,8 +35,8 @@ class Phien:
             raise HetPhien("phiên đã kết thúc")
         if o[1] is None:
             o[1] = gio
-        elif gio - o[1] > 10:
-            self.ho[o[0]][2] = False
+        elif gio - o[1] > 10:  #: Chừa 10 giây cho trường hợp mạng chậm gửi lại. Quá lâu mà token cũ còn xuất hiện nghĩa là có hai người cùng giữ nó.
+            self.ho[o[0]][2] = False  #: Không biết ai là chủ thật nên khóa **cả** phiên, bắt đăng nhập lại.
             raise BiTrom("token đã dùng lại xuất hiện")
         return nguoi, self._cap(o[0])
 
@@ -47,6 +47,6 @@ class Phien:
 
     def dong_het(self, nguoi):
         ds = [h for h in self.ho.values() if h[0] == nguoi and h[2]]
-        for h in ds:
+        for h in ds:  #: Đăng xuất mọi thiết bị, và trả về đã đóng bao nhiêu phiên.
             h[2] = False
         return len(ds)

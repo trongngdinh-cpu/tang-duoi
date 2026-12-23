@@ -161,7 +161,7 @@ Bạn thử 200 mô hình, chọn cái có điểm **test** cao nhất là 84%, 
 # 8. Bài tập
 > Bài cuối là cách bắt rò rỉ rất hiệu quả.
 
-:::baitap chia-theo-thoi-gian chuan-hoa-dung cot-dang-ngo
+:::baitap chia-theo-thoi-gian chuan-hoa-dung tv-chia-tap cot-dang-ngo
 :::
 
 # 9. Kiểm tra

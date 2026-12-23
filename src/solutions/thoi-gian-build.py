@@ -10,11 +10,11 @@ def thoi_gian(viec, truoc):
     while q:
         u = q.popleft()
         xong += 1
-        het = bat_dau[u] + viec[u]
+        het = bat_dau[u] + viec[u]  #: Việc này xong lúc nào.
         tot = max(tot, het)
         for v in mo[u]:
-            bat_dau[v] = max(bat_dau[v], het)
+            bat_dau[v] = max(bat_dau[v], het)  #: Muốn bắt đầu thì phải đợi việc **xong muộn nhất** trong các việc nó cần.
             cho[v] -= 1
             if cho[v] == 0:
                 q.append(v)
-    return tot if xong == len(viec) else None
+    return tot if xong == len(viec) else None  #: Tổng thời gian là đường dài nhất trong đồ thị, dù có bao nhiêu máy chạy song song.

@@ -15,11 +15,11 @@ def xep(buoc):
             return 0.0, None
         tot = None
         for i in range(n):
-            if not m >> i & 1 and can[i] & m == can[i]:
+            if not m >> i & 1 and can[i] & m == can[i]:  #: `m` là tập các bước đã chạy, viết thành các bit. Bước nào đủ điều kiện thì mới thử.
                 con = f(m | 1 << i)
                 if con is None:
                     continue
-                v = giay[i] + qua[i] * con[0]
+                v = giay[i] + qua[i] * con[0]  #: Chỉ tốn tiếp phần sau nếu bước này **qua**. Vì vậy bước nhanh mà hay hỏng nên lên đầu.
                 if tot is None or v < tot[0] - 1e-9:
                     tot = v, i
         return tot

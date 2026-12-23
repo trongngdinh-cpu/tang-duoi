@@ -4,5 +4,5 @@ class Nut:
 
 def lat(goc):
     if goc:
-        goc.left, goc.right = lat(goc.right), lat(goc.left)
+        goc.left, goc.right = lat(goc.right), lat(goc.left)  #: Đổi chỗ hai nhánh, mỗi nhánh cũng đã được lật. Vế phải tính xong mới gán, nên không cần biến tạm.
     return goc

@@ -13,10 +13,10 @@ class Doc(HTMLParser):
 
     def handle_starttag(self, the, _):
         if the in BO:
-            self.sau += 1
+            self.sau += 1  #: Đếm độ sâu, vì các khối cần bỏ có thể lồng nhau.
         elif not self.sau:
             if the in KHOI:
-                self.manh.append("\n" + DAU.get(the, ""))
+                self.manh.append("\n" + DAU.get(the, ""))  #: Thẻ khối thì xuống dòng, tiêu đề thì đổi thành `#` để bước cắt đoạn còn dùng được.
             elif the in ("td", "th"):
                 self.manh.append(" | ")
 
@@ -28,7 +28,7 @@ class Doc(HTMLParser):
 
     def handle_data(self, chu):
         if not self.sau:
-            self.manh.append(re.sub(r"\s+", " ", chu))
+            self.manh.append(re.sub(r"\s+", " ", chu))  #: HTML xuống dòng tùy hứng, gom mọi khoảng trắng thành một.
 
 
 def chu(html):

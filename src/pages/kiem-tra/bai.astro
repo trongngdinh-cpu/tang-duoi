@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import KiemTra from '../../components/KiemTra.tsx';
+import { url } from '../../lib/lessons';
+---
+<Base title="Thử vượt bài" description="Đã biết bài này rồi thì làm bài code chính và vài câu hỏi để đi tiếp." section="map">
+  <main id="noi-dung" class="plain wide thi"><h1>Thử vượt bài</h1><KiemTra client:load src={url('on-tap/')} home={url()} /></main>
+</Base>

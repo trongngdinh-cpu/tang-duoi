@@ -6,12 +6,12 @@ class Bang:
         self.giu, self.hong, self.kq = {}, Counter(), {}
 
     def _don(self, luc):
-        for t in [t for t, (_, h) in self.giu.items() if h <= luc]:
+        for t in [t for t, (_, h) in self.giu.items() if h <= luc]:  #: Quá hạn mà không báo gì thì coi như người nhận đã chết, việc được trả lại bảng.
             del self.giu[t]
             self.hong[t] += 1
 
     def _chet(self, t):
-        return t not in self.kq and (self.hong[t] >= self.toi_da or any(self._chet(c) for c in self.viec[t]))
+        return t not in self.kq and (self.hong[t] >= self.toi_da or any(self._chet(c) for c in self.viec[t]))  #: Hỏng quá nhiều lần thì bỏ. Việc nào phụ thuộc vào nó cũng coi như bỏ.
 
     def _tt(self, t):
         if t in self.kq:
@@ -24,7 +24,7 @@ class Bang:
 
     def _cua(self, ai, ten, luc):
         self._don(luc)
-        return ten in self.giu and self.giu[ten][0] == ai
+        return ten in self.giu and self.giu[ten][0] == ai  #: Chỉ người **đang giữ** việc mới được nộp. Người cũ tỉnh lại nộp muộn thì bị từ chối.
 
     def nhan(self, ai, luc):
         self._don(luc)
@@ -36,7 +36,7 @@ class Bang:
     def gia_han(self, ai, ten, luc):
         if not self._cua(ai, ten, luc):
             return False
-        self.giu[ten] = ai, luc + self.han
+        self.giu[ten] = ai, luc + self.han  #: Còn sống thì báo để được giữ tiếp.
         return True
 
     def nop(self, ai, ten, kq, luc):

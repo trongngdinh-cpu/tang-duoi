@@ -10,7 +10,7 @@ def dot_bien(code, ten, thu):
         exec(compile(cay, "dot_bien", "exec"), ns)
         return ns[ten]
 
-    if not thu(nap(ast.parse(code))):
+    if not thu(nap(ast.parse(code))):  #: Bộ test phải xanh trên code gốc trước đã.
         raise ValueError("bộ test phải qua hết trên code gốc trước")
     cho = []
     for i, n in enumerate(ast.walk(ast.parse(code))):
@@ -25,7 +25,7 @@ def dot_bien(code, ten, thu):
         cay = ast.parse(code)
         n = list(ast.walk(cay))[i]
         if isinstance(n, ast.Compare):
-            n.ops[j] = DOI[type(n.ops[j])][0]()
+            n.ops[j] = DOI[type(n.ops[j])][0]()  #: Cố tình làm sai một chỗ, ví dụ `<` thành `<=`.
         elif isinstance(n, ast.Constant):
             n.value += 1
         else:
@@ -34,6 +34,6 @@ def dot_bien(code, ten, thu):
             qua = bool(thu(nap(cay)))
         except Exception:
             qua = False
-        if qua:
+        if qua:  #: Code đã sai mà test vẫn xanh: bộ test có lỗ hổng ở đúng dòng này.
             song.append(f"dòng {dong}: {cu} thành {moi}")
     return round(1 - len(song) / len(cho), 3) if cho else 1.0, song

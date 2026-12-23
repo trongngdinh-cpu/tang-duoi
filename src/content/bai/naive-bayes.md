@@ -185,7 +185,7 @@ Train với 50% thư rác (đã cân bằng cho dễ), nhưng ngoài đời ch�
 # 8. Bài tập
 > Bài cuối dùng cho dữ liệu là số thực.
 
-:::baitap lam-tron-laplace tu-dac-trung gaussian-nb
+:::baitap lam-tron-laplace tu-dac-trung tv-phan-loai-chu gaussian-nb
 :::
 
 # 9. Kiểm tra

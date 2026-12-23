@@ -7,7 +7,7 @@ class Kho:
 
     def ghi(self, id, chu):
         self.da_dung.add(id)
-        for m in self._moi_noi():
+        for m in self._moi_noi():  #: Trong lúc dựng kho mới, mọi thay đổi ghi vào **cả hai** kho.
             m.ghi(id, chu)
 
     def xoa(self, id):
@@ -28,14 +28,14 @@ class Kho:
 
     def nap(self, it):
         for id, chu in it:
-            if id not in self.da_dung:
+            if id not in self.da_dung:  #: Bài vừa được sửa hoặc xóa thì không nạp bản cũ đè lên.
                 self.moi.ghi(id, chu)
 
     def chuyen(self, kiem, lech=0.01):
         n = self.dang.dem()
-        if abs(self.moi.dem() - n) > lech * n or not kiem(self.moi):
+        if abs(self.moi.dem() - n) > lech * n or not kiem(self.moi):  #: Số bài lệch nhiều hoặc kiểm không đạt thì không chuyển.
             return False
-        self.cu, self.dang, self.moi = self.dang, self.moi, None
+        self.cu, self.dang, self.moi = self.dang, self.moi, None  #: Đổi chỗ trong một dòng. Kho cũ vẫn giữ để quay lại được.
         return True
 
     def quay_lai(self):

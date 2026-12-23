@@ -5,11 +5,11 @@ class Nut:
 def nho_thu_k(goc, k):
     st, nut = [], goc
     while True:
-        while nut:
+        while nut:  #: Đi hết sang trái, vì số nhỏ nhất nằm ở đó.
             st.append(nut)
             nut = nut.left
-        nut = st.pop()
+        nut = st.pop()  #: Lấy ra theo đúng thứ tự tăng dần. Tới số thứ k thì dừng, không phải đi hết cây.
         k -= 1
         if k == 0:
             return nut.val
-        nut = nut.right
+        nut = nut.right  #: Xong nút này thì tới các số lớn hơn nó một chút, nằm bên phải.

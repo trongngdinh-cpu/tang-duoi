@@ -3,7 +3,7 @@ def dat_hang(db, don, viec):
     try:
         db.execute("INSERT INTO don VALUES (?, ?)", don)
         for v in viec:
-            db.execute("INSERT INTO thu_di(noi_dung) VALUES (?)", (v,))
+            db.execute("INSERT INTO thu_di(noi_dung) VALUES (?)", (v,))  #: Đơn hàng và lời nhắn nằm chung một giao dịch: có cả hai hoặc không có gì.
         db.execute("COMMIT")
     except BaseException:
         db.execute("ROLLBACK")
@@ -16,7 +16,7 @@ def chuyen(db, gui):
         try:
             gui(i, noi_dung)
         except Exception:
-            break
-        db.execute("UPDATE thu_di SET da_gui = 1 WHERE id = ?", (i,))
+            break  #: Gửi hỏng thì dừng lại, để giữ thứ tự.
+        db.execute("UPDATE thu_di SET da_gui = 1 WHERE id = ?", (i,))  #: Gửi xong mới đánh dấu. Máy chết ở giữa thì thư được gửi hai lần, nên bên nhận phải biết chống trùng.
         n += 1
     return n

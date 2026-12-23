@@ -1,15 +1,15 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { PHASES, STEPS, minutesLeft, stepUrl, url, type LessonInfo } from '../lib/lessons';
-import { type Level, dayKey, dueCards, duocVietLai, levelOf, thisWeek } from '../lib/progress';
+import { THE_CODE, type Level, dayKey, dueCards, duocVietLai, levelOf, thisWeek } from '../lib/progress';
 import { store, useProgress } from '../lib/useProgress';
-import { nextUp, type ProjectInfo } from './Home';
+import { nextUp, tren, type ProjectInfo } from './Home';
 import SyncPanel from './SyncPanel';
 
 const LEVELS: Level[] = ['Not Started', 'Learning', 'Practicing', 'Competent', 'Mastered'];
-const MEAN = ['Chưa mở', 'Đang đọc', 'Tự code qua hết test', 'Qua hết bài tập, ôn lại đúng sau vài ngày', 'Nhớ được từ 3 tuần trở lên'];
+const MEAN = ['Chưa mở', 'Đang đọc', 'Tự code qua hết test, hoặc đạt bài kiểm tra', 'Qua hết bài tập, vài ngày sau vẫn nhớ và viết lại được code', 'Nhớ được từ 3 tuần trở lên'];
 const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-export default function Progress({ lessons, projects, titles, reviewHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; titles: Record<string, string>; reviewHref: string }) {
-  const p = useProgress(), now = Date.now(), [pick, setPick] = useState<Level | null>(null);
+export default function Progress({ lessons: moiBai, projects, titles, reviewHref }: { lessons: LessonInfo[]; projects: ProjectInfo[]; titles: Record<string, string>; reviewHref: string }) {
+  const p = useProgress(), lessons = tren(moiBai, p), now = Date.now(), [pick, setPick] = useState<Level | null>(null);
   const levels = Object.fromEntries(lessons.map((l) => [l.id, levelOf(p, l.id, l)]));
   const due = dueCards(p, now).length, up = nextUp(lessons, p);
   const weeks = 16, today = new Date(now), start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) - (weeks - 1) * 7);
@@ -18,6 +18,8 @@ export default function Progress({ lessons, projects, titles, reviewHref }: { le
   const months = Array.from({ length: weeks }, (_, w) => { const f = days.slice(w * 7, w * 7 + 7).find((x) => x.d.getDate() === 1); return w === 0 && !f ? `Th${days[0].d.getMonth() + 1}` : f ? `Th${f.d.getMonth() + 1}` : ''; });
   const studied = Object.keys(p.days).length, week = thisWeek(p, now), hit = week.filter((d) => d.n).length, togo = p.goal - hit, rest = week.filter((d) => d.future || (d.today && !d.n)).length;
   const redo = lessons.flatMap((l) => Object.entries(p.lessons[l.id]?.tasks ?? {}).filter(([k, t]) => titles[k] && (t.opened || (t.attempts >= 4 && !t.passed))).map(([k, t]) => ({ k, l, som: t.opened && !duocVietLai(t, now), why: t.opened ? (duocVietLai(t, now) ? 'đã xem lời giải, giờ tự viết lại' : 'đã xem lời giải, mai viết lại') : `nộp ${t.attempts} lần chưa qua` }))).sort((a, b) => Number(a.som) - Number(b.som));
+  // Bài đã qua từ trước khi có thẻ viết lại code thì thêm thẻ cho nó
+  useEffect(() => { for (const l of moiBai) if (p.lessons[l.id]?.tasks[l.mainTask]?.passed && l.cards.includes(`${l.id}/${THE_CODE}`)) store.themThe(l.id, THE_CODE); }, []);
   const notes = lessons.filter((l) => p.lessons[l.id]?.note?.trim());
   const weak = Object.entries(p.cards).filter(([, c]) => c.s.lapses >= 2).map(([k]) => k.split('/')[0]);
   const weakLessons = lessons.filter((l) => weak.includes(l.id));
@@ -40,7 +42,7 @@ export default function Progress({ lessons, projects, titles, reviewHref }: { le
             <div className="heat" role="img" aria-label={`Đã học ${studied} ngày`}>{days.map((d) => <span key={d.k} title={`${d.k.split('-').reverse().join('/')}: ${p.days[d.k] ?? 0} lượt`} className={!d.past ? 'future' : ''} data-n={Math.min(4, Math.ceil((p.days[d.k] ?? 0) / 4))} />)}</div></div>
           <p className="soft">{studied} ngày học trong tất cả. Càng đậm càng làm nhiều bài và thẻ.</p></div>
       </section>
-      <section><h2>Các bài đang ở mức nào</h2>
+      <section><h2>Các bài đang ở mức nào</h2>{p.duong === 'ngan' && <p className="soft">Đang tính trên đường ngắn, {lessons.length} bài. Đổi đường học ở trang Bản đồ.</p>}
         <div className="tally" role="group" aria-label="Chọn một mức để chỉ xem các bài ở mức đó">{LEVELS.map((v, i) => { const n = lessons.filter((l) => levels[l.id] === v).length; return <button key={v} type="button" data-level={v} aria-pressed={pick === v} disabled={!n && pick !== v} onClick={() => setPick(pick === v ? null : v)}><b>{n}</b><span>{v}</span><small>{MEAN[i]}</small></button>; })}</div>
         {pick && <p className="soft lab-dem" role="status">Đang chỉ xem các bài ở mức {pick}. <button type="button" className="btn-chu" onClick={() => setPick(null)}>Bỏ lọc</button></p>}
         <div className="cac-phase">{PHASES.map((name, i) => { const all = lessons.filter((l) => l.phase === i + 1); return { name, n: i + 1, all, mine: all.filter((l) => !pick || levels[l.id] === pick) }; }).filter((x) => x.mine.length).map(({ name, n, all, mine }) => (
@@ -55,6 +57,7 @@ export default function Progress({ lessons, projects, titles, reviewHref }: { le
         ))}</div>
       </section>
       {notes.length > 0 && <section><h2>Ghi chú của bạn</h2><ul className="ds-ghi">{notes.map((l) => <li key={l.id}><a href={stepUrl(l.id, 10)}>{l.title}</a><p>{p.lessons[l.id].note}</p></li>)}</ul></section>}
+      <section><h2>Kiểm tra cuối phase</h2><ul className="todo thi-ds">{PHASES.map((ten, i) => { const t = p.thi?.[i + 1]; return <li key={ten}><a href={url(`kiem-tra/phase-${i + 1}/`)}>Phase {i + 1}: {ten}</a><span className={t?.ok ? 'ok' : 'soft'}>{t ? `${t.ok ? 'đạt' : 'chưa đạt'}, đúng ${t.dung}/${t.cau} câu, ${t.code}/${t.bai} bài code` : 'chưa làm'}</span></li>; })}</ul></section>
       <section><h2>Project</h2><ul className="todo">{projects.map((x) => <li key={x.id}><a href={url(`du-an/${x.id}/`)}>{x.title}</a>, {Object.values(p.lessons[`du-an-${x.id}`]?.answers ?? {}).filter((a) => a.ok).length}/{x.checks} việc</li>)}</ul></section>
       <SyncPanel />
     </>

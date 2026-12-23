@@ -7,11 +7,11 @@ class VongBam:
             self.them(m)
 
     def _cho(self, may):
-        return [self.h(f"{may}#{i}") for i in range(self.k)]
+        return [self.h(f"{may}#{i}") for i in range(self.k)]  #: Mỗi máy đứng ở nhiều chỗ trên vòng. Chỉ một chỗ thì có máy ôm cả nửa vòng, có máy gần như không có gì.
 
     def them(self, may):
         for x in self._cho(may):
-            insort(self.vi_tri, x)
+            insort(self.vi_tri, x)  #: Chèn vào đúng chỗ để danh sách luôn được sắp xếp, nhờ đó tra được bằng Binary Search.
             self.chu[x] = may
 
     def bo(self, may):
@@ -20,5 +20,5 @@ class VongBam:
             del self.chu[x]
 
     def tim(self, key):
-        i = bisect_left(self.vi_tri, self.h(key)) % len(self.vi_tri)
+        i = bisect_left(self.vi_tri, self.h(key)) % len(self.vi_tri)  #: Đi theo chiều kim đồng hồ tới máy đầu tiên. `%` để quá điểm cuối thì vòng về máy đầu.
         return self.chu[self.vi_tri[i]]

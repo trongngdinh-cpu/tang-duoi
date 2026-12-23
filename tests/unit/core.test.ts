@@ -169,6 +169,38 @@ describe('Tiến độ', () => {
   });
 });
 
+describe('Đường ngắn, bài kiểm tra, thẻ viết lại code', () => {
+  const mem = () => { let v: Progress | null = null; return { load: () => v, save: (p: Progress) => { v = structuredClone(p); return true; } }; };
+  test('mọi bài trên đường ngắn đều có thật, bài cần trước nằm ngoài đường thì phải được ghi rõ là bỏ qua', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs'), { parse } = await import('yaml'), { BO_QUA, DUONG_NGAN } = await import('../../src/data/duong-ngan');
+    const needs = new Map(readdirSync('src/content/bai').map((f) => [f.slice(0, -3), (parse(readFileSync(`src/content/bai/${f}`, 'utf8').split(/^---$/m)[1]).needs ?? []) as string[]]));
+    for (const id of DUONG_NGAN) expect(needs.has(id), id).toBe(true);
+    expect(new Set(DUONG_NGAN).size).toBe(DUONG_NGAN.length);
+    const ngoai = new Set(DUONG_NGAN.flatMap((id) => needs.get(id)!.filter((n) => !DUONG_NGAN.includes(n)))); expect([...ngoai].sort()).toEqual([...BO_QUA].sort());
+  });
+  test('đề kiểm tra: cùng hạt giống thì cùng đề, mỗi bài một câu trước, ưu tiên bài code chưa làm', async () => {
+    const { raDe } = await import('../../src/lib/kiemTra');
+    const cau = Array.from({ length: 30 }, (_, i) => ({ id: `b${i % 12}/k${i}`, bai: `b${i % 12}`, q: 'q', options: [{ t: 'a', ok: true, why: '' }, { t: 'b', why: '' }, { t: 'c', why: '' }] }));
+    const code = Array.from({ length: 6 }, (_, i) => ({ bai: `b${i}`, task: { id: `t${i}` } as never }));
+    const de = { bai: [], cau, code }, a = raDe(de, 7, 10, 2, new Set(['t0', 't1', 't2', 't3'])), b = raDe(de, 7, 10, 2, new Set(['t0', 't1', 't2', 't3']));
+    expect(a).toEqual(b); expect(new Set(a.cau.map((c) => c.bai)).size).toBe(10); expect(a.code.map((x) => (x.task as { id: string }).id).sort()).toEqual(['t4', 't5']);
+    expect(raDe(de, 8, 10, 2).cau.map((c) => c.id)).not.toEqual(a.cau.map((c) => c.id)); expect(raDe(de, 1, 10, 2, new Set(code.map((_, i) => `t${i}`))).code).toHaveLength(2);
+  });
+  test('đánh dấu đã biết và kết quả kiểm tra: gộp hai máy không mất, đọc lại từ file được', () => {
+    let t = Date.UTC(2026, 11, 1); const s = new ProgressStore(mem(), () => ++t), need = { mainTask: 'x', exercises: [], cards: ['a/@code'] };
+    s.thi('1', { dung: 9, cau: 10, code: 2, bai: 2, ok: true }); s.thi('1', { dung: 3, cau: 10, code: 0, bai: 2, ok: false }); s.biet(['a']); s.setDuong('ngan');
+    expect(s.get().thi!['1']).toMatchObject({ dung: 3, ok: true, lan: 2 }); expect(levelOf(s.get(), 'a', need)).toBe('Practicing');
+    const doc = parseProgress(JSON.parse(s.exportText()))!; expect(doc.lessons.a.biet).toBe(s.get().lessons.a.biet); expect(doc.duong).toBe('ngan'); expect(doc.thi).toEqual(s.get().thi);
+    const gop = merge(empty(), s.get()); expect(gop.lessons.a.biet).toBeTruthy(); expect(gop.thi!['1'].ok).toBe(true); expect(gop.duong).toBe('ngan');
+  });
+  test('mức Competent cần viết lại được code sau vài ngày, không chỉ trắc nghiệm', () => {
+    let t = Date.UTC(2026, 11, 1); const s = new ProgressStore(mem(), () => ++t), cards = ['a/1', 'a/2', 'a/3', 'a/4', 'a/@code'], need = { mainTask: 'x', exercises: [], cards };
+    s.task('a', 'x', { passed: true }); for (const k of cards) s.themThe('a', k.split('/')[1]);
+    t += 4 * 86_400_000; for (const k of cards.slice(0, 4)) s.review(k, 'good'); expect(levelOf(s.get(), 'a', need)).toBe('Practicing');
+    s.review('a/@code', 'good'); expect(levelOf(s.get(), 'a', need)).toBe('Competent');
+  });
+});
+
 describe('Đồng bộ qua gist', () => {
   /** GitHub giả, giữ nội dung gist trong bộ nhớ */
   const github = () => {
@@ -319,4 +351,10 @@ describe('Hoa văn 12 tầng', () => {
   });
   test('ma trận attention nhân quả: mỗi hàng cộng lại bằng 1, không token nào nhìn được token phía sau', () => { expect(trongSo).toHaveLength(12); trongSo.forEach((h, i) => { expect(h).toHaveLength(i + 1); expect(h.reduce((a, b) => a + b)).toBeCloseTo(1); }); });
   test('đường gradient descent thật sự đi về đáy, không ra khỏi khung', () => { const ps = [...HOA_VAN[3].net.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => [+m[1], +m[2]]); for (const [x, y] of ps) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(W); expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(H); } expect(Math.abs(ps.at(-1)![0] - 350)).toBeLessThan(40); });
+});
+
+describe('lời giải nào cũng có lời giảng', () => {
+  const tep = import.meta.glob('../../src/solutions/*.py', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  test('không file nào thiếu', () => expect(Object.entries(tep).filter(([, s]) => !tachGiang(s).giang.length).map(([f]) => f)).toEqual([]));
+  test('lời giảng không quá dài để đọc cạnh code', () => expect(Object.entries(tep).flatMap(([f, s]) => tachGiang(s).giang.filter((g) => g.loi.length > 320).map(() => f))).toEqual([]));
 });

@@ -203,6 +203,17 @@ print([k.w for k in ds], len({id(k) for k in ds}))
 :::baitap mlp-tung-token dem-tham-so-gpt swiglu
 :::
 
+## Làm thêm trên máy: PyTorch thật
+
+Trình duyệt không chạy được PyTorch, nên bài này làm trên máy bạn hoặc trên Colab, không cần GPU. Bạn viết khối Transformer kiểu GPT, có test phát hiện nhìn trộm tương lai.
+
+1. Tải repo về: `git clone https://github.com/trongngdinh-cpu/tang-duoi`, rồi vào thư mục `bai-tap-pytorch`.
+2. Cài: `pip install torch pytest numpy`.
+3. Mở [bt05_transformer.py](https://github.com/trongngdinh-cpu/tang-duoi/blob/main/bai-tap-pytorch/bt05_transformer.py), thay từng chỗ `raise NotImplementedError`.
+4. Chấm: `pytest tests/test_bt05.py -q`. Test đỏ sẽ nói sai ở đâu bằng tiếng Việt.
+
+Lời giải nằm ở thư mục `loi_giai`. Thử thật ít nhất hai lần rồi hãy mở.
+
 # 9. Kiểm tra
 > Nhớ một ngày ở công ty.
 

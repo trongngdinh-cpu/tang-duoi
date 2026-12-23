@@ -186,6 +186,17 @@ Train LoRA mà loss không giảm chút nào. Kiểm tra gì trước?
 :::baitap tham-so-lora hang-can-thiet nhieu-lora
 :::
 
+## Làm thêm trên máy: PyTorch thật
+
+Trình duyệt không chạy được PyTorch, nên bài này làm trên máy bạn hoặc trên Colab, không cần GPU. Bạn viết LoRA bọc quanh `nn.Linear`, gắn vào model có sẵn và gộp lại.
+
+1. Tải repo về: `git clone https://github.com/trongngdinh-cpu/tang-duoi`, rồi vào thư mục `bai-tap-pytorch`.
+2. Cài: `pip install torch pytest numpy`.
+3. Mở [bt06_lora.py](https://github.com/trongngdinh-cpu/tang-duoi/blob/main/bai-tap-pytorch/bt06_lora.py), thay từng chỗ `raise NotImplementedError`.
+4. Chấm: `pytest tests/test_bt06.py -q`. Test đỏ sẽ nói sai ở đâu bằng tiếng Việt.
+
+Lời giải nằm ở thư mục `loi_giai`. Thử thật ít nhất hai lần rồi hãy mở.
+
 # 9. Kiểm tra
 > Nhớ tờ đính chính dán trên sách.
 

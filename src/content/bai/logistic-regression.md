@@ -174,7 +174,7 @@ Bệnh hiếm 2%. Mô hình trả xác suất, bạn lấy ngưỡng 0,5 và nó
 # 8. Bài tập
 > Bài cuối mở rộng ra nhiều lớp.
 
-:::baitap sigmoid-an-toan odds softmax-regression
+:::baitap sigmoid-an-toan odds tv-pipeline softmax-regression
 :::
 
 # 9. Kiểm tra
