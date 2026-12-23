@@ -80,6 +80,28 @@ Với class, việc rút tiền đi qua method `rut`, và luật "không đượ
 - Dữ liệu có luật phải giữ, có trạng thái thay đổi theo thời gian: class.
 - Chỉ có một hàm và không nhớ gì: viết hàm, đừng viết class.
 
+## Viết một class, đọc từng dòng
+
+:::chay class_dau_tien.py
+class Cho:  #: Tạo bản vẽ tên `Cho`. Tên class viết hoa chữ đầu mỗi từ, để phân biệt với hàm.
+    def __init__(self, ten, tuoi):  #: Hàm này **tự chạy** mỗi khi tạo một object mới. `self` là chính object đang được tạo, Python tự đưa vào.
+        self.ten = ten  #: Gắn dữ liệu lên object. Vế phải là tham số vừa nhận, vế trái là chỗ cất **lâu dài**. Quên `self.` thì giá trị mất ngay khi hàm xong.
+        self.tuoi = tuoi
+    def sua(self):  #: Method: hàm thuộc về class. Tham số đầu luôn là `self`.
+        return f"{self.ten}: gâu gâu"  #: Phải viết `self.ten`, không phải `ten`. Python không tự hiểu là bạn đang nói về object nào.
+    def them_tuoi(self):
+        self.tuoi += 1  #: Method sửa được dữ liệu của object.
+a = Cho("Mực", 3)  #: Gọi tên class như gọi hàm. Python tạo object trống, rồi gọi `__init__(object_đó, "Mực", 3)`.
+b = Cho("Vàng", 5)  #: Object thứ hai, dữ liệu riêng.
+print(a.sua(), "|", b.sua())  #: `a.sua()` thật ra là `Cho.sua(a)`. Đó là lý do method cần `self`.
+a.them_tuoi()
+print(a.tuoi, b.tuoi)  #: Chỉ `a` đổi.
+:::
+
+Để ý: lúc gọi bạn đưa **hai** đối số, nhưng `__init__` có **ba** tham số. `self` được Python điền hộ. Quên viết `self` trong định nghĩa sẽ gặp lỗi nghe rất khó hiểu: *takes 0 positional arguments but 1 was given*.
+
+**Dấu gạch dưới trước tên**, như `_so_du`, là lời nhắn "đồ trong nhà, người ngoài đừng đụng". Python không cấm, chỉ là thói quen chung. C++ thì cấm thật bằng `private`.
+
 # 4. Bên trong object
 > Object chỉ giữ thuộc tính. Method nằm ở class và dùng chung.
 
@@ -139,22 +161,22 @@ Các method có hai gạch dưới hai bên để Python gọi giúp bạn: `a +
 > Nó giữ trọng số, và biết tính kết quả.
 
 :::chay neuron.py
-class Neuron:
-    def __init__(self, trong_so, lech):
-        self.w = trong_so
+class Neuron:  #: Một neuron: nhận vài số, nhân mỗi số với một trọng số, cộng lại.
+    def __init__(self, trong_so, lech):  #: Mỗi neuron có bộ trọng số riêng và một độ lệch (*bias*) riêng.
+        self.w = trong_so  #: Cất vào object để các method khác dùng lại.
         self.b = lech
 
-    def __call__(self, x):
-        tong = sum(w * v for w, v in zip(self.w, x)) + self.b
-        return max(0, tong)
+    def __call__(self, x):  #: Method đặc biệt: có nó thì gọi được object như gọi hàm, `n([2, 1])`.
+        tong = sum(w * v for w, v in zip(self.w, x)) + self.b  #: `zip` ghép từng trọng số với đầu vào tương ứng. Nhân từng cặp, cộng hết, rồi cộng độ lệch.
+        return max(0, tong)  #: Hàm ReLU: âm thì thành 0.
 
-    def __repr__(self):
+    def __repr__(self):  #: Quyết định `print(n)` hiện ra gì. Không viết thì chỉ thấy `<Neuron object at 0x7f...>`.
         return f"Neuron({len(self.w)} đầu vào)"
 
-n = Neuron([0.5, -1.0], lech=0.2)
+n = Neuron([0.5, -1.0], lech=0.2)  #: Hai trọng số 0.5 và -1.0. `lech=0.2` ghi rõ tên cho dễ đọc.
 print(n)
-print(n([2, 1]))       # gọi object như gọi hàm, nhờ __call__
-print(n([4, 1]))
+print(n([2, 1]))  #: 0.5×2 + (-1.0)×1 + 0.2 = 0.2.
+print(n([4, 1]))  #: 0.5×4 - 1 + 0.2 = 1.2. Cùng một object, đầu vào khác.
 :::
 
 PyTorch viết đúng kiểu này: `model = nn.Linear(2, 1)` tạo object giữ trọng số, rồi `model(x)` gọi nó như một hàm.

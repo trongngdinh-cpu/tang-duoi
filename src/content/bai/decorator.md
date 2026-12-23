@@ -82,6 +82,29 @@ Hiểu dòng cuối là hiểu decorator.
 
 Decorator tách nó ra: viết một lần, gắn ở đâu cũng được, và nhìn một dòng `@...` là biết hàm này có thêm gì.
 
+## Xây decorator từ con số không
+
+Decorator khó vì gộp ba ý bạn đã học: hàm là object, hàm nhận hàm, và closure. Tách ra từng ý thì dễ.
+
+:::chay ba_buoc.py
+def chao():
+    return "xin chào"
+f = chao  #: **Ý 1.** Hàm là object. Không có ngoặc nên chỉ dán thêm nhãn `f` lên hàm.
+print(f())  #: Gọi qua nhãn nào cũng như nhau.
+def to_len(ham):  #: **Ý 2.** Nhận một hàm làm tham số.
+    def boc():  #: **Ý 3.** Tạo một hàm mới ở bên trong. Nó nhớ được `ham` của bên ngoài, đó là closure.
+        return ham().upper()  #: Gọi hàm gốc, rồi làm thêm việc của mình.
+    return boc  #: Trả về hàm mới, **không gọi** nó. Thêm ngoặc ở đây là sai lầm phổ biến nhất.
+chao = to_len(chao)  #: Gỡ nhãn `chao` khỏi hàm cũ, dán sang hàm bọc. Hàm cũ vẫn còn, `boc` đang giữ nó.
+print(chao())
+@to_len  #: Dòng này chỉ là cách viết gọn của `tam_biet = to_len(tam_biet)`, chạy ngay sau khi hàm được tạo.
+def tam_biet():
+    return "tạm biệt"
+print(tam_biet())
+:::
+
+**Khi nào phần nào chạy?** Thân của `to_len` chạy đúng **một lần**, lúc gắn decorator. Thân của `boc` chạy **mỗi lần** bạn gọi hàm. Muốn nhớ gì qua nhiều lần gọi thì cất ở chỗ chỉ chạy một lần.
+
 # 4. Theo dõi lớp bọc
 > Tên `cong` trỏ tới hàm nào sau khi bọc?
 
@@ -146,33 +169,33 @@ def ten_decorator(f):
 
 :::chay nho_api.py
 import time
-from functools import wraps
+from functools import wraps  #: `wraps` giúp hàm bọc giữ lại tên của hàm gốc.
 
-def do_gio(f):
-    @wraps(f)
-    def boc(*args, **kwargs):
-        t = time.perf_counter()
-        kq = f(*args, **kwargs)
-        print(f"  {f.__name__}{args} mất {(time.perf_counter() - t) * 1000:.0f} ms")
-        return kq
-    return boc
+def do_gio(f):  #: Decorator thứ nhất, nhận hàm gốc `f`.
+    @wraps(f)  #: Chép tên và docstring của `f` sang `boc`.
+    def boc(*args, **kwargs):  #: `*args` gom mọi đối số thường vào một tuple, `**kwargs` gom mọi đối số có tên vào một dict. Nhờ vậy bọc được mọi hàm.
+        t = time.perf_counter()  #: Phần làm **trước** khi gọi hàm gốc.
+        kq = f(*args, **kwargs)  #: Gọi hàm gốc. Dấu sao lần này là **rải** ra lại y như lúc nhận.
+        print(f"  {f.__name__}{args} mất {(time.perf_counter() - t) * 1000:.0f} ms")  #: Phần làm **sau**.
+        return kq  #: Nhớ trả kết quả lại. Quên dòng này thì hàm nào bị bọc cũng trả về `None`.
+    return boc  #: Trả về hàm bọc, không có ngoặc.
 
-def nho(f):
-    da = {}
+def nho(f):  #: Decorator thứ hai: nhớ kết quả.
+    da = {}  #: Chạy một lần lúc gắn, nên dict này sống suốt và được dùng chung cho mọi lần gọi.
     @wraps(f)
-    def boc(cau):
-        if cau not in da:
+    def boc(cau):  #: Hàm này chỉ dùng cho hàm có một tham số.
+        if cau not in da:  #: Câu mới thì mới phải gọi hàm gốc.
             da[cau] = f(cau)
-        return da[cau]
+        return da[cau]  #: Câu cũ thì lấy thẳng từ dict.
     return boc
 
-@do_gio
+@do_gio  #: Gắn từ dưới lên: `nho` bọc trước, `do_gio` bọc ngoài cùng.
 @nho
 def hoi_model(cau):
-    time.sleep(0.15)               # giả làm chờ mạng
+    time.sleep(0.15)  #: Đứng im 0.15 giây, giả làm đang chờ máy chủ trả lời.
     return f"trả lời cho '{cau}'"
 
-print(hoi_model("RAG là gì?"))
+print(hoi_model("RAG là gì?"))  #: Lần đầu mất khoảng 150 ms, lần sau gần như 0.
 print(hoi_model("RAG là gì?"))
 :::
 

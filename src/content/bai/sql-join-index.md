@@ -50,6 +50,27 @@ FROM don JOIN khach ON don.khach_id = khach.id
 # 3. Vì sao cần index
 > Tìm một từ trong sách 1 000 trang không có mục lục.
 
+## Vì sao tách ra nhiều bảng
+
+Để tên khách ngay trong bảng đơn thì tiện, nhưng khách đổi số điện thoại là phải sửa hàng trăm dòng. Sót một dòng thì có hai số khác nhau, không biết số nào đúng. Nguyên tắc: **mỗi sự thật chỉ ghi ở một chỗ**. Khách nằm ở bảng khách, đơn chỉ ghi mã khách. Việc tách này gọi là **chuẩn hóa** (*normalization*).
+
+JOIN là việc ghép lại lúc cần đọc:
+
+:::chay ghep_bang.py
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE lop (id INTEGER PRIMARY KEY, ten TEXT);
+CREATE TABLE sv (ten TEXT, lop_id INTEGER REFERENCES lop(id));
+INSERT INTO lop VALUES (1, 'AI1'), (2, 'AI2'), (3, 'AI3');
+INSERT INTO sv VALUES ('An', 1), ('Bình', 1), ('Chi', 2);
+""")  #: `REFERENCES` nói rằng `lop_id` phải là mã của một lớp có thật. Lớp `AI3` chưa có ai.
+print(db.execute("SELECT sv.ten, lop.ten FROM sv JOIN lop ON sv.lop_id = lop.id").fetchall())  #: Với mỗi sinh viên, tìm lớp có mã khớp. Hai bảng đều có cột `ten` nên phải ghi rõ của bảng nào.
+print(db.execute("SELECT lop.ten, sv.ten FROM lop LEFT JOIN sv ON sv.lop_id = lop.id").fetchall())  #: Giữ **mọi** lớp. `AI3` không có ai nên ô tên là `None`.
+print(db.execute("SELECT lop.ten, COUNT(sv.ten) FROM lop LEFT JOIN sv ON sv.lop_id = lop.id GROUP BY lop.id").fetchall())  #: `COUNT(sv.ten)` bỏ qua `NULL` nên `AI3` ra 0. Viết `COUNT(*)` thì ra 1, vì vẫn có một hàng.
+:::
+
+
 Không có gì giúp thì database phải đọc **cả bảng**. Index là một mục lục được xếp sẵn: tìm bằng cách đi xuống một cái cây thấp, chỉ vài lần đọc ổ đĩa dù bảng có một tỷ dòng. Đó là B-tree, giống BST nhưng mỗi nút có hàng trăm nhánh nên cây rất thấp.
 
 **Index không miễn phí:** tốn chỗ, và mỗi lần thêm, sửa, xóa đều phải cập nhật nó. Bảng ghi nhiều đọc ít thì đừng thêm bừa.
@@ -110,19 +131,19 @@ Database thật có cả hai cách này và vài cách nữa, tự chọn theo k
 import sqlite3, time
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE don (id INTEGER PRIMARY KEY, khach_id INT, tien INT)")
-db.executemany("INSERT INTO don (khach_id, tien) VALUES (?, ?)", ((i % 20000, i) for i in range(200000)))
-cau = "SELECT SUM(tien) FROM don WHERE khach_id = 77"
+db.executemany("INSERT INTO don (khach_id, tien) VALUES (?, ?)", ((i % 20000, i) for i in range(200000)))  #: 200 000 đơn của 20 000 khách, mỗi khách 10 đơn.
+cau = "SELECT SUM(tien) FROM don WHERE khach_id = 77"  #: Câu hỏi: khách số 77 mua tổng bao nhiêu.
 
-def do():
-    print("  cách làm:", db.execute("EXPLAIN QUERY PLAN " + cau).fetchone()[3])
+def do():  #: Vừa hỏi cách làm, vừa bấm giờ 20 lần chạy.
+    print("  cách làm:", db.execute("EXPLAIN QUERY PLAN " + cau).fetchone()[3])  #: Thêm `EXPLAIN QUERY PLAN` phía trước thì database **không chạy** mà chỉ nói định làm thế nào.
     t = time.perf_counter()
     for _ in range(20): db.execute(cau).fetchall()
     return time.perf_counter() - t
 
-print("Chưa có index"); a = do()
-db.execute("CREATE INDEX don_khach ON don (khach_id)")
-print("Có index"); b = do()
-print("Nhanh hơn trên 20 lần:", a / b > 20)
+print("Chưa có index"); a = do()  #: Phải đọc cả 200 000 hàng để tìm ra 10 hàng.
+db.execute("CREATE INDEX don_khach ON don (khach_id)")  #: Dựng mục lục theo cột `khach_id`.
+print("Có index"); b = do()  #: Không sửa câu hỏi một chữ nào. Database tự thấy có mục lục và dùng.
+print("Nhanh hơn trên 20 lần:", a / b > 20)  #: So hai thời gian.
 :::
 
 `SCAN` là đọc cả bảng, `SEARCH ... USING INDEX` là tra mục lục.
@@ -139,19 +160,19 @@ print("Nhanh hơn trên 20 lần:", a / b > 20)
 :::chay loc_truoc.py
 import sqlite3
 db = sqlite3.connect(":memory:")
-db.executescript("""
+db.executescript("""  #: Hai bảng: tài liệu của công ty nào, và các đoạn cắt ra từ tài liệu. `v0`, `v1` là vector hai chiều cho dễ nhìn, thật thì hàng nghìn chiều.
 CREATE TABLE tai_lieu (id INTEGER PRIMARY KEY, cong_ty TEXT, ten TEXT);
 CREATE TABLE doan (id INTEGER PRIMARY KEY, tai_lieu_id INT REFERENCES tai_lieu(id), chu TEXT, v0 REAL, v1 REAL);
 CREATE INDEX doan_tl ON doan (tai_lieu_id);
 INSERT INTO tai_lieu VALUES (1, 'A', 'Nội quy A'), (2, 'B', 'Nội quy B');
 INSERT INTO doan VALUES (1, 1, 'A nghỉ 12 ngày', 0.9, 0.1), (2, 2, 'B nghỉ 20 ngày', 1.0, 0.0), (3, 1, 'A đi làm lúc 8 giờ', 0.1, 0.9);
 """)
-hoi = (1.0, 0.0)            # vector của câu "được nghỉ mấy ngày"
+hoi = (1.0, 0.0)            # vector của câu "được nghỉ mấy ngày"  #: Vector của câu hỏi.
 print(db.execute("""
-SELECT doan.chu, tai_lieu.ten, doan.v0 * ? + doan.v1 * ? AS diem
-FROM doan JOIN tai_lieu ON doan.tai_lieu_id = tai_lieu.id
-WHERE tai_lieu.cong_ty = ?
-ORDER BY diem DESC LIMIT 1""", (*hoi, "A")).fetchone())
+SELECT doan.chu, tai_lieu.ten, doan.v0 * ? + doan.v1 * ? AS diem  #: `v0 * ? + v1 * ?` là tích vô hướng, đo độ giống nhau.
+FROM doan JOIN tai_lieu ON doan.tai_lieu_id = tai_lieu.id  #: Mỗi đoạn cần biết nó thuộc tài liệu của ai.
+WHERE tai_lieu.cong_ty = ?  #: Lọc theo quyền **trước**, rồi mới xếp hạng.
+ORDER BY diem DESC LIMIT 1""", (*hoi, "A")).fetchone())  #: Lấy đoạn giống nhất. `*hoi` rải hai số vào hai dấu `?` đầu, `"A"` vào dấu cuối.
 :::
 
 Đoạn của công ty B có điểm cao nhất nhưng không được lấy. Quyền xem tài liệu phải nằm trong câu truy vấn, không phải trong prompt. PostgreSQL với pgvector làm đúng kiểu này ở quy mô lớn.

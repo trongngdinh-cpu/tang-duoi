@@ -52,6 +52,23 @@ Thêm một loại mới nổi là **vector database**: tìm thứ gần giống
 # 3. Thật ra đang đánh đổi cái gì
 > SQL quyết định lúc ghi. NoSQL hoãn lại tới lúc đọc.
 
+## Cùng một dữ liệu, hai cách cất
+
+:::chay hai_cach_cat.py
+import json
+khach = [(1, "An", "Hà Nội")]  #: **Kiểu quan hệ**: mỗi loại một bảng, nối nhau bằng mã.
+don = [(10, 1, "phở", 50), (11, 1, "trà", 10)]
+print(sum(d[3] for d in don if d[1] == 1))  #: Hỏi gì cũng được, kể cả câu lúc thiết kế chưa nghĩ tới. Đổi lại phải ghép bảng.
+ho_so = {"id": 1, "ten": "An", "noi": "Hà Nội", "don": [{"mon": "phở", "gia": 50}, {"mon": "trà", "gia": 10}]}  #: **Kiểu document**: mọi thứ về An nằm trọn trong một hồ sơ. Đọc một phát là có hết.
+print(json.dumps(ho_so, ensure_ascii=False))
+ho_so_2 = {"id": 2, "ten": "Bình", "sdt": "09..."}  #: Hồ sơ này không có `don`, lại có thêm `sdt`. Database không kêu gì.
+for h in (ho_so, ho_so_2):
+    print(h["ten"], sum(d["gia"] for d in h.get("don", [])))  #: Nhưng code đọc phải tự phòng trường hợp thiếu. Quên `.get` là lỗi, và lỗi chỉ lộ ra với một số khách.
+:::
+
+Muốn biết "món nào bán chạy nhất"? Kiểu quan hệ chỉ cần một câu `GROUP BY`. Kiểu document phải mở **mọi** hồ sơ khách ra đếm. Vì vậy câu hỏi quan trọng nhất khi chọn là: *ứng dụng sẽ hỏi dữ liệu theo những cách nào?*
+
+
 **Khuôn dữ liệu.** SQL kiểm tra kiểu và ràng buộc ngay lúc ghi. Document thì nhận hết, và mọi đoạn code đọc nó phải tự lo trường nào có thể thiếu. Khuôn không biến mất, nó chuyển từ database sang code của bạn.
 
 **Lặp lại dữ liệu.** SQL tách bảng rồi JOIN. NoSQL thường chép luôn tên khách vào từng đơn cho đọc nhanh, đổi lại phải sửa nhiều chỗ.
@@ -117,16 +134,16 @@ import json, sqlite3
 
 # Một bảng SQL có cột JSON: phần cố định thì thành cột, phần thay đổi thì để trong JSON
 db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE tin (id INTEGER PRIMARY KEY, phien TEXT, vai TEXT, du_lieu TEXT)")
-tin = [
+db.execute("CREATE TABLE tin (id INTEGER PRIMARY KEY, phien TEXT, vai TEXT, du_lieu TEXT)")  #: Cột `phien`, `vai` thì mọi tin nhắn đều có. Cột `du_lieu` cất JSON, mỗi loại tin một kiểu.
+tin = [  #: Ba tin nhắn có hình dạng khác nhau.
     ("p1", "user", {"chu": "Hà Nội mấy độ?"}),
     ("p1", "assistant", {"goi_cong_cu": {"ten": "thoi_tiet", "tham_so": {"noi": "Hà Nội"}}}),
     ("p1", "tool", {"ket_qua": 19}),
 ]
-db.executemany("INSERT INTO tin (phien, vai, du_lieu) VALUES (?, ?, ?)", [(p, v, json.dumps(d, ensure_ascii=False)) for p, v, d in tin])
+db.executemany("INSERT INTO tin (phien, vai, du_lieu) VALUES (?, ?, ?)", [(p, v, json.dumps(d, ensure_ascii=False)) for p, v, d in tin])  #: Đổi phần thay đổi thành chuỗi JSON lúc ghi.
 
-cau = "SELECT id, json_extract(du_lieu, '$.goi_cong_cu.ten') FROM tin WHERE json_extract(du_lieu, '$.goi_cong_cu') IS NOT NULL"
-print("Các lần gọi công cụ:", db.execute(cau).fetchall())
+cau = "SELECT id, json_extract(du_lieu, '$.goi_cong_cu.ten') FROM tin WHERE json_extract(du_lieu, '$.goi_cong_cu') IS NOT NULL"  #: `json_extract` mở JSON ngay trong câu SQL. `$` là gốc, dấu chấm là đi vào trong.
+print("Các lần gọi công cụ:", db.execute(cau).fetchall())  #: Lọc ra những tin có gọi công cụ, dù chúng nằm lẫn với tin khác.
 :::
 
 Lịch sử chat vào PostgreSQL. Phiên đang mở và giới hạn số lần gọi vào Redis. File gốc vào kho file như S3. Vector có thể nằm ngay trong PostgreSQL cho tới khi có vài triệu đoạn.

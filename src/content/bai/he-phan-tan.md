@@ -46,6 +46,18 @@ Vậy sao không dùng một máy thật khỏe? Vì ba lý do: một máy có g
 # 3. Ba công cụ cơ bản
 > Mỗi cái giải quyết đúng một chuyện.
 
+## Bốn điều hay tưởng nhầm
+
+Người mới viết hệ nhiều máy thường ngầm tin những điều này, và cả bốn đều sai:
+
+1. **Mạng luôn chạy.** Thật ra gói tin mất, dây đứt, máy chủ khởi động lại mỗi ngày.
+2. **Gọi hàm từ xa như gọi hàm thường.** Gọi hàm trong máy mất vài chục ns. Gọi qua mạng mất vài ms, chậm hơn trăm nghìn lần, và có thể **không bao giờ** trả lời.
+3. **Không trả lời nghĩa là chưa làm.** Có thể nó đã làm xong rồi mới mất mạng. Đây là gốc của chuyện trừ tiền hai lần.
+4. **Đồng hồ các máy giống nhau.** Chúng lệch vài ms tới vài giây, nên không so giờ hai máy để biết việc nào trước.
+
+Vì điều 3, mỗi lời gọi qua mạng có **ba** kết quả, không phải hai: thành công, thất bại, và **không biết**. Code tốt phải trả lời được câu: khi không biết thì làm gì?
+
+
 **Thử lại, chờ lâu dần, có phần ngẫu nhiên.** Lần 1 chờ 1 giây, rồi 2, rồi 4. Thêm phần ngẫu nhiên để cả nghìn máy không cùng thử lại một lúc rồi đánh sập server vừa sống dậy.
 
 **Khóa chống trùng** (idempotency key). Mỗi lần bấm nút sinh một mã duy nhất, thử lại vẫn gửi đúng mã đó. Server thấy mã cũ thì trả lại kết quả cũ, không làm lần nữa. Thao tác làm nhiều lần cũng như một lần gọi là **idempotent**.
@@ -66,6 +78,15 @@ Thao tác nào **tự nó** đã idempotent, thử lại thoải mái?
 
 # 4. Chia dữ liệu cho nhiều máy
 > Key nào nằm ở máy nào? Và khi thêm một máy thì sao?
+
+## Thế nào là nhất quán
+
+Chép dữ liệu ra ba máy thì khi ghi, phải chờ mấy máy xác nhận mới báo "xong"?
+
+- **Chờ cả ba**: đọc ở đâu cũng đúng, nhưng một máy chết là không ghi được nữa.
+- **Chờ một**: nhanh, nhưng máy đó chết ngay sau khi báo xong thì mất dữ liệu.
+- **Chờ quá bán** (*quorum*): ghi vào 2 trên 3, đọc cũng hỏi 2 trên 3. Hai nhóm này chắc chắn có ít nhất một máy chung, nên luôn thấy bản mới nhất, mà chịu được một máy chết. Phần lớn database phân tán chọn cách này.
+
 
 Cách đơn giản: `hash(key) % số_máy`. Nhưng đổi từ 4 thành 5 máy thì **gần như mọi key** đổi chỗ. Với cache, đó là mất sạch cache trong một giây.
 
@@ -139,22 +160,22 @@ def chay(may, them):
 :::chay thu_lai.py
 import random
 
-def goi_voi_thu_lai(goi, toi_da=5, goc=1.0, tran=20.0, ngau=random.Random(0)):
-    tong_cho = 0
-    for lan in range(toi_da):
+def goi_voi_thu_lai(goi, toi_da=5, goc=1.0, tran=20.0, ngau=random.Random(0)):  #: `goi` là hàm cần gọi. `goc` là thời gian chờ đầu tiên, `tran` là mức chờ tối đa.
+    tong_cho = 0  #: Cộng dồn để biết đã chờ bao lâu.
+    for lan in range(toi_da):  #: Giới hạn số lần. Không bao giờ thử vô hạn.
         try:
-            return goi(), tong_cho
-        except ConnectionError as e:
-            if lan == toi_da - 1:
+            return goi(), tong_cho  #: Được thì trả về luôn, thoát cả vòng lặp.
+        except ConnectionError as e:  #: Chỉ bắt lỗi tạm thời.
+            if lan == toi_da - 1:  #: Lần cuối vẫn hỏng thì **để lỗi đi lên**. `raise` không ghi gì là ném lại đúng lỗi đó.
                 raise
-            cho = ngau.uniform(0, min(tran, goc * 2 ** lan))     # chờ ngẫu nhiên, trần tăng gấp đôi
-            tong_cho += cho
+            cho = ngau.uniform(0, min(tran, goc * 2 ** lan))  #: Lấy ngẫu nhiên từ 0 tới mức trần, và mức trần gấp đôi mỗi lần: 1, 2, 4, 8... Kiểu này gọi là *full jitter*.
+            tong_cho += cho  #: Code thật thì có thêm `time.sleep(cho)` ở đây.
             print(f"lần {lan + 1} hỏng ({e}), chờ {cho:.2f} giây")
 
-ket_qua = iter([ConnectionError("429"), ConnectionError("529"), "Xin chào"])
-def llm_gia():
+ket_qua = iter([ConnectionError("429"), ConnectionError("529"), "Xin chào"])  #: Kịch bản: hỏng, hỏng, rồi được.
+def llm_gia():  #: LLM giả, mỗi lần gọi lấy ra món tiếp theo trong kịch bản.
     x = next(ket_qua)
-    if isinstance(x, Exception):
+    if isinstance(x, Exception):  #: Món đó là một lỗi thì ném ra.
         raise x
     return x
 

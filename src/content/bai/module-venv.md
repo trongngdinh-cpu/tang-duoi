@@ -86,6 +86,33 @@ Trên macOS thì dòng thứ hai là `source .venv/bin/activate`. Máy khác d�
 
 Thư mục `.venv` không đưa lên Git. File `requirements.txt` thì có.
 
+## `import` đọc như thế nào
+
+:::chay cac_kieu_import.py
+import math  #: Lấy cả hộp `math`. Muốn dùng thứ bên trong thì phải nói rõ hộp nào: `math.sqrt`.
+print(math.sqrt(16))
+from math import pi  #: Lấy riêng `pi` ra khỏi hộp. Giờ gọi thẳng `pi`, nhưng không có tên `math` nào mới.
+print(round(pi, 3))
+import statistics as tk  #: Lấy cả hộp, đặt cho nó tên ngắn hơn. Trong AI bạn sẽ thấy mãi `import numpy as np` và `import pandas as pd`.
+print(tk.mean([1, 2, 6]))
+print(math.__name__, type(math))  #: Module cũng là một object, có thuộc tính riêng.
+:::
+
+Đừng viết `from math import *`. Nó đổ mọi thứ trong hộp ra bàn, và lặng lẽ đè lên những tên bạn đang dùng.
+
+## Bốn thứ hay bị lẫn
+
+| Từ | Là gì | Ví dụ |
+|---|---|---|
+| **Thư viện chuẩn** | Module đi kèm Python, không cần cài | `json`, `math`, `random` |
+| **Package bên ngoài** | Người khác viết, để trên PyPI | `numpy`, `requests` |
+| **pip** | Chương trình tải package từ PyPI về | `python -m pip install numpy` |
+| **venv** | Thư mục chứa một Python riêng và các package riêng | `.venv` |
+
+"Kích hoạt" (*activate*) môi trường ảo nghe to tát nhưng chỉ làm một việc: đổi biến `PATH` của terminal, để khi bạn gõ `python` thì máy tìm thấy bản nằm trong `.venv` trước. Mở terminal mới là phải kích hoạt lại.
+
+**Lỗi hay gặp nhất:** đã `pip install` mà vẫn `ModuleNotFoundError`. Gần như luôn là vì cài vào Python này nhưng chạy bằng Python khác. Viết `python -m pip install ...` thay cho `pip install ...` thì chắc chắn cài đúng vào bản `python` đang dùng.
+
 # 4. import để lại gì
 > Module cũng là một object, có tên bên trong.
 
@@ -132,23 +159,23 @@ Chạy thẳng file thì `__name__` là `"__main__"`. Bị import thì nó là t
 > Cùng code, khác phiên bản thư viện, có thể ra số khác.
 
 :::chay ghi_lai_moi_truong.py
-import json
+import json  #: Bốn module, đều có sẵn trong Python.
 import platform
 import random
 import sys
 
-def dau_van_tay(seed):
+def dau_van_tay(seed):  #: `seed` là con số khởi đầu cho bộ sinh số ngẫu nhiên.
     """Những thứ phải ghi lại cùng mỗi lần thí nghiệm"""
-    random.seed(seed)
-    return {
-        "python": platform.python_version(),
+    random.seed(seed)  #: Số "ngẫu nhiên" của máy thật ra tính theo công thức từ số khởi đầu này. Cùng seed thì ra **cùng** dãy số, nhờ vậy thí nghiệm lặp lại được.
+    return {  #: Trả về một dict ghi đủ thứ cần biết để chạy lại.
+        "python": platform.python_version(),  #: Phiên bản Python đang chạy.
         "seed": seed,
-        "so_dau_tien": [round(random.random(), 4) for _ in range(3)],
+        "so_dau_tien": [round(random.random(), 4) for _ in range(3)],  #: Ba số ngẫu nhiên đầu tiên. Tên `_` là vì ta không dùng tới số thứ tự.
     }
 
-print(json.dumps(dau_van_tay(42), indent=2))
-print("cùng seed, cùng số:", dau_van_tay(42) == dau_van_tay(42))
-print("module đã nạp:", len(sys.modules))
+print(json.dumps(dau_van_tay(42), indent=2))  #: `indent=2` xuống dòng và thụt vào cho dễ đọc.
+print("cùng seed, cùng số:", dau_van_tay(42) == dau_van_tay(42))  #: Gọi hai lần, mỗi lần đặt lại seed, nên hai kết quả giống hệt.
+print("module đã nạp:", len(sys.modules))  #: `sys.modules` là dict chứa mọi module đã nạp. Import lần hai chỉ là tra dict này.
 :::
 
 Bài báo hay notebook nào không ghi phiên bản thư viện và seed thì rất khó chạy lại cho đúng. Tập thói quen này từ bây giờ.

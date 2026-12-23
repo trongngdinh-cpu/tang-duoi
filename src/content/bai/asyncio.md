@@ -77,6 +77,35 @@ Cách này chỉ có ích khi phần lớn thời gian là **chờ** (mạng, fi
 
 Với luồng, hệ điều hành có thể ngắt bạn ở **bất kỳ** dòng nào. Với asyncio, bạn chỉ bị ngắt ở chỗ có chữ `await`. Nhìn code là biết chỗ nào có thể đổi việc, nên ít lỗi hơn nhiều.
 
+## Bốn từ phải nắm
+
+| Từ | Nghĩa |
+|---|---|
+| **Coroutine** | Thứ bạn nhận được khi gọi một hàm `async def`. Nó **chưa chạy**, giống như generator |
+| **await** | Chạy coroutine này, và trong lúc nó chờ thì nhường chỗ cho việc khác |
+| **Task** | Coroutine đã được giao cho event loop, tự chạy khi tới lượt |
+| **Event loop** | Vòng lặp hỏi liên tục: "việc nào đã hết chờ? Cho nó chạy tiếp" |
+
+:::chay tung_buoc_async.py
+import asyncio, time
+async def nau(mon, giay):  #: `async` báo rằng hàm này có thể dừng giữa chừng để chờ.
+    print("bắc", mon)
+    await asyncio.sleep(giay)  #: Tới đây thì **nhả** quyền chạy. Event loop đi làm món khác, `giay` giây sau mới quay lại. Dùng `time.sleep` ở đây thì cả bếp đứng im.
+    print("xong", mon)
+    return mon
+async def lan_luot():
+    await nau("cơm", 0.2)  #: `await` từng cái: phải xong cơm mới bắt đầu canh.
+    await nau("canh", 0.1)
+async def cung_luc():
+    await asyncio.gather(nau("cơm", 0.2), nau("canh", 0.1))  #: Giao cả hai cùng lúc rồi mới chờ. Tổng thời gian bằng món lâu nhất.
+for ham in (lan_luot, cung_luc):
+    t = time.perf_counter()
+    asyncio.run(ham())  #: Mở event loop, chạy tới khi xong rồi đóng lại. Đây là cây cầu từ code thường sang code async.
+    print(f"-> {ham.__name__}: {time.perf_counter() - t:.1f} giây\n")
+:::
+
+**Lỗi hay gặp:** gọi `nau("cơm", 1)` mà quên `await`. Không có gì xảy ra, chỉ hiện cảnh báo *coroutine was never awaited*. Bạn mới tạo ra công thức, chưa ai nấu.
+
 # 4. Nhìn event loop làm việc
 > Đổi thời gian chờ rồi so hai cách.
 
@@ -114,21 +143,21 @@ asyncio.run(main())
 import asyncio
 import time
 
-async def hoi_model(cau, cua, bat_dau):
-    async with cua:                       # chỉ 2 người được ở bên trong
-        t = time.perf_counter() - bat_dau
+async def hoi_model(cau, cua, bat_dau):  #: Mỗi lời gọi là một câu hỏi. `cua` là cái cửa dùng chung.
+    async with cua:  #: Xin một vé. Hết vé thì chờ ở đây, và trong lúc chờ các việc khác vẫn chạy. Ra khỏi khối thì tự trả vé.
+        t = time.perf_counter() - bat_dau  #: Đã trôi qua bao lâu kể từ đầu.
         print(f"{t:.1f}s gửi  {cau}")
-        await asyncio.sleep(0.3)
-    return f"trả lời {cau}"
+        await asyncio.sleep(0.3)  #: Giả làm chờ mạng 0.3 giây.
+    return f"trả lời {cau}"  #: Nằm ngoài khối `async with`: trả vé xong mới trả lời.
 
-async def main():
-    cua = asyncio.Semaphore(2)
+async def main():  #: Hàm chính, chứa mọi thứ cần event loop.
+    cua = asyncio.Semaphore(2)  #: Cửa có 2 vé.
     bat_dau = time.perf_counter()
-    viec = [hoi_model(f"câu {i}", cua, bat_dau) for i in range(1, 7)]
-    kq = await asyncio.gather(*viec)
-    print(f"{time.perf_counter() - bat_dau:.1f}s xong cả {len(kq)} câu")
+    viec = [hoi_model(f"câu {i}", cua, bat_dau) for i in range(1, 7)]  #: Tạo 6 coroutine. Lúc này **chưa** cái nào chạy.
+    kq = await asyncio.gather(*viec)  #: Dấu `*` rải list ra thành 6 đối số. Cả 6 cùng bắt đầu, nhưng cửa chỉ cho 2 cái vào một lúc.
+    print(f"{time.perf_counter() - bat_dau:.1f}s xong cả {len(kq)} câu")  #: 6 câu chia từng cặp là 3 đợt, mỗi đợt 0.3 giây.
 
-asyncio.run(main())
+asyncio.run(main())  #: Chỉ gọi một lần, ở ngoài cùng.
 :::
 
 `Semaphore(2)` là cái cửa có 2 vé. Hết vé thì người sau chờ. Làm lần lượt thì mất 1.8 giây, đi từng cặp thì khoảng 0.9 giây.

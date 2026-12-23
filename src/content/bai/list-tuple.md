@@ -79,6 +79,33 @@ Quy ước hay dùng: list cho **nhiều thứ cùng loại** (danh sách điể
 | `a.insert(0, x)`, `a.pop(0)` | Phải dịch cả n phần tử |
 | `x in a` | Có thể phải nhìn cả n phần tử |
 
+## Vì sao thêm vào cuối nhanh, chèn vào đầu chậm
+
+Bên trong, list giữ một **dải ô nhớ liền nhau**. Mỗi ô là một mũi tên 8 byte chỉ tới object. Vì các ô liền nhau và bằng nhau nên muốn tới ô số `i`, máy chỉ cần tính `địa chỉ đầu + i × 8`. Một phép nhân, một phép cộng, dù list có 10 hay 10 triệu phần tử.
+
+Khi dải ô đầy mà vẫn `append`, Python xin một dải **rộng hơn chỗ cần**, rồi chuyển các mũi tên sang. Nhờ phần dư đó mà những lần `append` sau không phải chuyển nữa. Tính trung bình thì mỗi lần thêm vẫn rất rẻ. Phase 3 sẽ tự viết lại cơ chế này.
+
+Còn `insert(0, x)` thì phải đẩy **mọi** mũi tên sang phải một ô để lấy chỗ. List dài gấp mười thì chậm gấp mười.
+
+## Các thao tác hay dùng nhất
+
+:::chay thao_tac_list.py
+a = [5, 2, 9]  #: Ngoặc vuông tạo list. Các phần tử cách nhau bằng dấu phẩy.
+a.append(7)  #: Thêm vào cuối. `a.append` đọc là "hàm `append` của chính `a`". Nó sửa `a` tại chỗ và **không trả về gì**.
+print(a, "dài", len(a))  #: `len` đếm số phần tử.
+cuoi = a.pop()  #: Lấy phần tử cuối ra khỏi list, và đưa nó cho bạn.
+print("lấy ra", cuoi, "còn", a)
+a[0] = 100  #: Thay ô số 0. List vẫn là list đó, chỉ ruột đổi.
+print(9 in a, a.index(9))  #: `in` hỏi có hay không. `index` hỏi ở vị trí nào, không có thì báo lỗi.
+b = a + [1, 2]  #: `+` tạo list **mới**, `a` không đổi.
+print(a, b)
+diem = (8, 5)  #: Ngoặc tròn là tuple. Đọc được như list, nhưng `diem[0] = 9` sẽ báo lỗi.
+x, y = diem  #: **Tách** tuple ra từng tên, theo đúng thứ tự. Số tên phải khớp số phần tử.
+print(x, y)
+:::
+
+**Bẫy số một:** viết `a = a.append(7)`. Vì `append` trả về `None` nên bạn vừa vứt mất cả list.
+
 # 4. Nhìn vào trong list
 > Hai chương trình cuối là chỗ hay sai nhất.
 
@@ -124,15 +151,15 @@ Slice `a[1:3]` tạo **list mới**, nhưng chỉ chép lớp ngoài. Nếu bên
 > Không ai đưa cả triệu mẫu vào GPU một lúc.
 
 :::chay batch.py
-cau = ["mèo ngủ", "chó chạy", "chim bay", "cá bơi", "gà gáy", "bò ăn", "dê kêu"]
-kich_thuoc = 3
+cau = ["mèo ngủ", "chó chạy", "chim bay", "cá bơi", "gà gáy", "bò ăn", "dê kêu"]  #: Bảy câu, giả làm dữ liệu train.
+kich_thuoc = 3  #: *Batch size*: mỗi lần đưa cho model mấy mẫu.
 
-for i in range(0, len(cau), kich_thuoc):
-    batch = cau[i:i + kich_thuoc]
-    print(f"batch {i // kich_thuoc}: {batch}")
+for i in range(0, len(cau), kich_thuoc):  #: Đi từ 0, mỗi bước nhảy 3: ra 0, 3, 6. Đó là vị trí bắt đầu của từng batch.
+    batch = cau[i:i + kich_thuoc]  #: Cắt từ `i` tới trước `i + 3`. Batch cuối bắt đầu ở 6, chỉ còn một câu, và slice tự dừng ở cuối list.
+    print(f"batch {i // kich_thuoc}: {batch}")  #: `i // kich_thuoc` đổi vị trí 0, 3, 6 thành số thứ tự 0, 1, 2.
 
 # Slice đi quá cuối list không báo lỗi, nên batch cuối tự ngắn lại
-print(cau[6:100])
+print(cau[6:100])  #: Đòi tới 100 mà list chỉ có 7: slice không báo lỗi. Nhưng `cau[100]`, lấy **một** phần tử, thì có báo lỗi.
 :::
 
 `range(0, n, 3)` nhảy từng 3 bước. Đây là cách chia batch đơn giản nhất, và bạn sẽ gặp lại nó trong DataLoader của PyTorch.

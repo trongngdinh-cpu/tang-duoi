@@ -67,6 +67,35 @@ Vì thế Python chỉ cho dùng làm key những thứ không sửa được: s
 | Giữ thứ tự | Có | dict giữ thứ tự thêm vào, set thì không |
 | Phần tử trùng | Được | Key không trùng |
 
+## Hash table hoạt động từng bước
+
+Viết `d["An"] = 8`, bên trong diễn ra thế này:
+
+1. **Băm** (*hash*): `hash("An")` biến key thành một số nguyên rất lớn. Cùng một key trong cùng lần chạy thì luôn ra cùng một số.
+2. **Tìm ô**: lấy số đó chia dư cho số ô đang có. Có 8 ô thì ra một số từ 0 tới 7.
+3. **Đặt vào ô** đó cả key lẫn value.
+
+Khi đọc `d["An"]`, làm lại đúng bước 1 và 2 là tới thẳng ô, không phải nhìn các ô khác. Đó là lý do tra dict có một triệu key cũng nhanh như có mười key.
+
+**Hai key vào cùng một ô thì sao?** Gọi là **đụng độ** (*collision*), và nó chắc chắn xảy ra. Python thử ô khác theo một quy tắc cố định. Vì vậy mỗi ô phải giữ cả key: lúc tìm, nó so key trong ô với key bạn hỏi, đúng mới lấy. Khi bảng đầy khoảng hai phần ba, Python tạo bảng lớn hơn rồi xếp lại, để đụng độ không quá nhiều.
+
+## Các thao tác hay dùng
+
+:::chay thao_tac_dict.py
+tuoi = {"An": 20, "Bình": 21}  #: Ngoặc nhọn, mỗi món là `key: value`.
+print(tuoi["An"])  #: Tra theo key. Key không có thì báo `KeyError`.
+print(tuoi.get("Chi"))  #: `get` thì không báo lỗi, chỉ trả về `None`.
+print(tuoi.get("Chi", 0))  #: Hoặc trả về giá trị bạn chọn.
+tuoi["Chi"] = 19  #: Key chưa có thì thêm mới. Có rồi thì ghi đè. Cùng một cách viết.
+if "An" in tuoi:  #: `in` trên dict hỏi về **key**, không hỏi value.
+    del tuoi["An"]  #: Xóa cả cặp.
+for ten, t in tuoi.items():  #: `.items()` đưa ra từng cặp, tách luôn thành hai tên.
+    print(ten, t)
+print({1, 2, 2, 3} & {2, 3, 4})  #: Hai set, `&` lấy phần chung. Số 2 viết hai lần nhưng set chỉ giữ một.
+:::
+
+**Lưu ý:** `{}` là dict rỗng. Set rỗng phải viết `set()`.
+
 # 4. Xem dict lớn dần
 > Chương trình đầu là mẫu đếm, bạn sẽ dùng lại cả trăm lần.
 
@@ -113,27 +142,27 @@ Với set: `&` là phần chung, `|` là gộp, `-` là phần có ở trái mà
 > LLM không đọc chữ, nó đọc số. Dict làm việc đổi qua lại.
 
 :::chay tu_dien.py
-import time
+import time  #: Để đo thời gian ở phần cuối.
 
-van_ban = "con mèo ngủ con chó sủa con mèo kêu"
+van_ban = "con mèo ngủ con chó sủa con mèo kêu"  #: Văn bản mẫu.
 
-ma = {}
-for tu in van_ban.split():
-    if tu not in ma:
-        ma[tu] = len(ma)          # từ mới thì nhận số tiếp theo
+ma = {}  #: Từ điển từ chữ sang số, bắt đầu rỗng.
+for tu in van_ban.split():  #: `.split()` cắt chuỗi ở các khoảng trắng, ra list các từ.
+    if tu not in ma:  #: Chỉ xử lý từ gặp lần đầu.
+        ma[tu] = len(ma)  #: `len(ma)` là số từ đã có: 0, 1, 2... Từ mới nhận đúng số tiếp theo, không cần biến đếm riêng.
 print(ma)
 
-so = [ma[tu] for tu in "con chó kêu".split()]
-nguoc = {v: k for k, v in ma.items()}
-print(so, "->", " ".join(nguoc[i] for i in so))
+so = [ma[tu] for tu in "con chó kêu".split()]  #: Với mỗi từ trong câu mới, tra ra số. Kết quả là list số, thứ mà model thật sự nhận vào.
+nguoc = {v: k for k, v in ma.items()}  #: Lật từ điển: số thành key, chữ thành value. Cần nó để đổi câu trả lời của model từ số về chữ.
+print(so, "->", " ".join(nguoc[i] for i in so))  #: `" ".join(...)` ghép các từ lại, chèn khoảng trắng ở giữa.
 
 # Đo chuyện ở bước 1
-n = 200_000
-ds, tap = list(range(n)), set(range(n))
-for ten, noi in [("list", ds), ("set ", tap)]:
+n = 200_000  #: Đủ lớn để thấy khác biệt.
+ds, tap = list(range(n)), set(range(n))  #: Cùng 200 000 số, một bên là list, một bên là set.
+for ten, noi in [("list", ds), ("set ", tap)]:  #: Đo hai kiểu bằng cùng một đoạn code, để so cho công bằng.
     t = time.perf_counter()
-    for _ in range(50):
-        (n - 1) in noi
+    for _ in range(50):  #: Làm 50 lần cho dễ đo. Tên `_` nghĩa là "tôi không dùng tới số thứ tự này".
+        (n - 1) in noi  #: Tìm phần tử **cuối**, trường hợp xấu nhất của list: phải nhìn cả 200 000 ô. Set thì tính ra ô rồi tới thẳng.
     print(f"{ten}: {(time.perf_counter() - t) * 1000:.2f} ms cho 50 lần tìm")
 :::
 

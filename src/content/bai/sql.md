@@ -69,6 +69,27 @@ Khi nào thì file JSON vẫn đủ tốt?
 - [ ] Không bao giờ :: Công cụ nào cũng có chỗ của nó.
 :::
 
+## Bảng, hàng, cột, và kiểu
+
+:::chay bang_dau_tien.py
+import sqlite3
+db = sqlite3.connect(":memory:")  #: Mở một database nằm trong bộ nhớ, tắt chương trình là mất. Thay bằng tên file thì nó được giữ lại.
+db.execute("CREATE TABLE sach (id INTEGER PRIMARY KEY, ten TEXT NOT NULL, gia INTEGER CHECK (gia >= 0))")  #: Khai báo khuôn: tên cột, kiểu, và **luật**. `NOT NULL` là không được bỏ trống. `CHECK` là điều kiện phải đúng.
+db.execute("INSERT INTO sach (ten, gia) VALUES (?, ?)", ("Số đỏ", 90))  #: Thêm một hàng. Dấu `?` là chỗ trống, giá trị đưa riêng ở phía sau. Không ghi `id` thì database tự đánh số.
+db.execute("INSERT INTO sach (ten, gia) VALUES (?, ?)", ("Chí Phèo", 60))
+print(db.execute("SELECT * FROM sach").fetchall())  #: `*` là mọi cột. `fetchall` lấy hết kết quả thành list các tuple.
+db.execute("UPDATE sach SET gia = gia + 10 WHERE ten = ?", ("Chí Phèo",))  #: Sửa những hàng thỏa điều kiện. **Quên `WHERE` là sửa cả bảng.**
+print(db.execute("SELECT ten, gia FROM sach WHERE gia < 80").fetchall())
+try:
+    db.execute("INSERT INTO sach (ten, gia) VALUES (?, ?)", ("Sai", -5))
+except sqlite3.IntegrityError as e:  #: Vi phạm luật thì database từ chối, dù code của ai gọi tới.
+    print("bị từ chối:", e)
+:::
+
+## Vì sao phải dùng dấu `?`
+
+Ghép chữ của người dùng thẳng vào câu SQL là lỗ hổng bảo mật nổi tiếng nhất, tên là **SQL injection**. Người ta nhập tên là `x'; DROP TABLE sach; --` thì câu lệnh của bạn thành hai câu, câu sau xóa cả bảng. Với `?`, database nhận câu lệnh và dữ liệu **riêng nhau**, nên dữ liệu không bao giờ biến thành lệnh.
+
 # 4. Một câu SELECT chạy theo thứ tự nào
 > Viết `SELECT` đầu tiên, nhưng nó chạy gần cuối cùng.
 
@@ -113,17 +134,17 @@ Giờ chạy SQL thật. SQLite nằm sẵn trong Python, và chạy được ng
 :::chay select.py
 import sqlite3
 db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE don (id INTEGER PRIMARY KEY, khach TEXT, tien INTEGER)")
-db.executemany("INSERT INTO don (khach, tien) VALUES (?, ?)",
+db.execute("CREATE TABLE don (id INTEGER PRIMARY KEY, khach TEXT, tien INTEGER)")  #: Tạo bảng đơn hàng.
+db.executemany("INSERT INTO don (khach, tien) VALUES (?, ?)",  #: Chạy một câu lệnh cho nhiều bộ dữ liệu.
                [("an", 30), ("binh", 10), ("chi", 25), ("an", 40), ("chi", 15), ("dung", 90), ("chi", 35)])
 
-cau = """
-SELECT khach, SUM(tien) AS tong, COUNT(*) AS so_don
-FROM don WHERE tien >= ?
-GROUP BY khach HAVING tong >= ?
-ORDER BY tong DESC LIMIT 2
+cau = """  #: Ba dấu nháy để viết chuỗi nhiều dòng.
+SELECT khach, SUM(tien) AS tong, COUNT(*) AS so_don  #: Chạy gần cuối: chọn cột nào để hiện. `AS` đặt tên cho cột tính ra.
+FROM don WHERE tien >= ?  #: Chạy đầu tiên: lấy bảng, lọc từng hàng.
+GROUP BY khach HAVING tong >= ?  #: Gom các hàng cùng khách, rồi `HAVING` lọc theo nhóm.
+ORDER BY tong DESC LIMIT 2  #: Xếp rồi cắt lấy 2 dòng đầu. `DESC` là giảm dần.
 """
-for hang in db.execute(cau, (20, 50)):
+for hang in db.execute(cau, (20, 50)):  #: Hai số trong tuple lần lượt điền vào hai dấu `?`.
     print(hang)
 :::
 
@@ -141,14 +162,14 @@ Sửa câu trên rồi chạy lại: bỏ `WHERE`, đổi `DESC` thành `ASC`, t
 :::chay text_to_sql.py
 import sqlite3
 db = sqlite3.connect(":memory:")
-db.executescript("CREATE TABLE don (khach TEXT, tien INT); INSERT INTO don VALUES ('an', 30), ('chi', 25);")
+db.executescript("CREATE TABLE don (khach TEXT, tien INT); INSERT INTO don VALUES ('an', 30), ('chi', 25);")  #: Chạy nhiều câu lệnh một lúc, để dựng dữ liệu mẫu.
 
-CHO_PHEP = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
-db.set_authorizer(lambda viec, *_: sqlite3.SQLITE_OK if viec in CHO_PHEP else sqlite3.SQLITE_DENY)
+CHO_PHEP = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}  #: Danh sách **được phép**: chọn, đọc cột, gọi hàm. Mọi thứ khác bị cấm.
+db.set_authorizer(lambda viec, *_: sqlite3.SQLITE_OK if viec in CHO_PHEP else sqlite3.SQLITE_DENY)  #: Trước mỗi hành động, SQLite gọi hàm này để hỏi "cho không?". `*_` là nhận mọi tham số còn lại mà không dùng.
 
-for cau in ["SELECT SUM(tien) FROM don", "DROP TABLE don"]:       # câu do LLM viết ra
+for cau in ["SELECT SUM(tien) FROM don", "DROP TABLE don"]:  #: Một câu hiền, một câu phá.
     try:
-        print(cau, "→", db.execute(cau).fetchall())
+        print(cau, "→", db.execute(cau).fetchall())  #: Câu đầu qua, câu sau bị database chặn ngay từ lúc phân tích.
     except sqlite3.DatabaseError as e:
         print(cau, "→ bị chặn:", e)
 :::

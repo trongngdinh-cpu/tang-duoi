@@ -72,8 +72,47 @@ Python tách thành hai dấu để bạn nói rõ ý mình:
 
 Làm tròn **xuống** nghĩa là `-7 // 2` ra `-4`, không phải `-3` như C++.
 
+## Vì sao 0.1 + 0.2 không bằng 0.3
+
+Máy lưu số thực bằng **nhị phân**, và chỉ có 64 bit cho mỗi số. Trong hệ thập phân, 1/3 là 0.3333... viết mãi không hết. Trong hệ nhị phân, 0.1 cũng vậy: 0.000110011001100... lặp vô hạn. Hết 64 bit thì phải cắt.
+
+Nên `0.1` trong máy thật ra là một số rất gần 0.1, lệch khoảng 1 phần 10 mũ 17. Cộng hai số lệch lại thì ra một số lệch hơn chút nữa. Đây không phải lỗi của Python. C++, JavaScript, Java đều vậy, vì cùng dùng chuẩn IEEE 754.
+
+Hai quy tắc rút ra:
+- **Đừng so float bằng `==`.** Dùng `math.isclose(a, b)`.
+- **Đừng lưu tiền bằng float.** Lưu số đồng bằng `int`.
+
+## Đổi qua lại giữa chữ và số
+
+Dữ liệu từ bàn phím, file, mạng đều tới dưới dạng **chữ**. Muốn tính thì phải đổi.
+
+:::chay doi_kieu.py
+s = "42"  #: Có nháy nên là chữ gồm ký tự `4` và ký tự `2`, chưa phải số bốn mươi hai.
+print(s + s)  #: Với chữ, `+` là **nối**. Ra `4242`.
+print(int(s) + int(s))  #: `int(s)` tạo ra số nguyên từ chữ. Giờ `+` là cộng. Ra `84`.
+print(s * 3)  #: Nhân chữ với số là lặp lại. Ra `424242`.
+print(float("3.5"), int(3.9))  #: `float` đổi chữ ra số thực. `int` trên số thực thì **cắt** phần lẻ, không làm tròn, nên 3.9 thành 3.
+print(str(42) + " tuổi")  #: Muốn nối số với chữ thì đổi số thành chữ trước. Viết `42 + " tuổi"` sẽ báo `TypeError`.
+print(bool(0), bool(""), bool("0"))  #: Đổi ra đúng sai: số 0 và chữ rỗng là `False`. Chữ `"0"` có một ký tự nên là `True`.
+:::
+
 # 4. Xem từng phép tính
 > Chú ý chữ có nháy và số không có nháy.
+
+## Vị trí trong chuỗi
+
+Chuỗi là một dãy ký tự có đánh số, bắt đầu từ **0**:
+
+```
+ T   r   ọ   n   g
+ 0   1   2   3   4
+-5  -4  -3  -2  -1
+```
+
+`s[0]` là `T`. `s[-1]` là `g`, đếm ngược từ cuối. `s[1:4]` lấy từ số 1 tới **trước** số 4, ra `rọn`. Bỏ trống đầu nào thì hiểu là lấy hết phía đó: `s[2:]` là từ số 2 tới cuối.
+
+Vì sao lại dừng **trước** số cuối? Vì nhờ vậy độ dài của lát cắt đúng bằng `4 - 1 = 3`, và `s[:2] + s[2:]` luôn ghép lại thành chuỗi gốc, không thừa không thiếu.
+
 
 :::lab
 ## Chia
@@ -119,20 +158,20 @@ String **không sửa được**. `ten[0] = "X"` sẽ báo lỗi. Muốn đổi 
 > Model lớn dùng số ít chữ số hơn để chạy nhanh hơn. Có cái giá của nó.
 
 :::chay sai_so.py
-import math
-import struct
+import math  #: Hộp dụng cụ toán, trong đó có hàm so hai số thực.
+import struct  #: Hộp dụng cụ đổi giữa số và các byte thật trong máy.
 
-def cat(x, kieu):
-    """Lưu x bằng ít byte hơn rồi đọc lại. e: 2 byte, f: 4 byte, d: 8 byte"""
-    return struct.unpack(kieu, struct.pack(kieu, x))[0]
+def cat(x, kieu):  #: Tạo hàm tên `cat`, nhận số `x` và kiểu muốn lưu.
+    """Lưu x bằng ít byte hơn rồi đọc lại. e: 2 byte, f: 4 byte, d: 8 byte"""  #: Chữ trong ba dấu nháy ngay dưới `def` là phần mô tả hàm, gọi là *docstring*. Máy không làm gì với nó, chỉ để người đọc hiểu.
+    return struct.unpack(kieu, struct.pack(kieu, x))[0]  #: Đọc từ trong ra: `pack` ép `x` vào đúng số byte của kiểu đó, phần thừa bị cắt. `unpack` đọc các byte đó ngược lại thành số. `[0]` vì `unpack` luôn trả về một tuple, dù chỉ có một số.
 
-for ten, kieu in [("float64", "d"), ("float32", "f"), ("float16", "e")]:
-    print(f"{ten}: 0.1 thành {cat(0.1, kieu):.20f}")
+for ten, kieu in [("float64", "d"), ("float32", "f"), ("float16", "e")]:  #: Mỗi món trong list là một cặp. `ten, kieu` tách cặp đó ra hai tên.
+    print(f"{ten}: 0.1 thành {cat(0.1, kieu):.20f}")  #: `:.20f` in 20 chữ số lẻ để lộ ra phần sai. Càng ít byte, sai càng sớm.
 
-tong = sum([0.1] * 10)
+tong = sum([0.1] * 10)  #: `[0.1] * 10` là list có mười số 0.1. Mỗi số lệch một tí, cộng mười lần thì thấy được.
 print("Cộng 0.1 mười lần:", tong)
-print("tong == 1.0      ->", tong == 1.0)
-print("math.isclose     ->", math.isclose(tong, 1.0))
+print("tong == 1.0      ->", tong == 1.0)  #: So bằng `==` là hỏi "có giống **từng bit** không". Ra `False`.
+print("math.isclose     ->", math.isclose(tong, 1.0))  #: Hỏi "có đủ gần nhau không". Đây mới là câu cần hỏi với số thực.
 :::
 
 Khi train, người ta hay dùng float16 hoặc các kiểu gọn hơn để tiết kiệm bộ nhớ GPU. Vì vậy test cho code AI gần như không bao giờ so float bằng `==`, mà hỏi "có đủ gần nhau không".

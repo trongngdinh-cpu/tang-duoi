@@ -70,8 +70,49 @@ Trong Python, `for x in a` lấy thẳng từng người: "phát cho bạn này,
 
 Bên trong vòng lặp có hai lệnh rẽ ngang: `break` thoát hẳn vòng lặp, `continue` bỏ phần còn lại của lượt này và sang lượt sau.
 
+## Vòng lặp chạy như thế nào
+
+Lấy `for x in [4, 7, 2]:`. Python làm đúng các bước này:
+
+1. Lấy phần tử đầu, dán nhãn `x` lên nó.
+2. Chạy hết phần thụt vào.
+3. Quay lại đầu, lấy phần tử tiếp theo, **dời nhãn `x`** sang nó, chạy phần thụt vào lần nữa.
+4. Hết phần tử thì đi tiếp xuống dòng đầu tiên không thụt vào.
+
+Mỗi lần chạy phần thân gọi là một **lượt** (*iteration*). Sau vòng lặp, `x` vẫn còn đó và chỉ vào phần tử cuối cùng.
+
+**`range` là gì?** `range(5)` là dãy 0, 1, 2, 3, 4. Có 5 số, và không có số 5. `range(2, 10, 3)` là từ 2, dừng **trước** 10, mỗi bước 3: ra 2, 5, 8. Nó không tạo sẵn cả dãy trong bộ nhớ mà tính từng số khi được hỏi.
+
+## Ba mẫu vòng lặp dùng cả đời
+
+:::chay ba_mau.py
+diem = [6, 9, 4, 8]  #: Dữ liệu mẫu cho cả ba mẫu.
+gioi = 0  #: **Mẫu đếm.** Biến đếm phải có trước vòng lặp, bắt đầu từ 0.
+for d in diem:
+    if d >= 8:  #: Chỉ đếm những người thỏa điều kiện.
+        gioi += 1  #: `+= 1` là viết gọn của `gioi = gioi + 1`.
+print("Giỏi:", gioi)
+hon = []  #: **Mẫu gom.** Bắt đầu bằng một list rỗng.
+for d in diem:
+    hon.append(d + 0.5)  #: Mỗi lượt thêm một món vào cuối. `append` sửa ngay list đang có.
+print("Cộng thêm:", hon)
+for d in diem:  #: **Mẫu tìm.** Gặp cái đầu tiên thỏa thì dừng.
+    if d < 5:
+        print("Có người trượt, điểm", d)
+        break  #: Đã biết câu trả lời rồi, nhìn tiếp chỉ phí công. `break` thoát hẳn vòng lặp.
+:::
+
+Để ý chỗ thụt lề của `print("Giỏi:", ...)`. Thụt nó vào trong `for` thì nó in ra sau **mỗi** lượt, không phải một lần cuối.
+
 # 4. Xem từng lượt
 > Để ý tên nào được gán lại sau mỗi lượt.
+
+## Khi nào `while` chạy mãi không dừng
+
+`while điều_kiện:` hỏi điều kiện **trước mỗi lượt**. Đúng thì chạy thân, rồi hỏi lại. Vậy trong thân phải có gì đó làm điều kiện tiến dần tới sai. Quên dòng đó là chương trình đứng im mãi, gọi là *infinite loop*. Trong terminal, nhấn `Ctrl + C` để dừng.
+
+Mỗi khi viết `while`, tự hỏi: "Sau mỗi lượt, cái gì nhỏ đi hoặc lớn lên?" Không trả lời được thì vòng lặp đó sai.
+
 
 :::lab
 ## Cộng dồn
@@ -117,17 +158,17 @@ Vòng lặp Python có một phần lạ: `for ... else`. Khối `else` chạy k
 
 :::chay train_mini.py
 # Tìm w sao cho w * 3 gần 12 nhất. Đáp án là 4, nhưng máy không biết.
-w = 0.0
-for buoc in range(1, 101):
-    doan = w * 3
-    sai = doan - 12
-    loss = sai ** 2
-    if buoc <= 4 or loss < 0.01:
+w = 0.0  #: Điểm bắt đầu. Máy đoán bừa là 0, rồi sửa dần.
+for buoc in range(1, 101):  #: `range(1, 101)` là 1 tới 100. Đặt giới hạn để dù không bao giờ đủ tốt thì cũng dừng.
+    doan = w * 3  #: Model của ta: lấy đầu vào 3 nhân với `w`. Đây là lời đoán.
+    sai = doan - 12  #: Lệch bao nhiêu so với đáp án 12. Số âm là đoán thấp, số dương là đoán cao.
+    loss = sai ** 2  #: Bình phương để lệch bên nào cũng thành số dương, và lệch nhiều bị phạt nặng. **Loss** là con số đo độ tệ, càng nhỏ càng tốt.
+    if buoc <= 4 or loss < 0.01:  #: In 4 bước đầu và bước cuối, để khỏi tràn màn hình.
         print(f"bước {buoc}: w = {w:.3f}, loss = {loss:.4f}")
-    if loss < 0.01:
+    if loss < 0.01:  #: Đủ tốt thì dừng sớm, không chạy nốt 100 bước.
         break
-    w = w - 0.02 * (2 * sai * 3)      # đi ngược hướng làm loss tăng
-else:
+    w = w - 0.02 * (2 * sai * 3)  #: Trái tim của việc học. `2 * sai * 3` cho biết tăng `w` thì loss tăng hay giảm, và nhanh cỡ nào. Trừ đi là đi về phía loss **giảm**. `0.02` là bước đi dài ngắn, gọi là *learning rate*.
+else:  #: `else` này thuộc về `for`, không thuộc `if`. Nó chỉ chạy khi hết 100 lượt mà chưa gặp `break`.
     print("Hết lượt mà chưa đủ tốt")
 :::
 

@@ -76,6 +76,35 @@ Bên dưới, `for x in a:` chỉ là:
 
 Vì thế list, dict, file, string, range, generator đều dùng được trong `for`.
 
+## Hai từ gần giống nhau
+
+- **Iterable** (*lặp được*): thứ mà bạn có thể bắt đầu đi qua. List, chuỗi, dict, file. Giống **cuốn sách**.
+- **Iterator**: thứ đang giữ vị trí hiện tại và biết đưa ra món tiếp theo. Giống **cái đánh dấu trang**.
+
+Một cuốn sách có thể có nhiều đánh dấu trang cùng lúc. Vì vậy hai vòng `for` lồng nhau trên cùng một list không giẫm chân nhau: mỗi vòng xin một iterator riêng.
+
+:::chay mo_vong_for.py
+a = [10, 20]
+it = iter(a)  #: Xin một cái đánh dấu trang, đang đứng trước phần tử đầu.
+print(next(it))  #: "Đưa tôi món tiếp theo". Ra 10, dấu trang dời đi một bước.
+print(next(it))
+try:
+    next(it)  #: Hết rồi. Iterator báo bằng cách ném ra lỗi `StopIteration`.
+except StopIteration:  #: Vòng `for` âm thầm bắt đúng lỗi này để biết lúc dừng.
+    print("hết")
+def dem(n):  #: Trong thân có chữ `yield` nên đây là **hàm generator**.
+    print("  bắt đầu")
+    while n > 0:
+        yield n  #: Đưa `n` ra rồi **đóng băng** tại đúng dòng này. Mọi biến giữ nguyên.
+        n -= 1  #: Lần `next` sau chạy tiếp từ đây, không chạy lại từ đầu.
+g = dem(2)  #: Gọi hàm generator **không chạy** dòng nào trong thân. Chỉ nhận về một iterator.
+print("chưa chạy gì cả")
+for x in g:  #: Giờ mới bắt đầu chạy.
+    print("  nhận", x)
+:::
+
+Nhìn thứ tự các dòng in ra: chữ "chưa chạy gì cả" đứng **trước** "bắt đầu". Đó là ý nghĩa của "lười" (*lazy*): chỉ làm khi có người hỏi.
+
 # 4. Dừng rồi chạy tiếp
 > Nhìn generator nhớ biến `n` và số dòng nó đang đứng.
 
@@ -126,21 +155,21 @@ Generator chỉ đi tới, không quay lại, và chỉ dùng được một l�
 > Bạn thấy ChatGPT gõ từng chữ là vì đầu kia có một generator.
 
 :::chay streaming.py
-import sys
+import sys  #: Để đo dung lượng bộ nhớ ở cuối.
 
-def model_gia(cau_hoi):
+def model_gia(cau_hoi):  #: Giả làm một LLM đang sinh chữ.
     """Mỗi lần next là model sinh thêm một token"""
-    for tok in ["Hà", " Nội", " là", " thủ", " đô", "."]:
-        yield tok
+    for tok in ["Hà", " Nội", " là", " thủ", " đô", "."]:  #: Model thật thì mỗi lượt là một lần tính rất nặng. Ở đây lấy sẵn từ list.
+        yield tok  #: Có chữ nào đưa ra chữ đó ngay, không đợi cả câu.
 
-du = ""
-for tok in model_gia("Thủ đô Việt Nam?"):
-    du += tok
-    print(repr(tok), "->", du)
+du = ""  #: Gom dần thành câu đầy đủ.
+for tok in model_gia("Thủ đô Việt Nam?"):  #: Người nhận không biết phía kia còn bao nhiêu chữ. Cứ có là nhận.
+    du += tok  #: Nối vào đuôi.
+    print(repr(tok), "->", du)  #: `repr` cho thấy dấu cách nằm ở đầu token. Token của LLM thật cũng thường như vậy.
 
-mot_trieu = range(1_000_000)
-print("list     :", sys.getsizeof([x * 2 for x in mot_trieu]) // 1000, "KB")
-print("generator:", sys.getsizeof(x * 2 for x in mot_trieu), "byte")
+mot_trieu = range(1_000_000)  #: Một triệu số.
+print("list     :", sys.getsizeof([x * 2 for x in mot_trieu]) // 1000, "KB")  #: Ngoặc **vuông**: tạo đủ một triệu kết quả rồi mới xong.
+print("generator:", sys.getsizeof(x * 2 for x in mot_trieu), "byte")  #: Ngoặc **tròn**: chỉ tạo người đầu bếp. Dung lượng không phụ thuộc vào số phần tử.
 :::
 
 SDK của các hãng LLM cũng trả về một thứ lặp được khi bạn bật streaming. Người dùng thấy chữ đầu tiên sau nửa giây, thay vì ngồi chờ cả câu trả lời.

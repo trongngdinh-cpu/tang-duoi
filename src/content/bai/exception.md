@@ -72,6 +72,51 @@ Exception thì ngược lại: không ai xử lý thì chương trình dừng ng
 
 Quy tắc quan trọng nhất: **chỉ bắt lỗi mà bạn biết phải làm gì với nó**. Còn lại hãy để nó đi lên.
 
+## Đọc một thông báo lỗi
+
+Khi chương trình chết, Python in ra **traceback**. Đừng sợ nó dài. Đọc từ **dưới lên**:
+
+```
+Traceback (most recent call last):
+  File "don.py", line 9, in <module>
+    print(tinh_tien("3"))
+  File "don.py", line 5, in tinh_tien
+    return so + 10
+TypeError: can only concatenate str (not "int") to str
+```
+
+1. **Dòng cuối**: loại lỗi và lý do. `TypeError` là sai kiểu: đang cộng chữ với số.
+2. **Cặp dòng ngay trên**: lỗi nổ ở đâu. File `don.py`, dòng 5, trong hàm `tinh_tien`.
+3. **Các cặp phía trên nữa**: ai đã gọi tới đó. Ở đây là dòng 9, đưa vào chữ `"3"` thay vì số 3. **Nguyên nhân thật** thường nằm ở những dòng này.
+
+| Loại hay gặp | Nghĩa |
+|---|---|
+| `NameError` | Dùng tên chưa có, thường là gõ sai |
+| `TypeError` | Đúng hàm nhưng sai kiểu dữ liệu |
+| `ValueError` | Đúng kiểu nhưng giá trị vô lý, như `int("abc")` |
+| `KeyError`, `IndexError` | Dict không có key đó, list không có vị trí đó |
+| `AttributeError` | Object không có thuộc tính đó, hay gặp nhất là `None` |
+
+## Viết `try` cho đúng
+
+:::chay bat_loi.py
+def chia(a, b):
+    try:  #: "Thử làm đoạn này, có thể sẽ hỏng".
+        kq = a / b  #: Chỉ để trong `try` đúng dòng có thể hỏng. Nhét nhiều dòng vào thì không biết dòng nào gây lỗi.
+    except ZeroDivisionError:  #: Chỉ bắt **đúng loại** lỗi mình biết xử lý. Lỗi loại khác vẫn đi lên như thường.
+        return None
+    else:  #: Chạy khi không có lỗi.
+        return round(kq, 2)
+    finally:  #: Chạy trong **mọi** trường hợp, kể cả khi phía trên đã `return`. Dùng để dọn dẹp.
+        print(f"đã thử {a} / {b}")
+print(chia(7, 2))
+print(chia(7, 0))
+try:
+    chia("7", 2)  #: Chữ chia số là `TypeError`. Hàm `chia` không bắt loại này, nên lỗi đi lên tới đây.
+except TypeError as e:  #: `as e` giữ lại object lỗi để đọc thông tin bên trong.
+    print("lỗi kiểu:", e)
+:::
+
 # 4. Nhìn lỗi đi lên
 > Để ý các khung hàm biến mất khi lỗi đi qua.
 
@@ -129,28 +174,28 @@ print(du)
 > Gọi LLM qua mạng, sớm muộn cũng gặp lỗi. Có lỗi nên thử lại, có lỗi thì không.
 
 :::chay thu_lai.py
-class QuaTai(Exception):
+class QuaTai(Exception):  #: Tự tạo một loại lỗi. `Exception` trong ngoặc nghĩa là "nó là một loại exception". Bài Class sẽ giải thích kỹ.
     """Server bận, chờ một chút là được"""
 
-class SaiKey(Exception):
+class SaiKey(Exception):  #: Loại thứ hai. Tách ra hai loại vì cách xử lý khác hẳn nhau.
     """Thử lại bao nhiêu lần cũng vô ích"""
 
-lan = 0
-def goi_model():
+lan = 0  #: Đếm số lần gọi, để giả làm máy chủ bận hai lần đầu.
+def goi_model():  #: Giả làm lời gọi API thật.
     global lan
     lan += 1
     if lan < 3:
-        raise QuaTai(f"lần {lan}: server bận")
-    return "Xin chào!"
+        raise QuaTai(f"lần {lan}: server bận")  #: `raise` là chủ động báo lỗi. Hàm dừng ngay tại đây, không chạy tới `return`.
+    return "Xin chào!"  #: Lần thứ ba mới tới được dòng này.
 
-for thu in range(5):
+for thu in range(5):  #: Tối đa 5 lần. Không bao giờ thử lại vô hạn.
     try:
-        tra_loi = goi_model()
-    except QuaTai as e:
-        print(e, "-> chờ", 2 ** thu, "giây rồi thử lại")
-    else:
+        tra_loi = goi_model()  #: Dòng duy nhất có thể hỏng.
+    except QuaTai as e:  #: Chỉ bắt lỗi "bận". Lỗi `SaiKey` không được bắt nên sẽ dừng cả chương trình, và như vậy mới đúng.
+        print(e, "-> chờ", 2 ** thu, "giây rồi thử lại")  #: `2 ** thu` ra 1, 2, 4, 8 giây. Chờ lâu dần để máy chủ kịp thở.
+    else:  #: Không có lỗi nào.
         print("Được rồi:", tra_loi)
-        break
+        break  #: Xong việc thì thoát vòng lặp, không gọi thêm.
 :::
 
 Ở đây không có `except SaiKey`, và đó là cố ý: sai key thì phải dừng để người dùng sửa. Thời gian chờ tăng gấp đôi mỗi lần gọi là exponential backoff.

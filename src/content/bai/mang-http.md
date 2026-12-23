@@ -72,6 +72,32 @@ Gọi API 100 lần, mỗi lần `requests.get(...)` riêng. Đổi sang dùng c
 - [ ] Không được gì :: Đo thử sẽ thấy nhanh hơn vài lần.
 :::
 
+## Từ lúc gõ địa chỉ tới lúc thấy trang
+
+1. **DNS**: đổi tên `vnexpress.net` thành địa chỉ IP, giống tra danh bạ.
+2. **TCP bắt tay**: máy bạn gửi "SYN", bên kia đáp "SYN-ACK", bạn đáp "ACK". Giờ cả hai biết bên kia nghe được mình.
+3. **TLS**: thống nhất khóa mã hóa, và kiểm tra đúng là trang đó chứ không phải kẻ giả mạo.
+4. **HTTP**: gửi request, nhận response.
+
+**Địa chỉ IP** chỉ tới một máy. **Cổng** (*port*) chỉ tới một chương trình trên máy đó: 80 cho http, 443 cho https, 5432 cho PostgreSQL. `localhost` hay `127.0.0.1` luôn là "chính máy này".
+
+**TCP hay UDP?** TCP hứa giao đủ và đúng thứ tự, mất gói thì gửi lại. UDP không hứa gì, bắn đi rồi thôi. Gọi video dùng UDP: một khung hình mất rồi thì thà bỏ, chờ gửi lại chỉ làm hình giật.
+
+:::chay may_chu_nho.py
+yeu_cau = b"GET /chao?ten=Trong HTTP/1.1\r\nHost: localhost\r\n\r\n"  #: Đúng những byte mà trình duyệt gửi. Xuống dòng trong HTTP là `\r\n`, và dòng trống báo hết header.
+def xu_ly(du_lieu):
+    dong_dau = du_lieu.split(b"\r\n")[0].decode()  #: Dòng đầu tiên chứa mọi thứ quan trọng.
+    method, duong, _ = dong_dau.split(" ")  #: Ba phần cách nhau bằng dấu cách: làm gì, với thứ gì, phiên bản nào.
+    if method != "GET":
+        return b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"
+    than = f"Chào {duong.split('=')[-1]}".encode()  #: Tạo nội dung trả về, đổi ra byte.
+    dau = f"HTTP/1.1 200 OK\r\nContent-Length: {len(than)}\r\n\r\n"  #: `Content-Length` cho biết thân dài bao nhiêu byte. TCP là một dòng byte liên tục, không có số này thì bên nhận không biết lúc nào hết.
+    return dau.encode() + than
+print(xu_ly(yeu_cau).decode())
+:::
+
+Một máy chủ web thật cũng làm đúng việc này: nhận byte, đọc ra ý, gửi byte trả lời.
+
 # 4. Gói bị mất thì sao
 > Nhập số thứ tự các gói bị mất ở lần gửi đầu.
 
@@ -123,19 +149,19 @@ So ba cách: cửa sổ bằng 1 thì mỗi gói tốn một lượt đi về. C
 
 :::chay sse.py
 # Server gửi kiểu Server-Sent Events. Mạng cắt gói ở bất kỳ đâu, kể cả giữa một dòng.
-goi_tin = [b'data: {"t": "Xin"}\n\nda', b'ta: {"t": " ch\xc3', b'\xa0o"}\n\n', b'data: [DONE]\n\n']
+goi_tin = [b'data: {"t": "Xin"}\n\nda', b'ta: {"t": " ch\xc3', b'\xa0o"}\n\n', b'data: [DONE]\n\n']  #: Ba gói byte như lúc đọc từ mạng. Ranh giới gói không trùng với ranh giới tin nhắn. `\xc3` và `\xa0` là hai nửa của chữ `à`.
 
 import json
-dem = b""
-for g in goi_tin:
-    dem += g
-    while b"\n\n" in dem:                       # chỉ xử lý khi đã đủ một sự kiện
-        dong, dem = dem.split(b"\n\n", 1)
-        noi_dung = dong.decode().removeprefix("data: ")
-        if noi_dung == "[DONE]":
+dem = b""  #: **Bộ đệm**: chỗ gom byte chưa dùng được.
+for g in goi_tin:  #: Mỗi lượt nhận thêm một gói.
+    dem += g  #: Nối vào đuôi.
+    while b"\n\n" in dem:  #: Hai dấu xuống dòng báo hết một sự kiện. Dùng `while` vì một gói có thể chứa nhiều sự kiện.
+        dong, dem = dem.split(b"\n\n", 1)  #: Cắt ở dấu đầu tiên: phần trước để xử lý, phần sau để lại trong bộ đệm.
+        noi_dung = dong.decode().removeprefix("data: ")  #: Giờ mới `decode`. Làm sớm hơn, khi mới có nửa chữ `à`, sẽ báo `UnicodeDecodeError`.
+        if noi_dung == "[DONE]":  #: Dấu hiệu hết của OpenAI và nhiều hãng khác.
             print("\n(hết)")
         else:
-            print(json.loads(noi_dung)["t"], end="|")
+            print(json.loads(noi_dung)["t"], end="|")  #: Mở JSON, lấy chữ, in ra ngay.
 :::
 
 TCP chỉ hứa giao đủ byte theo đúng thứ tự, **không** hứa mỗi lần đọc là trọn một tin nhắn. Chữ "à" ở trên bị cắt đôi giữa hai gói. Phải gom vào bộ đệm tới khi đủ một sự kiện rồi mới giải mã. Phase 8 dùng lại đoạn này.

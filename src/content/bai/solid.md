@@ -61,6 +61,27 @@ Hàm có 6 nhánh `if loai == ...` để tính phí ship. Khi nào nên tách th
 - [ ] Không bao giờ :: Có lúc nó cứu cả dự án.
 :::
 
+## Nhìn tận mắt chữ O và chữ D
+
+:::chay truoc_sau_solid.py
+def gui_xau(kenh, chu):  #: **Trước.** Thêm một kênh mới là phải mở hàm này ra sửa, và có thể làm hỏng các kênh cũ.
+    if kenh == "email":
+        return "email: " + chu
+    elif kenh == "sms":
+        return "sms: " + chu[:10]
+class Email:  #: **Sau.** Mỗi kênh một class, cùng một lời hứa: có method `gui`.
+    def gui(self, chu): return "email: " + chu
+class SMS:
+    def gui(self, chu): return "sms: " + chu[:10]
+def bao_tin(cac_kenh, chu):  #: Hàm này không biết tên kênh nào. Nó chỉ cần thứ gì đó `gui` được.
+    return [k.gui(chu) for k in cac_kenh]
+class Zalo:  #: Thêm kênh mới: viết **thêm**, không sửa dòng nào ở trên.
+    def gui(self, chu): return "zalo: " + chu
+print(bao_tin([Email(), SMS(), Zalo()], "Mai nghỉ học nhé cả lớp"))
+:::
+
+**Đừng áp dụng quá tay.** Một script 50 dòng mà có 6 class và 3 giao diện thì khó đọc hơn bản có `if`. Quy tắc thực dụng: lần thứ nhất cứ viết thẳng, lần thứ hai chịu khó chép, tới lần thứ **ba** cùng một kiểu thay đổi thì mới tách.
+
 # 4. Năm khuôn mẫu hay gặp
 > Bạn đã dùng vài cái trong số này rồi.
 
@@ -131,24 +152,26 @@ print(lich_su)
 
 :::chay test_gia.py
 from typing import Protocol
-
-class LLM(Protocol):
+class LLM(Protocol):  #: Lời hứa: bất cứ thứ gì có method `hoi` nhận list tin nhắn, trả về chữ.
     def hoi(self, tin: list[dict]) -> str: ...
-
-def tom_tat(llm: LLM, van_ban: str) -> str:
+def tom_tat(llm: LLM, van_ban: str) -> str:  #: Hàm cần test. LLM được đưa vào từ ngoài.
     """Tóm tắt, ngắn quá thì khỏi gọi LLM."""
-    if len(van_ban.split()) < 5:
+    if len(van_ban.split()) < 5:  #: Quy tắc nghiệp vụ: văn bản quá ngắn thì trả lại nguyên, khỏi tốn tiền.
         return van_ban
-    return llm.hoi([{"role": "user", "content": "Tóm tắt: " + van_ban}]).strip()
-
-class LLMGia:
-    def __init__(self, tra_loi): self.tra_loi, self.da_nhan = tra_loi, []
-    def hoi(self, tin): self.da_nhan.append(tin); return self.tra_loi
-
+    return llm.hoi([{"role": "user", "content": "Tóm tắt: " + van_ban}]).strip()  #: `.strip()` vì model hay trả về thừa dấu cách.
+class LLMGia:  #: Đồ giả: trả lời theo kịch bản và ghi lại đã bị hỏi gì.
+    def __init__(self, tra_loi):
+        self.tra_loi = tra_loi
+        self.da_nhan = []
+    def hoi(self, tin):
+        self.da_nhan.append(tin)
+        return self.tra_loi
 gia = LLMGia("  Trời mưa.  ")
-assert tom_tat(gia, "Hôm nay ở Hà Nội trời mưa rất to") == "Trời mưa."
-assert len(gia.da_nhan) == 1 and "Hà Nội" in gia.da_nhan[0][0]["content"]
-assert tom_tat(gia, "Trời mưa") == "Trời mưa" and len(gia.da_nhan) == 1      # không gọi thêm
+assert tom_tat(gia, "Hôm nay ở Hà Nội trời mưa rất to") == "Trời mưa."  #: Test 1: kết quả đúng, đã cắt dấu cách.
+assert len(gia.da_nhan) == 1  #: Test 2: gọi đúng một lần, và prompt có chứa văn bản.
+assert "Hà Nội" in gia.da_nhan[0][0]["content"]
+assert tom_tat(gia, "Trời mưa") == "Trời mưa"  #: Test 3: văn bản ngắn thì **không gọi thêm** lần nào.
+assert len(gia.da_nhan) == 1
 print("Cả ba test qua, tốn 0 đồng")
 :::
 

@@ -79,6 +79,27 @@ Python cho bạn **chọn dần**: thêm hint vào hàm nào thì hàm đó đư
 | `int \| None` | Số nguyên hoặc None |
 | `Callable[[int], str]` | Hàm nhận int, trả về str |
 
+## Đọc một chữ ký có hint
+
+:::chay doc_hint.py
+def tim(ten: str, tuoi: dict[str, int], mac_dinh: int | None = None) -> int | None:  #: Đọc từng mảnh. `ten: str` là chữ. `dict[str, int]` là dict có key là chữ, value là số nguyên. `int | None = None` là số hoặc không có gì, và mặc định là không có gì. `-> int | None` là kiểu trả về.
+    return tuoi.get(ten, mac_dinh)
+print(tim("An", {"An": 20}))
+print(tim(5, {5: "sai kiểu"}))  #: Đưa số vào chỗ ghi `str`, dict cũng sai kiểu. Python **vẫn chạy** bình thường, vì hint chỉ là ghi chú.
+print(tim.__annotations__["ten"])  #: Hint được cất trong hàm. Thư viện như Pydantic đọc nó từ đây.
+diem: list[float] = []  #: Hint cho biến. Hay dùng khi giá trị ban đầu rỗng, nhìn vào không đoán được sẽ chứa gì.
+diem.append(8.5)
+print(diem)
+:::
+
+## Khi nào nên viết
+
+- Hàm mà file khác sẽ gọi: **luôn viết**.
+- Kết quả có thể là `None`: **nhất định phải viết**. Đây là nguồn của phần lớn lỗi `'NoneType' object has no attribute ...`.
+- Biến tạm trong hàm, như `i = 0`: không cần, công cụ tự đoán được.
+
+Cách ghi tham số: nhận vào thì ghi **rộng** (`Iterable[str]`, để người gọi đưa list hay tuple đều được), trả ra thì ghi **hẹp** (`list[str]`, để người gọi biết chắc mình có gì).
+
 # 4. Hint nằm ở đâu
 > Nó là dữ liệu bình thường, bạn đọc ra được.
 
@@ -123,21 +144,21 @@ python -m mypy ten_file.py
 :::chay mo_ta_cong_cu.py
 import json
 
-TEN_KIEU = {str: "string", int: "integer", float: "number", bool: "boolean"}
+TEN_KIEU = {str: "string", int: "integer", float: "number", bool: "boolean"}  #: Từ điển đổi kiểu Python sang tên kiểu trong JSON Schema, thứ mà API của LLM hiểu. Key ở đây là chính các **kiểu**, vì kiểu cũng là object.
 
-def mo_ta(f):
-    kieu = {k: v for k, v in f.__annotations__.items() if k != "return"}
+def mo_ta(f):  #: Nhận một hàm, trả về bản mô tả của nó.
+    kieu = {k: v for k, v in f.__annotations__.items() if k != "return"}  #: Đọc hint đã cất trong hàm. Bỏ mục `return`, vì LLM chỉ cần biết phải đưa vào gì.
     return {
-        "name": f.__name__,
-        "description": f.__doc__,
-        "parameters": {k: {"type": TEN_KIEU[v]} for k, v in kieu.items()},
+        "name": f.__name__,  #: Tên hàm, lấy tự động nên không bao giờ gõ sai.
+        "description": f.__doc__,  #: Docstring. LLM đọc câu này để quyết định **khi nào** nên dùng công cụ, nên viết cho rõ.
+        "parameters": {k: {"type": TEN_KIEU[v]} for k, v in kieu.items()},  #: Với mỗi tham số, tra ra tên kiểu tương ứng.
     }
 
-def thoi_tiet(thanh_pho: str, so_ngay: int) -> str:
+def thoi_tiet(thanh_pho: str, so_ngay: int) -> str:  #: Một hàm bình thường, có hint và docstring.
     """Xem dự báo thời tiết"""
     return f"{thanh_pho}: nắng {so_ngay} ngày"
 
-print(json.dumps(mo_ta(thoi_tiet), indent=2, ensure_ascii=False))
+print(json.dumps(mo_ta(thoi_tiet), indent=2, ensure_ascii=False))  #: Kết quả gần giống hệt thứ bạn sẽ gửi cho API ở Phase 8.
 :::
 
 Pydantic và FastAPI làm đúng việc này ở quy mô lớn: đọc hint của bạn, rồi **thật sự kiểm tra** dữ liệu lúc chạy. Phase 8 sẽ dùng nó để ép LLM trả lời đúng dạng.

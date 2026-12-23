@@ -68,6 +68,32 @@ Mỗi lượt ngắn quá hoặc dài quá thì sao?
 - [ ] Không khác gì :: Tổng việc như nhau nhưng thời gian chờ khác hẳn.
 :::
 
+## Một tiến trình ở một trong ba trạng thái
+
+- **Đang chạy** (*running*): đang giữ một nhân CPU.
+- **Sẵn sàng** (*ready*): chạy được, nhưng chưa tới lượt.
+- **Đang chờ** (*blocked*): chờ ổ đĩa, mạng, bàn phím. Không tốn CPU.
+
+Máy bạn đang có vài trăm tiến trình nhưng CPU vẫn rảnh, vì gần hết ở trạng thái thứ ba.
+
+## Bộ nhớ của một tiến trình
+
+| Vùng | Chứa gì |
+|---|---|
+| Code | Các lệnh máy |
+| **Stack** | Khung của các hàm đang gọi. Nhỏ, tự dọn khi hàm xong |
+| **Heap** | Object tạo ra lúc chạy. Trong Python, mọi list, dict đều ở đây |
+
+Đệ quy quá sâu là tràn stack. Tạo list quá lớn là hết heap.
+
+:::chay hoi_he_dieu_hanh.py
+import os, sys, time
+print("mã tiến trình:", os.getpid())  #: Mỗi tiến trình có một mã số, gọi là PID. Task Manager hiện đúng số này.
+t, cpu = time.perf_counter(), time.process_time()  #: Hai đồng hồ khác nhau: giờ thật trên tường, và thời gian CPU **thật sự làm việc** cho mình.
+time.sleep(0.2)  #: Xin hệ điều hành cho ngủ. Tiến trình chuyển sang trạng thái chờ.
+print(f"giờ thật {time.perf_counter() - t:.1f}s, CPU dùng {time.process_time() - cpu:.1f}s")  #: Trôi qua 0.2 giây nhưng gần như không tốn CPU. Thấy hai số này lệch nhiều nghĩa là chương trình đang chờ chứ không phải đang tính.
+:::
+
 # 4. Chia lượt
 > Thử đổi độ dài mỗi lượt từ 1 lên 10.
 
@@ -112,13 +138,13 @@ Với lượt bằng 10, "gõ chữ" phải chờ nhạc xong hẳn. Với lư�
 > PyTorch mở thêm tiến trình chỉ để đọc dữ liệu.
 
 :::chay dataloader.py
-def tong_giay(so_batch, doc, tinh, workers):
+def tong_giay(so_batch, doc, tinh, workers):  #: `doc` là số giây đọc một batch, `tinh` là số giây GPU xử lý một batch.
     """workers = 0: đọc xong mới tính. workers > 0: đọc trước trong lúc GPU tính."""
-    if workers == 0:
+    if workers == 0:  #: Một người làm cả hai việc, nên cộng lại.
         return so_batch * (doc + tinh)
-    return doc + so_batch * max(tinh, doc / workers)
+    return doc + so_batch * max(tinh, doc / workers)  #: Nhiều người đọc sẵn trong lúc GPU tính. Tốc độ bằng bên **chậm hơn**: GPU, hoặc cả đội đọc cộng lại. Phần `doc` ở đầu là chờ batch đầu tiên.
 
-for w in (0, 1, 2, 4, 8):
+for w in (0, 1, 2, 4, 8):  #: Từ 4 lên 8 không nhanh thêm: đọc đã nhanh hơn GPU rồi.
     print(f"num_workers = {w}: {tong_giay(1000, 0.4, 0.1, w):6.1f} giây")
 :::
 

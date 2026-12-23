@@ -44,6 +44,19 @@ Mỗi người chụp một bản, sửa trên bản của mình, rồi gửi ch
 # 3. Quy trình hằng ngày
 > Năm bước, lặp đi lặp lại.
 
+## Local, remote, và chữ origin
+
+- **Local**: repo trên máy bạn, có đầy đủ lịch sử.
+- **Remote**: một bản khác ở nơi khác, thường là GitHub. `origin` chỉ là **tên gọi tắt** của địa chỉ đó.
+- `git fetch`: tải các commit mới về, chưa đụng tới file của bạn.
+- `git pull`: `fetch` rồi gộp luôn vào branch đang đứng.
+- `git push`: đưa commit của bạn lên. Bị từ chối nếu trên đó có commit bạn chưa có, để bạn không đè mất việc của người khác.
+
+`main` trên máy bạn và `origin/main` là **hai** cái nhãn khác nhau. Chữ "your branch is behind origin/main by 3 commits" nghĩa là nhãn của bạn đang đứng sau 3 commit.
+
+**Lời nhắn commit tốt** hoàn thành câu: "Commit này sẽ...". Viết `Chặn đăng nhập khi mật khẩu rỗng`, đừng viết `fix bug`, `update`, `asdf`. Sáu tháng sau, người đọc lại chính là bạn.
+
+
 ```
 git switch -c sua-loi-dang-nhap      # 1. branch mới từ main mới nhất
 git commit -m "Chặn mật khẩu rỗng"   # 2. commit nhỏ, mỗi cái một ý
@@ -121,17 +134,24 @@ Mở file, tìm `<<<<<<<`. Đọc **cả hai** bên, hiểu mỗi người muố
 
 :::chay kiem_pr.py
 import re
-
-pr = {"them": 640, "xoa": 12, "file": ["src/dang_nhap.py", "src/thanh_toan.py", ".env"],
-      "noi_dung": 'KEY = "sk-abc123def456ghi789"\ndef test_dang_nhap():\n    assert True\n', "mo_ta": ""}
-
-def soat(pr):
-    if pr["them"] + pr["xoa"] > 400: yield "Quá 400 dòng, nên tách nhỏ"
-    if any(f.endswith(".env") for f in pr["file"]): yield "Có file .env, không bao giờ đưa lên Git"
-    if re.search(r"sk-[A-Za-z0-9]{12,}", pr["noi_dung"]): yield "Có thứ trông như API key"
-    if "assert True" in pr["noi_dung"]: yield "Có test không kiểm tra gì"
-    if not pr["mo_ta"].strip(): yield "Chưa giải thích vì sao sửa"
-
+pr = {  #: Thông tin của một pull request, gom vào dict.
+    "them": 640,
+    "xoa": 12,
+    "file": ["src/dang_nhap.py", "src/thanh_toan.py", ".env"],
+    "noi_dung": 'KEY = "sk-abc123def456ghi789"\ndef test_dang_nhap():\n    assert True\n',
+    "mo_ta": "",
+}
+def soat(pr):  #: Dùng `yield` để đưa ra từng lỗi, có bao nhiêu báo bấy nhiêu.
+    if pr["them"] + pr["xoa"] > 400:  #: Quá dài thì không ai đọc kỹ.
+        yield "Quá 400 dòng, nên tách nhỏ"
+    if any(f.endswith(".env") for f in pr["file"]):  #: File `.env` chứa mật khẩu. Đã đẩy lên thì phải **đổi mật khẩu**, xóa file sau đó không cứu được vì lịch sử vẫn còn.
+        yield "Có file .env, không bao giờ đưa lên Git"
+    if re.search(r"sk-[A-Za-z0-9]{12,}", pr["noi_dung"]):  #: Biểu thức chính quy: chữ `sk-` theo sau là ít nhất 12 chữ hoặc số. Đó là dáng của nhiều loại API key.
+        yield "Có thứ trông như API key"
+    if "assert True" in pr["noi_dung"]:  #: Test luôn đúng, viết cho có.
+        yield "Có test không kiểm tra gì"
+    if not pr["mo_ta"].strip():
+        yield "Chưa giải thích vì sao sửa"
 for loi in soat(pr):
     print("-", loi)
 :::

@@ -72,6 +72,34 @@ Vì vậy quy tắc là:
 
 `lambda x: x * 2` là một hàm nhỏ không tên. Dùng khi phải đưa một hàm ngắn cho hàm khác, hay nhất là `sorted(ds, key=...)`.
 
+## Dịch qua lại giữa hai cách viết
+
+Mọi comprehension đều viết lại được thành vòng lặp. Tập dịch qua dịch lại vài lần là đọc được ngay.
+
+:::chay dich_qua_lai.py
+so = [3, -1, 8, 0, -5]
+ra = []  #: **Cách dài.** Tạo thùng rỗng.
+for x in so:  #: Nguồn.
+    if x > 0:  #: Điều kiện lọc.
+        ra.append(x * x)  #: Làm gì với phần tử được giữ lại.
+print(ra)
+print([x * x for x in so if x > 0])  #: **Cách gọn.** Ba mảnh y hệt, chỉ xếp lại: "làm gì" lên đầu, rồi nguồn, rồi điều kiện.
+print({x: x * x for x in so})  #: Ngoặc nhọn và có dấu `:` thì ra dict.
+print({abs(x) for x in so})  #: Ngoặc nhọn, không có `:` thì ra set, tự bỏ trùng.
+print(["âm" if x < 0 else "không âm" for x in so])  #: `if ... else` đứng **trước** `for` là chọn giá trị, mọi phần tử đều còn. `if` đứng **sau** `for` là lọc bỏ. Hai chỗ khác hẳn nhau.
+:::
+
+## `lambda` là gì
+
+`lambda s: s[1]` và hàm này là một:
+
+```
+def lay_diem(s):
+    return s[1]
+```
+
+Lambda chỉ chứa được **một biểu thức**, tự động trả về kết quả của nó, và không có tên. Dùng khi hàm quá ngắn và chỉ cần đúng một chỗ. Dài hơn một ý thì viết `def` cho có tên.
+
 # 4. So hai cách viết
 > Cùng một việc, xem bộ nhớ đi tới cùng một chỗ.
 
@@ -115,17 +143,17 @@ print(nhat[0])
 > Phần lớn code chuẩn bị dữ liệu là lọc và biến đổi.
 
 :::chay don_du_lieu.py
-tho = ["  Phim HAY quá ", "", "tệ", "  ", "Diễn viên đóng rất đạt", "ok"]
+tho = ["  Phim HAY quá ", "", "tệ", "  ", "Diễn viên đóng rất đạt", "ok"]  #: Dữ liệu thô như lấy từ web: thừa dấu cách, chữ hoa lộn xộn, có dòng trống.
 
-sach = [s.strip().lower() for s in tho]
-du_dai = [s for s in sach if len(s.split()) >= 2]
+sach = [s.strip().lower() for s in tho]  #: `.strip()` cắt khoảng trắng hai đầu, `.lower()` đổi ra chữ thường. Gọi nối nhau được vì mỗi hàm trả về một chuỗi mới.
+du_dai = [s for s in sach if len(s.split()) >= 2]  #: `s.split()` ra list từ, `len` đếm. Giữ những câu có từ 2 từ trở lên.
 print(du_dai)
 
-do_dai = [len(s.split()) for s in du_dai]
-dai_nhat = max(do_dai)
+do_dai = [len(s.split()) for s in du_dai]  #: Số từ của từng câu, cùng thứ tự với `du_dai`.
+dai_nhat = max(do_dai)  #: Câu dài nhất quyết định bề rộng của bảng.
 # Thêm <pad> để mọi câu dài bằng nhau, vì GPU cần bảng hình chữ nhật
-dem = [s.split() + ["<pad>"] * (dai_nhat - n) for s, n in zip(du_dai, do_dai)]
-for hang in dem:
+dem = [s.split() + ["<pad>"] * (dai_nhat - n) for s, n in zip(du_dai, do_dai)]  #: `zip` ghép từng câu với độ dài của nó. `["<pad>"] * (dai_nhat - n)` tạo đúng số ô độn còn thiếu, rồi nối vào sau. Từ này gọi là *padding*.
+for hang in dem:  #: Mỗi hàng giờ dài bằng nhau, đưa vào GPU được.
     print(hang)
 :::
 

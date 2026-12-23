@@ -46,6 +46,16 @@ Mạng neural gần như chỉ gồm nhân ma trận: hàng triệu phép nhân 
 # 3. Định luật Amdahl
 > Phần không chia được sẽ quyết định tất cả.
 
+## Vài từ cần biết
+
+- **Nhân** (*core*): một bộ phận tự chạy được một dòng lệnh. Laptop có khoảng 8 tới 16 nhân CPU.
+- **SIMD**: một lệnh làm trên nhiều số cùng lúc. CPU hiện đại cộng được 8 hoặc 16 số thực chỉ bằng một lệnh. Đây là một lý do NumPy nhanh.
+- **VRAM**: bộ nhớ riêng nằm trên card đồ họa. Muốn GPU tính thì dữ liệu phải được chép từ RAM sang đó trước. Hết VRAM là lỗi `CUDA out of memory`, lỗi bạn sẽ gặp nhiều nhất khi train.
+- **CUDA**: bộ công cụ của NVIDIA để viết chương trình chạy trên GPU. PyTorch gọi nó hộ bạn.
+
+**Vì sao nhân ma trận hợp với GPU?** Mỗi ô của kết quả là một tích vô hướng, và ô này **không cần biết** ô kia ra bao nhiêu. Một triệu ô là một triệu việc độc lập, chia cho bao nhiêu nhân cũng được. Ngược lại, tính số Fibonacci thứ n bằng cách cộng dần thì bước sau phải chờ bước trước, có nghìn nhân cũng vô ích.
+
+
 Chương trình mất 100 giây. 90 giây chia được cho nhiều nhân, 10 giây thì không. Dùng 9 nhân: 90 giây còn 10, cộng 10 giây kia là 20. Nhanh gấp 5.
 
 Dùng **vô số** nhân thì sao? Phần chia được về 0, còn 10 giây. Nhanh nhất cũng chỉ gấp **10 lần**.
@@ -126,11 +136,11 @@ Cộng dồn tuần tự cần n − 1 nhịp. Cộng từng cặp chỉ cần k
 
 :::chay batch.py
 # Mô hình đơn giản: mỗi lần chạy tốn một khoản cố định, cộng phần theo số câu
-CO_DINH, MOI_CAU = 40, 0.5      # mili giây
+CO_DINH, MOI_CAU = 40, 0.5  #: 40 ms luôn phải trả cho mỗi lần chạy, cộng 0.5 ms cho mỗi câu. Hai số này là giả định để minh họa.
 
-for batch in (1, 4, 16, 64):
-    ms = CO_DINH + MOI_CAU * batch
-    print(f"batch {batch:>2}: {ms:5.1f} ms, {batch / ms * 1000:6.0f} câu mỗi giây")
+for batch in (1, 4, 16, 64):  #: Thử gom 1, 4, 16, 64 câu một lần.
+    ms = CO_DINH + MOI_CAU * batch  #: Tổng thời gian của một lần chạy.
+    print(f"batch {batch:>2}: {ms:5.1f} ms, {batch / ms * 1000:6.0f} câu mỗi giây")  #: Số câu chia cho thời gian là **thông lượng** (*throughput*). Batch 64 chậm hơn batch 1 chưa tới hai lần mà làm được gấp 64 lần việc.
 :::
 
 Khoản cố định gồm việc gọi GPU, đọc tham số ra khỏi bộ nhớ. Gom nhiều câu thì chia đều được khoản đó. Đổi lại, người tới trước phải chờ. Bài Queue đã gặp đánh đổi này.

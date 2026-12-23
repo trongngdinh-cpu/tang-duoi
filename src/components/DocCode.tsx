@@ -1,0 +1,17 @@
+import { useState } from 'react';
+import type { Giang } from '../lib/giang';
+import { Rich } from './rich';
+
+/** Code bên trái, lời giảng bên phải. Che lời giảng đi thì thành bài tập đọc code. */
+export default function DocCode({ giang }: { giang: Giang[] }) {
+  const [che, setChe] = useState(false), [mo, setMo] = useState<Set<number>>(new Set());
+  return (
+    <section className="doc-code" aria-label="Đọc code từng dòng">
+      <header><h3>Đọc code từng dòng</h3><label><input type="checkbox" checked={che} onChange={(e) => { setChe(e.target.checked); setMo(new Set()); }} />Che lời giảng, tôi tự giảng trước</label></header>
+      <ol>{giang.map((g, k) => <li key={g.tu}>
+        <pre>{g.dong.map((d, i) => <span key={i}><i>{g.tu + i}</i>{d || ' '}</span>)}</pre>
+        {che && !mo.has(k) ? <button type="button" className="btn-quiet" onClick={() => setMo(new Set(mo).add(k))}>Xem lời giảng dòng {g.tu}{g.dong.length > 1 && ` tới ${g.tu + g.dong.length - 1}`}</button> : <p><Rich text={g.loi} /></p>}
+      </li>)}</ol>
+    </section>
+  );
+}

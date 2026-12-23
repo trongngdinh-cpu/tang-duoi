@@ -33,7 +33,7 @@ let lab = labOffset, algo = algoOffset;
   if (b.type === 'thuat') return <AlgoLab client:load lesson={lesson} index={algo++} names={b.programs.map((p) => p.name)} lock={b.lock} />;
   if (b.type === 'code') return <CodeLab client:load task={b.task} finishes={step.step} />;
   if (b.type === 'baitap') return <ExerciseSet client:load lesson={lesson} ids={b.ids} />;
-  if (b.type === 'chay') return <RunSnippet client:visible title={b.title} code={b.code} />;
+  if (b.type === 'chay') return <RunSnippet client:visible title={b.title} code={b.code} giang={b.giang} />;
   if (b.type === 'giaithich') return <Explain client:load lesson={lesson} id={b.id} q={b.q} points={b.points} finishes={step.step} />;
   if (b.type === 'notebook') return <Notebook ten={b.ten} />;
   if (b.name === 'BytecodeLab') return <BytecodeLab client:load />;

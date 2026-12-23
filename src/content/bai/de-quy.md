@@ -79,6 +79,31 @@ Với đệ quy: "Dung lượng của một thư mục là tổng các file, c�
 
 Cây, đồ thị, JSON lồng nhau, biểu thức toán đều có dạng này: **bên trong nó có thứ giống hệt nó**.
 
+## Vì sao một hàm gọi được chính nó
+
+Nghe như vòng lẩn quẩn, nhưng nhớ lại bài trước: **mỗi lần gọi là một căn phòng mới**. `giai_thua(3)` gọi `giai_thua(2)` không phải là quay lại phòng cũ. Nó mở thêm một phòng khác, có `n` riêng bằng 2. Phòng cũ đứng chờ, `n` của nó vẫn là 3.
+
+Các phòng đang chờ xếp chồng lên nhau, gọi là **call stack**. Phòng mở sau thì xong trước.
+
+## Cách nghĩ khi viết đệ quy
+
+Đừng cố chạy hết các tầng trong đầu. Chỉ trả lời ba câu:
+
+1. **Bài nhỏ nhất** là gì, và đáp án của nó? Đây là trường hợp dừng.
+2. Giả sử hàm **đã làm đúng** với bài nhỏ hơn. Tôi dùng kết quả đó thế nào?
+3. Mỗi lần gọi có chắc chắn tiến **gần hơn** tới bài nhỏ nhất không?
+
+:::chay dem_nguoc.py
+def tong(ds):  #: Bài toán: cộng mọi số trong list, không dùng vòng lặp.
+    if not ds:  #: Câu 1. Bài nhỏ nhất là list rỗng.
+        return 0  #: Tổng của "không có gì" là 0. Thiếu hai dòng này thì hàm gọi mãi không dừng.
+    dau, con_lai = ds[0], ds[1:]  #: Tách ra phần tử đầu và phần còn lại. `con_lai` ngắn hơn `ds` đúng một phần tử, đó là câu 3.
+    return dau + tong(con_lai)  #: Câu 2. **Tin** rằng `tong(con_lai)` trả về đúng, chỉ việc cộng thêm phần tử đầu.
+print(tong([4, 7, 2]))  #: Thật ra là 4 + (7 + (2 + 0)). Các phép cộng chỉ được làm khi quay **về**.
+:::
+
+Hàm này để học thôi. `ds[1:]` chép lại list ở mỗi tầng nên chậm, và list dài hơn khoảng 1000 phần tử sẽ quá giới hạn tầng. Đi dọc một list thì dùng vòng lặp.
+
 # 4. Nhìn các lần gọi chồng lên nhau
 > Cột Tên cao dần khi gọi vào, thấp dần khi trả về.
 
@@ -127,24 +152,24 @@ Mỗi lần gọi giữ một khung riêng trong bộ nhớ, nên đệ quy sâu
 > Cùng một ý với KV cache của LLM: đã tính rồi thì đừng tính lại.
 
 :::chay ghi_nho.py
-from functools import cache
+from functools import cache  #: Lấy riêng `cache` từ hộp `functools`. Nó là thứ bọc quanh một hàm để nhớ kết quả.
 
-goi = 0
-def fib(n):
-    global goi
-    goi += 1
-    return n if n < 2 else fib(n - 1) + fib(n - 2)
+goi = 0  #: Biến đếm ở ngoài hàm, để biết hàm bị gọi bao nhiêu lần.
+def fib(n):  #: Dãy Fibonacci: số sau bằng tổng hai số trước, 0, 1, 1, 2, 3, 5...
+    global goi  #: Báo rằng `goi` ở dòng dưới là cái ở **ngoài**. Thiếu dòng này, Python coi `goi` là tên cục bộ và báo lỗi khi cộng.
+    goi += 1  #: Mỗi lần vào hàm thì đếm thêm một.
+    return n if n < 2 else fib(n - 1) + fib(n - 2)  #: `n` là 0 hoặc 1 thì trả về luôn, đó là trường hợp dừng. Còn lại thì gọi **hai** lần. Mỗi tầng tách làm hai nên số lần gọi tăng rất nhanh.
 
-print("fib(22) =", fib(22), "sau", goi, "lần gọi")
+print("fib(22) =", fib(22), "sau", goi, "lần gọi")  #: Hơn 57 nghìn lần gọi cho một con số nhỏ.
 
 goi_nhanh = 0
-@cache
-def fib_nho(n):
+@cache  #: Gắn trí nhớ cho hàm bên dưới: lần đầu gặp `n` thì tính rồi cất, lần sau gặp lại thì lấy ra luôn.
+def fib_nho(n):  #: Thân hàm y hệt bản trên. Chỉ khác đúng dòng `@cache`.
     global goi_nhanh
     goi_nhanh += 1
     return n if n < 2 else fib_nho(n - 1) + fib_nho(n - 2)
 
-print("fib_nho(22) =", fib_nho(22), "sau", goi_nhanh, "lần gọi")
+print("fib_nho(22) =", fib_nho(22), "sau", goi_nhanh, "lần gọi")  #: Mỗi `n` từ 0 tới 22 chỉ tính đúng một lần, nên 23 lần gọi.
 :::
 
 `fib(22)` tính đi tính lại `fib(2)` hàng nghìn lần. `@cache` cất kết quả của mỗi `n` vào một dict. Khi LLM viết từng token, nó cũng cất lại phần đã tính cho các token trước. Bài Decorator sẽ tự viết `@cache`.

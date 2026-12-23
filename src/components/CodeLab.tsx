@@ -4,7 +4,9 @@ import { TimeoutError, runPython } from '../lib/py/client';
 import { TASKS, loadSolution } from '../lib/tasks';
 import type { PyError, TestResult } from '../lib/types';
 import { store, useTask } from '../lib/useProgress';
+import { tachGiang } from '../lib/giang';
 import CodeEditor from './CodeEditor';
+import DocCode from './DocCode';
 import { Rich } from './rich';
 
 const Problem = ({ e }: { e: PyError }) => (
@@ -129,7 +131,7 @@ export default function CodeLab({ task: id, finishes }: { task: string; finishes
           <p><span>Nộp ít nhất một lần thử</span><b className={rec?.attempts ? 'ok' : 'no'}>{rec?.attempts ? 'xong' : 'chưa'}</b></p>
           <p><span>Viết cách nghĩ, từ {MIN_THINKING} ký tự</span><b className={enough ? 'ok' : 'no'}>{enough ? 'xong' : `còn ${MIN_THINKING - thinking.trim().length}`}</b></p>
           {!solution && <button type="button" className="btn-main" disabled={!open} onClick={async () => { setSolution(await loadSolution(id)); save({ opened: true, thinking }); }}>Xem lời giải</button>}
-          {solution && <><pre className="solution">{solution.trimEnd()}</pre><p className="soft">So từng dòng với code của bạn. Chỗ nào khác, tự hỏi khác đó có làm kết quả khác không.</p></>}
+          {solution && <><pre className="solution">{tachGiang(solution.trimEnd()).code}</pre>{tachGiang(solution.trimEnd()).giang.length > 0 && <DocCode giang={tachGiang(solution.trimEnd()).giang} />}<p className="soft">So từng dòng với code của bạn. Chỗ nào khác, tự hỏi khác đó có làm kết quả khác không.</p></>}
         </section>
       </div>
     </div>

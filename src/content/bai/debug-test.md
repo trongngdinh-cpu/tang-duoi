@@ -74,6 +74,34 @@ Test tốt gồm ba nhóm:
 
 Phần lớn bug nằm ở nhóm hai.
 
+## `assert` và Pytest
+
+`assert điều_kiện` nghĩa là: "tôi **cam đoan** điều này đúng". Đúng thì không có gì xảy ra. Sai thì chương trình dừng với `AssertionError`.
+
+:::chay test_dau_tien.py
+def giam_gia(gia, phan_tram):  #: Hàm cần kiểm tra.
+    return gia - gia * phan_tram / 100
+def test_binh_thuong():  #: Một test là một hàm có tên bắt đầu bằng `test_`. Tên nói rõ đang kiểm chuyện gì.
+    assert giam_gia(200, 10) == 180  #: Gọi hàm với đầu vào bạn **tự tính được** đáp án bằng tay.
+def test_o_mep():
+    assert giam_gia(200, 0) == 200, "giảm 0% thì giá phải giữ nguyên"  #: Phần sau dấu phẩy là lời nhắn khi hỏng.
+    assert giam_gia(0, 50) == 0
+def test_vo_ly():
+    assert giam_gia(200, 150) >= 0, "giá không được âm"  #: Trường hợp này sẽ hỏng: giảm 150% ra giá âm. Test vừa tìm ra một bug.
+for t in (test_binh_thuong, test_o_mep, test_vo_ly):  #: Pytest làm đúng việc này: tìm mọi hàm `test_`, chạy từng cái, báo cái nào hỏng.
+    try:
+        t()
+        print("qua ", t.__name__)
+    except AssertionError as e:
+        print("HỎNG", t.__name__, "-", e)
+:::
+
+Trên máy bạn, đặt test trong file `tests/test_gia.py`, cài `python -m pip install pytest`, rồi gõ `python -m pytest`. Nó tự tìm và chạy hết.
+
+## Làm sao biết bộ test đã đủ tốt
+
+Tự tay làm hỏng hàm: đổi `>` thành `>=`, bỏ một dòng, trả về 0. Test vẫn qua thì test chưa đủ. Đây chính là cách bài tập của bước 5 chấm bạn.
+
 # 4. Tìm bug bằng cách nhìn
 > Ba hàm này đều sai. Chạy từng bước, đoán chỗ sai trước khi tới cuối.
 
@@ -123,28 +151,28 @@ Có code khó hiểu thì dán vào trang Thí nghiệm, mục Bộ nhớ Python
 > Code AI sai thường vẫn chạy, chỉ là điểm số thấp đi.
 
 :::chay kiem_tra_du_lieu.py
-def chuan_hoa(ds):
+def chuan_hoa(ds):  #: Kéo mọi số về khoảng từ 0 tới 1. Nhiều model học tốt hơn khi các cột có cùng cỡ.
     """Đưa về khoảng 0 tới 1"""
-    nho, lon = min(ds), max(ds)
-    return [(x - nho) / (lon - nho) for x in ds]
+    nho, lon = min(ds), max(ds)  #: Tìm hai đầu mút.
+    return [(x - nho) / (lon - nho) for x in ds]  #: Trừ số nhỏ nhất rồi chia cho độ rộng. Số nhỏ nhất thành 0, lớn nhất thành 1.
 
-def test_chuan_hoa():
-    kq = chuan_hoa([10, 20, 30])
-    assert kq == [0, 0.5, 1], kq
-    assert min(chuan_hoa([-5, 3, 8])) == 0
+def test_chuan_hoa():  #: Nhóm bình thường.
+    kq = chuan_hoa([10, 20, 30])  #: Đầu vào dễ tới mức nhẩm được.
+    assert kq == [0, 0.5, 1], kq  #: `, kq` ở cuối để khi hỏng thì in luôn kết quả thật ra.
+    assert min(chuan_hoa([-5, 3, 8])) == 0  #: Không tính tay từng số được thì kiểm **tính chất**: nhỏ nhất phải là 0.
     assert max(chuan_hoa([-5, 3, 8])) == 1
 
-test_chuan_hoa()
+test_chuan_hoa()  #: Gọi test. Không có gì xảy ra nghĩa là qua.
 print("nhóm bình thường: qua")
 
-try:
-    chuan_hoa([7, 7, 7])
+try:  #: Thử trường hợp ở mép.
+    chuan_hoa([7, 7, 7])  #: Mọi số bằng nhau nên độ rộng là 0, chia cho 0.
 except ZeroDivisionError:
     print("nhóm ở mép: hỏng khi mọi giá trị bằng nhau")
 
-train, test = [0, 10], [5, 20]
-print("cách đúng :", [(x - min(train)) / (max(train) - min(train)) for x in test])
-print("cách sai  :", chuan_hoa(test))
+train, test = [0, 10], [5, 20]  #: Tình huống thật: học trên `train`, đánh giá trên `test`.
+print("cách đúng :", [(x - min(train)) / (max(train) - min(train)) for x in test])  #: Dùng min, max của **train** cho dữ liệu test. Lúc chạy thật bạn không biết trước dữ liệu tương lai.
+print("cách sai  :", chuan_hoa(test))  #: Dùng min, max của chính test. Chạy êm, nhưng số 5 ở đây thành 0 còn ở trên là 0.5: cùng một giá trị mà hai nghĩa.
 :::
 
 Hai dòng cuối là bug nổi tiếng: chuẩn hóa tập test bằng số của chính nó. Không có lỗi nào báo, nhưng kết quả đánh giá sai. Phase 5 sẽ gọi tên nó là data leakage và cách tránh.

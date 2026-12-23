@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { TimeoutError, runPython } from '../lib/py/client';
 import type { PyError } from '../lib/types';
+import type { Giang } from '../lib/giang';
 import CodeEditor from './CodeEditor';
+import DocCode from './DocCode';
 
-export default function RunSnippet({ code: initial, title }: { code: string; title: string }) {
+export default function RunSnippet({ code: initial, title, giang }: { code: string; title: string; giang: Giang[] }) {
   const [code, setCode] = useState(initial.trimEnd());
   const [busy, setBusy] = useState('');
   const [res, setRes] = useState<{ out: string; error: PyError | null } | null>(null);
@@ -15,12 +17,12 @@ export default function RunSnippet({ code: initial, title }: { code: string; tit
     setBusy('');
   };
   return (
-    <section className="code-box" aria-label={title}>
+    <><section className="code-box" aria-label={title}>
       <header><span>{title}</span><span>Sửa được</span></header>
       <CodeEditor value={code} onChange={setCode} label={title} rows={initial.trimEnd().split('\n').length} />
       <div className="code-actions"><button type="button" className="btn-hot" disabled={!!busy} onClick={run}>Chạy</button><span role="status">{busy}</span></div>
       {res && <div className="trial"><pre className="out" aria-label="Kết quả">{res.out || ' '}</pre>{res.error && <p className="problem"><b>{res.error.type}</b>: {res.error.message}. {res.error.friendly}</p>}</div>}
       {message && <p className="problem" role="alert">{message}</p>}
-    </section>
+    </section>{giang.length > 0 && <DocCode giang={giang} />}</>
   );
 }

@@ -65,6 +65,37 @@ Quy tắc dễ nhớ: hỏi điều kiện **khó đạt nhất trước**.
 
 Python còn cho viết điều kiện kép như trong toán: `5 <= diem < 8`. Trong C++, `5 <= diem < 8` cũng biên dịch được nhưng nghĩa hoàn toàn khác: nó so `true` hoặc `false` với 8, nên luôn đúng.
 
+## Điều kiện là một giá trị
+
+`diem >= 5` không phải là cú pháp đặc biệt của `if`. Nó là một phép tính, và kết quả là một object kiểu `bool`: `True` hoặc `False`. Bạn cất nó vào biến, trả về từ hàm, đưa cho hàm khác đều được.
+
+| Viết | Hỏi |
+|---|---|
+| `a == b`, `a != b` | Bằng nhau, khác nhau |
+| `a < b`, `a <= b` | Nhỏ hơn, nhỏ hơn hoặc bằng |
+| `x in ds` | `x` có nằm trong `ds` không |
+| `x is None` | `x` có phải là "chưa có gì" không |
+| `not a` | Đảo ngược |
+| `a and b` | Cả hai đều đúng |
+| `a or b` | Ít nhất một cái đúng |
+
+## Thứ gì được coi là đúng
+
+`if` không bắt buộc phải nhận `True` hay `False`. Đưa gì vào nó cũng hỏi: "thứ này có rỗng không?" Các giá trị bị coi là **sai**: `False`, `None`, số `0`, chuỗi `""`, list `[]`, dict `{}`. Mọi thứ còn lại là **đúng**.
+
+:::chay rong_hay_khong.py
+gio_hang = []  #: List rỗng.
+if gio_hang:  #: Không so sánh gì cả, chỉ hỏi "có gì trong đó không". List rỗng nên coi là sai, bỏ qua khối bên dưới.
+    print("Thanh toán")
+else:  #: `else` không có điều kiện. Nó nhận mọi trường hợp còn lại.
+    print("Giỏ đang trống")
+so_du = 0  #: Đây là cái bẫy: 0 đồng là một thông tin có thật, không phải "không có thông tin".
+if so_du:  #: Số 0 bị coi là sai, nên người có 0 đồng bị xem như chưa có tài khoản.
+    print("Có tài khoản")
+if so_du is not None:  #: Muốn hỏi "có thông tin hay chưa" thì hỏi thẳng `is not None`. Lần này mới đúng ý.
+    print("Có tài khoản, số dư", so_du)
+:::
+
 # 4. Đi theo từng nhánh
 > Đoán xem dòng nào chạy tiếp theo.
 
@@ -107,6 +138,19 @@ print(hien)
 
 Có dạng viết gọn trên một dòng: `loai = "đạt" if diem >= 5 else "học lại"`, giống `? :` của C++.
 
+## Khối lệnh kết thúc ở đâu
+
+Dấu hai chấm `:` báo "sau đây là một khối". Các dòng thụt vào cùng mức thuộc về khối đó. Dòng đầu tiên **lùi ra** là khối kết thúc.
+
+```
+if diem >= 5:
+    print("đạt")        # thuộc if
+    print("chúc mừng")  # vẫn thuộc if
+print("xong")           # lùi ra: luôn chạy
+```
+
+Lỗi hay gặp là thụt nhầm dòng `print("xong")` vào trong. Python không báo lỗi, vì nó không biết ý bạn. Chương trình chỉ âm thầm làm sai.
+
 # 5. Tự code: xếp loại điểm
 > Nghĩ thứ tự trước khi gõ.
 
@@ -117,15 +161,15 @@ Có dạng viết gọn trên một dòng: `loai = "đạt" if diem >= 5 else "h
 > Model chỉ đưa ra con số. Ngưỡng nào thì hành động là do bạn viết if.
 
 :::chay loc_thu_rac.py
-def quyet_dinh(xac_suat_rac, nguong=0.9):
-    if xac_suat_rac >= nguong:
-        return "chặn"
-    if xac_suat_rac >= 0.5:
+def quyet_dinh(xac_suat_rac, nguong=0.9):  #: `nguong=0.9` là giá trị mặc định: người gọi không nói gì thì dùng 0.9.
+    if xac_suat_rac >= nguong:  #: Câu khó đạt nhất hỏi trước.
+        return "chặn"  #: `return` làm hai việc: đưa kết quả ra, và **thoát hàm ngay**. Các dòng dưới không chạy nữa.
+    if xac_suat_rac >= 0.5:  #: Tới được đây nghĩa là câu trên đã sai. Vì vậy không cần viết lại "nhỏ hơn 0.9".
         return "đưa vào mục nghi ngờ"
-    return "cho vào hộp thư"
+    return "cho vào hộp thư"  #: Không câu nào đúng thì rơi xuống đây.
 
-for thu, p in [("Trúng thưởng 1 tỷ", 0.98), ("Hóa đơn tháng 12", 0.61), ("Lịch họp nhóm", 0.03)]:
-    print(f"{thu:20} {p:.2f} -> {quyet_dinh(p)}")
+for thu, p in [("Trúng thưởng 1 tỷ", 0.98), ("Hóa đơn tháng 12", 0.61), ("Lịch họp nhóm", 0.03)]:  #: Mỗi món trong list là một cặp (tiêu đề, xác suất). Tách ra hai tên để đọc cho dễ.
+    print(f"{thu:20} {p:.2f} -> {quyet_dinh(p)}")  #: `{thu:20}` in chữ rồi chèn khoảng trắng cho đủ 20 cột, để các dòng thẳng hàng. `{p:.2f}` là hai số lẻ.
 :::
 
 Hạ ngưỡng xuống 0.5 thì chặn được nhiều thư rác hơn, nhưng cũng chặn nhầm nhiều hơn. Phase 5 sẽ dạy cách đo để chọn ngưỡng thay vì đoán.

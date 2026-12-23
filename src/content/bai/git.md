@@ -79,6 +79,41 @@ git push -u origin them-dang-nhap
 
 Rồi mở Pull Request trên GitHub để người khác đọc trước khi gộp vào `main`.
 
+## Bên trong một commit có gì
+
+Git là một **từ điển khổng lồ**: đưa nội dung vào, nó tính ra một mã, rồi cất nội dung dưới mã đó. Mã tính bằng SHA-1, dài 40 ký tự. Cùng nội dung thì cùng mã, khác một ký tự là mã khác hẳn. Có ba loại món đồ:
+
+- **Blob**: nội dung của một file. Không có tên file.
+- **Tree**: danh sách của một thư mục, tên nào ứng với mã blob nào.
+- **Commit**: mã của tree gốc, mã của commit cha, tác giả, giờ, lời nhắn.
+
+Vì commit chứa mã của cha, và mã đó lại tính từ nội dung của cha, nên sửa một commit cũ là đổi mã của **mọi** commit sau nó. Đó là lý do không ai lén sửa được lịch sử mà không bị phát hiện, và cũng là lý do đừng `rebase` những commit người khác đã lấy về.
+
+:::chay kho_git.py
+import hashlib
+kho = {}  #: Cả cái kho Git chỉ là một dict: mã là key, nội dung là value.
+def cat(noi_dung):
+    ma = hashlib.sha1(noi_dung.encode()).hexdigest()[:7]  #: `encode` đổi chữ thành byte, `sha1` băm ra, `hexdigest` viết thành chữ. Lấy 7 ký tự đầu cho gọn, y như `git log --oneline`.
+    kho[ma] = noi_dung
+    return ma
+a = cat("print('chào')")
+b = cat("print('chào')")  #: Cất lần hai cùng nội dung.
+print(a == b, "- số món trong kho:", len(kho))  #: Cùng mã nên không tốn thêm chỗ. Vì vậy 100 commit chụp cả project mà kho vẫn nhỏ: file nào không đổi thì dùng lại blob cũ.
+c1 = cat(f"tree {a}\ncha: không\nThêm lời chào")
+c2 = cat(f"tree {a}\ncha: {c1}\nSửa README")  #: Commit sau ghi mã của commit trước. Các commit nối thành một chuỗi.
+print(kho[c2])
+:::
+
+## Lỡ tay thì làm sao
+
+| Muốn | Lệnh |
+|---|---|
+| Xem đang có gì thay đổi | `git status`, `git diff` |
+| Bỏ thay đổi chưa add của một file | `git restore ten_file.py` |
+| Lấy ra khỏi giỏ chờ | `git restore --staged ten_file.py` |
+| Sửa lời nhắn commit vừa xong, chưa push | `git commit --amend` |
+| Hủy một commit đã push | `git revert <mã>`, tạo commit mới làm ngược lại |
+
 # 4. Commit, branch, merge là các mũi tên
 > Mô phỏng bằng class. Để ý nhãn dời đi, còn commit thì đứng yên.
 
@@ -123,23 +158,23 @@ Tạo branch gần như không tốn gì, vì chỉ là thêm một nhãn. Đừ
 > Biết chắc kết quả này sinh ra từ code nào, dữ liệu nào.
 
 :::chay dau_van_tay_du_lieu.py
-import hashlib
+import hashlib  #: Hộp chứa các hàm băm.
 import json
 
-def ma(noi_dung):
-    return hashlib.sha1(noi_dung.encode()).hexdigest()[:7]
+def ma(noi_dung):  #: Đưa nội dung vào, nhận về 7 ký tự làm "dấu vân tay".
+    return hashlib.sha1(noi_dung.encode()).hexdigest()[:7]  #: Hàm băm chỉ nhận byte nên phải `encode` trước.
 
-du_lieu = "mèo,0\nchó,1\n"
-cau_hinh = {"lr": 0.01, "epoch": 5}
+du_lieu = "mèo,0\nchó,1\n"  #: Giả làm nội dung một file CSV.
+cau_hinh = {"lr": 0.01, "epoch": 5}  #: *Hyperparameter* của lần train.
 
-lan_1 = {"data": ma(du_lieu), "cfg": ma(json.dumps(cau_hinh, sort_keys=True)), "acc": 0.91}
-cau_hinh["lr"] = 0.02
-lan_2 = {"data": ma(du_lieu), "cfg": ma(json.dumps(cau_hinh, sort_keys=True)), "acc": 0.87}
+lan_1 = {"data": ma(du_lieu), "cfg": ma(json.dumps(cau_hinh, sort_keys=True)), "acc": 0.91}  #: Ghi kết quả kèm mã của dữ liệu và mã của cấu hình. `sort_keys=True` để thứ tự key không làm mã khác đi.
+cau_hinh["lr"] = 0.02  #: Chỉ đổi một con số.
+lan_2 = {"data": ma(du_lieu), "cfg": ma(json.dumps(cau_hinh, sort_keys=True)), "acc": 0.87}  #: Lần thí nghiệm thứ hai.
 
 print(lan_1)
 print(lan_2)
-print("cùng dữ liệu:", lan_1["data"] == lan_2["data"])
-print("cùng cấu hình:", lan_1["cfg"] == lan_2["cfg"])
+print("cùng dữ liệu:", lan_1["data"] == lan_2["data"])  #: Mã giống nhau nên chắc chắn dữ liệu không đổi.
+print("cùng cấu hình:", lan_1["cfg"] == lan_2["cfg"])  #: Mã khác. Vậy điểm tụt là do cấu hình, không phải do dữ liệu.
 :::
 
 Đổi một ký tự là mã đổi hoàn toàn. File dữ liệu nặng và file trọng số của model thì **đừng** đưa vào Git, chỉ ghi lại mã của chúng.

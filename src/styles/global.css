@@ -264,3 +264,9 @@ button.strata-name { background: none; border: 0; padding: 6px 0; color: inherit
 .gpt-nut { display: flex; flex-wrap: wrap; gap: 10px; } .gpt-thanh { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 28px; } .gpt-ten, .gpt-ghi { margin: 0; font-size: 14px; } .gpt-ghi { color: var(--s-soft); } .gpt .kg-gan { margin: 0; } .gpt-p { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 12px; } .gpt-bang { width: 100%; max-width: 620px; } .gpt-bang rect { cursor: pointer; }
 /* Chưa gắn xong JavaScript thì chưa nhận bấm, để ô tick không lệch với trạng thái thật */
 astro-island[ssr] :is(button, input, select, textarea, label) { pointer-events: none; }
+/* Đọc code từng dòng */
+.doc-code { max-width: 860px; margin-top: 18px; } .doc-code header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; } .doc-code h3 { margin: 0; } .doc-code label { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-size: 15px; color: var(--soft); }
+.doc-code ol { list-style: none; margin: 10px 0 0; padding: 0; } .doc-code li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 22px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; } .doc-code li p { margin: 0; font-size: 16px; } .doc-code li button { justify-self: start; }
+.doc-code pre { margin: 0; padding: 8px 12px; background: var(--tint); font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; } .doc-code pre span { display: block; padding-left: 30px; text-indent: -30px; } .doc-code pre i { display: inline-block; width: 30px; text-indent: 0; font-style: normal; color: var(--soft); user-select: none; }
+.codelab-side .doc-code li { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .doc-code li { grid-template-columns: minmax(0, 1fr); } }

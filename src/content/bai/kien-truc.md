@@ -46,6 +46,37 @@ Phục vụ đình công thì bếp vẫn nấu được cho đơn đặt qua đ
 # 3. Mũi tên chỉ vào trong
 > Clean architecture chỉ có đúng một luật.
 
+## Vì sao không để chung một file
+
+Một file 2 000 dòng vẫn chạy. Vấn đề nằm ở lúc **sửa**. Khi việc đọc HTTP, tính tiền và viết SQL nằm lẫn trong một hàm, đổi một thứ là phải hiểu cả ba. Kiến trúc là câu trả lời cho: *muốn đổi X thì phải mở những file nào?* Câu trả lời tốt là "một".
+
+Hai từ dùng để đo:
+- **Gắn kết** (*cohesion*): những thứ nằm cùng một chỗ có thật sự liên quan nhau không. Càng cao càng tốt.
+- **Phụ thuộc** (*coupling*): đổi chỗ này có làm hỏng chỗ kia không. Càng thấp càng tốt.
+
+:::chay ba_tang.py
+class KhoTrongBoNho:  #: **Tầng dữ liệu.** Chỉ biết cất và lấy. Bản thật dùng PostgreSQL, bản này dùng dict.
+    def __init__(self): self.don = {}
+    def luu(self, ma, don): self.don[ma] = don
+class DatHang:  #: **Tầng nghiệp vụ.** Chứa luật của bài toán. Không có chữ SQL, không có chữ HTTP.
+    MIEN_SHIP_TU = 200
+    def __init__(self, kho): self.kho = kho  #: Nhận kho từ ngoài, không tự tạo.
+    def dat(self, ma, tien):
+        if tien <= 0: raise ValueError("tiền phải dương")
+        ship = 0 if tien >= self.MIEN_SHIP_TU else 30  #: Luật "miễn phí ship" nằm đúng một chỗ.
+        self.kho.luu(ma, tien + ship)
+        return tien + ship
+def nhan_request(app, body):  #: **Tầng giao tiếp.** Đổi dữ liệu từ ngoài vào, đổi kết quả và lỗi thành mã HTTP.
+    try:
+        return 200, {"tong": app.dat(body["ma"], int(body["tien"]))}
+    except (KeyError, ValueError) as e:
+        return 400, {"loi": str(e)}
+app = DatHang(KhoTrongBoNho())  #: Ghép các tầng lại ở **một** nơi duy nhất, ngoài cùng.
+print(nhan_request(app, {"ma": "d1", "tien": "150"}))
+print(nhan_request(app, {"ma": "d2", "tien": "-5"}))
+:::
+
+
 > **Phần bên trong không được biết tên của phần bên ngoài.**
 
 Nghiệp vụ ở giữa. Web, database, LLM ở vòng ngoài. Vòng ngoài import vòng trong, không bao giờ ngược lại.
@@ -129,27 +160,28 @@ Tầng nghiệp vụ ném `HetHang`, không ném "lỗi 409". Đổi lỗi thàn
 
 :::chay rag_kien_truc.py
 from dataclasses import dataclass
-
 @dataclass
-class TroLyTaiLieu:                    # nghiệp vụ: chỉ biết các lời hứa
-    tim: object                        # có tim(cau, k) → list đoạn
-    llm: object                        # có hoi(prompt) → chữ
-    it_nhat: float = 0.5
-
+class TroLyTaiLieu:  #: Phần **nghiệp vụ**, chỉ biết hai lời hứa chứ không biết tên hãng nào.
+    tim: object  #: Thứ có `tim(cau, k)`, trả về list đoạn.
+    llm: object  #: Thứ có `hoi(prompt)`, trả về chữ.
+    it_nhat: float = 0.5  #: Điểm thấp hơn mức này thì coi như không liên quan.
     def tra_loi(self, cau):
-        doan = [d for d in self.tim.tim(cau, 3) if d["diem"] >= self.it_nhat]
-        if not doan:
+        doan = [d for d in self.tim.tim(cau, 3) if d["diem"] >= self.it_nhat]  #: Tìm 3 đoạn, bỏ những đoạn điểm thấp.
+        if not doan:  #: Không có gì thì **nói thẳng là không có**, không đưa cho LLM đoán bừa.
             return {"tra_loi": "Tôi không tìm thấy trong tài liệu.", "nguon": []}
-        prompt = "\n".join(d["chu"] for d in doan) + f"\n\nCâu hỏi: {cau}"
-        return {"tra_loi": self.llm.hoi(prompt), "nguon": [d["ten"] for d in doan]}
-
-class TimGia:
-    def tim(self, cau, k): return [{"ten": "nội quy", "chu": "Nghỉ 12 ngày mỗi năm.", "diem": 0.9}, {"ten": "menu", "chu": "Phở 50k", "diem": 0.1}]
+        prompt = "\n".join(d["chu"] for d in doan) + f"\n\nCâu hỏi: {cau}"  #: Ghép các đoạn và câu hỏi thành một prompt.
+        return {"tra_loi": self.llm.hoi(prompt), "nguon": [d["ten"] for d in doan]}  #: Trả lời kèm nguồn, để người dùng kiểm lại được.
+class TimGia:  #: Bộ tìm kiếm giả: luôn trả về hai đoạn, một đoạn tốt, một đoạn lạc đề.
+    def tim(self, cau, k):
+        return [
+            {"ten": "nội quy", "chu": "Nghỉ 12 ngày mỗi năm.", "diem": 0.9},
+            {"ten": "menu", "chu": "Phở 50k", "diem": 0.1},
+        ]
 class LLMGia:
-    def hoi(self, p): return "12 ngày" if "12 ngày" in p else "không rõ"
-
+    def hoi(self, p):
+        return "12 ngày" if "12 ngày" in p else "không rõ"
 print(TroLyTaiLieu(TimGia(), LLMGia()).tra_loi("được nghỉ mấy ngày?"))
-print(TroLyTaiLieu(TimGia(), LLMGia(), it_nhat=0.95).tra_loi("được nghỉ mấy ngày?"))
+print(TroLyTaiLieu(TimGia(), LLMGia(), it_nhat=0.95).tra_loi("được nghỉ mấy ngày?"))  #: Nâng ngưỡng lên 0.95 thì không đoạn nào đủ điểm, và trợ lý biết từ chối.
 :::
 
 Quy tắc "không tìm thấy thì nói không tìm thấy" là nghiệp vụ, nằm ở giữa. Đổi vector database, đổi model đều là chuyện của vòng ngoài. Bạn sẽ dựng đúng khung này ở Phase 10.

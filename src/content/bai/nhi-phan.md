@@ -53,6 +53,29 @@ Lập trình viên hay viết gọn bằng hệ 16 (hex): cứ 4 bit thành mộ
 # 3. Số thực cất bằng dấu phẩy động
 > Giống cách viết khoa học: 6,02 × 10²³.
 
+## Bit, byte và các đơn vị
+
+- **Bit**: một ô chỉ chứa 0 hoặc 1.
+- **Byte**: 8 bit đi cùng nhau. Có 2⁸ = 256 cách xếp, nên một byte chứa được một số từ 0 tới 255.
+- **KB, MB, GB, TB**: nghìn, triệu, tỷ, nghìn tỷ byte.
+
+Công thức cần nhớ: **n bit cho 2ⁿ giá trị khác nhau**. 1 bit là 2, 8 bit là 256, 16 bit là 65 536, 32 bit là hơn 4 tỷ.
+
+Mọi thứ trong máy đều là dãy bit. Dãy `01000001` là số 65, cũng là chữ `A`, cũng có thể là độ sáng của một điểm ảnh. Bit không tự nói nó là gì. **Kiểu dữ liệu** mới là lời dặn cách đọc.
+
+## Số âm cất thế nào
+
+Máy không có chỗ cho dấu trừ. Với 8 bit, người ta quy ước: cột cao nhất đáng **-128** thay vì +128. Vậy `11111111` là -128 + 127 = -1. Cách này gọi là **bù hai** (*two's complement*). Cái hay là phép cộng không cần biết số âm hay dương, cứ cộng bit như thường là ra đúng. Vì vậy `int8` chứa từ -128 tới 127, chứ không phải -127 tới 127.
+
+:::chay bit_byte.py
+print(bin(13), hex(255), int("1101", 2))  #: `bin` viết số ra nhị phân, `hex` ra hệ 16. `int(chữ, 2)` làm ngược lại: đọc chuỗi theo hệ 2.
+print(13 & 1, 12 & 1)  #: `&` so từng cột, cả hai là 1 thì ra 1. `& 1` chỉ giữ cột cuối, nên hỏi được số lẻ hay chẵn.
+print(1 << 10)  #: Đẩy bit 1 sang trái 10 cột. Mỗi cột là nhân 2, nên ra 2¹⁰ = 1024.
+print("A".encode()[0], "ệ".encode())  #: Chữ `A` là một byte có giá trị 65. Chữ `ệ` trong UTF-8 là ba byte.
+print((200 + 100) % 256)  #: Trong một byte, 200 + 100 không vừa. Phần tràn bị vứt, còn 44. Đó là **tràn số** (*overflow*). `int` của Python tự nới rộng nên không bị, nhưng NumPy thì có.
+:::
+
+
 Máy cất một số thực thành ba phần: dấu, phần số, và số mũ. Kiểu `float` của Python dùng 64 bit, trong đó phần số có 53 bit, tức khoảng 16 chữ số thập phân.
 
 Vấn đề là 0,1 viết trong hệ nhị phân thì dài vô tận: 0,000110011001100..., giống 1/3 = 0,333... trong hệ thập phân. Máy buộc phải cắt bớt, nên cất một số **rất gần** 0,1. Cộng hai số gần đúng thì phần lệch lộ ra.
@@ -130,17 +153,17 @@ Chương trình thứ hai chính là câu trả lời cho `0.1 + 0.2`: dù thêm
 > Chỉ cần một phép nhân.
 
 :::chay nang_bao_nhieu.py
-so_tham_so = 7_000_000_000
-for kieu, bit in [("float32", 32), ("bfloat16", 16), ("int8", 8), ("int4", 4)]:
-    gb = so_tham_so * bit / 8 / 1e9
+so_tham_so = 7_000_000_000  #: Một model 7 tỷ tham số, kiểu "7B" hay thấy trong tên model.
+for kieu, bit in [("float32", 32), ("bfloat16", 16), ("int8", 8), ("int4", 4)]:  #: Bốn cách cất, từ kỹ tới gọn.
+    gb = so_tham_so * bit / 8 / 1e9  #: Số tham số × số bit, chia 8 ra byte, chia 1e9 ra GB. Chỉ có vậy.
     print(f"{kieu:>8}: {gb:5.1f} GB")
 
 # Đổi một số thực sang int8: chỉ còn 256 mức
-trong_so = [0.82, -0.31, 0.05, -1.20]
-buoc = max(abs(w) for w in trong_so) / 127
-nen = [round(w / buoc) for w in trong_so]
+trong_so = [0.82, -0.31, 0.05, -1.20]  #: Giờ thử nén thật bốn con số.
+buoc = max(abs(w) for w in trong_so) / 127  #: Lấy số có độ lớn nhất chia cho 127, ra độ dài của một nấc thang. `int8` có 127 nấc mỗi bên.
+nen = [round(w / buoc) for w in trong_so]  #: Mỗi số nằm ở nấc thứ mấy, làm tròn tới nấc gần nhất. Chính chỗ `round` này làm mất chính xác.
 print("Nén :", nen)
-print("Mở  :", [round(q * buoc, 3) for q in nen])
+print("Mở  :", [round(q * buoc, 3) for q in nen])  #: Nhân ngược lại để lấy số gần đúng. So với bản gốc: lệch chút ít, không số nào lệch quá nửa nấc.
 :::
 
 Đó là **quantization**: cất tham số bằng ít bit hơn, chấp nhận sai số nhỏ, để model 28 GB chạy được trên laptop. Phase 7 sẽ làm kỹ.

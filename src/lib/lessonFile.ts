@@ -5,7 +5,7 @@
  *   :::lab                          minh họa bộ nhớ, dòng bắt đầu bằng "? " là câu đoán
  *   :::code <bài tập>               ô tự code có chấm
  *   :::baitap <a> <b> <c>           bộ bài tập
- *   :::chay <tên file>              code mẫu chạy được
+ *   :::chay <tên file>              code mẫu chạy được. Lời giảng viết cuối dòng, sau dấu "#: "
  *   :::giaithich <id>               tự giải thích rồi tự chấm
  *   :::khung <Tên>                  component viết riêng
  *   :::notebook <tên>               notebook PyTorch trong notebooks/, mở bằng Colab hoặc trên máy
@@ -13,6 +13,7 @@
  *                                   Dòng "#%%" trong code: phần phía trên vẫn chạy nhưng không hiện ra Cách viết chú thích: src/lib/py/algo_trace.py
  */
 import type { AlgoSpec } from './algoTypes';
+import { tachGiang, type Giang } from './giang';
 export interface Option { t: string; ok?: boolean; why: string }
 export interface Choice { type: 'hoi'; id: string; q: string; code?: string; options: Option[]; after?: string; tay?: boolean }
 export interface Ask { line: number; nth?: number; name?: string; next?: boolean; q?: string; wrong: string[] }
@@ -20,7 +21,7 @@ export interface Program { name: string; source: string; asks: Ask[] }
 export type Block =
   | { type: 'md'; text: string } | Choice
   | { type: 'lab'; programs: Program[] } | { type: 'code'; task: string } | { type: 'baitap'; ids: string[] }
-  | { type: 'chay'; title: string; code: string } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string } | { type: 'notebook'; ten: string } | { type: 'thuat'; lock?: string; programs: AlgoSpec[] };
+  | { type: 'chay'; title: string; code: string; giang: Giang[] } | { type: 'giaithich'; id: string; q: string; points: string[] } | { type: 'khung'; name: string } | { type: 'notebook'; ten: string } | { type: 'thuat'; lock?: string; programs: AlgoSpec[] };
 export interface Step { step: number; title: string; lead: string; blocks: Block[] }
 
 const fail = (line: number, msg: string): never => { throw new Error(`dòng ${line}: ${msg}`); };
@@ -105,7 +106,7 @@ export function parseSteps(text: string): Step[] {
     else if (open[1] === 'lab') push({ type: 'lab', programs: programs(body, start) });
     else if (open[1] === 'code') push({ type: 'code', task: arg });
     else if (open[1] === 'baitap') push({ type: 'baitap', ids: arg.split(/\s+/) });
-    else if (open[1] === 'chay') push({ type: 'chay', title: arg, code: body.join('\n').trim() });
+    else if (open[1] === 'chay') push({ type: 'chay', title: arg, ...tachGiang(body.join('\n').trim()) });
     else if (open[1] === 'giaithich') push({ type: 'giaithich', id: arg, q: body.filter((x) => !x.startsWith('- ')).join(' ').trim(), points: body.filter((x) => x.startsWith('- ')).map((x) => x.slice(2)) });
     else if (open[1] === 'thuat') push({ type: 'thuat', ...(arg.startsWith('khoa=') && { lock: arg.slice(5) }), programs: algos(body, start) });
     else if (open[1] === 'notebook') push({ type: 'notebook', ten: arg });

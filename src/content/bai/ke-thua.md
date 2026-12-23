@@ -89,6 +89,41 @@ Hỏi hai câu trước khi kế thừa:
 - "Mèo **là một** con vật" đúng thì kế thừa được.
 - "Xe **có một** động cơ" thì đừng kế thừa. Cho xe giữ một object động cơ ở bên trong. Cách này gọi là composition, và thường nên chọn trước.
 
+## Kế thừa từng dòng
+
+:::chay con_vat.py
+class ConVat:  #: **Class cha** (*base class*): phần chung của mọi con vật.
+    def __init__(self, ten):
+        self.ten = ten
+    def keu(self):
+        return "..."  #: Cách làm mặc định. Class con có thể thay.
+    def gioi_thieu(self):
+        return f"{self.ten} kêu {self.keu()}"  #: Gọi `self.keu()`. `self` là object **thật**, nên nếu nó là mèo thì chạy cách kêu của mèo, dù dòng này viết ở class cha.
+class Meo(ConVat):  #: Trong ngoặc là class cha. `Meo` có sẵn mọi thứ của `ConVat`.
+    def keu(self):  #: Viết lại method cùng tên, gọi là **ghi đè** (*override*).
+        return "meo"
+class MeoNha(Meo):
+    def __init__(self, ten, chu):
+        super().__init__(ten)  #: Nhờ class cha làm phần của nó: gắn `self.ten`. Quên dòng này thì object không có `ten`, và lỗi chỉ hiện ra về sau.
+        self.chu = chu  #: Rồi mới làm phần riêng của mình.
+for v in [ConVat("Con gì đó"), Meo("Mun"), MeoNha("Miu", "Lan")]:
+    print(v.gioi_thieu())  #: Cùng một dòng code, ba kết quả. Đó là **đa hình** (*polymorphism*).
+print(isinstance(MeoNha("A", "B"), ConVat))  #: Mèo nhà cũng là một con vật, nên `True`.
+:::
+
+**Thứ tự đi tìm:** khi viết `v.keu()`, Python tìm trong object, rồi class của nó, rồi class cha, rồi cha của cha, dừng ở chỗ đầu tiên thấy. Xem thứ tự đó bằng `MeoNha.__mro__`.
+
+**`@dataclass`** dành cho class chủ yếu để chở dữ liệu. Ba dòng này:
+
+```
+@dataclass
+class Diem:
+    x: float
+    y: float
+```
+
+thay cho việc tự viết `__init__`, `__repr__` để in ra đẹp, và `__eq__` để so sánh. Nó đọc danh sách tên và kiểu rồi viết hộ bạn.
+
 # 4. Đi tìm method
 > Xem khung hàm nào mở ra khi gọi super().
 
@@ -153,25 +188,25 @@ Giá trị mặc định là list thì phải viết `field(default_factory=list
 > Đa hình là lý do ghép được mạng neural như ghép LEGO.
 
 :::chay ghep_lop.py
-class Lop:
+class Lop:  #: Class cha chỉ đặt ra **luật**: ai muốn là một lớp mạng thì phải có `forward`.
     def forward(self, x):
-        raise NotImplementedError("class con phải viết forward")
+        raise NotImplementedError("class con phải viết forward")  #: Quên viết `forward` ở class con thì gọi tới là báo lỗi rõ ràng, thay vì im lặng trả về `None`.
 
-class NhanCong(Lop):
+class NhanCong(Lop):  #: Lớp tuyến tính: nhân rồi cộng.
     def __init__(self, w, b):
-        self.w, self.b = w, b
+        self.w, self.b = w, b  #: Gán hai thuộc tính trên một dòng.
     def forward(self, x):
-        return [self.w * v + self.b for v in x]
+        return [self.w * v + self.b for v in x]  #: Áp lên từng số trong list.
 
-class ReLU(Lop):
+class ReLU(Lop):  #: Lớp này không có gì để nhớ nên không cần `__init__`.
     def forward(self, x):
         return [max(0, v) for v in x]
 
-mang = [NhanCong(2, -3), ReLU(), NhanCong(10, 1)]
+mang = [NhanCong(2, -3), ReLU(), NhanCong(10, 1)]  #: Một mạng neural chỉ là **list các lớp**, xếp theo thứ tự.
 x = [1, 2, 3]
-for lop in mang:
-    x = lop.forward(x)
-    print(f"{type(lop).__name__:9} {x}")
+for lop in mang:  #: Đầu ra của lớp trước là đầu vào của lớp sau.
+    x = lop.forward(x)  #: Cùng một lời gọi, mỗi loại lớp làm một kiểu. Vòng lặp không có một câu `if` nào.
+    print(f"{type(lop).__name__:9} {x}")  #: `type(lop).__name__` là tên class. `:9` chừa 9 cột cho thẳng hàng.
 :::
 
 Vòng lặp không biết và không cần biết từng lớp làm gì. Thêm một loại lớp mới thì chỉ viết thêm class.

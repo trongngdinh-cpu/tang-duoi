@@ -48,6 +48,41 @@ Nhắc bài Tiến trình. Cái gì dùng chung bộ nhớ với nhau?
 # 3. Vì sao một dòng code cũng xen vào được
 > `so_du -= 80` trông như một bước, thật ra là ba.
 
+## Vùng nguy hiểm
+
+**Race condition** là khi kết quả phụ thuộc vào việc ai chạy trước, mà bạn không điều khiển được ai chạy trước. Cần đủ ba điều kiện: có dữ liệu **chung**, có ít nhất một bên **sửa**, và việc sửa gồm **nhiều bước**. Bỏ được một trong ba là hết bệnh.
+
+Đoạn code đụng vào dữ liệu chung gọi là **vùng găng** (*critical section*). Mục tiêu là làm cho nó thật ngắn, và mỗi lúc chỉ một người ở trong.
+
+:::chay mat_tien.py
+import threading, time
+so_du = 0
+khoa = threading.Lock()  #: Một cái chìa. Ai cầm thì người khác phải đứng chờ.
+def nap(co_khoa):
+    global so_du
+    for _ in range(20):
+        if co_khoa:
+            khoa.acquire()  #: Xin chìa. Chưa có thì đứng đây.
+        cu = so_du  #: Bước 1: đọc.
+        time.sleep(0.0001)  #: Giả làm chỗ bị ngắt giữa chừng. Trên máy thật, hệ điều hành ngắt lúc nào tùy ý nó.
+        so_du = cu + 1  #: Bước 3: ghi. Nếu trong lúc ngủ có người khác đã ghi, kết quả của họ bị đè mất.
+        if co_khoa:
+            khoa.release()  #: Trả chìa. Quên dòng này là cả chương trình treo, nên code thật dùng `with khoa:`.
+for co_khoa in (False, True):
+    so_du = 0
+    try:
+        ds = [threading.Thread(target=nap, args=(co_khoa,)) for _ in range(5)]  #: Năm luồng, mỗi luồng cộng 20 lần. Đáp án đúng là 100.
+        for t in ds: t.start()  #: Bắt đầu chạy.
+        for t in ds: t.join()  #: Chờ luồng đó xong.
+        print("có khóa " if co_khoa else "không khóa", so_du)
+    except RuntimeError:  #: Trình duyệt không cho Python tạo luồng. Chép đoạn này ra máy bạn để thấy số thật.
+        print("trang web này không tạo được luồng, hãy chạy trên máy bạn")
+        break
+:::
+
+**Deadlock** là khi A cầm chìa 1 chờ chìa 2, còn B cầm chìa 2 chờ chìa 1. Cả hai đứng mãi. Cách tránh đơn giản nhất: mọi người luôn lấy chìa theo **cùng một thứ tự**.
+
+
 1. Đọc `so_du`
 2. Trừ 80
 3. Ghi lại
@@ -149,27 +184,27 @@ Cách sửa đơn giản nhất: mọi người luôn cầm khóa theo **cùng m
 :::chay dem_token.py
 import asyncio
 
-ngan_sach = 100          # còn đủ tiền cho đúng 1 lần gọi
+ngan_sach = 100  #: Tài nguyên dùng chung. Mỗi lần gọi tốn 80.
 
-async def goi_llm(ten, khoa=None):
+async def goi_llm(ten, khoa=None):  #: `khoa=None` để chạy thử cả hai kiểu.
     global ngan_sach
-    async def lam():
+    async def lam():  #: Phần việc thật, viết một lần rồi dùng cho cả hai kiểu.
         global ngan_sach
-        if ngan_sach >= 80:
-            await asyncio.sleep(0.01)      # chờ LLM trả lời, các task khác chen vào ở đây
-            ngan_sach -= 80
+        if ngan_sach >= 80:  #: **Kiểm tra**.
+            await asyncio.sleep(0.01)  #: Đi vắng. Trong lúc này task kia cũng kiểm tra, và cũng thấy còn 100.
+            ngan_sach -= 80  #: **Hành động**, dựa trên một kiểm tra đã cũ.
             return f"{ten} được gọi"
         return f"{ten} bị từ chối"
     if khoa:
-        async with khoa:
+        async with khoa:  #: Cả kiểm tra lẫn hành động nằm trong khóa, không ai chen vào giữa được.
             return await lam()
     return await lam()
 
 async def main():
     global ngan_sach
-    print(await asyncio.gather(goi_llm("A"), goi_llm("B")), "còn", ngan_sach)
-    ngan_sach, khoa = 100, asyncio.Lock()
-    print(await asyncio.gather(goi_llm("A", khoa), goi_llm("B", khoa)), "còn", ngan_sach)
+    print(await asyncio.gather(goi_llm("A"), goi_llm("B")), "còn", ngan_sach)  #: Không khóa: cả hai đều được gọi, còn -60. Tiêu quá tay.
+    ngan_sach, khoa = 100, asyncio.Lock()  #: Đặt lại ngân sách và tạo khóa.
+    print(await asyncio.gather(goi_llm("A", khoa), goi_llm("B", khoa)), "còn", ngan_sach)  #: Có khóa: người thứ hai kiểm tra lại, thấy còn 20 nên bị từ chối.
 
 asyncio.run(main())
 :::

@@ -72,6 +72,34 @@ Cái giá phải trả: hai tên có thể cùng chỉ một món đồ. Sửa m
 | Kiểu dữ liệu | Gắn với biến | Gắn với giá trị |
 | Hai tên chung một thứ | Khi dùng `*` hoặc `&` | Luôn có thể xảy ra |
 
+## Object, kiểu và tên
+
+Ba khái niệm này đi theo bạn cả lộ trình, nên cần phân biệt rõ:
+
+- **Object** là món đồ thật nằm trong bộ nhớ: số 5, chữ `"An"`, một list. Trong Python, **mọi thứ** đều là object, kể cả hàm.
+- **Kiểu** (*type*) thuộc về object. Số 5 biết mình là `int`. Hỏi bằng `type(5)`.
+- **Tên** (*name*) là cái nhãn trỏ tới một object. Bản thân cái tên không có kiểu, nên hôm nay dán lên số, mai dán lên chữ đều được.
+
+:::chay ten_va_kieu.py
+x = 5  #: Có một object số 5. Nhãn `x` dán lên nó.
+print(type(x))  #: Hỏi "món đồ mà `x` đang chỉ vào thuộc kiểu gì". Ra `int`.
+x = "năm"  #: Gỡ nhãn `x` khỏi số 5, dán sang object chữ. Trong C++ dòng này không biên dịch được vì `x` đã là `int`.
+print(type(x))  #: Cùng cái tên, nhưng giờ chỉ vào món khác nên kiểu khác.
+y = x  #: Không chép chữ nào cả. Chỉ dán thêm nhãn `y` lên đúng món mà `x` đang chỉ.
+print(x is y)  #: `is` hỏi "có phải cùng **một** món không". Ra `True`.
+:::
+
+## Sửa được và không sửa được
+
+Object chia làm hai loại, và đây là chỗ quyết định bạn có dính bug hay không:
+
+| Loại | Gồm | Nghĩa là |
+|---|---|---|
+| **Không sửa được** (*immutable*) | số, chữ, `True/False`, `None`, tuple | Không có cách nào đổi ruột của nó. Muốn khác thì tạo món mới |
+| **Sửa được** (*mutable*) | list, dict, set, và phần lớn object bạn tự viết | Đổi ruột ngay tại chỗ được, món vẫn là món đó |
+
+Với số, `x = x + 1` luôn tạo ra số mới rồi dời nhãn, nên hai tên không bao giờ ảnh hưởng nhau. Với list, `b.append(3)` đổi ruột của chính món đồ, nên ai dán nhãn lên đó cũng thấy.
+
 # 4. Nhìn từng cái nhãn
 > Mũi tên cho thấy tên nào đang chỉ vào đâu. Đoán trước ở những dòng bị dừng lại.
 
@@ -108,6 +136,15 @@ So hai chương trình **List** và **Gán lại list**. `b.append(3)` đi theo 
 
 Muốn biết hai tên có chung một món đồ không, dùng `is`. `a == b` hỏi "có bằng nhau không", `a is b` hỏi "có phải cùng một món không".
 
+## Dòng `a, b = b, a` chạy thế nào
+
+Trong C++ bạn cần biến tạm để đổi chỗ hai giá trị. Trong Python thì không, vì Python luôn làm **hết vế phải trước**:
+
+1. Nhìn vế phải `b, a`: lấy món mà `b` đang chỉ, rồi món mà `a` đang chỉ, giữ cả hai lại.
+2. Lúc này mới sang vế trái: dán nhãn `a` lên món thứ nhất, dán nhãn `b` lên món thứ hai.
+
+Tới bước 2 thì cả hai món đã được giữ sẵn, nên không món nào bị mất. Quy tắc "phải trước, trái sau" đúng cho **mọi** phép gán trong Python.
+
 # 5. Tự code: hoán đổi hai giá trị
 > Trong C++ bạn cần biến tạm. Python có cách gọn hơn.
 
@@ -122,18 +159,18 @@ Khung `def hoan_doi(a, b):` là một hàm, giống hàm trong C++ nhưng không
 > Cùng một ý, chỉ là món đồ nặng hơn nhiều.
 
 :::chay nhan_va_ban_chep.py
-import sys
+import sys  #: Lấy hộp dụng cụ `sys`, trong đó có hàm đo xem một object nặng bao nhiêu byte.
 
-trong_so = [0.0] * 1_000_000      # giả làm trọng số của một model
-ten_khac = trong_so               # thêm một nhãn
-ban_chep = trong_so.copy()        # chép thật
+trong_so = [0.0] * 1_000_000  #: `[0.0]` là list có một số. Nhân với một triệu thì được list có một triệu số 0.0. Trọng số (*weights*) là các con số mà model học được.
+ten_khac = trong_so  #: Dán thêm nhãn. Gần như không tốn thời gian, không tốn bộ nhớ.
+ban_chep = trong_so.copy()  #: `.copy()` tạo ra một list **mới** và chép từng phần tử sang. Tốn bộ nhớ gấp đôi.
 
-print("Cùng một món?", ten_khac is trong_so, ban_chep is trong_so)
-print(f"Mỗi list nặng khoảng {sys.getsizeof(trong_so) / 1e6:.0f} MB")
+print("Cùng một món?", ten_khac is trong_so, ban_chep is trong_so)  #: `ten_khac` cùng một món với `trong_so` nên `True`. `ban_chep` là món khác nên `False`, dù ruột giống hệt.
+print(f"Mỗi list nặng khoảng {sys.getsizeof(trong_so) / 1e6:.0f} MB")  #: `sys.getsizeof` trả về số byte. `1e6` là một triệu, chia ra để đổi sang MB. `:.0f` là không lấy số lẻ.
 
-ten_khac[0] = 9.9
-print("Sửa qua ten_khac, trong_so[0] =", trong_so[0])
-print("ban_chep[0] vẫn là", ban_chep[0])
+ten_khac[0] = 9.9  #: Đi theo nhãn `ten_khac` tới món đồ, sửa ô số 0 của món đồ đó.
+print("Sửa qua ten_khac, trong_so[0] =", trong_so[0])  #: `trong_so` chỉ vào đúng món vừa bị sửa, nên cũng thấy 9.9.
+print("ban_chep[0] vẫn là", ban_chep[0])  #: Bản chép là món riêng, không ai đụng tới.
 :::
 
 Một bug hay gặp: bạn viết `tot_nhat = model.weights` để giữ lại bản tốt nhất rồi train tiếp. Tới cuối, `tot_nhat` cũng đổi theo, vì nó chỉ là cái nhãn thứ hai trên cùng bộ trọng số. Muốn giữ lại thì phải chép thật.

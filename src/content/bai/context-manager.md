@@ -90,6 +90,37 @@ Có hai cách tạo:
 - Viết class có `__enter__` và `__exit__`.
 - Viết một generator có đúng một `yield`, gắn `@contextmanager`. Trước `yield` là phần mở, sau `yield` là phần dọn.
 
+## `with` dịch ra thành gì
+
+`with X as f:` tương đương với bốn việc:
+
+1. Tính `X`, ra một object, gọi là context manager.
+2. Gọi `__enter__()` của nó. Giá trị trả về được dán nhãn `f`.
+3. Chạy phần thụt vào.
+4. Dù phần thụt vào kết thúc kiểu gì, gọi `__exit__(...)`.
+
+:::chay cua_ra_vao.py
+class Phong:
+    def __enter__(self):  #: Chạy lúc vào.
+        print("mở cửa")
+        return "chìa khóa"  #: Thứ này được dán nhãn sau chữ `as`.
+    def __exit__(self, loai, loi, vet):  #: Chạy lúc ra. Ba tham số nói về lỗi: loại gì, lỗi gì, xảy ra ở đâu. Không có lỗi thì cả ba là `None`.
+        print("đóng cửa, lỗi:", loi)  #: Không trả về gì tức là `None`, nghĩa là "lỗi cứ đi tiếp".
+with Phong() as k:  #: Tạo object, gọi `__enter__`, `k` nhận `"chìa khóa"`.
+    print("đang dùng", k)
+print("---")
+try:
+    with Phong():  #: Không cần `as` nếu không dùng tới giá trị đó.
+        int("abc")  #: Nổ lỗi giữa chừng.
+        print("dòng này không chạy")
+except ValueError:  #: Cửa đã đóng xong rồi lỗi mới ra tới đây.
+    print("bắt được lỗi ở ngoài")
+:::
+
+Nhìn phần in ra: "đóng cửa" xuất hiện **cả hai lần**. Đó là lời hứa của `with`.
+
+Cách viết bằng `@contextmanager` ngắn hơn. Thân hàm chia làm đôi ở chữ `yield`: nửa trên là `__enter__`, nửa dưới là `__exit__`. Phải đặt `yield` trong `try ... finally`, vì lỗi trong khối `with` sẽ được ném vào **đúng dòng `yield`**. Không có `finally` thì nửa dưới bị bỏ qua.
+
 # 4. Đi vào rồi đi ra
 > Cách thứ hai dùng lại generator và decorator của hai bài trước.
 
@@ -142,32 +173,32 @@ Thứ đứng sau `as` là giá trị `__enter__` trả về, hoặc giá trị 
 
 :::chay cong_tac.py
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager  #: Công cụ biến một generator thành context manager.
 
-TINH_GRADIENT = True
+TINH_GRADIENT = True  #: Công tắc chung của cả chương trình. PyTorch cũng có một công tắc như vậy.
 
-@contextmanager
-def no_grad():
-    global TINH_GRADIENT
-    cu, TINH_GRADIENT = TINH_GRADIENT, False
-    try:
-        yield
-    finally:
+@contextmanager  #: Hàm bên dưới có đúng một `yield`.
+def no_grad():  #: Tên giống hàm thật trong PyTorch.
+    global TINH_GRADIENT  #: Báo rằng sắp gán cho biến ở ngoài hàm.
+    cu, TINH_GRADIENT = TINH_GRADIENT, False  #: Nhớ giá trị cũ rồi mới tắt. Vế phải tính trước nên `cu` nhận đúng giá trị cũ.
+    try:  #: Từ đây trở đi có thể có lỗi.
+        yield  #: Nhường cho phần thụt vào của `with` chạy.
+    finally:  #: Dù có lỗi hay không cũng trả công tắc về **giá trị cũ**, chứ không phải về `True`. Nhờ vậy lồng hai lớp `no_grad` vẫn đúng.
         TINH_GRADIENT = cu
 
-@contextmanager
+@contextmanager  #: Context manager thứ hai, để đo giờ.
 def do_gio(ten):
-    t = time.perf_counter()
+    t = time.perf_counter()  #: Bấm đồng hồ lúc vào.
     try:
         yield
-    finally:
+    finally:  #: In ra lúc ra.
         print(f"{ten}: {(time.perf_counter() - t) * 1000:.0f} ms")
 
 print("lúc train     :", TINH_GRADIENT)
-with no_grad(), do_gio("dự đoán"):
+with no_grad(), do_gio("dự đoán"):  #: Mở hai cái cùng lúc, đóng theo thứ tự ngược lại.
     print("lúc dự đoán   :", TINH_GRADIENT)
-    sum(i * i for i in range(300_000))
-print("quay lại train:", TINH_GRADIENT)
+    sum(i * i for i in range(300_000))  #: Việc giả để có gì mà đo.
+print("quay lại train:", TINH_GRADIENT)  #: Công tắc đã tự bật lại.
 :::
 
 Khi chỉ dự đoán, không cần nhớ các bước để tính gradient. Tắt đi thì nhanh hơn và đỡ tốn bộ nhớ. Quên bật lại thì model ngừng học mà không báo gì, nên phải để `with` lo.

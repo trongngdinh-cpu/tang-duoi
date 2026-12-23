@@ -111,8 +111,46 @@ Khác nhau ở chỗ **CPU chạy cái gì**. Với C++, CPU chạy chính chư�
 
 Vì vậy câu "Python không compile" là sai. Nó có compile, chỉ là không ra machine code.
 
+## Vài từ phải hiểu trước khi đi tiếp
+
+**Lập trình** (*programming*) là viết ra các bước để máy làm theo. Máy không đoán ý. Nó làm đúng chữ bạn viết, kể cả khi chữ đó sai.
+
+**Ngôn ngữ lập trình** (*programming language*) là bộ quy tắc viết các bước đó: từ nào có nghĩa gì, dấu nào đặt ở đâu. Python là một ngôn ngữ như vậy.
+
+**Terminal** là cửa sổ để ra lệnh cho máy bằng chữ thay vì bấm chuột. Gõ `python bai1.py` nghĩa là: "chạy chương trình tên `python`, đưa cho nó file `bai1.py`".
+
+**IDE** hay trình soạn thảo như VS Code là chỗ bạn **viết** code. Nó tô màu, gạch đỏ chỗ sai. Nhưng khi bạn bấm nút Run, nó cũng chỉ gõ hộ lệnh `python bai1.py` vào terminal. Người thật sự chạy code vẫn là interpreter.
+
+Vì vậy khi có lỗi "python is not recognized", lỗi không nằm ở code. Máy đang nói: tôi không tìm thấy chương trình tên `python`.
+
+## Ba dòng code đầu tiên của bạn
+
+Trước khi xem máy ảo, cần đọc được mấy dòng này. Bấm Chạy rồi đọc lời giảng bên dưới.
+
+:::chay ba_dong.py
+gia = 25  #: Tạo số 25, rồi đặt cho nó cái tên `gia`. Dấu `=` ở đây **không** phải "bằng nhau" như trong toán. Nó là một mệnh lệnh: "từ giờ, `gia` là tên của thứ bên phải". Không cần khai báo kiểu như `int gia` trong C++, và cuối dòng không có dấu chấm phẩy.
+so_luong = 3  #: Tên có nhiều từ thì nối bằng dấu gạch dưới. Đây là thói quen chung của người viết Python.
+tien = gia * so_luong  #: Luôn đọc vế **phải** trước. Python tìm xem `gia` là gì, `so_luong` là gì, nhân lại được 75, rồi mới đặt tên `tien` cho kết quả.
+print("Tổng tiền:", tien)  #: `print` là một **hàm** có sẵn: gọi tên nó, bỏ đồ vào trong ngoặc, nó đưa ra màn hình. Dấu phẩy ngăn hai món. `"Tổng tiền:"` có nháy nên là chữ, in y nguyên. `tien` không có nháy nên Python đi tìm xem tên đó đang chỉ vào gì.
+print("tien")  #: Có nháy thì chỉ là bốn chữ cái t, i, e, n. Đây là chỗ người mới hay nhầm nhất.
+:::
+
+Thử sửa `gia = 25` thành `gia = 40` rồi chạy lại. Sau đó thử xóa một dấu nháy, xem Python nói gì.
+
 # 4. Đọc file, dịch, rồi chạy từng lệnh
 > Đây là bytecode thật mà Python 3.14 sinh ra. Bấm Tiến để đi từng bước, đoán trước khi máy ảo tính.
+
+## Chuyện gì xảy ra khi bạn gõ `python bai1.py`
+
+Có bốn việc, luôn theo thứ tự này:
+
+1. **Đọc file.** Interpreter mở `bai1.py`, đọc toàn bộ chữ trong đó vào bộ nhớ. Lúc này code của bạn chỉ là một chuỗi ký tự dài.
+2. **Phân tích** (*parse*). Nó chia chữ thành từng mảnh có nghĩa: `gia`, `=`, `25`. Rồi kiểm tra các mảnh ghép lại có đúng ngữ pháp không. Thiếu ngoặc, sai thụt lề thì dừng ở đây với `SyntaxError`, chưa dòng nào được chạy.
+3. **Dịch ra bytecode** (*compile*). Mỗi dòng thành vài lệnh rất đơn giản, kiểu "lấy số 25", "đặt tên gia".
+4. **Máy ảo chạy từng lệnh** (*execute*). Nó là một vòng lặp lớn viết bằng C: lấy lệnh tiếp theo, làm, rồi lại lấy lệnh tiếp theo, cho tới hết.
+
+Lỗi lúc chạy như chia cho 0 chỉ lộ ra ở việc thứ tư, đúng khi máy ảo tới dòng đó. Vì vậy phần phía trên đã chạy xong và đã in ra rồi.
+
 
 :::khung BytecodeLab
 :::
@@ -165,22 +203,22 @@ Trang này chạy Python giúp bạn, nhưng sau này bạn làm việc với te
 Cộng 300 000 số bằng hai cách. Chưa cần hiểu cú pháp vòng lặp, chỉ cần bấm Chạy và so hai con số.
 
 :::chay so_toc_do.py
-import time
+import time  #: `import` là lấy một hộp dụng cụ có sẵn ra dùng. Hộp `time` có đồng hồ.
 
-so = list(range(300_000))
+so = list(range(300_000))  #: `range(300_000)` là dãy 0, 1, 2, ... tới 299 999. `list(...)` xếp hết thành một danh sách trong bộ nhớ. Dấu `_` trong số chỉ để dễ đọc, Python bỏ qua nó.
 
-bat_dau = time.perf_counter()
-tong = 0
-for x in so:
-    tong = tong + x
-vong_lap = time.perf_counter() - bat_dau
+bat_dau = time.perf_counter()  #: Bấm đồng hồ. `time.perf_counter` đọc là: hàm `perf_counter` nằm trong hộp `time`. Ngoặc `()` nghĩa là **gọi** hàm đó, không có ngoặc thì chỉ là nhắc tên nó.
+tong = 0  #: Chuẩn bị chỗ gom kết quả, bắt đầu từ 0.
+for x in so:  #: "Với từng số trong danh sách, gọi nó là `x`, rồi làm phần thụt vào bên dưới". Phần thụt vào chạy 300 000 lần.
+    tong = tong + x  #: Tính vế phải trước: tổng cũ cộng thêm `x`. Rồi đặt lại tên `tong` cho kết quả mới.
+vong_lap = time.perf_counter() - bat_dau  #: Giờ hiện tại trừ giờ lúc bấm, ra số giây đã trôi qua. Dòng này không thụt vào nên chỉ chạy **một** lần, sau khi vòng lặp xong.
 
-bat_dau = time.perf_counter()
-tong_2 = sum(so)
-co_san = time.perf_counter() - bat_dau
+bat_dau = time.perf_counter()  #: Bấm lại đồng hồ cho cách thứ hai.
+tong_2 = sum(so)  #: `sum` có sẵn trong Python. Vòng lặp bên trong nó viết bằng C.
+co_san = time.perf_counter() - bat_dau  #: Đo thời gian y như trên.
 
-print("Cùng kết quả:", tong == tong_2)
-print(f"Vòng lặp Python: {vong_lap * 1000:.1f} ms")
+print("Cùng kết quả:", tong == tong_2)  #: `==` mới là câu hỏi "hai bên có bằng nhau không", trả lời `True` hoặc `False`. Luôn kiểm kết quả trước khi khoe nhanh hơn.
+print(f"Vòng lặp Python: {vong_lap * 1000:.1f} ms")  #: Chữ `f` đứng trước nháy cho phép chèn giá trị vào giữa câu bằng ngoặc nhọn. `:.1f` là in một chữ số sau dấu phẩy. Nhân 1000 để đổi giây ra mili giây.
 print(f"Hàm sum có sẵn:  {co_san * 1000:.1f} ms")
 :::
 

@@ -80,6 +80,36 @@ Bốn quy tắc đáng nhớ nhất về code sạch:
 - Số lạ thì đặt tên: `DIEM_DAT = 5` thay vì số 5 nằm rải rác.
 - Ghi chú để nói **vì sao**, còn code đã nói làm gì.
 
+## Nhìn một hàm bẩn thành sạch
+
+Cùng một việc, viết hai kiểu. Đọc bản đầu rồi thử hỏi: test nó bằng cách nào?
+
+:::chay truoc_va_sau.py
+import json
+def xu_ly(f):  #: **Bản bẩn.** Tên hàm không nói gì. `f` là gì cũng không biết.
+    d = json.loads(f)
+    t = 0
+    for x in d:
+        if x["s"] >= 5:  #: Số 5 từ đâu ra? Người đọc phải đoán.
+            t += 1
+    print("Kết quả:", t)  #: In thẳng ra màn hình nên không test được, cũng không dùng lại được con số.
+xu_ly('[{"s": 7}, {"s": 3}]')
+DIEM_DAT = 5  #: **Bản sạch.** Số lạ có tên, và chỉ sửa ở một chỗ.
+def dem_nguoi_dat(diem: list[float], moc: float = DIEM_DAT) -> int:  #: Phần **lõi**: chỉ tính. Nhận list số, trả về số. Test một dòng là xong.
+    return sum(d >= moc for d in diem)  #: `d >= moc` ra `True` hoặc `False`, mà `True` cộng như số 1.
+def main(chu_json: str) -> None:  #: Phần **vỏ**: đổi dữ liệu từ ngoài vào, gọi lõi, in ra. Mỏng tới mức gần như không có gì để sai.
+    diem = [x["s"] for x in json.loads(chu_json)]
+    print(f"{dem_nguoi_dat(diem)}/{len(diem)} người đạt")
+main('[{"s": 7}, {"s": 3}]')
+assert dem_nguoi_dat([]) == 0 and dem_nguoi_dat([5]) == 1  #: Test được cả hai trường hợp ở mép mà không cần file nào.
+:::
+
+## Hàm thuần
+
+Một hàm **thuần** (*pure function*) có hai tính chất: cùng đầu vào thì luôn ra cùng kết quả, và không đổi gì ở bên ngoài. Đọc file, in, gọi mạng, hỏi giờ, lấy số ngẫu nhiên đều làm hàm mất tính thuần.
+
+Không phải hàm nào cũng thuần được, vì chương trình không làm gì ra bên ngoài thì vô dụng. Mục tiêu là dồn phần không thuần vào **ít chỗ nhất**, và để phần khó nằm hết trong hàm thuần.
+
 # 4. Đưa phụ thuộc vào từ ngoài
 > Hàm cần gì thì nhận qua tham số, đừng tự đi lấy.
 
@@ -129,30 +159,30 @@ Chương trình cuối là **dependency injection**, tên nghe to nhưng chỉ c
 > Hôm nay dùng model này, tháng sau đổi model khác. Phần còn lại không nên biết.
 
 :::chay doi_model.py
-from typing import Protocol
+from typing import Protocol  #: `Protocol` để mô tả "thứ gì có method này thì dùng được".
 
-class Model(Protocol):
-    def tra_loi(self, cau: str) -> str: ...
+class Model(Protocol):  #: Bản hợp đồng: ai có `tra_loi` nhận chữ, trả chữ thì được coi là `Model`. Không cần kế thừa.
+    def tra_loi(self, cau: str) -> str: ...  #: Dấu ba chấm nghĩa là không có thân. Đây chỉ là lời mô tả.
 
-class ModelThat:
+class ModelThat:  #: Bản dùng khi chạy thật.
     def tra_loi(self, cau: str) -> str:
         raise RuntimeError("cần mạng và API key")
 
-class ModelGia:
+class ModelGia:  #: Bản dùng khi test. Cùng method nên thay vào được.
     """Trả lời theo kịch bản, để test không tốn tiền"""
     def __init__(self, kich_ban):
-        self.kich_ban = kich_ban
-        self.da_hoi = []
+        self.kich_ban = kich_ban  #: Các câu trả lời đã soạn sẵn.
+        self.da_hoi = []  #: Ghi lại đã bị hỏi gì, để test kiểm được cả prompt.
     def tra_loi(self, cau: str) -> str:
-        self.da_hoi.append(cau)
-        return self.kich_ban[len(self.da_hoi) - 1]
+        self.da_hoi.append(cau)  #: Lưu câu hỏi trước.
+        return self.kich_ban[len(self.da_hoi) - 1]  #: Đã hỏi lần thứ mấy thì trả câu thứ mấy. Trừ 1 vì list đếm từ 0.
 
-def phan_loai(thu: str, model: Model) -> str:
-    kq = model.tra_loi(f"Thư này là 'rác' hay 'thường'? {thu}").strip().lower()
-    return kq if kq in ("rác", "thường") else "không rõ"
+def phan_loai(thu: str, model: Model) -> str:  #: Hàm nhận model **từ ngoài**. Nó không biết đó là thật hay giả.
+    kq = model.tra_loi(f"Thư này là 'rác' hay 'thường'? {thu}").strip().lower()  #: Model hay trả lời thừa dấu cách, viết hoa lung tung, nên dọn ngay.
+    return kq if kq in ("rác", "thường") else "không rõ"  #: Chỉ chấp nhận đúng hai đáp án. Còn lại là "không rõ", không để chữ lạ lọt vào chương trình.
 
-m = ModelGia(["Rác", " thường ", "Tôi nghĩ là..."])
-for thu in ["Trúng thưởng!", "Họp lúc 9h", "???"]:
+m = ModelGia(["Rác", " thường ", "Tôi nghĩ là..."])  #: Ba câu, câu cuối cố tình sai dạng.
+for thu in ["Trúng thưởng!", "Họp lúc 9h", "???"]:  #: Cùng một hàm, chạy trong một phần nghìn giây, không tốn tiền.
     print(f"{thu:15} -> {phan_loai(thu, m)}")
 :::
 

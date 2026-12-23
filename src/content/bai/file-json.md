@@ -77,6 +77,32 @@ Hai dòng cuối là chỗ mất thông tin. Ghi ra rồi đọc lại không ph
 - `json.dumps(x)` ra string, `json.loads(s)` đọc từ string. Chữ s là string.
 - `json.dump(x, f)` ghi vào file, `json.load(f)` đọc từ file.
 
+## Chữ và byte
+
+Ổ cứng chỉ lưu được **byte**, tức là các số từ 0 tới 255. Chữ `ệ` không phải là một số. **Encoding** là bảng quy ước đổi giữa ký tự và byte. **UTF-8** là bảng gần như cả thế giới dùng: chữ cái tiếng Anh tốn 1 byte, chữ có dấu tiếng Việt tốn 2 hoặc 3 byte.
+
+Ghi bằng bảng này mà đọc bằng bảng khác thì ra chữ lạ như `Há»‡`. File không hỏng, chỉ là đọc nhầm bảng.
+
+## Các chế độ mở file
+
+| Viết | Nghĩa |
+|---|---|
+| `open(ten)` hoặc `"r"` | Đọc. File không có thì báo lỗi |
+| `"w"` | Ghi mới. **Xóa sạch** nội dung cũ ngay khi mở |
+| `"a"` | Ghi nối vào cuối |
+| `"rb"`, `"wb"` | Đọc, ghi byte, dùng cho ảnh và file model |
+
+:::chay doc_ghi.py
+with open("ghi_chu.txt", "w", encoding="utf-8") as f:  #: Mở để ghi. `f` là tên của file đang mở. Ra khỏi phần thụt vào thì file tự đóng.
+    f.write("Học Python\n")  #: `\n` là ký tự xuống dòng. `write` không tự xuống dòng như `print`.
+    f.write("Học toán\n")
+with open("ghi_chu.txt", "a", encoding="utf-8") as f:  #: Mở để viết **nối**. Đổi thành `"w"` là mất hai dòng trên.
+    f.write("Học ML\n")
+with open("ghi_chu.txt", encoding="utf-8") as f:  #: Không ghi chế độ thì là đọc.
+    for dong in f:  #: Lấy từng dòng một, không nạp cả file.
+        print(repr(dong), "->", dong.strip())  #: `repr` cho thấy cả ký tự ẩn. Mỗi dòng đọc lên vẫn dính `\n` ở đuôi, nên thường phải `.strip()`.
+:::
+
 # 4. Đọc JSON ra object
 > Chữ thành cả một cây object trong bộ nhớ.
 
@@ -122,22 +148,22 @@ Luôn ghi rõ `encoding="utf-8"` khi có tiếng Việt. Trên Windows, các b�
 > Mỗi dòng là một JSON riêng. Hàng triệu dòng vẫn đọc được.
 
 :::chay jsonl.py
-import json
+import json  #: Hộp dụng cụ đổi giữa object Python và chữ JSON.
 
-mau = [
+mau = [  #: List các dict. Mỗi dict là một mẫu dữ liệu.
     {"hoi": "Thủ đô của Việt Nam?", "dap": "Hà Nội"},
     {"hoi": "2 + 2 bằng mấy?", "dap": "4"},
 ]
-with open("train.jsonl", "w", encoding="utf-8") as f:
-    for m in mau:
-        f.write(json.dumps(m, ensure_ascii=False) + "\n")
+with open("train.jsonl", "w", encoding="utf-8") as f:  #: Mở file để ghi, ghi rõ UTF-8 vì có tiếng Việt.
+    for m in mau:  #: Mỗi mẫu thành một dòng.
+        f.write(json.dumps(m, ensure_ascii=False) + "\n")  #: `dumps` đổi dict thành một chuỗi nằm gọn trên một dòng. Cộng `"\n"` để mẫu sau xuống dòng mới. `ensure_ascii=False` giữ nguyên chữ có dấu.
 
-with open("train.jsonl", encoding="utf-8") as f:
-    for so, dong in enumerate(f, start=1):
-        m = json.loads(dong)
-        print(so, m["hoi"], "->", m["dap"])
+with open("train.jsonl", encoding="utf-8") as f:  #: Mở lại để đọc.
+    for so, dong in enumerate(f, start=1):  #: `enumerate(f, start=1)` đếm dòng từ 1, giống số dòng trong trình soạn thảo.
+        m = json.loads(dong)  #: `loads` đổi chuỗi trở lại thành dict. Hỏng ở dòng nào thì biết ngay số dòng đó.
+        print(so, m["hoi"], "->", m["dap"])  #: Lấy ra từng phần bằng key.
 
-print(json.dumps("Hà Nội"))        # không có ensure_ascii=False thì ra thế này
+print(json.dumps("Hà Nội"))  #: Mặc định JSON đổi chữ có dấu thành mã `\u1ed9`. Vẫn đúng, nhưng người đọc không nổi và tốn chỗ.
 :::
 
 Vì sao không gộp thành một list JSON lớn? Vì muốn đọc nó thì phải nạp hết vào bộ nhớ, và hỏng một chỗ là hỏng cả file. Với JSONL, dòng nào hỏng thì bỏ dòng đó.

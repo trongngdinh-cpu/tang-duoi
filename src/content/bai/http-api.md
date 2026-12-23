@@ -74,6 +74,46 @@ Thư viện không nhớ bạn. Mỗi lá thư phải tự mang đủ thông tin
 
 Cột bên phải là phần quan trọng: có lỗi nên gọi lại, có lỗi gọi lại bao nhiêu cũng vô ích.
 
+## Một request trông như thế nào thật
+
+Khi trình duyệt hay Python gọi API, thứ đi qua dây mạng chỉ là chữ. Đây là nguyên văn:
+
+```
+POST /v1/books HTTP/1.1
+Host: api.thuvien.vn
+Authorization: Bearer abc123
+Content-Type: application/json
+
+{"ten": "Số đỏ"}
+```
+
+- **Dòng đầu**: làm gì (`POST`), với thứ gì (`/v1/books`), nói theo phiên bản nào.
+- **Các dòng sau**: header, mỗi dòng một cặp `tên: giá trị`. `Authorization` là chìa khóa của bạn. `Content-Type` báo ruột thư viết bằng định dạng gì.
+- **Một dòng trống**: hết phần ghi chú.
+- **Phần còn lại**: body.
+
+Máy chủ trả lời cũng y dạng đó, chỉ khác dòng đầu là `HTTP/1.1 201 Created`.
+
+## Đọc một URL
+
+```
+https://api.thuvien.vn/v1/books?tac_gia=Nam+Cao&trang=2
+```
+
+`https` là cách nói chuyện, có mã hóa. `api.thuvien.vn` là máy nào. `/v1/books` là thứ gì trên máy đó. Sau dấu `?` là các lựa chọn thêm, cách nhau bằng `&`, gọi là **query string**.
+
+:::chay doc_url.py
+from urllib.parse import urlsplit, parse_qs, urlencode  #: Công cụ có sẵn để tách và ghép URL. Đừng tự ghép bằng dấu `+`.
+u = urlsplit("https://api.thuvien.vn/v1/books?tac_gia=Nam+Cao&trang=2")  #: Tách URL ra từng phần.
+print(u.netloc, "|", u.path)  #: Máy nào, và thứ gì.
+print(parse_qs(u.query))  #: Phần sau dấu `?` thành dict. Mỗi value là một **list**, vì một tên có thể xuất hiện nhiều lần. Số `2` cũng là chữ.
+print(urlencode({"q": "phở & bún", "trang": 1}))  #: Dấu cách, dấu `&`, chữ có dấu đều phải đổi mã, nếu không máy chủ sẽ hiểu sai. `urlencode` làm hộ.
+:::
+
+## Lời gọi nào được phép lặp lại
+
+Mạng có thể đứt sau khi máy chủ đã làm xong nhưng trước khi bạn nhận được trả lời. Gọi lại có sao không? `GET` thì không sao, xem mười lần vẫn vậy. `DELETE` cũng không sao, xóa rồi xóa nữa thì vẫn là đã xóa. Nhưng `POST` thì có thể tạo ra **hai** đơn hàng. Tính chất "làm nhiều lần vẫn như một lần" gọi là **idempotent**.
+
 # 4. Bên trong một response
 > Trên dây mạng, nó chỉ là chữ. Đây là việc thư viện requests làm giúp bạn.
 
@@ -125,20 +165,20 @@ Luôn đặt `timeout`. Không đặt thì chương trình có thể đứng ch�
 :::chay goi_llm.py
 import json
 
-lich_su = []
+lich_su = []  #: Phía bạn phải tự giữ cuộc trò chuyện. Máy chủ không nhớ gì.
 
-def model_gia(request_body):
+def model_gia(request_body):  #: Đóng vai máy chủ: nhận một chuỗi JSON, trả về một chuỗi JSON.
     """Giả làm máy chủ. Nó chỉ biết những gì có trong body."""
-    tin = json.loads(request_body)["messages"]
-    dau = tin[0]["content"]
-    return json.dumps({"content": f"Tôi thấy {len(tin)} tin nhắn, tin đầu là '{dau}'"}, ensure_ascii=False)
+    tin = json.loads(request_body)["messages"]  #: Mở body ra, lấy danh sách tin nhắn.
+    dau = tin[0]["content"]  #: Tin nhắn đầu tiên trong những gì **được gửi tới**.
+    return json.dumps({"content": f"Tôi thấy {len(tin)} tin nhắn, tin đầu là '{dau}'"}, ensure_ascii=False)  #: Nó chỉ trả lời dựa trên những gì có trong body.
 
-for cau in ["Tôi tên Trọng", "Tôi tên gì?"]:
-    lich_su.append({"role": "user", "content": cau})
-    body = json.dumps({"model": "ten-model", "messages": lich_su}, ensure_ascii=False)
-    tra_loi = json.loads(model_gia(body))["content"]
-    lich_su.append({"role": "assistant", "content": tra_loi})
-    print(f"gửi {len(body)} ký tự -> {tra_loi}")
+for cau in ["Tôi tên Trọng", "Tôi tên gì?"]:  #: Hai lượt hỏi.
+    lich_su.append({"role": "user", "content": cau})  #: Ghi câu của người dùng vào lịch sử. `role` cho biết ai nói.
+    body = json.dumps({"model": "ten-model", "messages": lich_su}, ensure_ascii=False)  #: Đóng gói **toàn bộ** lịch sử, không chỉ câu mới.
+    tra_loi = json.loads(model_gia(body))["content"]  #: Gửi đi, mở kết quả ra.
+    lich_su.append({"role": "assistant", "content": tra_loi})  #: Ghi cả câu của model. Quên dòng này thì lượt sau model không biết mình đã nói gì.
+    print(f"gửi {len(body)} ký tự -> {tra_loi}")  #: Lượt hai dài hơn lượt một, dù câu hỏi ngắn hơn.
 :::
 
 Request sau dài hơn request trước, vì phải gửi lại từ đầu. Đó là lý do cuộc trò chuyện càng dài thì càng tốn tiền. Phase 8 sẽ dùng API thật.

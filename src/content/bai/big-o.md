@@ -69,6 +69,30 @@ Python làm được khoảng 10 triệu phép đơn giản mỗi giây. Nhìn c
 
 **Cái Big O không nói:** hằng số. Hai thuật toán cùng O(n) vẫn có thể hơn kém nhau 100 lần, như vòng lặp Python so với NumPy. Vì vậy: dùng Big O để loại cách làm sai kiểu, rồi mới bấm giờ để chọn giữa các cách còn lại.
 
+## Định nghĩa cho đúng
+
+Nói thuật toán là **O(n²)** nghĩa là: khi n đủ lớn, số phép tính không vượt quá một hằng số nhân với n². Đây là **mức trần**, và chỉ nói về **dữ liệu lớn**.
+
+Thử một ví dụ: thuật toán làm đúng `3n² + 100n + 500` phép. Với n = 10, phần `100n` lớn nhất. Với n = 10 000, phần `3n²` là 300 triệu, còn `100n` chỉ 1 triệu. n càng lớn, số hạng bậc cao càng nuốt hết phần còn lại. Vì vậy chỉ giữ nó, rồi bỏ luôn hệ số 3.
+
+**Tốt nhất, xấu nhất, trung bình.** Tìm một người trong danh sách: may thì người đầu tiên, xui thì người cuối. Khi không nói gì thêm, người ta nói về trường hợp **xấu nhất**, vì đó là lời hứa chắc chắn.
+
+:::chay dem_buoc.py
+def dem(n):
+    buoc = 0
+    for i in range(n):  #: Vòng ngoài chạy n lượt.
+        for j in range(i + 1, n):  #: Vòng trong ngắn dần: n-1, n-2, ... tới 0. Đây là mẫu "so mọi cặp".
+            buoc += 1
+    return buoc
+truoc = None
+for n in (100, 200, 400, 800):
+    b = dem(n)
+    print(n, b, "" if truoc is None else f"gấp {b / truoc:.2f}")  #: n gấp đôi thì số bước gấp **bốn**. Đó là dấu vân tay của O(n²), dù mỗi cặp chỉ so một lần nên thật ra là n²/2.
+    truoc = b
+:::
+
+Mẹo nhận dạng bằng cách đo: n gấp đôi mà thời gian không đổi là O(1), tăng một chút là O(log n), gấp đôi là O(n), gấp bốn là O(n²), gấp tám là O(n³).
+
 # 4. Đếm từng phép so sánh
 > Cùng một câu hỏi: trong dãy có hai số nào trùng nhau không?
 
@@ -143,16 +167,16 @@ Bộ nhớ cũng tính như vậy. Cách so từng cặp chỉ cần hai biến,
 > Vì sao context dài gấp đôi lại tốn hơn gấp đôi.
 
 :::chay attention.py
-def so_cap(n_token):
+def so_cap(n_token):  #: Trong attention, mỗi token phải tính một điểm với mọi token, kể cả chính nó.
     """Mỗi token nhìn mọi token, nên phải tính n x n điểm."""
     return n_token * n_token
 
-truoc = None
-for n in (1_000, 2_000, 4_000, 8_000):
-    c = so_cap(n)
-    gap = "" if truoc is None else f"  gấp {c / truoc:.0f} lần dòng trên"
-    print(f"{n:>6} token: {c:>12,} điểm attention{gap}")
-    truoc = c
+truoc = None  #: Nhớ kết quả dòng trước để so.
+for n in (1_000, 2_000, 4_000, 8_000):  #: Mỗi lần gấp đôi độ dài.
+    c = so_cap(n)  #: Số điểm phải tính.
+    gap = "" if truoc is None else f"  gấp {c / truoc:.0f} lần dòng trên"  #: Dòng đầu chưa có gì để so nên để trống.
+    print(f"{n:>6} token: {c:>12,} điểm attention{gap}")  #: `:>12,` là canh phải 12 cột, có dấu phẩy ngăn hàng nghìn.
+    truoc = c  #: Dòng này thành "dòng trước" của lượt sau.
 :::
 
 Trong Transformer, mỗi token so với mọi token khác, nên attention là O(n²) theo độ dài context. Đó là lý do người ta phải nghĩ ra KV cache, FlashAttention và nhiều cách rút gọn khác. Bạn sẽ tự viết attention ở Phase 7.

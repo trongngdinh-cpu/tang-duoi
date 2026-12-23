@@ -80,6 +80,28 @@ Python cho gọi hàm rất linh hoạt:
 
 Không viết `return` thì hàm trả về `None`.
 
+## Một hàm gồm những gì
+
+:::chay ham_dau_tien.py
+def chao(ten, loi="Xin chào"):  #: `def` tạo hàm. `ten` và `loi` là **tham số** (*parameter*): chỗ trống chờ người gọi điền. `loi` có sẵn giá trị mặc định nên không điền cũng được.
+    """Ghép một câu chào"""  #: Docstring: một câu nói hàm làm gì. Gõ `help(chao)` là thấy.
+    cau = f"{loi}, {ten}!"  #: `cau` là tên **cục bộ** (*local*): chỉ sống trong lần gọi này.
+    return cau  #: Đưa kết quả ra cho người gọi rồi kết thúc. Dòng nào nằm sau `return` cũng không chạy nữa.
+a = chao("Trọng")  #: **Gọi** hàm. `"Trọng"` là **đối số** (*argument*), được dán nhãn `ten`. Kết quả trả về được dán nhãn `a`.
+print(a)
+print(chao("Linh", loi="Chào buổi sáng"))  #: Ghi rõ tên tham số thì người đọc hiểu ngay, và không sợ nhầm thứ tự.
+print(chao)  #: Không có ngoặc thì **không** gọi. Đây là bản thân cái hàm, cũng là một object.
+:::
+
+## `return` khác `print`
+
+Đây là chỗ người mới nhầm nhiều nhất:
+
+- `print` đưa chữ ra **màn hình** cho người xem. Chương trình không dùng lại được chữ đó.
+- `return` đưa giá trị cho **đoạn code đã gọi**. Có thể cất, tính tiếp, hoặc in.
+
+Hàm chỉ có `print` thì `x = ham()` sẽ cho `x` là `None`. Quy tắc: hàm tính toán thì `return`, để người gọi tự quyết định có in hay không.
+
 # 4. Nhìn các căn phòng
 > Cột Tên có nhiều khung. Khung dưới cùng là hàm đang chạy.
 
@@ -130,6 +152,22 @@ Python tìm một tên theo thứ tự **LEGB**: trong hàm (Local), hàm bao ng
 
 Chương trình cuối là **closure**: hàm `cong` mang theo `n` dù `tao_cong` đã chạy xong. Bài Decorator dựa hoàn toàn vào điều này.
 
+## Vì sao đừng dùng list làm giá trị mặc định
+
+Dòng `def them(x, ds=[])` chỉ chạy **một lần**, lúc tạo hàm. List rỗng đó được tạo đúng một cái và cất vào trong hàm. Mỗi lần gọi mà không đưa `ds`, bạn dùng lại **chính list đó**, còn nguyên đồ của lần trước.
+
+Cách viết đúng: để mặc định là `None`, rồi tạo list mới trong thân hàm:
+
+```
+def them(x, ds=None):
+    if ds is None:
+        ds = []
+    ds.append(x)
+    return ds
+```
+
+Dòng trong thân hàm chạy lại ở **mỗi** lần gọi, nên lần nào cũng có list mới.
+
 # 5. Tự code: tính tiền
 > Tập dùng tham số có giá trị mặc định.
 
@@ -140,19 +178,19 @@ Chương trình cuối là **closure**: hàm `cong` mang theo `n` dù `tao_cong`
 > Đổi cách tính mà không phải sửa vòng lặp.
 
 :::chay ham_nhan_ham.py
-def relu(x):
-    return x if x > 0 else 0
+def relu(x):  #: Hàm kích hoạt nổi tiếng nhất trong deep learning: số dương giữ nguyên, số âm thành 0.
+    return x if x > 0 else 0  #: `A if điều_kiện else B`: điều kiện đúng thì lấy A, sai thì lấy B.
 
-def leaky(x, he_so=0.1):
+def leaky(x, he_so=0.1):  #: Bản cải tiến: số âm không bị xóa hẳn mà chỉ thu nhỏ còn một phần mười.
     return x if x > 0 else he_so * x
 
-def lop(dau_vao, kich_hoat):
+def lop(dau_vao, kich_hoat):  #: `kich_hoat` là một tham số bình thường, nhưng thứ được đưa vào là một **hàm**.
     """Áp một hàm kích hoạt lên mọi giá trị"""
-    return [kich_hoat(x) for x in dau_vao]
+    return [kich_hoat(x) for x in dau_vao]  #: Gọi hàm vừa nhận cho từng số. `lop` không biết và không cần biết đó là hàm nào.
 
 x = [-2, -0.5, 0, 3]
-print("relu :", lop(x, relu))
-print("leaky:", lop(x, leaky))
+print("relu :", lop(x, relu))  #: Đưa vào `relu`, **không có ngoặc**. Viết `relu()` là gọi nó ngay tại đây, và sẽ báo lỗi vì thiếu `x`.
+print("leaky:", lop(x, leaky))  #: Đổi cách tính chỉ bằng cách đưa hàm khác. `lop` không phải sửa một chữ.
 :::
 
 Trong Python, hàm cũng là một object: gán cho tên khác, cất vào list, đưa vào hàm khác đều được. PyTorch dùng điều này khắp nơi: bạn đưa hàm loss, hàm kích hoạt, hàm gộp batch vào như đưa một con số.
