@@ -174,7 +174,7 @@ Lấy trung bình các p95 cho ra con số gấp đôi sự thật, vì máy ch�
 Bạn đo thời gian từ lúc hàm bắt đầu chạy tới lúc xong: 50 mili giây. Khách vẫn thấy 6 giây. Thời gian mất ở đâu?
 - [x] Trong hàng chờ **trước khi** hàm chạy: hàng chờ kết nối, hàng chờ của máy chủ :: Đo ở chỗ gần khách nhất. Đồng hồ đặt sau hàng chờ thì không bao giờ thấy hàng chờ.
 - [ ] Đồng hồ sai :: Đồng hồ đúng, đặt sai chỗ.
-- [ ] Máy của khách quá chậm, mất gần 6 giây chỉ để vẽ kết quả lên màn hình :: Có thể một ít, không phải 6 giây.
+- [ ] Máy của khách quá chậm, mất tới gần 6 giây chỉ để vẽ xong kết quả lên màn hình :: Có thể một ít, không phải 6 giây.
 :::
 
 :::hoi loi-2

@@ -178,7 +178,7 @@ Gom 100 thay đổi thì ít lần phát hành hơn, nhưng gần như lần nà
 :::hoi loi-1 tay
 Bản mới gửi vào hàng đợi việc có dạng `{"file_id": 7}`, bản cũ dùng `{"file": 7}`. Phát hành kiểu cuốn dần. Chuyện gì xảy ra?
 - [x] Worker cũ nhận việc mới và hỏng, worker mới nhận việc cũ và hỏng :: Như đổi cột trong database: bản trung gian phải **đọc được cả hai**, lần sau mới bỏ dạng cũ.
-- [ ] Không sao, chỉ lệch nhau vài phút rồi máy nào cũng lên bản mới :: Vài phút là vài nghìn việc vào hàng chết.
+- [ ] Không sao, chỉ lệch nhau vài phút rồi máy nào cũng lên bản mới hết :: Vài phút là vài nghìn việc vào hàng chết.
 - [ ] CI sẽ bắt được :: CI chỉ chạy một phiên bản mỗi lần.
 :::
 

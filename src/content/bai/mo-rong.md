@@ -82,7 +82,7 @@ Bận 50% thì mất gấp 2 lần $S$. 80%: gấp 5. 90%: gấp 10. 95%: gấp 
 
 :::hoi vi-sao tay
 Người dùng thấy lỗi thì ứng dụng tự gọi lại 3 lần. Lúc hệ thống quá tải, chuyện gì xảy ra?
-- [ ] Người dùng đỡ phải bấm lại, và vì đã tự thử lại nên tỉ lệ thành công luôn tăng :: Lúc bình thường thì đúng.
+- [ ] Người dùng đỡ phải bấm lại, và vì đã tự thử lại nên tỉ lệ thành công lúc nào cũng tăng :: Lúc bình thường thì đúng.
 - [x] Tải tăng gấp bốn đúng vào lúc yếu nhất, và hệ thống không tự gượng dậy được nữa :: Gọi là bão thử lại. Chữa bằng chờ tăng dần có ngẫu nhiên, hạn mức thử lại, và cầu dao.
 - [ ] Không ảnh hưởng :: Mỗi lần gọi lại là một request thật.
 :::

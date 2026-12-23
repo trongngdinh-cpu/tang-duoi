@@ -159,7 +159,7 @@ One-hot trên train có 5 thành phố. Dữ liệu mới có thành phố thứ
 :::
 
 # 8. Bài tập
-> Bài giữa gặp trong mọi bài toán có ngày giờ.
+> Bài thứ hai gặp trong mọi bài toán có ngày giờ.
 
 :::baitap mot-nong-la vong-tron tv-cot cua-so-lich-su
 :::

@@ -29,7 +29,7 @@ Hàm `don(id: int)` được gọi từ địa chỉ `/don/abc`. Ai nên phát h
 Nhắc bài HTTP. Mã 422 khác 500 thế nào?
 - [x] 422 là lỗi của người gọi, gửi dữ liệu sai. 500 là lỗi của mình :: Trả 500 cho đầu vào sai thì người gọi sẽ thử lại mãi, và bạn bị gọi dậy lúc nửa đêm.
 - [ ] Giống nhau, đều là lỗi :: Người nhận phải làm hai việc khác nhau.
-- [ ] 422 là lỗi nặng hơn 500, vì máy chủ không hiểu nổi yêu cầu :: Không có nặng nhẹ, chỉ có lỗi của ai.
+- [ ] 422 là lỗi nặng hơn 500, vì máy chủ còn không hiểu nổi yêu cầu :: Không có nặng nhẹ, chỉ có lỗi của ai.
 :::
 
 # 2. Phòng khám có quy trình
@@ -79,7 +79,7 @@ async def app(scope, receive, send): ...
 
 :::hoi vi-sao tay
 Vì sao FastAPI biết tự vẽ ra trang tài liệu `/docs`?
-- [ ] Nó đọc các dòng comment và docstring bạn viết ở đầu mỗi hàm, rồi ghép lại thành trang :: Docstring chỉ là phần mô tả thêm.
+- [ ] Nó đọc các dòng comment và docstring bạn viết ở đầu mỗi hàm, rồi ghép tất cả lại thành trang :: Docstring chỉ là phần mô tả thêm.
 - [x] Chữ ký hàm đã nói đủ: đường nào, tham số nào, kiểu gì. Nó xuất ra JSON theo chuẩn OpenAPI :: Một nguồn duy nhất cho việc kiểm đầu vào và viết tài liệu nên hai thứ không bao giờ lệch nhau.
 - [ ] Có người viết sẵn :: Không ai viết cho API của bạn.
 :::
@@ -220,7 +220,7 @@ print(hoi("Nam", "chào"))
 :::
 
 # 8. Bài tập
-> Ba mảnh còn lại của framework: lớp giữa, phụ thuộc, và giao kèo với máy chủ.
+> Ba mảnh còn lại của framework: lớp giữa, phụ thuộc, và giao kèo với máy chủ. Thêm một bài viết API bằng FastAPI thật.
 
 :::baitap lop-giua tiem-phu-thuoc tv-fastapi asgi
 :::

@@ -212,7 +212,7 @@ Lấy lần lượt từng việc ở **đầu** một list dài 100 000 bằng 
 :::
 
 # 8. Bài tập
-> Cả ba bài đều sửa mảng tại chỗ, không tạo list mới.
+> Hai bài đầu sửa mảng tại chỗ, không tạo list mới. Bài cuối không được dùng phép chia.
 
 :::baitap don-so-khong xoay-mang tich-tru-minh
 :::

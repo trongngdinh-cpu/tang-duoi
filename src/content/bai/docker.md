@@ -30,7 +30,7 @@ Code chạy tốt trên máy bạn, lên máy chủ thì lỗi. Code giống h�
 :::hoi nhac-1 tay
 Nhắc bài Tiến trình. Container có phải một máy ảo không?
 - [x] Không, nó là một **tiến trình bình thường** bị nhân hệ điều hành che mắt :: Nó chỉ thấy file, mạng, tiến trình của riêng nó. Vì vậy khởi động mất chưa tới một giây.
-- [ ] Có, bên trong là một máy tính đầy đủ với nhân và hệ điều hành riêng :: Máy ảo mới có nhân riêng. Container dùng chung nhân với máy chủ.
+- [ ] Có, bên trong là một máy tính đầy đủ, có nhân và hệ điều hành riêng của nó :: Máy ảo mới có nhân riêng. Container dùng chung nhân với máy chủ.
 - [ ] Là một thư mục nén :: Đó là image, thứ để tạo ra container.
 :::
 
@@ -176,7 +176,7 @@ Cùng một nội dung image, chỉ đổi thứ tự lệnh. Người phải ch
 
 :::hoi loi-1 tay
 Dòng 5: `COPY .env .` Dòng 9: `RUN rm .env`. Khóa API trong đó có an toàn không?
-- [ ] An toàn, dòng 9 đã xóa file nên image cuối cùng không còn nó :: Xóa ở lớp 9 chỉ là **che** nó đi.
+- [ ] An toàn, dòng 9 đã xóa file rồi nên image cuối cùng không còn nó nữa :: Xóa ở lớp 9 chỉ là **che** nó đi.
 - [x] Không, lớp 5 vẫn chứa nguyên file, ai tải image cũng lấy ra được :: Đưa bí mật vào lúc **chạy** bằng biến môi trường hoặc kho bí mật. Lỡ đẩy lên rồi thì phải đổi khóa ngay.
 - [ ] An toàn nếu image để riêng tư :: Riêng tư hôm nay, mai ai đó chép sang chỗ khác.
 :::

@@ -210,7 +210,7 @@ print("nhận ", json.dumps({"jsonrpc": "2.0", "id": goi["id"], "result": kq}, e
 :::hoi loi-1 tay
 Máy chủ chạy qua stdin/stdout. Bạn thêm `print("đang chạy...")` để gỡ lỗi. Ứng dụng báo hỏng. Vì sao?
 - [x] stdout là đường truyền gói tin, mọi thứ in ra đó phải là JSON-RPC :: In ra stderr: `print(..., file=sys.stderr)`. Lỗi số một của người mới viết máy chủ MCP.
-- [ ] Lệnh `print` làm máy chủ chậm lại nên ứng dụng tưởng là đã treo :: Không đáng kể.
+- [ ] Lệnh `print` làm máy chủ chậm lại, chờ quá lâu nên ứng dụng tưởng là đã treo :: Không đáng kể.
 - [ ] Phải dùng tiếng Anh :: Ngôn ngữ nào cũng hỏng như nhau.
 :::
 

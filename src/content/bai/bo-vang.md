@@ -183,7 +183,7 @@ Không cần đáp án đúng, chỉ từ việc ai hay đồng ý với ai, má
 :::hoi loi-1 tay
 Đáp án vàng do chính model đang được đánh giá viết ra, "cho nhanh". Vấn đề?
 - [x] Model được chấm bằng chính ý kiến của nó, lỗi của nó thành đáp án đúng :: Dùng model để viết **nháp** thì được, rồi người phải đọc và sửa từng câu.
-- [ ] Không có vấn đề, vì đáp án do model viết thường đầy đủ hơn người viết :: Điểm sẽ rất cao, và vô nghĩa.
+- [ ] Không có vấn đề, vì đáp án do model viết thường đầy đủ và rõ hơn người viết :: Điểm sẽ rất cao, và vô nghĩa.
 - [ ] Đáp án sẽ quá dài :: Chuyện nhỏ.
 :::
 

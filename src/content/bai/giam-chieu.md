@@ -159,7 +159,7 @@ Trên hình t-SNE, cụm A cách cụm B xa hơn cụm C. Kết luận "A khác 
 :::
 
 # 8. Bài tập
-> Bài giữa là cách làm sạch tín hiệu.
+> Bài đầu là cách làm sạch tín hiệu.
 
 :::baitap khu-nhieu bat-thuong tv-pca chieu-ngau-nhien
 :::

@@ -190,6 +190,6 @@ Bạn quyết định thế nào việc gì agent được tự làm, việc gì
 :::hoi kt-1 tay
 Agent sửa code trong repo. Cách tổ chức nào ít phải hỏi nhất mà vẫn an toàn?
 - [x] Cho tự do sửa trên một nhánh riêng, người xem bằng pull request trước khi gộp :: Mọi thứ trước lúc gộp đều hoàn tác được, chỉ có **một** điểm duyệt, và người duyệt thấy toàn cảnh.
-- [ ] Hỏi trước mỗi lần sửa file, nhưng cho phép người dùng bấm phím tắt để đồng ý :: 200 lần hỏi, không ai thấy toàn cảnh.
+- [ ] Hỏi trước mỗi lần sửa file, nhưng cho phép người dùng bấm phím tắt để đồng ý cho nhanh :: 200 lần hỏi, không ai thấy toàn cảnh.
 - [ ] Cho sửa thẳng nhánh chính :: Không có điểm duyệt nào.
 :::

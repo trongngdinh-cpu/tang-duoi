@@ -78,7 +78,7 @@ Chia nhỏ context có thể **rẻ hơn**. Nhưng nếu việc 2 cần kết qu
 
 :::hoi vi-sao tay
 Hai agent phụ: một viết hàm `luu()`, một viết hàm `doc()` cho cùng một file dữ liệu. Ghép lại thì hỏng. Vì sao?
-- [ ] Model kém, đổi sang model tốt hơn thì hai hàm sẽ tự khớp với nhau :: Model giỏi hơn cũng vậy.
+- [ ] Model kém, đổi sang model tốt hơn thì hai hàm sẽ tự khớp với nhau ngay :: Model giỏi hơn cũng vậy.
 - [x] Mỗi bên tự quyết định định dạng file mà không biết bên kia chọn gì :: Mọi hành động đều chứa quyết định ngầm. Việc có chung quyết định thì phải chốt trước, hoặc giao cho **một** agent.
 - [ ] Thiếu bộ nhớ :: Thiếu thông tin, không thiếu bộ nhớ.
 :::
@@ -187,7 +187,7 @@ Khi nào bạn chia việc cho nhiều agent? Khi nào thì không? Giao việc 
 
 :::hoi kt-1 tay
 Ý tưởng: bốn agent đóng vai CEO, thiết kế, lập trình, kiểm thử, họp với nhau để làm một trang web nhỏ. Nhận xét?
-- [ ] Rất hay, vì giống một công ty thật: nhiều người góp ý thì kết quả tốt hơn :: Công ty chia vai vì một người không làm hết được. Một model thì làm được cả bốn việc.
+- [ ] Rất hay, vì giống một công ty thật: càng nhiều người góp ý thì kết quả càng tốt hơn :: Công ty chia vai vì một người không làm hết được. Một model thì làm được cả bốn việc.
 - [x] Phần lớn token dùng để họp. Một agent có công cụ và test thường làm tốt hơn :: Tách riêng người chấm thì có lý, ba vai còn lại chỉ là đóng kịch.
 - [ ] Không thể làm được :: Làm được, chỉ là phí.
 :::

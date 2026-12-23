@@ -177,7 +177,7 @@ except ZeroDivisionError:
 :::
 
 # 8. Bài tập
-> Bài đầu là công thức, hai bài sau là quyết định.
+> Bài đầu là công thức, các bài sau là quyết định.
 
 :::baitap bon-o f1-nhieu-lop tv-bao-cao nguong-dat-recall
 :::

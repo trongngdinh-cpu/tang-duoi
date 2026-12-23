@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Món cá hết lúc 12 giờ, tờ giấy vẫn ghi "có cá". Đây là vấn đề gì của cache?
-- [ ] Cache chậm: người ta đọc giấy lâu hơn hỏi bếp :: Nó rất nhanh, và sai rất nhanh.
+- [ ] Cache chậm: người ta đọc giấy lâu hơn là hỏi bếp :: Nó rất nhanh, và sai rất nhanh.
 - [x] Dữ liệu cũ: bản nhớ không còn khớp với sự thật :: Câu hỏi quan trọng nhất khi dùng cache là: **được phép cũ bao lâu?** Menu thì 5 phút, số dư thì không giây nào.
 - [ ] Tờ giấy nhỏ quá :: Đó là chuyện dung lượng.
 :::

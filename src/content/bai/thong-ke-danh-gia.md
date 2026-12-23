@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Prompt cũ đúng 82/100, prompt mới đúng 84/100. Có nên đổi sang prompt mới vì nó tốt hơn?
-- [ ] Có, 84 lớn hơn 82 thì prompt mới tốt hơn :: Chạy lại lần nữa có thể thành 81 và 83, hoặc ngược lại.
+- [ ] Có, 84 lớn hơn 82 thì rõ ràng là prompt mới tốt hơn :: Chạy lại lần nữa có thể thành 81 và 83, hoặc ngược lại.
 - [x] Chưa biết: chênh 2 câu hoàn toàn có thể do may :: Với 100 câu, mỗi con số có sai số cỡ 7 tới 8 điểm phần trăm.
 - [ ] Không, vì 84 dưới 90 :: 90 là ngưỡng nào vậy?
 :::
@@ -30,7 +30,7 @@ Prompt cũ đúng 82/100, prompt mới đúng 84/100. Có nên đổi sang promp
 :::hoi nhac-1 tay
 Nhắc bài Kiểm định. p-value = 0,03 nghĩa là gì?
 - [x] Nếu thật ra không có khác biệt, thì chỉ 3% khả năng thấy chênh lớn cỡ này :: Nhỏ thì khó tin là do may.
-- [ ] Có 97% khả năng bản mới thật sự tốt hơn bản cũ, chỉ còn 3% là do may :: Hiểu sai hay gặp nhất.
+- [ ] Có 97% khả năng bản mới thật sự tốt hơn bản cũ, chỉ còn 3% khả năng là do may :: Hiểu sai hay gặp nhất.
 - [ ] Bản mới hơn 3% :: Đó là độ lớn chênh lệch, chuyện khác.
 :::
 

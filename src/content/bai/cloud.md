@@ -160,7 +160,7 @@ Phần lớn sản phẩm nằm ở mấy dòng đầu, nơi gọi API rẻ hơn
 Khóa cloud có toàn quyền bị lộ lên GitHub tối thứ bảy. Sáng thứ hai có gì?
 - [x] Hàng trăm máy GPU đào tiền ảo ở mọi vùng, hóa đơn rất lớn :: Phòng: khóa chỉ có quyền ít nhất, cảnh báo ngân sách, hạn mức số máy, và không dùng khóa dài hạn.
 - [ ] Không có gì, cuối tuần không ai để ý :: Máy quét không nghỉ cuối tuần.
-- [ ] Không có gì, vì cloud tự phát hiện rồi khóa lại ngay :: Đôi khi họ phát hiện, đừng trông vào đó.
+- [ ] Không có gì, vì cloud tự phát hiện khóa bị lộ rồi khóa lại ngay :: Đôi khi họ phát hiện, đừng trông vào đó.
 :::
 
 :::hoi loi-2

@@ -198,7 +198,7 @@ with np.errstate(all="ignore"):
 :::
 
 # 8. Bài tập
-> Bài cuối đo KL, sợi dây buộc của cả hai phương pháp.
+> Bài cuối là học tăng cường khi máy tự chấm được đúng sai, không cần người chấm.
 
 :::baitap ti-le-thang mo-hinh-cham thuong-co-kiem-tra
 :::

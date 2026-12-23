@@ -79,7 +79,7 @@ lần gọi xuống tầng cuối. Chỉ nên thử lại ở **một** tầng.
 
 :::hoi vi-sao tay
 Hàm `dat_khach_san` quá giờ. Đã đặt được hay chưa?
-- [ ] Chưa đặt được, vì hàm đã báo lỗi quá giờ, nên cứ gọi lại lần nữa là an toàn :: Quá giờ chỉ nói là **bạn** không nhận được câu trả lời.
+- [ ] Chưa đặt được, vì hàm đã báo lỗi quá giờ, nên cứ gọi lại thêm lần nữa là an toàn thôi :: Quá giờ chỉ nói là **bạn** không nhận được câu trả lời.
 - [ ] Rồi :: Cũng không chắc.
 - [x] Không biết. Phải hỏi lại bằng khóa chống trùng, hoặc tra trạng thái đặt phòng :: Đây là lỗi khó nhất. Thử lại mà không có khóa thì có thể thành hai phòng.
 :::

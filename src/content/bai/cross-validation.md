@@ -159,7 +159,7 @@ Thử 500 cấu hình trên 100 mẫu, lấy cái có điểm CV cao nhất là 
 :::
 
 # 8. Bài tập
-> Bài giữa là cách tìm rẻ hơn lưới rất nhiều.
+> Bài thứ hai là cách tìm rẻ hơn lưới rất nhiều.
 
 :::baitap stratified-k tim-ngau-nhien tv-cv-nhom tien-dan
 :::

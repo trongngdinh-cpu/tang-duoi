@@ -221,7 +221,7 @@ Người bạn khoe: "Tao làm chatbot RAG xong rồi, mai cho cả trường d�
 
 :::hoi kt-1 tay
 2 giờ sáng, cảnh báo kêu: tỉ lệ lỗi 40%, bắt đầu đúng lúc phát hành 20 phút trước. Việc đầu tiên?
-- [ ] Đọc diff của bản mới để tìm dòng gây lỗi, sửa xong rồi phát hành lại :: Sẽ làm, sau khi khách hết gặp lỗi.
+- [ ] Đọc diff của bản mới để tìm đúng dòng gây lỗi, sửa xong rồi phát hành lại :: Sẽ làm, sau khi khách hết gặp lỗi.
 - [x] Lùi về bản trước ngay, báo cho mọi người biết, rồi mới tìm nguyên nhân :: Lùi nhầm thì mất 5 phút. Không lùi thì mỗi phút là vài trăm khách.
 - [ ] Gọi người viết đoạn code đó :: Lùi bản không cần đợi ai cả.
 :::

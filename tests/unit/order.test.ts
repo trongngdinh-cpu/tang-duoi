@@ -48,3 +48,9 @@ it('đề dài được tách thành việc phải làm và các luật đánh s
   }
   expect(chiaDe(['Trả về tổng.']).luat).toEqual([]);
 });
+
+it('lời dẫn bước Bài tập nói "bài giữa" thì phải thật sự có một bài ở giữa', () => {
+  const sai = readdirSync('src/content/bai').filter((f) => { const b = readFileSync(`src/content/bai/${f}`, 'utf8').split('\n# 8.')[1]?.split('\n# 9.')[0] ?? '';
+    return /[Bb]ài giữa/.test(b.split(':::baitap')[0]) && b.match(/:::baitap ([^\n]*)/)![1].trim().split(/\s+/).length % 2 === 0; });
+  expect(sai).toEqual([]);
+});

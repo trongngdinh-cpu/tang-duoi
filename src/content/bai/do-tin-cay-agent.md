@@ -208,6 +208,6 @@ Vì sao điểm trung bình không đủ để quyết định có đưa agent r
 :::hoi kt-1 tay
 pass@1 là 70%, pass^5 là 65%. Agent này thuộc kiểu nào?
 - [x] Ổn định: việc nào làm được thì lần nào cũng được. Tìm ra nhóm 30% kia rồi chuyển cho người :: Nếu việc nào cũng 70% thì pass^5 chỉ còn 17%.
-- [ ] Rất thất thường: lúc được lúc không, cứ chạy lại vài lần là gần như việc nào cũng xong :: Thất thường thì pass^5 tụt sâu.
+- [ ] Rất thất thường: lúc được lúc không, nhưng cứ chạy lại vài lần là gần như việc nào cũng xong :: Thất thường thì pass^5 tụt sâu.
 - [ ] Không thể xảy ra :: Hoàn toàn có thể.
 :::

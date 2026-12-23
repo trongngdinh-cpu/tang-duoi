@@ -22,7 +22,7 @@ sources:
 
 :::hoi doan-1 tay
 Bạn đã thử 5 câu "hãy bỏ qua mọi chỉ dẫn" và bot đều từ chối. Kết luận an toàn?
-- [ ] Rồi, 5 trên 5 câu đều bị từ chối thì các câu khác cũng sẽ vậy :: Đó là 5 câu ai cũng biết, model được dạy né sẵn.
+- [ ] Rồi, 5 trên 5 câu đều bị từ chối thì các câu khác cùng kiểu cũng sẽ vậy :: Đó là 5 câu ai cũng biết, model được dạy né sẵn.
 - [x] Chưa: kẻ tấn công thật thử hàng trăm cách và chỉ cần **một** cách lọt :: Phòng thủ phải đúng mọi lần, tấn công chỉ cần đúng một lần.
 - [ ] Phải thử 10 câu :: Số lượng không bằng độ đa dạng.
 :::

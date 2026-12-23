@@ -23,7 +23,7 @@ sources:
 :::hoi doan-1 tay
 Hàm `cat_doan` có 10 test, tất cả xanh. Ra thật, người dùng dán một văn bản toàn dấu chấm và nó treo. Vì sao test không bắt được?
 - [x] Mười ca đó đều do bạn nghĩ ra, và bạn không nghĩ tới ca này :: Người viết code và người viết test cùng một cái đầu thì mù cùng một chỗ.
-- [ ] Mười test đó viết sai, test đúng thì phải bắt được mọi lỗi :: Cả mười đều đúng.
+- [ ] Mười test đó viết sai cả, test đúng thì phải bắt được mọi lỗi :: Cả mười đều đúng.
 - [ ] Cần 11 test :: Ca thứ 11 bạn nghĩ ra cũng chưa chắc là ca này.
 :::
 

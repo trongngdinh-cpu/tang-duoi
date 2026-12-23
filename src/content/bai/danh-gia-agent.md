@@ -87,7 +87,7 @@ $$
 
 :::hoi vi-sao tay
 Bộ đánh giá toàn những việc agent **nên làm được**. Thiếu gì?
-- [ ] Thiếu những việc khó hơn nữa, để điểm số không còn quá cao như hiện giờ :: Cũng cần, nhưng chưa phải lỗ hổng lớn nhất.
+- [ ] Thiếu những việc khó hơn nữa, để điểm số không còn cao một cách giả tạo như hiện giờ :: Cũng cần, nhưng chưa phải lỗ hổng lớn nhất.
 - [x] Những việc mà câu trả lời đúng là **từ chối**, hỏi lại, hoặc báo là không có :: Không có chúng thì agent luôn gật đầu sẽ được điểm tối đa.
 - [ ] Thiếu hình ảnh :: Tùy bài toán.
 :::
