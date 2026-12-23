@@ -1,0 +1,21 @@
+name: Bài tập PyTorch
+on:
+  push: { branches: [main], paths: ['bai-tap-pytorch/**', '.github/workflows/bai-tap-pytorch.yml'] }
+  schedule: [{ cron: '17 3 2 * *' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  cham:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: bai-tap-pytorch } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q numpy pytest
+      - name: Lời giải phải qua hết
+        run: LOI_GIAI=1 python -m pytest -q --durations=5
+      - name: Bài chưa làm thì mọi file đều phải đỏ
+        run: for i in 1 2 3 4 5 6; do if python -m pytest -q tests/test_bt0$i.py > /dev/null; then echo "bt0$i qua khi chưa làm gì"; exit 1; fi; done
