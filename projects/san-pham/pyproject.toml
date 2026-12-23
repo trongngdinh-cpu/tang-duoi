@@ -3,7 +3,7 @@ name = "san-pham"
 version = "0.1.0"
 description = "Hỏi đáp tài liệu chạy production: FastAPI, PostgreSQL, Redis, worker"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27", "psycopg[binary", "pool]>=3.2", "redis>=5"]
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27", "psycopg[binary,pool]>=3.2", "redis>=5"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
