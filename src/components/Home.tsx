@@ -3,6 +3,8 @@ import { PHASES, STEPS, minutesLeft, stepUrl, url, type LessonInfo } from '../li
 import { dueCards, levelOf, thisWeek, type Progress } from '../lib/progress';
 import { useProgress } from '../lib/useProgress';
 import { Loc, PhasePicker, usePhase } from './Loc';
+import HoaVan from './HoaVan';
+import MatCat from './MatCat';
 import RoadMap from './RoadMap';
 
 export interface ProjectInfo { id: string; title: string; phase: number; hours: string; summary: string; checks: number }
@@ -48,18 +50,11 @@ export default function Home({ lessons, projects, reviewHref, progressHref }: { 
             {ready && Object.keys(p.days).length > 0 && <p className="hero-tuan"><a href={progressHref}>Tuần này học {days}/{p.goal} ngày</a></p>}
           </div>
         </div>
-        <ol className="strata" reversed aria-label="12 phase, xếp từ trên xuống. Học từ tầng dưới cùng lên.">
-          {PHASES.map((name, i) => ({ name, n: i + 1, ...count(i + 1) })).reverse().map(({ name, n, all, ok }) => (
-            <li key={n} className={`${all ? 'open' : ''} ${now.phase === n ? 'here' : ''}`} style={{ '--k': n, '--xong': all ? ok / all : 0 } as CSSProperties}>
-              <span className="mono">{n}</span>{all ? <button type="button" className="strata-name" onClick={() => { pick(n); section.current?.scrollIntoView({ block: 'start' }); }}>{name}</button> : <span className="strata-name">{name}</span>}
-              {all > 0 && <span className="strata-count">{ok}/{all} bài</span>}
-            </li>
-          ))}
-        </ol>
+        <MatCat tang={PHASES.map((name, i) => ({ name, n: i + 1, ...count(i + 1) }))} here={now.phase} onPick={(n) => { pick(n); section.current?.scrollIntoView({ block: 'start' }); }} />
       </section>
 
       <section className="lessons" aria-labelledby="lessons-h" ref={section}>
-        <h2 id="lessons-h">Phase {phase}: {PHASES[phase - 1]}</h2>
+        <div className="bia ve" key={phase} style={{ '--k': phase } as CSSProperties}><HoaVan n={phase} xong={count(phase).ok / count(phase).all} /><h2 id="lessons-h">Phase {phase}: {PHASES[phase - 1]}</h2></div>
         <PhasePicker value={phase} onChange={pick} />
         <div className="xem">
           <div className="xem-kieu" role="group" aria-label="Kiểu xem"><button type="button" aria-pressed={view === 'map'} onClick={() => look('map')}>Sơ đồ</button><button type="button" aria-pressed={view === 'list'} onClick={() => look('list')}>Danh sách</button></div>

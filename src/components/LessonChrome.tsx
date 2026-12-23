@@ -1,15 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LEGS, STEPS, stepUrl } from '../lib/lessons';
 import { store, useProgress } from '../lib/useProgress';
+import HoaVan from './HoaVan';
 
 /** Danh sách 10 bước: cột bên trái trên màn hình rộng, dải số trên điện thoại */
-export function Rail({ lesson, step, title, phase, home }: { lesson: string; step: number; title: string; phase: string; /** Bản đồ, mở đúng phase của bài */ home: string }) {
+export function Rail({ lesson, step, title, phase, tang, home }: { lesson: string; step: number; title: string; phase: string; /** Số phase, để lấy hoa văn */ tang: number; /** Bản đồ, mở đúng phase của bài */ home: string }) {
   const done = useProgress().lessons[lesson]?.steps ?? {};
   useEffect(() => { store.visit(lesson, step); }, [lesson, step]);
+  // Vừa qua hết test thì tín hiệu chạy một lượt qua hoa văn
+  const [qua, setQua] = useState(0);
+  useEffect(() => { const f = () => setQua((n) => n + 1); addEventListener('tang-duoi:qua', f); return () => removeEventListener('tang-duoi:qua', f); }, []);
   return (
     <nav className="rail" aria-label="Các bước của bài">
       <p className="soft"><a href={home}>{phase}</a>, khoảng 70 phút</p>
       <p className="rail-title">{title}</p>
+      <div className={`rail-hv ${qua ? 'quet' : ''}`} key={qua}><HoaVan n={tang} xong={STEPS.filter((s) => done[s.n]).length / 10} /></div>
       <div className="rail-legs">{LEGS.map((leg) => (
         <div key={leg.name} className="leg">
           <p><strong>{leg.name}</strong><span>{leg.time}</span></p>

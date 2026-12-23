@@ -70,6 +70,7 @@ export default function CodeLab({ task, finishes }: { task: TaskSpec; finishes?:
     setOutput(await runPython({ kind: 'run', code: job.code, stdin: JSON.stringify(job.stdin) }, status));
   });
 
+  useEffect(() => { if (passed && finishes) window.dispatchEvent(new Event('tang-duoi:qua')); }, [results]);
   // Kết quả nằm dưới mép màn hình thì cuộn vừa đủ để thấy
   useEffect(() => { if (message || results) result.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [message, results]);
 

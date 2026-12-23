@@ -2,7 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Home from '../components/Home.tsx';
 import { lessonList, projectList } from '../lib/content';
-import { url } from '../lib/lessons';
+import HoaVanKho from '../components/HoaVanKho.astro';
+import { PHASES, url } from '../lib/lessons';
 const lessons = await lessonList(), projects = await projectList();
 ---
-<Base title="Tầng Dưới" section="map"><main id="noi-dung"><Home client:load lessons={lessons} projects={projects} reviewHref={url('on-tap/')} progressHref={url('tien-do/')} /></main></Base>
+<Base title="Tầng Dưới" section="map"><main id="noi-dung"><HoaVanKho tang={PHASES.map((_, i) => i + 1)} />
+    <script is:inline>try { if (!sessionStorage.getItem('tang-duoi:dung')) { sessionStorage.setItem('tang-duoi:dung', '1'); document.documentElement.dataset.dung = ''; } } catch {}</script>
+    <Home client:load lessons={lessons} projects={projects} reviewHref={url('on-tap/')} progressHref={url('tien-do/')} /></main></Base>

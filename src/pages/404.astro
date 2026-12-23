@@ -2,4 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/lessons';
 ---
-<Base title="Không có trang này"><main id="noi-dung" class="plain"><h1>Không có trang này</h1><p>Địa chỉ có thể đã đổi, hoặc bài này chưa được viết.</p><p><a class="btn-main" href={url()}>Về bản đồ học</a></p></main></Base>
+<Base title="Không có trang này"><main id="noi-dung" class="plain"><h1>Không có trang này</h1><p class="lead">Địa chỉ này không trỏ tới đâu cả, giống một con trỏ trỏ vào ô nhớ trống.</p>
+  <pre class="doc-byte" id="doc-byte" aria-label="Địa chỉ vừa mở, đọc theo từng byte"></pre>
+  <p>Có thể trang đã đổi địa chỉ, hoặc link bị gõ thiếu.</p>
+  <p class="row"><a class="btn-main" href={url()}>Về bản đồ học</a><button type="button" class="btn-quiet" id="tim-404">Tìm trang gần giống</button></p></main></Base>
+<script>
+  const path = decodeURI(location.pathname), bytes = [...new TextEncoder().encode(path)], out = document.getElementById('doc-byte')!, mot = innerWidth < 500 ? 5 : 8;
+  // Kiểu hiển thị của lệnh hexdump: vị trí, các byte, rồi chữ tương ứng
+  for (let i = 0; i < Math.min(bytes.length, 64); i += mot) { const b = bytes.slice(i, i + mot); out.append(`${i.toString(16).padStart(4, '0')}  ${b.map((x) => x.toString(16).padStart(2, '0')).join(' ').padEnd(mot * 3 - 1)}  ${b.map((x) => (x > 31 && x < 127 ? String.fromCharCode(x) : '.')).join('')}\n`); }
+  const end = document.createElement('b'); end.textContent = 'Segmentation fault'; out.append(end);
+  document.getElementById('tim-404')!.addEventListener('click', () => { document.getElementById('tim-mo')!.click(); const o = document.getElementById('tim-o') as HTMLInputElement; o.value = path.split('/').filter((x) => x && !/^\d+$/.test(x)).pop()?.replace(/[-_]+/g, ' ') ?? ''; o.dispatchEvent(new Event('input')); });
+</script>

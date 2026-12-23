@@ -392,3 +392,28 @@ test('chuyển bước trượt đúng hướng, người dùng tắt chuyển �
   const calm = await (await browser.newContext({ baseURL, reducedMotion: 'reduce' })).newPage(); await watch(calm);
   await calm.goto('bai/bien/2/'); await ready(calm); await calm.locator('.step-nav .btn-main').click(); await calm.waitForURL(/bien\/3\/$/); await expect(calm.locator('html')).toHaveAttribute('data-huong', 'khong');
 });
+
+test('mặt cắt: gửi câu hỏi thì đi từ tầng 12 xuống tầng 1, dừng được, xong thì hiện câu trả lời', async ({ page }) => {
+  await page.clock.install(); await page.goto(''); const bar = page.locator('.lenh'), note = bar.getByRole('status');
+  await page.locator('.strata li').nth(4).hover(); await page.clock.runFor(200); await expect(page.locator('.strata li').nth(4)).toHaveClass(/mo/); await expect(page.locator('.strata .ke p:visible')).toHaveCount(1);
+  await bar.getByRole('button', { name: 'Gửi' }).click(); await expect(note).toContainText('Tầng 12'); await page.clock.runFor(3100); await expect(note).toContainText('Tầng 11'); await expect(page.locator('.strata .qua')).toHaveCount(1);
+  await bar.getByRole('button', { name: 'Dừng' }).click(); await page.clock.runFor(20_000); await expect(note).toContainText('Tầng 11');
+  await bar.getByRole('button', { name: 'Tiếp' }).click(); for (let i = 0; i < 11; i++) await page.clock.runFor(3050); await expect(note).toContainText('quay lên'); await page.clock.runFor(1200); for (let i = 0; i < 9; i++) await page.clock.runFor(140);
+  await expect(bar).toContainText('Vì ánh sáng xanh tán xạ mạnh hơn.'); await expect(note).toContainText('viết sẵn'); await expect(page.locator('.strata .tin, .strata .qua')).toHaveCount(0);
+});
+
+test('mặt cắt: chữ không bao giờ bị tầng nào che, ở mọi cỡ màn hình', async ({ page }) => {
+  await seed(page);
+  for (const [width, height] of [[360, 740], [768, 1024], [920, 700], [1100, 700], [1366, 768], [1920, 1080]]) {
+    await page.setViewportSize({ width, height }); await page.goto(''); await page.waitForTimeout(1300);
+    const hit = await page.evaluate(() => { const box = (e: Element) => e.getBoundingClientRect(), text = [...document.querySelectorAll('.hero-text h1, .hero-text p, .hero-text a')].map(box), rows = [...document.querySelectorAll('.strata li, .lenh > *')].map(box); return text.some((a) => rows.some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)); });
+    expect(hit, `${width}x${height}`).toBe(false); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const k of await page.locator('.strata li').all()) { const [name, n] = [await k.locator('.strata-name').boundingBox(), await k.locator('.strata-count').boundingBox()]; expect(name!.x + name!.width).toBeLessThanOrEqual(n!.x); }
+  }
+});
+
+test('hoa văn sáng dần theo số bước đã xong, trang 404 tìm hộ trang gần giống', async ({ page }) => {
+  await seed(page); await page.goto('bai/bien/1/'); await expect(page.locator('.bia')).toContainText('Biến là nhãn dán'); expect(await page.locator('.rail-hv .hv').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--xong')))).toBeGreaterThan(0);
+  await expect(page.locator('.byte span').first()).toHaveText('B42');
+  await page.goto('bai/self-atention/'); await expect(page.locator('#doc-byte')).toContainText('Segmentation fault'); await page.goto('bai/vong_lap/'); await page.getByRole('button', { name: 'Tìm trang gần giống' }).click(); await expect(page.getByRole('option').first()).toContainText('Vòng lặp');
+});

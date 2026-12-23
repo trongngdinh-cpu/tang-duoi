@@ -1,0 +1,6 @@
+---
+/** Kho hoa văn của trang: khai báo một lần, chỗ nào cần thì gọi bằng <use>. `tang` là những tầng trang này dùng tới */
+import { H, HOA_VAN, W, ruot } from '../lib/hoaVan';
+const { tang } = Astro.props as { tang: number[] };
+---
+<svg class="hv-kho" width="0" height="0" aria-hidden="true" focusable="false">{tang.map((n) => <symbol id={`hv-${n}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" set:html={ruot(HOA_VAN[n - 1], n === 7)} />)}</svg>

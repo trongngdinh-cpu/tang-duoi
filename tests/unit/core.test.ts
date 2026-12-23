@@ -8,7 +8,9 @@ import { checkId, checksOf, parseProject } from '../../src/lib/projectFile';
 import { addDay, choose, parseFeed, parseNews, phaseOf, viSentence, type Raw } from '../../src/lib/news';
 import { layout, related } from '../../src/lib/roadmap';
 import { group, pieces, prepare, search, terms, type Entry } from '../../src/lib/search';
-import { minutesLeft } from '../../src/lib/lessons';
+import { minutesLeft, PHASES } from '../../src/lib/lessons';
+import { HOA_VAN, H, W, ruot } from '../../src/lib/hoaVan';
+import { VIEC } from '../../src/components/MatCat';
 import { parseSteps } from '../../src/lib/lessonFile';
 import { Syncer, readInfo } from '../../src/lib/sync';
 import { ProgressStore, canOpenSolution, dueCards, empty, emptyTask, levelOf, merge, parseProgress, thisWeek, type Backend, type Progress } from '../../src/lib/progress';
@@ -275,4 +277,14 @@ describe('Tìm kiếm', () => {
   test('gom theo loại, loại khớp nhất đứng trước', () => expect(group(search(list, 'vong lap')).map((g) => g.kind)).toEqual(['bai']));
   test('tô đúng phần khớp, kể cả khi gõ không dấu', () => { expect(pieces('Vòng lặp này', 'vong la')).toEqual([{ t: 'Vòng', on: true }, { t: ' ', on: false }, { t: 'lặ', on: true }, { t: 'p', on: false }, { t: ' ', on: false }, { t: 'này', on: false }]); expect(pieces('a<b>', 'x').map((p) => p.t).join('')).toBe('a<b>'); });
   test('lấy cụm đáng tìm, bỏ phần trong khối code', () => expect(terms('## Khi nào dừng\nGọi là *infinite loop*, hay **vòng lặp vô hạn**. 2 * 3 * 4\n```\n## không\n```')).toEqual(['Khi nào dừng', 'infinite loop', 'vòng lặp vô hạn']));
+});
+
+describe('Hoa văn 12 tầng', () => {
+  test('tầng nào cũng có hình và lời giải thích ngắn', () => { expect(HOA_VAN).toHaveLength(PHASES.length); expect(VIEC).toHaveLength(PHASES.length); for (const v of VIEC) expect(v.length, v).toBeLessThanOrEqual(70); for (const h of HOA_VAN) { expect(h.net + (h.dac ?? '')).toMatch(/^M/); expect(ruot(h)).not.toMatch(/NaN|undefined|Infinity/); } });
+  test('hoa văn tầng 1 đúng với lệnh thật: stack cao nhất 4 ô, chạy xong thì rỗng', () => { const cot = HOA_VAN[0].dac!.split('z').filter(Boolean).map((b) => Number(b.match(/^M([\d.]+)/)![1])), cao = HOA_VAN[0].chu!.map((c) => cot.filter((x) => Math.abs(x - c.x) < 1).length); expect(cao).toEqual([0, 1, 0, 1, 2, 3, 4, 3, 1, 0, 1, 0]); });
+  test('hoa văn tầng 2 đọc ngược lại ra đúng câu gốc', () => {
+    const on = new Set(HOA_VAN[1].dac!.split('z').filter(Boolean).map((b) => { const [, x, y] = b.match(/^M([\d.]+) ([\d.]+)/)!; return `${Math.round((+x - 1) / 8)},${Math.round((+y - 2) / 6.6)}`; }));
+    const bytes = Array.from({ length: 60 }, (_, i) => Array.from({ length: 8 }, (_, k) => (on.has(`${i},${k}`) ? 1 << (7 - k) : 0)).reduce((a, b) => a + b)); expect(new TextDecoder().decode(new Uint8Array(bytes))).toMatch(/^Máy tính chỉ thấy hai thứ: có điện/);
+  });
+  test('đường gradient descent thật sự đi về đáy, không ra khỏi khung', () => { const ps = [...HOA_VAN[3].net.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => [+m[1], +m[2]]); for (const [x, y] of ps) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(W); expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(H); } expect(Math.abs(ps.at(-1)![0] - 350)).toBeLessThan(40); });
 });

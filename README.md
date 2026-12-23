@@ -54,6 +54,7 @@ src/lib/srs.ts        Lịch ôn thẻ theo FSRS
 src/lib/sync.ts       Đồng bộ qua gist
 src/lib/search.ts     Tìm kiếm toàn web: bỏ dấu, tên Việt và Anh của cùng một thứ, xếp hạng
 src/pages/tim.json.ts Dựng danh mục tìm kiếm lúc build, trình duyệt chỉ tải khi mở ô tìm
+src/lib/hoaVan.ts     Hoa văn của 12 tầng, sinh ra từ dữ liệu thật lúc build (lệnh Python, bit, gradient descent...)
 src/scripts/          Thanh đầu trang: ô tìm, menu, số thẻ tới hạn. Không dùng React
 src/components/       Player là bộ điều khiển chung, các Lab chỉ lo phần vẽ
 ```
@@ -65,7 +66,8 @@ Sáu quyết định đáng nhớ:
 - **Python chạy trong Web Worker.** Người học viết vòng lặp vô hạn thì sau 5 giây luồng đó bị tắt, trang không treo.
 - **Gộp thay vì ghi đè.** Hai máy học khác nhau rồi đồng bộ thì việc đã làm ở cả hai đều được giữ.
 - **Trang nào chỉ tải đồ của trang đó.** Đề bài và thẻ ôn được chia theo bài. Có test chặn việc vô tình kéo cả kho về trình duyệt.
-- **Chuyển động chỉ để trả lời thao tác.** Sang bước sau thì trang tới từ bên phải, về bước trước thì từ bên trái, dưới 0,2 giây. Máy bật giảm chuyển động thì tắt hết.
+- **Trang trí lấy từ chính nội dung.** Hoa văn mỗi tầng vẽ đúng thứ tầng đó dạy, và phần sáng lên là phần đã học. Dãy số ở chân trang là byte UTF-8 thật của tên trang. Có unit test đọc ngược hoa văn ra dữ liệu gốc.
+- **Chuyển động chỉ để trả lời thao tác.** Ngoại lệ duy nhất: lần đầu mở trang chủ, 12 tầng được đặt xuống từ dưới lên, hết khoảng 1 giây. Sang bước sau thì trang tới từ bên phải, về bước trước thì từ bên trái, dưới 0,2 giây. Máy bật giảm chuyển động thì tắt hết.
 
 ## Thêm một bài
 

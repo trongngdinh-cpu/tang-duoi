@@ -4,6 +4,8 @@ import Base from '../../../layouts/Base.astro';
 import StepBody from '../../../components/StepBody.astro';
 import { Rail, StepNav } from '../../../components/LessonChrome.tsx';
 import VideoCard from '../../../components/VideoCard.tsx';
+import HoaVan from '../../../components/HoaVan.tsx';
+import HoaVanKho from '../../../components/HoaVanKho.astro';
 import { PHASES, STEPS, stepUrl, url } from '../../../lib/lessons';
 import { allLessons, booksOf, htmlDong } from '../../../lib/content';
 
@@ -18,9 +20,11 @@ const more = s.step === 10 ? await booksOf(l.id) : [];
 const day = (x: string) => x.split('-').reverse().join('/');
 ---
 <Base title={`${d.title}, bước ${s.step}: ${STEPS[s.step - 1].name}`} description={d.summary} section="map">
+  <HoaVanKho tang={[d.phase]} />
   <div class="lesson">
-    <Rail client:load lesson={l.id} step={s.step} title={d.title} phase={PHASES[d.phase - 1]} home={url(`#phase-${d.phase}`)} />
+    <Rail client:load lesson={l.id} step={s.step} title={d.title} phase={PHASES[d.phase - 1]} tang={d.phase} home={url(`#phase-${d.phase}`)} />
     <main id="noi-dung" class={`step step-${s.step}`}>
+      {s.step === 1 && <div class="bia ve" style={`--k:${d.phase}`}><HoaVan n={d.phase} xong={1} /><p class="bia-chu"><span>Phase {d.phase}: {PHASES[d.phase - 1]}</span><b>{d.title}</b></p></div>}
       <h1 set:html={htmlDong(s.title)} />
       {s.lead && <p class="lead" set:html={htmlDong(s.lead)} />}
       <div class="prose"><StepBody lesson={l.id} step={s} labOffset={count('lab')} algoOffset={count('thuat')} /></div>

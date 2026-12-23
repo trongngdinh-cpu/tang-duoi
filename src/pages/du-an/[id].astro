@@ -2,6 +2,8 @@
 import 'katex/dist/katex.min.css';
 import Base from '../../layouts/Base.astro';
 import { Checks, FileBox, Tally } from '../../components/ProjectChecks.tsx';
+import HoaVan from '../../components/HoaVan.tsx';
+import HoaVanKho from '../../components/HoaVanKho.astro';
 import { allProjects, html } from '../../lib/content';
 import { PHASES, stepUrl, url } from '../../lib/lessons';
 export async function getStaticPaths() { return (await allProjects()).map((x) => ({ params: { id: x.id }, props: { x } })); }
@@ -10,8 +12,10 @@ const files = import.meta.glob<string>('/projects/**/*.{py,toml,md,txt,json,ipyn
 const file = (p: string) => files[`/projects/${x.id}/${p}`] ?? (() => { throw new Error(`Project ${x.id}: không có file ${p}`); })();
 ---
 <Base title={x.data.title} description={x.data.summary} section="map">
+  <HoaVanKho tang={[x.data.phase]} />
   <main id="noi-dung" class="plain project">
-    <p class="soft"><a href={url()}>Bản đồ</a>. Project cuối Phase {x.data.phase}: {PHASES[x.data.phase - 1]}, {x.data.hours}</p>
+    <div class="bia ve" style={`--k:${x.data.phase}`}><HoaVan n={x.data.phase} xong={1} /><p class="bia-chu"><span>Project cuối Phase {x.data.phase}</span><b>{PHASES[x.data.phase - 1]}</b></p></div>
+    <p class="soft"><a href={url(`#phase-${x.data.phase}`)}>Về bản đồ</a>, {x.data.hours}</p>
     <h1>{x.data.title}</h1><p class="lead">{x.data.summary}</p>
     {x.needs.length > 0 && <p>Cần học xong: {x.needs.map((n, i) => <>{i > 0 && ', '}<a href={stepUrl(n.id, 1)}>{n.title}</a></>)}.</p>}
     <Tally client:load project={x.id} all={x.checks} />

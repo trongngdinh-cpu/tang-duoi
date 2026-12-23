@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import HoaVanKho from '../../components/HoaVanKho.astro';
+import { PHASES } from '../../lib/lessons';
 import LabIndex from '../../components/LabIndex.tsx';
 import { labList, phaseMap } from '../../lib/content';
 const labs = await labList(), phases = await phaseMap();
 ---
-<Base title="Phòng thí nghiệm" section="lab"><main id="noi-dung" class="plain wide"><h1>Phòng thí nghiệm</h1><p class="lead">Mọi minh họa ở một chỗ, mở riêng để nghịch với dữ liệu của bạn.</p><LabIndex client:load labs={labs} phases={phases} /></main></Base>
+<Base title="Phòng thí nghiệm" section="lab"><HoaVanKho tang={PHASES.map((_, i) => i + 1)} /><main id="noi-dung" class="plain wide"><h1>Phòng thí nghiệm</h1><p class="lead">Mọi minh họa ở một chỗ, mở riêng để nghịch với dữ liệu của bạn.</p><LabIndex client:load labs={labs} phases={phases} /></main></Base>
