@@ -48,6 +48,18 @@ describe('Bài tập', () => {
   });
 });
 
+describe('import file vừa ghi ra', () => {
+  test('ghi file rồi import ngay thì lúc nào cũng thấy, kể cả khi vừa tìm hụt trong cùng mili giây', () => {
+    const r = run('hong = 0\nfor i in range(1500):\n    try:\n        __import__(f"khong_co_{i}")\n    except ImportError:\n        pass\n    open(f"thu_{i}.py", "w").write("dem = 0")\n    try:\n        __import__(f"thu_{i}")\n    except ImportError:\n        hong += 1\nprint(hong)');
+    expect(r).toEqual({ out: '0\n', error: null });
+  });
+  test('chạy lại lần hai ra đúng như lần đầu, sửa file thì lấy bản mới, module không có thật thì vẫn báo lỗi', () => {
+    const code = 'open("may.py", "w").write("dem = 0")\nimport may\nfrom may import dem\nmay.dem = 5\nprint(dem)';
+    for (let i = 0; i < 3; i++) expect(run(code)).toEqual({ out: '0\n', error: null });
+    expect(run(code.replace('dem = 0', 'dem = 7')).out).toBe('7\n'); expect(run('import khong_co_that').error.type).toBe('ModuleNotFoundError');
+  });
+});
+
 describe('Code mẫu trong bài', () => {
   test.each(blocks('chay'))('$name chạy được', ({ b }) => {
     const r = run(b.code);

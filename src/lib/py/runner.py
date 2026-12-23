@@ -2,13 +2,16 @@
 import ast
 import asyncio
 import builtins
+import importlib
 import io
 import json
+import os
 import re
 import sys
 import time
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
+from importlib.machinery import PathFinder
 
 FRIENDLY = {
     "IndentationError": "Thụt lề chưa đúng. Trong Python, thụt lề thay cho cặp { } của C++.",
@@ -82,6 +85,27 @@ def describe(exc):
             "friendly": FRIENDLY.get(name, "")}
 
 
+class LookAgain:
+    """Python nhớ danh sách file của một thư mục theo giờ sửa thư mục đó. Code vừa ghi may.py rồi import ngay
+    trong cùng mili giây thì Python dùng danh sách cũ và báo không có module. Trước khi chịu thua thì xem lại một lần."""
+    @staticmethod
+    def find_spec(name, path=None, target=None):
+        importlib.invalidate_caches()
+        return PathFinder.find_spec(name, path, target)
+
+
+sys.meta_path[:] = [f for f in sys.meta_path if getattr(f, "__name__", "") != "LookAgain"]
+sys.meta_path.insert(sys.meta_path.index(PathFinder) + 1, LookAgain)
+
+
+def forget_own_modules():
+    """Mỗi lần bấm chạy là một chương trình mới, nên quên các module lần trước nạp từ thư mục đang đứng"""
+    here = os.getcwd() + os.sep
+    for name, mod in list(sys.modules.items()):
+        if (getattr(mod, "__file__", None) or "").startswith(here):
+            del sys.modules[name]
+
+
 def fake_input(lines, prompts):
     it = iter(lines)
 
@@ -95,6 +119,7 @@ def fake_input(lines, prompts):
 
 
 def run_script(code, stdin):
+    forget_own_modules()
     out, prompts = io.StringIO(), []
     real = builtins.input
     builtins.input = fake_input(stdin, prompts)
@@ -144,6 +169,7 @@ def same(a, b):
 
 
 def grade_function(code, entry, tests, notify):
+    forget_own_modules()
     ns, out = {"__name__": "bai"}, io.StringIO()
     notify("Đọc file")
     try:
