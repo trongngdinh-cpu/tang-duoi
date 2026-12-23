@@ -44,7 +44,7 @@ def main() -> int:
                 nbformat.write(nb, f.with_suffix(".ipynb"))
             continue
         try:
-            NotebookClient(nb, timeout=900, kernel_name="python3").execute(cwd=str(GOC))
+            NotebookClient(nb, timeout=1800, kernel_name="python3", coalesce_streams=True).execute(cwd=str(GOC))
         except Exception as e:  # noqa: BLE001  báo hết các notebook hỏng thay vì dừng ở cái đầu
             hong += 1
             print(f"HỎNG {f.stem}: {str(e)[-1500:]}")

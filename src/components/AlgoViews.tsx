@@ -33,7 +33,7 @@ function Grid({ v, heat }: { v: any; heat: boolean }) {
       <tbody>{v.m.map((row: V[], r: number) => <tr key={r}>{v.rows.length > 0 && <th scope="row">{v.rows[r]}</th>}{row.map((x, c) => {
         const s = v.o && v.o[0] === r && v.o[1] === c ? 'mid' : at(v.from, r, c) ? 'on' : at(v.done, r, c) ? 'found' : '';
         const a = heat && typeof x === 'number' ? (lo < 0 ? Math.abs(x) / Math.max(Math.abs(hi), Math.abs(lo), 1e-9) : hi > lo ? (x - lo) / (hi - lo) : 0.5) : 0;
-        return <td key={c} className={s} style={heat && !s ? { background: `color-mix(in srgb, ${Number(x) < 0 ? 'var(--hot)' : 'var(--zone)'} ${Math.round(a * 78)}%, transparent)`, color: a > 0.72 ? 'var(--dark)' : undefined } : undefined}>{x === 'None' ? '' : x}</td>;
+        return <td key={c} className={s} style={heat && !s ? { background: `color-mix(in srgb, ${Number(x) < 0 ? 'var(--hot)' : 'var(--zone)'} ${Math.round(a * 78)}%, var(--dark))`, color: Math.round(a * 78) > (Number(x) < 0 ? 60 : 55) ? '#000' : '#fff' } : undefined}>{x === 'None' ? '' : x}</td>;
       })}</tr>)}</tbody>
     </table></div>
   );
