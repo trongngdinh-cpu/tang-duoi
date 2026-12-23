@@ -5,7 +5,7 @@ import StepBody from '../../../components/StepBody.astro';
 import { Rail, StepNav } from '../../../components/LessonChrome.tsx';
 import VideoCard from '../../../components/VideoCard.tsx';
 import { PHASES, STEPS, stepUrl, url } from '../../../lib/lessons';
-import { allLessons, booksOf } from '../../../lib/content';
+import { allLessons, booksOf, htmlDong } from '../../../lib/content';
 
 export async function getStaticPaths() {
   const list = await allLessons();
@@ -21,8 +21,8 @@ const day = (x: string) => x.split('-').reverse().join('/');
   <div class="lesson">
     <Rail client:load lesson={l.id} step={s.step} title={d.title} phase={PHASES[d.phase - 1]} />
     <main id="noi-dung" class={`step step-${s.step}`}>
-      <h1>{s.title}</h1>
-      {s.lead && <p class="lead">{s.lead}</p>}
+      <h1 set:html={htmlDong(s.title)} />
+      {s.lead && <p class="lead" set:html={htmlDong(s.lead)} />}
       <div class="prose"><StepBody lesson={l.id} step={s} labOffset={count('lab')} algoOffset={count('thuat')} /></div>
       {s.step === 10 && (
         <div class="more">

@@ -92,9 +92,9 @@ Ghép lại thì đi ngược: `(4, T, 16)` → `(T, 4, 16)` → `(T, 64)`, rồ
 **Biến thể trong LLM ngày nay**: các đầu query dùng chung key và value theo nhóm (*grouped-query attention*). Lúc sinh chữ phải giữ mọi K, V trong bộ nhớ, dùng chung thì nhẹ đi nhiều lần mà chất lượng gần như cũ.
 
 :::hoi vi-sao tay
-Quên $W_O$ ở cuối thì mất gì?
+Quên `W_O` ở cuối thì mất gì?
 - [ ] Shape sẽ sai :: Ghép lại đã đủ 64 số.
-- [x] Mỗi đầu chỉ ghi được vào 16 số của riêng nó :: $W_O$ cho phép kết quả của đầu 1 ảnh hưởng tới mọi chiều, và các đầu phối hợp với nhau.
+- [x] Mỗi đầu chỉ ghi được vào 16 số của riêng nó :: `W_O` cho phép kết quả của đầu 1 ảnh hưởng tới mọi chiều, và các đầu phối hợp với nhau.
 - [ ] Không mất gì :: Vẫn chạy nhưng yếu hơn.
 :::
 

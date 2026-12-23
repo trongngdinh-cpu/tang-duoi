@@ -90,7 +90,7 @@ Hình dung: $Xw$ chỉ tới được các điểm trong span của các cột. 
 :::hoi vi-sao tay
 Hai cột diện tích theo m² và theo feet vuông cùng có trong bảng. Hệ số sẽ thế nào?
 - [ ] Mỗi cột chia đôi cho công bằng :: Có vô số cách chia mà loss như nhau.
-- [x] Không xác định, có thể ra +500 và -499 :: Hai cột cùng hướng thì $X^\top X$ không đảo ngược được. Dự đoán vẫn ổn nhưng hệ số vô nghĩa. Bỏ bớt một cột, hoặc thêm phạt L2.
+- [x] Không xác định, có thể ra +500 và -499 :: Hai cột cùng hướng thì `XᵀX` không đảo ngược được. Dự đoán vẫn ổn nhưng hệ số vô nghĩa. Bỏ bớt một cột, hoặc thêm phạt L2.
 - [ ] Báo lỗi ngay :: Thường chỉ ra số rất lớn, vì làm tròn che mất chỗ bằng 0.
 :::
 

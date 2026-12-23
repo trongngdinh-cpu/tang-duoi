@@ -56,3 +56,5 @@ const md = new Marked({ gfm: true }, { extensions: [
 ] });
 /** Code và bảng rộng hơn màn hình thì cuộn riêng trong khung của nó, và cuộn được bằng bàn phím */
 export const html = (text: string) => md.parse(text, { async: false }).replace(/<pre>/g, '<pre tabindex="0">').replace(/<table>/g, '<div class="cuon" tabindex="0" role="group" aria-label="Bảng"><table>').replace(/<\/table>/g, '</table></div>');
+/** Một dòng chữ: có code, chữ đậm, công thức, không bọc thành đoạn */
+export const htmlDong = (text: string) => md.parseInline(text, { async: false });
