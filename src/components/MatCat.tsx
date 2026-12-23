@@ -31,8 +31,8 @@ export default function MatCat({ tang, here, onPick }: { tang: Tang[]; here: num
     const k = khung.current!, d = dinh.current!, tinh = matchMedia('(prefers-reduced-motion: reduce)'); let hen = 0;
     const dat = () => {
       hen = 0; const r = k.getBoundingClientRect(), dau = r.top + scrollY, du = k.offsetHeight - d.offsetHeight;
-      // Bắt đầu tách khi khối đã lên được nửa đường tới mép trên, tách xong khi còn một phần tư quãng ghim
-      const t = tinh.matches ? 1 : Math.min(1, Math.max(0, (scrollY - dau * .45) / (dau * .55 + du * .72))), e = t * t * (3 - 2 * t);
+      // Bắt đầu tách khi khối đã lên được nửa đường tới mép trên, tách xong ở nửa quãng ghim, để cuộn một màn hình là thấy đủ nhãn
+      const t = tinh.matches ? 1 : Math.min(1, Math.max(0, (scrollY - dau * .45) / (dau * .55 + du * .52))), e = t * t * (3 - 2 * t);
       d.style.setProperty('--e', e.toFixed(4)); setTach(e > .9);
     };
     const goi = () => { hen ||= requestAnimationFrame(dat); };

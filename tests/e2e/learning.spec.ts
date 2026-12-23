@@ -446,7 +446,8 @@ test('khối 12 tầng: các tấm cách đều nhau, chữ không đè lên hì
 
 test('khối 12 tầng: tới bằng phím Tab thì khối tự tách ra, tắt chuyển động thì tách sẵn, link có #phase-3 thì xuống thẳng danh sách bài', async ({ page, browser, baseURL }) => {
   await page.goto(''); await ready(page); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'false');
-  await page.locator('.hero-phu').focus(); await page.keyboard.press('Tab'); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
+  for (const [width, height] of [[1366, 690], [1920, 1080]]) { await page.setViewportSize({ width, height }); await page.goto(''); await page.keyboard.press('PageDown'); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true'); }
+  await page.goto(''); await page.locator('.hero-phu').focus(); await page.keyboard.press('Tab'); await expect(page.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
   const calm = await (await browser.newContext({ baseURL, reducedMotion: 'reduce' })).newPage(); await calm.goto(''); await ready(calm); await expect(calm.locator('.mat-cat')).toHaveAttribute('data-tach', 'true');
   await calm.goto('bai/binary-search/1/'); await ready(calm); await calm.locator('.rail a[href*="#phase-3"]').first().click(); await expect(calm.locator('#lessons-h')).toHaveText('Phase 3: DSA'); await expect(calm.locator('#lessons-h')).toBeInViewport();
 });
