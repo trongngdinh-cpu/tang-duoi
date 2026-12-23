@@ -1,0 +1,23 @@
+import hashlib
+import hmac
+import re
+
+class BayMa:
+    def __init__(self, bi_mat):
+        self.khoa, self.ma = bi_mat.encode(), {}
+
+    def gan(self, nguon):
+        self.ma[nguon] = "cy-" + hmac.new(self.khoa, nguon.encode(), hashlib.sha256).hexdigest()[:12]
+        return self.ma[nguon]
+
+    def boc(self, nguon, chu):
+        return f"{chu}\n[{self.gan(nguon)}]"
+
+    def kiem(self, ra):
+        ro = []
+        for nguon, ma in self.ma.items():
+            m = r"[\s.\-]*".join(c for c in ma if c.isalnum())
+            ra, n = re.subn(rf"\[{m}\]|{m}", "[đã gỡ]", ra, flags=re.I)
+            if n:
+                ro.append(nguon)
+        return ra, ro
