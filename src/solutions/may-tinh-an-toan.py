@@ -1,0 +1,23 @@
+import ast
+import operator as op
+
+PHEP = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv, ast.FloorDiv: op.floordiv, ast.Mod: op.mod, ast.Pow: op.pow}
+
+def tinh(s):
+    def di(n):
+        if isinstance(n, ast.Constant) and type(n.value) in (int, float):
+            return n.value
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            return -di(n.operand)
+        if isinstance(n, ast.BinOp) and type(n.op) in PHEP:
+            a, b = di(n.left), di(n.right)
+            if isinstance(n.op, ast.Pow) and abs(b) > 100:
+                raise ValueError("số mũ quá lớn")
+            return PHEP[type(n.op)](a, b)
+        raise ValueError(f"không cho phép {type(n).__name__}")
+
+    try:
+        cay = ast.parse(s, mode="eval")
+    except SyntaxError as e:
+        raise ValueError("biểu thức sai cú pháp") from e
+    return di(cay.body)

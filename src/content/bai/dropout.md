@@ -122,10 +122,10 @@ tt = np.random.default_rng(0).permutation(len(X)); a, b = tt[:200], tt[200:]
 def dich(X, r):                                     # augmentation: dịch ảnh tối đa một điểm
     return np.stack([np.roll(x.reshape(8, 8), r.integers(-1, 2, 2), (0, 1)).ravel() for x in X])
 def chay(p=0.0, wd=0.0, aug=False, hat=0):
-    r = np.random.default_rng(hat); W = r.normal(0, (2 / 64) ** 0.5, (64, 256)); V = r.normal(0, 0.05, (256, 10))
-    for _ in range(600):
+    r = np.random.default_rng(hat); W = r.normal(0, (2 / 64) ** 0.5, (64, 128)); V = r.normal(0, 0.05, (128, 10))
+    for _ in range(400):
         i = r.choice(a, 32); x = dich(X[i], r) if aug else X[i]
-        m = (r.random((32, 256)) >= p) / (1 - p); z = x @ W; h = np.maximum(z, 0) * m
+        m = (r.random((32, 128)) >= p) / (1 - p); z = x @ W; h = np.maximum(z, 0) * m
         s = h @ V; q = np.exp(s - s.max(1, keepdims=True)); q /= q.sum(1, keepdims=True); q[range(32), y[i]] -= 1; q /= 32
         gV, gW = h.T @ q, x.T @ ((q @ V.T) * m * (z > 0)); V -= 0.3 * (gV + wd * V); W -= 0.3 * (gW + wd * W)
     return ((np.maximum(X[b] @ W, 0) @ V).argmax(1) == y[b]).mean()

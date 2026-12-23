@@ -14,7 +14,7 @@ videos:
   - "viZrOnJclY0 | Word Embedding and Word2Vec, Clearly Explained!!! | StatQuest with Josh Starmer | Cả video | Dựng word2vec nhỏ nhất có thể, thấy rõ trọng số nào trở thành embedding. | Vì sao cần negative sampling?"
 sources:
   - "Efficient Estimation of Word Representations | https://arxiv.org/abs/1301.3781 | Bài báo word2vec"
-  - "Neural Word Embedding as Implicit Matrix Factorization | https://papers.nips.cc/paper_files/paper/2014/hash/feab05aa91085b7a8012516bc3533958-Abstract.html | Vì sao word2vec và đếm cặp ra gần như một thứ"
+  - "Neural Word Embedding as Implicit Matrix Factorization | https://papers.nips.cc/paper/5477-neural-word-embedding-as-implicit-matrix-factorization | Vì sao word2vec và đếm cặp ra gần như một thứ"
   - "Man is to Computer Programmer as Woman is to Homemaker? | https://arxiv.org/abs/1607.06520 | Định kiến nằm trong embedding"
 ---
 

@@ -3,6 +3,8 @@
     python scripts/notebooks.py            # chạy mọi notebook, ghi .ipynb kèm kết quả
     python scripts/notebooks.py cnn rnn    # chỉ chạy vài cái
     python scripts/notebooks.py --kiem     # chạy lại nhưng không ghi, dùng trên CI
+    python scripts/notebooks.py --llm      # chỉ các notebook llm-*, cần Ollama. GitHub Actions chạy rồi tự đẩy kết quả lên
+    python scripts/notebooks.py --khung    # chỉ dựng .ipynb cho cái nào chưa có, không chạy
 
 Trong file .py: `# %%` mở một ô code, `# %% [markdown]` mở một ô chữ (mỗi dòng bắt đầu bằng "# ").
 """
@@ -34,9 +36,13 @@ def main() -> int:
     ten = [a for a in sys.argv[1:] if not a.startswith("--")]
     hong = 0
     for f in sorted(GOC.glob("*.py")):
-        if ten and f.stem not in ten:
+        if (ten and f.stem not in ten) or (not ten and f.stem.startswith("llm-") != ("--llm" in sys.argv) and "--khung" not in sys.argv):
             continue
         nb, t = dung(f), time.time()
+        if "--khung" in sys.argv:
+            if not f.with_suffix(".ipynb").exists():
+                nbformat.write(nb, f.with_suffix(".ipynb"))
+            continue
         try:
             NotebookClient(nb, timeout=900, kernel_name="python3").execute(cwd=str(GOC))
         except Exception as e:  # noqa: BLE001  báo hết các notebook hỏng thay vì dừng ở cái đầu
