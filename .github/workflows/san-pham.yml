@@ -1,7 +1,7 @@
 name: Project production
 # Dựng cả hệ thống bằng Docker Compose rồi chạy nghiệm thu: hỏi, giết worker, tắt database, đo tải
 on:
-  push: { branches: [main, thu], paths: ['projects/san-pham/**', '.github/workflows/san-pham.yml'] }
+  push: { branches: [main], paths: ['projects/san-pham/**', '.github/workflows/san-pham.yml'] }
   pull_request: { paths: ['projects/san-pham/**'] }
   workflow_dispatch:
 permissions: { contents: read }

@@ -46,7 +46,7 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
     found.push(...violations.map((v) => `${name} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
   };
   for (const lab of ['binary-search', 'may-ao-python', 'event-loop', 'bo-nho']) {
-    await page.goto(`thi-nghiem/${lab}/`); await page.getByLabel('Đoán trước khi chạy').uncheck();
+    await page.goto(`thi-nghiem/${lab}/`); await page.waitForFunction(() => !document.querySelector('astro-island[ssr][client=load]')); await page.getByLabel('Đoán trước khi chạy').uncheck();
     const last = Number(await page.getByLabel('Bước đang xem').getAttribute('max'));
     for (let i = 1; i <= last; i++) { await page.getByRole('button', { name: 'Tiến', exact: true }).click(); if (lab !== 'may-ao-python' || i % 3 === 0 || i > 14) { await page.waitForTimeout(220); await scan(`${lab} bước ${i + 1}`); } }
   }
