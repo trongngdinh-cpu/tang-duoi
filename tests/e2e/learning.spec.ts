@@ -381,6 +381,7 @@ test('phòng thí nghiệm và kho sách lọc theo phase đang học, địa ch
   await page.getByLabel('Tìm theo tên hoặc pattern').fill('attention'); await expect(page.locator('.lab-nhom h2').first()).not.toHaveText('Phase 1: Python');
   await page.goto('sach/#tat-ca'); await page.reload(); await ready(page); await expect(page.locator('.shelf.gon')).toBeVisible(); const all = await page.locator('.shelf article').count(); expect(all).toBeGreaterThan(20);
   await page.getByLabel(/Chỉ cuốn đọc được miễn phí/).check(); const free = await page.locator('.shelf article').count(); expect(free).toBeGreaterThan(0); expect(free).toBeLessThan(all); await expect(page.getByRole('link', { name: 'Đọc miễn phí' })).toHaveCount(free);
+  await page.setViewportSize({ width: 360, height: 740 }); for (const x of await page.locator('.shelf.gon summary').all()) expect((await x.boundingBox())!.width).toBeGreaterThan(200);
 });
 
 test('chuyển bước trượt đúng hướng, người dùng tắt chuyển động thì không trượt', async ({ page, browser, baseURL }) => {
