@@ -5,6 +5,8 @@ import { LESSONS, OTHERS, history, steps } from './lib';
 
 /** Test không phụ thuộc vào mạng thật */
 const noNews = (page: Page) => page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { updated: '2026-12-23', days: [{ date: '2026-12-23', items: [{ title: 'Một paper về agent', url: 'https://arxiv.org/abs/1', time: 1, source: 'arXiv', kind: 'paper', phase: 9, what: 'Một câu tóm tắt.', vi: true }] }] } }));
+/** Đợi chuyển động ngắn xong rồi mới đo, đang mờ dần thì độ tương phản nào cũng thấp */
+const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
 /** Trang nào cũng dùng chung khuôn, nên phần tương phản chỉ cần soát hai bài trọn vẹn và bước 4 của mọi bài */
 const some = [...OTHERS, ...steps('python-chay-code'), ...steps('dict-set'), ...LESSONS.map((l) => `bai/${l}/4/`)];
 
@@ -31,7 +33,7 @@ for (const colorScheme of ['light', 'dark'] as const) test(`tương phản và n
   await noNews(page); await page.addInitScript((p) => localStorage.setItem('tang-duoi:progress', p), history());
   const found: string[] = [];
   for (const p of some) {
-    await page.goto(p); await page.waitForLoadState('networkidle');
+    await page.goto(p); await page.waitForLoadState('networkidle'); await settle(page);
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     found.push(...violations.map((v) => `${p} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
   }
@@ -42,8 +44,7 @@ test('tương phản khi đang chạy minh họa và khi có kết quả', async
   test.setTimeout(400_000);
   const found: string[] = [];
   const scan = async (name: string) => {
-    // Đợi chuyển động ngắn xong rồi mới đo, đang mờ dần thì độ tương phản nào cũng thấp
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+    await settle(page);
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     found.push(...violations.map((v) => `${name} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
   };
