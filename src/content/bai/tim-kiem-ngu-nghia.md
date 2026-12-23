@@ -163,7 +163,7 @@ def xem(ten, W):
     hoi, kho = ["xe hơi", "thể thao", "phở"], ["ô tô", "bóng đá", "bò hầm xương", "thuốc"]
     S = don(np.array([tui(h) for h in hoi]) @ W) @ don(np.array([tui(k) for k in kho]) @ W).T
     print(ten)
-    for i, h in enumerate(hoi):
+    for i, h in enumerate(hoi):  #: Mỗi câu hỏi in ra đoạn gần nhất và độ giống.
         print(f"   {h:9} → {kho[S[i].argmax()]:13} ({S[i].max():+.2f})")
 xem("trước khi học", W)
 print(f"loss {loss(W):.2f}")

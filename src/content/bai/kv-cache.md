@@ -132,7 +132,7 @@ import time
 import numpy as np
 r = np.random.default_rng(0)
 d, n = 64, 300
-W = r.normal(size=(3, d, d)) / d ** 0.5  #: Ba ma trận $W_Q, W_K, W_V$ của một lớp attention.
+W = r.normal(size=(3, d, d)) / d ** 0.5  #: Ba ma trận W_Q, W_K, W_V của một lớp attention.
 X = r.normal(size=(n, d))  #: 300 token.
 def sm(s):
     e = np.exp(s - s.max(-1, keepdims=True))

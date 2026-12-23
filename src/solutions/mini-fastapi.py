@@ -58,7 +58,7 @@ class App:
                         if o.default is MISSING and o.default_factory is MISSING:  #: Thiếu mà không có mặc định thì là lỗi. Gom **mọi** lỗi lại rồi mới báo một lần.
                             loi.append({"loc": ["body", o.name], "msg": "thiếu"})
                         continue
-                    v = body[o.name]
+                    v = body[o.name]  #: Kiểm kiểu từng trường. Chỉ nới cho số nguyên vào chỗ cần số thực.
                     if type(v) is o.type or (o.type is float and type(v) is int):
                         truong[o.name] = v
                     else:

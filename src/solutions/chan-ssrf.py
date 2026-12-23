@@ -31,15 +31,15 @@ def _an_toan(ip):
 
 
 def _kiem(url, phan_giai, cong):
-    u = urlsplit(url)
+    u = urlsplit(url)  #: Tách URL thành giao thức, tên miền, cổng, đường dẫn.
     if u.scheme not in ("http", "https"):
         raise Chan("giao thức")
     if u.username is not None or u.password is not None:  #: `http://google.com@10.0.0.1` nhìn như Google mà thật ra đi tới 10.0.0.1.
         raise Chan("đăng nhập")
-    ten = (u.hostname or "").rstrip(".")
+    ten = (u.hostname or "").rstrip(".")  #: Bỏ dấu chấm thừa ở cuối: `localhost.` cũng là `localhost`.
     if not ten:
         raise Chan("tên miền")
-    ips = [ten] if ":" in ten else [x for x in [_dang_so(ten)] if x] or phan_giai(ten)
+    ips = [ten] if ":" in ten else [x for x in [_dang_so(ten)] if x] or phan_giai(ten)  #: Là số thì tự giải, là tên thì đi hỏi DNS.
     if not ips:
         raise Chan("tên miền")
     try:

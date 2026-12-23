@@ -9,7 +9,7 @@ class DoThi:
         t = t.strip()
         return self.doi.get(t.lower(), t).lower()  #: Mọi cách gọi của cùng một thứ đều về **một** khóa.
 
-    def _nut(self, t):
+    def _nut(self, t):  #: Tạo nút nếu chưa có, giữ cách viết đầu tiên làm tên hiển thị.
         t = t.strip()
         k = self._khoa(t)
         self.ten.setdefault(k, self.doi.get(t.lower(), t))

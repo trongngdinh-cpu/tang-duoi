@@ -162,15 +162,15 @@ class T:  #: Một mảng NumPy biết tự nhớ nguồn gốc.
         self.v = np.asarray(v, float)
         self.g = 0
         self.cha, self.nguoc = cha, nguoc
-    def __matmul__(a, b):  #: Dấu `@`. Cha trái nhận $g B^\top$, cha phải nhận $A^\top g$.
+    def __matmul__(a, b):  #: Dấu `@`. Cha trái nhận g·Bᵀ, cha phải nhận Aᵀ·g.
         return T(a.v @ b.v, (a, b), lambda g: (g @ b.v.T, a.v.T @ g))
     def __add__(a, b):
         def nguoc(g):  #: Độ lệch được broadcasting cho mọi hàng lúc xuôi, nên lúc ngược phải cộng dồn các hàng.
             return g, (g.sum(0) if b.v.ndim < a.v.ndim else g)
         return T(a.v + b.v, (a, b), nguoc)
-    def relu(a):
+    def relu(a):  #: ReLU: chỗ nào đang đóng thì gradient bị chặn lại.
         return T(a.v * (a.v > 0), (a,), lambda g: (g * (a.v > 0),))
-    def mse(a, y):
+    def mse(a, y):  #: Loss: nút cuối của đồ thị, ra đúng một con số.
         return T(((a.v - y) ** 2).mean(), (a,), lambda g: (g * 2 * (a.v - y) / y.size,))
     def backward(self):
         thu_tu, xem = [], set()

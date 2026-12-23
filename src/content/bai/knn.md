@@ -132,7 +132,7 @@ mau = [  #: Chín câu mẫu, ba ý định. Đây là toàn bộ dữ liệu "t
     ("không đăng nhập được", "tài khoản"),
     ("đổi số điện thoại đăng nhập", "tài khoản"),
 ]
-cau_mau = [c for c, _ in mau]
+cau_mau = [c for c, _ in mau]  #: Tách riêng phần câu để đem đi đổi thành vector.
 v = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)).fit(cau_mau)  #: Biến câu thành vector, dựa trên các mẩu 2 tới 4 ký tự. Mẩu hiếm được tính nặng hơn mẩu ở đâu cũng có.
 V = v.transform(cau_mau).toarray()  #: Mỗi câu mẫu một hàng, đã chuẩn hóa về độ dài 1.
 def y_dinh(cau, k=3, nguong=0.3):

@@ -11,5 +11,5 @@ class BatchNorm:
         if train:
             tb, ps = x.mean(axis=0), x.var(axis=0)  #: Lúc train thì dùng số của chính batch này, tính theo **cột**.
             self.tb = (1 - self.da) * self.tb + self.da * tb  #: Cập nhật từ từ: giữ 90% số cũ, thêm 10% số mới.
-            self.ps = (1 - self.da) * self.ps + self.da * x.var(axis=0, ddof=1)  #: PyTorch dùng công thức chia $n - 1$ cho số tích lũy, nên ở đây cũng vậy để ra cùng kết quả.
+            self.ps = (1 - self.da) * self.ps + self.da * x.var(axis=0, ddof=1)  #: PyTorch dùng công thức chia n − 1 cho số tích lũy, nên ở đây cũng vậy để ra cùng kết quả.
         return self.gamma * (x - tb) / np.sqrt(ps + self.eps) + self.beta  #: Chuẩn hóa rồi mới nhân và cộng. `eps` để không chia cho 0.

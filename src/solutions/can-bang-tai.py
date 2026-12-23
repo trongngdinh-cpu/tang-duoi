@@ -49,17 +49,17 @@ class CanBang:
         m = self.may.get(ten)
         if m is None:
             return
-        m["viec"] = max(0, m["viec"] - 1)
+        m["viec"] = max(0, m["viec"] - 1)  #: Trả lại một việc. `max` để không bao giờ xuống âm.
         tt = self._tt(m)
         if tt == "rut":
             if not m["viec"]:
                 del self.may[ten]
-        elif tt == "tot":
+        elif tt == "tot":  #: Máy đang tốt mà hỏng đủ số lần liền nhau thì bị loại một thời gian.
             m["hong"] = 0 if ok else m["hong"] + 1  #: Thành công một lần là xóa sổ. Phải hỏng **liền nhau** mới bị loại.
             if m["hong"] >= self.hong_toi_da:
                 m["lan"] = self.nghi
                 m["den"] = self.dong_ho() + m["lan"]
-        elif tt == "thu" and m["dang_thu"]:
+        elif tt == "thu" and m["dang_thu"]:  #: Máy đang được thử lại: chỉ kết quả của **người thử** mới quyết định.
             m["dang_thu"] = False
             if ok:
                 m["hong"] = m["lan"] = m["den"] = 0  #: Thử thành công: trở lại bình thường.

@@ -149,12 +149,12 @@ def cho(viec, a, b, _, qua):  #: SQLite hỏi hàm này cho **từng** cột, t�
 def an_toan(sql, khach, toi_da=100):
     ten = db.execute("SELECT quote(?)", (khach,)).fetchone()[0]  #: Để SQLite tự bọc tên cho an toàn.
     db.execute(f"CREATE TEMP VIEW don_cua_toi AS SELECT id, tien FROM don WHERE khach = {ten}")  #: Khung nhìn chỉ chứa đơn của người đang hỏi.
-    db.set_authorizer(cho)
+    db.set_authorizer(cho)  #: Bật người gác cổng, chỉ trong lúc chạy câu SQL của LLM.
     try:
         return db.execute(sql).fetchmany(toi_da)
     except (sqlite3.Error, sqlite3.Warning) as e:
         return f"từ chối: {e}"
-    finally:
+    finally:  #: Dù thành công hay lỗi cũng tắt người gác và dọn khung nhìn.
         db.set_authorizer(None)
         db.execute("DROP VIEW don_cua_toi")
 cau = [  #: Giả sử đây là những câu SQL do LLM viết ra.

@@ -15,10 +15,10 @@ class Hang:
     def nhan(self):
         t = self.dong_ho()
         self.db.execute("UPDATE viec SET tt = 'chet', loi = 'het han' WHERE tt = 'an' AND luc <= ? AND lan >= ?", (t, self.toi_da))  #: Việc hết hạn mà đã thử đủ số lần thì cho vào hàng chết.
-        r = self.db.execute("""UPDATE viec SET tt = 'an', luc = ?, lan = lan + 1  #: Tìm và giữ việc trong **một** câu, nên hai worker không bao giờ nhận cùng một việc.
+        r = self.db.execute("""UPDATE viec SET tt = 'an', luc = ?, lan = lan + 1
             WHERE id = (SELECT id FROM viec WHERE tt IN ('cho', 'an') AND luc <= ? ORDER BY id LIMIT 1)
             RETURNING id, lan, du_lieu""", (t + self.han, t)).fetchone()
-        return r and (r[0], r[1], json.loads(r[2]))  #: `lan` vừa là số lần thử, vừa là "vé" chứng minh mình đang giữ việc.
+        return r and (r[0], r[1], json.loads(r[2]))  #: Tìm và giữ việc nằm trong **một** câu SQL, nên hai worker không bao giờ nhận cùng một việc. `lan` vừa là số lần thử, vừa là "vé" chứng minh mình đang giữ việc.
 
     def _sua(self, dat, gia_tri, ma, ve):
         return self.db.execute(f"UPDATE viec SET {dat} WHERE id = ? AND tt = 'an' AND lan = ?", (*gia_tri, ma, ve)).rowcount == 1  #: Mọi thay đổi đều đòi đúng vé. Worker chậm chạp quay lại với vé cũ thì sửa 0 dòng.

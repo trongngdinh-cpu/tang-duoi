@@ -2,7 +2,7 @@ import numpy as np
 
 class Mang:
     def __init__(self, vao, an, ra, hat=0):
-        self.r = np.random.default_rng(hat)
+        self.r = np.random.default_rng(hat)  #: Trọng số khởi tạo kiểu He cho lớp giữa có ReLU.
         self.p = {"W1": self.r.normal(0, (2 / vao) ** 0.5, (vao, an)), "b1": np.zeros(an),  #: Mọi tham số để trong một dict, nhờ vậy vòng cập nhật chỉ cần một dòng.
                   "W2": self.r.normal(0, (2 / an) ** 0.5, (an, ra)), "b2": np.zeros(ra)}
 
@@ -17,10 +17,10 @@ class Mang:
     def loss_grad(self, X, y):
         z, h, logp = self._xuoi(X)
         n, hang = len(X), np.arange(len(X))
-        d2 = np.exp(logp)  #: $\delta$ của lớp cuối: xác suất trừ đáp án, chia số mẫu.
+        d2 = np.exp(logp)  #: δ của lớp cuối: xác suất trừ đáp án, chia số mẫu.
         d2[hang, y] -= 1
         d2 /= n
-        d1 = (d2 @ self.p["W2"].T) * (z > 0)  #: $\delta$ của lớp giữa.
+        d1 = (d2 @ self.p["W2"].T) * (z > 0)  #: δ của lớp giữa.
         return float(-logp[hang, y].mean()), {"W1": X.T @ d1, "b1": d1.sum(axis=0), "W2": h.T @ d2, "b2": d2.sum(axis=0)}  #: Loss, và gradient cùng tên cùng shape với tham số.
 
     def doan(self, X):

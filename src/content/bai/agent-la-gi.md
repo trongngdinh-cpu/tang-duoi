@@ -162,7 +162,7 @@ def chay(p, n, kiem=0.0, lai=2):  #: `p` là xác suất đúng mỗi bước, `
         else:  #: `else` của vòng `for` chạy khi đã hết lượt mà không gặp `break`: làm lại mãi vẫn sai.
             return False, goi
     return True, goi
-truong_hop = [
+truong_hop = [  #: So năm cách: chính xác hơn, kiểm nhiều hơn, hoặc ít bước hơn.
     ("95% mỗi bước, không kiểm tra", (0.95, 15)),
     ("99% mỗi bước, không kiểm tra", (0.99, 15)),
     ("95%, bắt được 80% lỗi và làm lại", (0.95, 15, 0.8)),

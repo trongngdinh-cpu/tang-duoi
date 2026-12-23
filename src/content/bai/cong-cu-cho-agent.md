@@ -128,10 +128,10 @@ def go_sai(t):  #: Đổi ngẫu nhiên một chữ cái, như khi agent nghe nh
     i = r.randrange(len(t))
     return t[:i] + r.choice("aeiou") + t[i + 1:]
 def chay(kieu, toi_da=8):
-    dich = r.choice(TEN)
+    dich = r.choice(TEN)  #: Tên đúng, và tên agent gõ nhầm.
     doan = go_sai(dich)
     for buoc in range(1, toi_da + 1):
-        if doan == dich:
+        if doan == dich:  #: Gõ trúng tên thì xong, ghi lại mất mấy bước.
             return True, buoc
         if kieu == "404":  #: Không biết sai ở đâu, phần lớn là gõ lại y như cũ hoặc đoán mò.
             if r.random() < 0.5:

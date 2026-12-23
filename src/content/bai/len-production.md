@@ -141,7 +141,7 @@ GIO = 24 * 365
 def nam(hong, tb):  #: Một năm của một dịch vụ, từng giờ một. Hỏng `hong` phần thời gian, mỗi đợt kéo dài trung bình `tb` giờ.
     ds, h = [], False
     for _ in range(GIO):
-        if h:
+        if h:  #: Đang hỏng thì mỗi giờ có cơ hội sống lại. Đang sống thì mỗi giờ có một chút nguy cơ hỏng.
             h = r.random() > 1 / tb
         else:
             h = r.random() < hong / tb / (1 - hong)
@@ -159,7 +159,7 @@ def chon(thang, i):  #: Bậc đầu tiên còn sống ở giờ thứ `i`.
 for ten, thang in (("chỉ có model chính", [BAC[0], BAC[3]]), ("đủ bốn bậc", BAC)):
     dem = {b[0]: 0 for b in thang}
     ich = 0
-    for i in range(GIO):
+    for i in range(GIO):  #: Từng giờ một trong năm: hôm đó dùng được bậc nào, và giúp được bao nhiêu khách.
         b = chon(thang, i)
         dem[b[0]] += 1
         ich += b[1]

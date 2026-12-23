@@ -169,11 +169,11 @@ for epoch in range(1, 21):
     for k in range(0, len(a), 32):
         i = a[k:k + 32]
         z, h, p = xuoi(X[i])
-        d2 = p.copy()  #: $\delta_2 = (p - y)/n$. Trừ 1 ở đúng ô của đáp án.
+        d2 = p.copy()  #: δ₂ = (p − y)/n. Trừ 1 ở đúng ô của đáp án.
         d2[np.arange(len(i)), y[i]] -= 1
         d2 /= len(i)
-        d1 = (d2 @ W2.T) * (z > 0)  #: $\delta_1$: đi ngược qua `W2`, rồi chỉ cho qua những neuron đang mở.
-        W2 -= 0.3 * h.T @ d2  #: Đầu vào của lớp nhân với $\delta$ của lớp.
+        d1 = (d2 @ W2.T) * (z > 0)  #: δ₁: đi ngược qua `W2`, rồi chỉ cho qua những neuron đang mở.
+        W2 -= 0.3 * h.T @ d2  #: Đầu vào của lớp nhân với δ của lớp.
         b2 -= 0.3 * d2.sum(0)
         W1 -= 0.3 * X[i].T @ d1
         b1 -= 0.3 * d1.sum(0)

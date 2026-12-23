@@ -41,7 +41,7 @@ class So:
         ra = So(math.exp(self.v), (self,))
 
         def nguoc():
-            self.g += ra.v * ra.g  #: Đạo hàm của $e^x$ là chính nó.
+            self.g += ra.v * ra.g  #: Đạo hàm của eˣ là chính nó.
         ra._nguoc = nguoc
         return ra
 

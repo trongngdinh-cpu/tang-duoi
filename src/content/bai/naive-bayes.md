@@ -153,7 +153,7 @@ def sinh(n):
     X = np.array([r.multinomial(12, B if c else A) for c in y])  #: Mỗi câu là 12 từ bốc **độc lập** theo tần suất của lớp. Đúng y giả định của Naive Bayes.
     return X, y
 Xt, yt = sinh(3000)
-for n in (20, 100, 1000, 5000):
+for n in (20, 100, 1000, 5000):  #: Tăng dần số câu train, cả hai model học trên cùng dữ liệu.
     X, y = sinh(n)
     a = MultinomialNB().fit(X, y).score(Xt, yt)
     b = LogisticRegression(max_iter=500).fit(X, y).score(Xt, yt)

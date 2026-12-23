@@ -141,7 +141,7 @@ def hoc(ids, nhan, he_so):  #: Học bằng cách đếm, chỉ tính ở nhữn
             continue
         for m in range(1, min(i, 6) + 1):  #: Ghi cho mọi độ dài ngữ cảnh, từ 1 tới 6 token.
             dem[tuple(ids[i - m:i])][ids[i]] += he_so
-def viet(mo_dau, n=13):
+def viet(mo_dau, n=13):  #: Viết tiếp từng từ một, như mọi mô hình ngôn ngữ.
     ra, r = mo_dau.split(), random.Random(3)
     for _ in range(n):
         c = None

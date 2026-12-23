@@ -1,3 +1,4 @@
+import { tachGiang } from '../../src/lib/giang';
 import { describe, expect, test } from 'vitest';
 import { binarySearchFrames, parseNumbers, worstCompares, BS_STEPS } from '../../src/lib/algos/binarySearch';
 import { checkPuzzle, type Op } from '../../src/lib/algos/stackPuzzle';
@@ -235,4 +236,11 @@ describe('Định dạng bài học', () => {
   });
   test.each([[':::hoi a\nHỏi?\n- [ ] một :: vì\n- [ ] hai :: vì\n:::', 'đúng 1 đáp án đúng'], [':::hoi a\nHỏi?\n- [x] một\n- [ ] hai :: vì\n:::', 'thiếu " :: "'], [':::lab\n## A', 'chưa đóng'], [':::la\n:::', 'không có khối']])('báo lỗi rõ: %j', (mid, msg) => expect(() => parseSteps(steps(mid))).toThrow(msg));
   test('thiếu bước thì không dựng được', () => expect(() => parseSteps('# 1. A\nchữ')).toThrow('đủ 10 bước'));
+});
+
+describe('Đọc code từng dòng', () => {
+  const { code, giang } = tachGiang('import os\nx = 1  #: Gán.\ny = 2\n\ndef f(a):\n    b = a\n    return b  #: Trả về.\nprint(f(x))');
+  test('ô code sạch, không còn dấu giảng', () => expect(code).not.toContain('#:'));
+  test('dòng mở khối mới đi với lời giảng kế tiếp', () => expect(giang.map((g) => [g.tu, g.dong.length, g.moc])).toEqual([[1, 3, 1], [5, 4, 2]]));
+  test('mỗi dòng code chỉ nằm trong một nhóm', () => expect(giang.flatMap((g) => g.dong).join('\n')).toBe(code.replace('\n\n', '\n')));
 });

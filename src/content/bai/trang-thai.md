@@ -60,7 +60,7 @@ def buoc(ten, f):
     print(f"   {ten}: vừa làm")
     return so[ten]
 def quy_trinh(chet_sau=None):
-    for ten in ("tìm vé", "viết thư", "gửi thư"):
+    for ten in ("tìm vé", "viết thư", "gửi thư"):  #: Ba bước, chạy theo thứ tự. Có thể ra lệnh "chết" sau một bước.
         buoc(ten, lambda: f"kết quả {ten}")
         if ten == chet_sau:
             print("   (sập)")
@@ -161,7 +161,7 @@ def chay(n, p, moi, tai=0):  #: `n` bước, mỗi bước có xác suất sập
         if moi and i % moi == 0:
             luu = i
             lam += tai
-    return lam
+    return lam  #: Tổng số bước đã phải làm, kể cả làm lại.
 cach = [("không lưu", 0, 0), ("lưu mỗi 10 bước", 10, 0.1), ("lưu từng bước", 1, 0.1)]
 for n in (10, 30, 100, 300):
     cot = []

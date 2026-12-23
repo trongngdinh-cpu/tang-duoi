@@ -158,7 +158,7 @@ def mo_phong(co, viec=400, nhan=8, ms=10.0):  #: 400 truy vấn đổ vào cùng
         buoc = min(x[0] for x in dang) / toc  #: Nhảy thẳng tới lúc có truy vấn đầu tiên xong.
         t += buoc
         con = []
-        for x in dang:
+        for x in dang:  #: Trừ phần việc vừa làm được. Ai xong thì ghi lại đã chờ bao lâu.
             x[0] -= buoc * toc
             if x[0] > 1e-9:
                 con.append(x)

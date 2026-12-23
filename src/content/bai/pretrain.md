@@ -155,7 +155,7 @@ uoc("Mini GPT Kiều", 3.5e5, 5000 * 48 * 96, 1, H100)  #: 5000 bước, mỗi b
 uoc("GPT-2 nhỏ", 1.24e8, 1e10, 8, H100)
 uoc("Model 7 tỉ", 7e9, 2e12, 1024, H100)
 uoc("Model 70 tỉ", 7e10, 1.5e13, 16384, H100)
-N = (1e24 / 120) ** 0.5  #: Thay $D = 20N$ vào $C = 6ND$ thì được $C = 120 N^2$. Giải ra $N$.
+N = (1e24 / 120) ** 0.5  #: Thay D = 20N vào C = 6ND thì được C = 120N². Giải ra N.
 print(f"Chinchilla cho 1e24 phép tính: N = {N:.1e} tham số, D = {20 * N:.1e} token")
 :::
 

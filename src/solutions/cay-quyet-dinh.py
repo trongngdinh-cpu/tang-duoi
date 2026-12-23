@@ -8,7 +8,7 @@ class Cay:
         self.goc = self._dung(X, y, 0)
         return self
 
-    def _cat(self, X, y):
+    def _cat(self, X, y):  #: Tìm câu hỏi tốt nhất cho nhóm này: thử mọi cột, mọi ngưỡng.
         tot = (np.inf, None, None)
         lan = lambda v: len(v) - (np.bincount(v) ** 2).sum() / len(v)  #: Gini nhân với số mẫu, viết gọn lại. Nhân sẵn để cộng hai bên là so được luôn.
         for j in range(X.shape[1]):

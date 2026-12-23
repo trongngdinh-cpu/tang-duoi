@@ -142,9 +142,9 @@ def tien(cache=False, chon=False, nho=False, ra=350):
         v, c, x = GIA["nhỏ" if chon and de else "lớn"]  #: Câu dễ thì dùng model nhỏ.
         dau, moi = 3000 + cu * 400, 80  #: Phần cũ: lời dặn cộng lịch sử. Phần mới: câu hỏi vừa gõ.
         tong += (dau * (c if cache else v) + moi * v + ra * x) / 1e6
-    return tong
+    return tong  #: Tổng tiền của cả 20 nghìn lượt.
 goc = tien()
-cach = [
+cach = [  #: Thử từng cách tiết kiệm một, rồi gộp cả bốn.
     ("ban đầu", {}),
     ("trả lời ngắn lại", dict(ra=150)),
     ("prompt caching", dict(cache=True)),

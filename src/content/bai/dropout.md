@@ -139,14 +139,14 @@ def dich(X, r):  #: Augmentation: đẩy ảnh lệch tối đa một điểm th
     for x in X:
         ra.append(np.roll(x.reshape(8, 8), r.integers(-1, 2, 2), (0, 1)).ravel())
     return np.stack(ra)
-def chay(p=0.0, wd=0.0, aug=False, hat=0):
+def chay(p=0.0, wd=0.0, aug=False, hat=0):  #: Một lần train trọn vẹn, có thể bật dropout, weight decay, augmentation.
     r = np.random.default_rng(hat)
     W = r.normal(0, (2 / 64) ** 0.5, (64, 128))
     V = r.normal(0, 0.05, (128, 10))
-    for _ in range(400):
+    for _ in range(400):  #: 400 bước, mỗi bước 32 ảnh.
         i = r.choice(a, 32)
         x = dich(X[i], r) if aug else X[i]
-        m = (r.random((32, 128)) >= p) / (1 - p)  #: Mặt nạ dropout: 0 hoặc $1/(1-p)$. Khi `p` bằng 0 thì toàn số 1.
+        m = (r.random((32, 128)) >= p) / (1 - p)  #: Mặt nạ dropout: 0 hoặc 1/(1 − p). Khi `p` bằng 0 thì toàn số 1.
         z = x @ W
         h = np.maximum(z, 0) * m
         s = h @ V

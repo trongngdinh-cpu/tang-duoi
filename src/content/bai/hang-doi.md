@@ -156,7 +156,7 @@ def nhan():  #: Nhận một việc: đánh dấu là của mình trong `HAN` gi
         "(SELECT id FROM viec WHERE tt = 'chờ' AND han <= ? ORDER BY id LIMIT 1) RETURNING id, ten, lan",
         (gio() + HAN, gio()),
     ).fetchone()
-def con_viec():
+def con_viec():  #: Còn bao nhiêu việc đang chờ.
     return db.execute("SELECT count(*) FROM viec WHERE tt = 'chờ'").fetchone()[0]
 async def worker(w, chet):
     while con_viec():

@@ -165,7 +165,7 @@ def giay(cach, d):
             tong += GIAY[viec]
     return tong
 for ten, c in CACH.items():
-    t = sorted(giay(c, d) for d in doi)
+    t = sorted(giay(c, d) for d in doi)  #: Thời gian build của cả 200 lần, xếp từ nhanh tới chậm.
     print(f"{ten:30} thường {t[100]:4} giây   lâu nhất {t[-1]:4} giây   cả tháng {sum(t) / 3600:5.1f} giờ chờ")
 :::
 

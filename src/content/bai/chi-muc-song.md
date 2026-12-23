@@ -153,7 +153,7 @@ def ngay(cat, kieu):  #: Một ngày: 2% số tài liệu bị sửa hoặc bị
         moi = list(d)
         if r.random() < 0.02:
             k = r.randrange(len(d))
-            if kieu == "sửa":
+            if kieu == "sửa":  #: Sửa thì số câu giữ nguyên. Chèn thì mọi câu phía sau bị đẩy đi một chỗ.
                 moi[k] = "câu sửa"
             else:
                 moi.insert(k, "câu chèn thêm")

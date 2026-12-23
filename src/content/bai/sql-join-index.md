@@ -167,7 +167,7 @@ CREATE INDEX doan_tl ON doan (tai_lieu_id);
 INSERT INTO tai_lieu VALUES (1, 'A', 'Nội quy A'), (2, 'B', 'Nội quy B');
 INSERT INTO doan VALUES (1, 1, 'A nghỉ 12 ngày', 0.9, 0.1), (2, 2, 'B nghỉ 20 ngày', 1.0, 0.0), (3, 1, 'A đi làm lúc 8 giờ', 0.1, 0.9);
 """)
-hoi = (1.0, 0.0)            # vector của câu "được nghỉ mấy ngày"  #: Vector của câu hỏi.
+hoi = (1.0, 0.0)  #: Vector của câu hỏi "được nghỉ mấy ngày".
 print(db.execute("""
 SELECT doan.chu, tai_lieu.ten, doan.v0 * ? + doan.v1 * ? AS diem  #: `v0 * ? + v1 * ?` là tích vô hướng, đo độ giống nhau.
 FROM doan JOIN tai_lieu ON doan.tai_lieu_id = tai_lieu.id  #: Mỗi đoạn cần biết nó thuộc tài liệu của ai.

@@ -140,7 +140,7 @@ def hoc(cap, buoc):
 
 :::chay dem_roi_nen.py
 import numpy as np
-cau = [c.split() for c in (
+cau = [c.split() for c in (  #: 14 câu ngắn, lặp lại 3 lần cho có số lượng.
     "tôi nuôi mèo", "bạn nuôi chó", "mèo ăn cá", "chó ăn thịt", "mèo có lông", "chó có lông", "tôi lái xe",
     "bạn lái tàu", "xe chạy nhanh", "tàu chạy nhanh", "sửa xe hỏng", "sửa tàu hỏng", "nuôi mèo con", "nuôi chó con",
 ) * 3]

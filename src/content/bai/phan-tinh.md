@@ -136,10 +136,10 @@ def chay(bat, oan, lan=3, p_dung=0.6, p_sua=0.5, p_hong=0.4):  #: `bat`: khả n
         else:
             dung = r.random() < p_sua  #: Sửa một bài sai thì 50% thành đúng.
     return dung
-def ti_le(bat, oan):
+def ti_le(bat, oan):  #: Chạy 20 nghìn lần rồi lấy tỉ lệ đúng.
     return sum(chay(bat, oan) for _ in range(20000)) / 20000
 print(f"không soát lại: {ti_le(0, 0):.0%} đúng")
-nguoi_cham = [
+nguoi_cham = [  #: Mỗi người chấm có hai con số: bắt được bài sai, và chê oan bài đúng.
     ("chạy test thật", 0.95, 0.02),
     ("model khác chấm theo tiêu chí", 0.7, 0.15),
     ("tự hỏi mình 'chắc chưa?'", 0.3, 0.3),

@@ -3,7 +3,7 @@ async def cuon(may, ban, so, cum, them=1, thieu=0, cho=30):
         raise ValueError("phải cho phép dư hoặc thiếu ít nhất một máy")
     cu, moi = list(may), []  #: Máy chạy bản cũ và máy chạy bản mới.
 
-    async def doi(ten):
+    async def doi(ten):  #: Chờ một máy sẵn sàng.
         for lan in range(cho):
             if await cum.san_sang(ten):  #: Hỏi thăm tới khi máy sẵn sàng, có giới hạn số lần.
                 return True

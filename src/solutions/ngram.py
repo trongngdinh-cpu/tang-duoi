@@ -6,7 +6,7 @@ class NGram:
         self.n, self.V, self.k, self.dem = n, V, k, defaultdict(Counter)  #: `defaultdict(Counter)`: ngữ cảnh nào chưa gặp thì tự có một bảng đếm rỗng.
 
     def _canh(self, truoc):
-        return tuple(truoc[len(truoc) - self.n + 1:]) if self.n > 1 else ()  #: Lấy $n - 1$ token cuối cùng làm ngữ cảnh. Phải là tuple mới làm key của dict được.
+        return tuple(truoc[len(truoc) - self.n + 1:]) if self.n > 1 else ()  #: Lấy n − 1 token cuối cùng làm ngữ cảnh. Phải là tuple mới làm key của dict được.
 
     def hoc(self, ids):
         for i in range(self.n - 1, len(ids)):

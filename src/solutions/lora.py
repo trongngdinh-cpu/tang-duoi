@@ -3,7 +3,7 @@ import numpy as np
 class LoRA:
     def __init__(self, W, r, alpha, hat=0):
         vao, ra = W.shape
-        self.W, self.s = W, alpha / r  #: Trọng số gốc, đóng băng. `s` là hệ số $\alpha / r$.
+        self.W, self.s = W, alpha / r  #: Trọng số gốc, đóng băng. `s` là hệ số α/r.
         self.A, self.B = np.random.default_rng(hat).normal(0, 1 / r, (r, vao)), np.zeros((ra, r))  #: A ngẫu nhiên, B toàn 0, nên lúc đầu phần sửa đúng bằng 0.
 
     def xuoi(self, x):

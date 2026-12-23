@@ -133,7 +133,7 @@ def sinh(n):  #: Tạo `n` mẫu, có nhiễu độ lệch 0.3.
 xv, yv = sinh(5000)  #: Tập val rất lớn, để con số đo được ổn định.
 def khop(bac, n, lan=40):
     a, b = [], []
-    def bang(t):  #: Các cột $1, x, x^2, ...$ tới bậc cần dùng. Chia 2 để số mũ cao không quá lớn.
+    def bang(t):  #: Các cột 1, x, x², ... tới bậc cần dùng. Chia 2 để số mũ cao không quá lớn.
         return (t[:, None] / 2) ** np.arange(bac + 1)
     for _ in range(lan):  #: Lặp 40 lần với 40 bộ train khác nhau, vì một lần thì may rủi quá.
         x, y = sinh(n)

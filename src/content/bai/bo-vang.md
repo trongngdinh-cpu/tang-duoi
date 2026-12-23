@@ -163,15 +163,15 @@ def em(ds, vong=20):  #: Vừa đoán nhãn vừa đoán ai giỏi, lặp cho t�
                 b *= 1 - g if v else g
             moi.append(a / (a + b))
         p = moi
-    return [x > 0.5 for x in p], gioi
-nhom = [
+    return [x > 0.5 for x in p], gioi  #: Trả về nhãn đoán được, và độ giỏi đoán được của từng người.
+nhom = [  #: Ba tình huống: mọi người ngang nhau, một người giỏi giữa đám ẩu.
     ("ba người như nhau", (0.8, 0.8, 0.8)),
     ("một giỏi, hai ẩu", (0.95, 0.6, 0.6)),
     ("bốn ẩu, một giỏi", (0.55, 0.55, 0.55, 0.55, 0.92)),
 ]
 for ten, ps in nhom:
     ds = [nguoi(p) for p in ps]
-    nh, g = em(ds)
+    nh, g = em(ds)  #: So hai cách gộp phiếu trên cùng bộ phiếu.
     print(f"{ten:20} bỏ phiếu đều {dung(bau(ds)):.0%}   cân theo độ giỏi {dung(nh):.0%}   máy đoán độ giỏi: {', '.join(f'{x:.0%}' for x in g)}")
 :::
 

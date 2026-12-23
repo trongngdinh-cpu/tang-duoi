@@ -143,15 +143,15 @@ def tro_ly(gui, hoi, cho=lambda s: None):  #: Đây là **code cần test**. `gu
     tin, thu = [{"role": "user", "content": hoi}], 0
     while True:
         ma, r = gui({"messages": tin})
-        if ma == 429 and thu < 3:
+        if ma == 429 and thu < 3:  #: Quá tải: chờ gấp đôi rồi gọi lại, tối đa 3 lần.
             thu += 1
             cho(2 ** thu)
             continue
         if ma != 200:
             return f"lỗi {ma}"
-        if r["stop_reason"] != "tool_use":
+        if r["stop_reason"] != "tool_use":  #: Không đòi chạy hàm nữa thì đó là câu trả lời cuối.
             return r["content"][0]["text"]
-        g = r["content"][0]
+        g = r["content"][0]  #: Chạy hàm, gửi kết quả lại kèm đúng `id`.
         kq = {"type": "tool_result", "tool_use_id": g["id"], "content": str(sum(g["input"]["so"]))}
         tin += [{"role": "assistant", "content": r["content"]}, {"role": "user", "content": [kq]}]
 s, ngu = MayChuGia((429, {}), goi_ham("cong", {"so": [2, 3]}), noi("Bằng 5.")), []  #: Kịch bản: quá tải, rồi đòi chạy hàm, rồi trả lời.

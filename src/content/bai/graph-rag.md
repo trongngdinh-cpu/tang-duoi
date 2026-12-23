@@ -155,7 +155,7 @@ def hai_chang(da):
 def du(da, ds):  #: Đã có đủ cả hai dữ kiện chưa.
     return f"{da} do {ql[da]} quản lý" in ds and f"{ql[da]} ngồi ở {phong[ql[da]]}" in ds
 thu = r.sample(list(ql), 100)
-cach = [
+cach = [  #: Ba cách tìm, chấm trên cùng 100 dự án.
     ("tìm một lần, lấy 5 đoạn", lambda d: mot_lan(d, 5)),
     ("tìm một lần, lấy 50 đoạn", lambda d: mot_lan(d, 50)),
     ("đi hai chặng, 2 đoạn", hai_chang),

@@ -125,10 +125,10 @@ for c in CTY:  #: 60 công ty, mỗi công ty 5 mục, mỗi mục một đoạn
         hoi.append((len(kho) - 1, [c] + m.split()))  #: Câu hỏi: tên công ty và mục cần tìm.
 def recall(ds, k=3):  #: Tìm bằng BM25, đếm số lần đoạn đúng vào 3 kết quả đầu.
     N = len(ds)
-    df = Counter(w for d in ds for w in set(d))
+    df = Counter(w for d in ds for w in set(d))  #: Mỗi từ có mặt trong bao nhiêu đoạn.
     tb = sum(map(len, ds)) / N
     dem = [Counter(d) for d in ds]
-    def bm25(c, q):
+    def bm25(c, q):  #: BM25: từ càng hiếm càng nặng, đoạn dài thì bị trừ bớt.
         dai = sum(c.values()) / tb
         diem = 0
         for w in q:
@@ -138,7 +138,7 @@ def recall(ds, k=3):  #: Tìm bằng BM25, đếm số lần đoạn đúng vào
         return diem
     trung = 0
     for i, q in hoi:
-        s = [bm25(c, q) for c in dem]
+        s = [bm25(c, q) for c in dem]  #: Chấm điểm mọi đoạn cho câu hỏi này, rồi xem đoạn đúng có trong 3 đầu không.
         trung += i in sorted(range(N), key=lambda j: -s[j])[:k]
     return trung / len(hoi)
 print(f"đoạn trần                      {recall([d for _, _, d in kho]):.0%}")

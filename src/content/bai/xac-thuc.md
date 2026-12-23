@@ -162,7 +162,7 @@ def cham(mk, muoi, vong):  #: PBKDF2 viết tay: băm đi băm lại `vong` lầ
         kq = bytes(a ^ b for a, b in zip(kq, u))
     return kq
 t = time.perf_counter()
-for i in range(50000):
+for i in range(50000):  #: Đo xem mỗi giây băm được bao nhiêu mật khẩu.
     hashlib.sha256(b"x%d" % i).digest()
 nhanh = 50000 / (time.perf_counter() - t)
 t = time.perf_counter()

@@ -130,7 +130,7 @@ def bac(z):  #: Hàm bậc thang: từ 0 trở lên thì bắn (1), còn lại i
     return (z >= 0).astype(int)
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])  #: Bốn trường hợp của hai đầu vào.
 W1 = np.array([[1, -1], [1, -1]])  #: Mỗi **cột** là một neuron. Cột đầu (1, 1), cột sau (−1, −1).
-b1 = np.array([-0.5, 1.5])  #: Neuron đầu: $a + b \ge 0{,}5$, tức là OR. Neuron sau: $a + b \le 1{,}5$, tức là không phải cả hai (NAND).
+b1 = np.array([-0.5, 1.5])  #: Neuron đầu: a + b ≥ 0,5, tức là OR. Neuron sau: a + b ≤ 1,5, tức là không phải cả hai (NAND).
 w2, b2 = np.array([1, 1]), -1.5  #: Neuron cuối cần cả hai cùng bắn: AND.
 H = bac(X @ W1 + b1)  #: Bốn mẫu đi qua hai neuron trong một phép nhân.
 print("lớp giữa (OR, NAND):\n", H)  #: Mẫu (0,1) và (1,0) giờ nằm **cùng một chỗ** là (1,1). Vì vậy lớp sau chia được.

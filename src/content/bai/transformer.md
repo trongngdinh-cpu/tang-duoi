@@ -156,9 +156,9 @@ def di_qua(x, tat):
 :::chay dem_llm.py
 def dem(V, d, L, h, hk, mlp, chung, hai_nhanh):  #: `V` số token, `d` số chiều, `L` số khối, `h` số đầu query, `hk` số đầu key và value.
     dk = d // h
-    attn = d * h * dk  #: $W_Q$
-    attn += 2 * d * hk * dk  #: $W_K$ và $W_V$. Ít đầu hơn thì nhẹ hơn: đó là grouped-query.
-    attn += h * dk * d  #: $W_O$
+    attn = d * h * dk  #: W_Q
+    attn += 2 * d * hk * dk  #: W_K và W_V. Ít đầu hơn thì nhẹ hơn: đó là grouped-query.
+    attn += h * dk * d  #: W_O
     m = (3 if hai_nhanh else 2) * d * mlp  #: MLP thường có 2 ma trận. SwiGLU của Llama có 3.
     bang_tu = V * d * (1 if chung else 2)  #: Dùng chung bảng từ cho đầu vào và lớp cuối thì chỉ tính một lần.
     return L * (attn + m) + bang_tu

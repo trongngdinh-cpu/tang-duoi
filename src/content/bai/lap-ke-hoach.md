@@ -165,7 +165,7 @@ def ke_hoach(can, sua):  #: `sua` là số lần được phép lập lại kế
             return False, t, goi
         t += MODEL  #: Có việc hỏng: gọi model lập lại phần còn thiếu, giữ nguyên phần đã xong.
         goi += 1
-bo = [nhiem_vu() for _ in range(3000)]
+bo = [nhiem_vu() for _ in range(3000)]  #: Cùng một bộ 3000 nhiệm vụ cho cả ba kiểu, để so cho công bằng.
 cach = [
     ("ReAct, từng bước", react),
     ("kế hoạch cứng", lambda c: ke_hoach(c, 0)),

@@ -5,7 +5,7 @@ class Cay:
         self.sau, self.cot, self.r = sau, cot, r
 
     def fit(self, X, y):
-        self.goc = self._dung(X, y, 0)
+        self.goc = self._dung(X, y, 0)  #: Dựng cây từ gốc, giống bài decision tree.
         return self
 
     def _dung(self, X, y, sau):
