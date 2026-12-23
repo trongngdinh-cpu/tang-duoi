@@ -71,6 +71,21 @@ Hai nhóm hình trăng khuyết ôm nhau. K-means với k = 2 cho kết quả g�
 # 4. Gán rồi dời
 > Dấu cộng là tâm cụm.
 
+## Tính tay một lần
+
+Sáu điểm trên một đường: 1, 2, 3, 10, 11, 12. Lấy $k = 2$, hai tâm ban đầu ở 1 và 2.
+
+| Vòng | Cụm của tâm trái | Cụm của tâm phải | Tâm mới |
+|---|---|---|---|
+| 1 | 1 | 2, 3, 10, 11, 12 | 1 và 7,6 |
+| 2 | 1, 2, 3 | 10, 11, 12 | 2 và 11 |
+| 3 | 1, 2, 3 | 10, 11, 12 | không đổi, dừng |
+
+Ở vòng 2, điểm 3 cách 1 hai bước và cách 7,6 bốn bước rưỡi, nên nó đổi cụm. Dù bắt đầu rất tệ, chỉ cần hai vòng là tới nơi. Nhưng không phải lúc nào cũng may như vậy, nhất là khi có nhiều cụm.
+
+**Vì sao chắc chắn dừng?** Mỗi bước làm $J$ giảm hoặc giữ nguyên, và số cách chia điểm vào cụm là hữu hạn. Không thể giảm mãi.
+
+
 :::thuat khoa=k-means
 ## K-means
 goi: gom(diem, tam)
@@ -118,18 +133,22 @@ import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import silhouette_score
-
-cau = ["quên mật khẩu rồi", "đổi mật khẩu ở đâu", "mật khẩu không đúng", "đăng nhập bị báo sai mật khẩu",
-       "bao giờ giao hàng", "giao hàng mất mấy ngày", "hàng giao chậm quá", "đơn hàng chưa giao",
-       "hoàn tiền thế nào", "bao lâu thì được hoàn tiền", "tiền hoàn về thẻ chưa", "muốn hoàn tiền đơn này"]
-V = TfidfVectorizer().fit(cau); X = V.transform(cau).toarray()
+cau = [  #: Không có nhãn nào cả. Máy phải tự tìm ra các nhóm.
+    "quên mật khẩu rồi", "đổi mật khẩu ở đâu", "mật khẩu không đúng", "đăng nhập bị báo sai mật khẩu",
+    "bao giờ giao hàng", "giao hàng mất mấy ngày", "hàng giao chậm quá", "đơn hàng chưa giao",
+    "hoàn tiền thế nào", "bao lâu thì được hoàn tiền", "tiền hoàn về thẻ chưa", "muốn hoàn tiền đơn này",
+]
+V = TfidfVectorizer().fit(cau)
+X = V.transform(cau).toarray()  #: Mỗi câu thành một vector, mỗi từ một chiều.
 for k in (2, 3, 4, 6):
-    m = KMeans(k, n_init=10, random_state=0).fit(X)
-    print(f"k={k}: J {m.inertia_:.2f}, silhouette {silhouette_score(X, m.labels_):.3f}")
+    m = KMeans(k, n_init=10, random_state=0).fit(X)  #: `n_init=10`: chạy 10 lần từ 10 chỗ bắt đầu khác nhau, giữ lần tốt nhất.
+    print(f"k={k}: J {m.inertia_:.2f}, silhouette {silhouette_score(X, m.labels_):.3f}")  #: J luôn giảm khi tăng k, nên không dùng để chọn k được. Silhouette thì có đỉnh.
 m = KMeans(3, n_init=10, random_state=0).fit(X)
 tu = np.array(V.get_feature_names_out())
 for c in range(3):
-    print("cụm", c, "| từ nổi bật:", ", ".join(tu[np.argsort(-m.cluster_centers_[c])[:3]]), "| ví dụ:", cau[int(np.flatnonzero(m.labels_ == c)[0])])
+    noi_bat = tu[np.argsort(-m.cluster_centers_[c])[:3]]  #: Tâm cụm cũng là một vector trên các từ. Chiều nào lớn thì từ đó đặc trưng cho cụm.
+    vi_du = cau[int(np.flatnonzero(m.labels_ == c)[0])]  #: Câu đầu tiên thuộc cụm này.
+    print("cụm", c, "| từ nổi bật:", ", ".join(noi_bat), "| ví dụ:", vi_du)
 :::
 
 Với dữ liệu thật, hãy dùng embedding thay cho đếm từ, rồi nhờ LLM đọc vài câu mỗi cụm để đặt tên.

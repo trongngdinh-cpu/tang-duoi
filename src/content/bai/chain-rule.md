@@ -70,6 +70,33 @@ Vì sao đi ngược từ loss, không đi xuôi từ từng trọng số?
 - [ ] Vì đi ngược tốn ít bộ nhớ hơn :: Ngược lại, đi ngược phải giữ mọi giá trị trung gian. Đây là lý do train tốn RAM hơn chạy.
 :::
 
+## Tính tay một lần
+
+$L = (w x + b - y)^2$ với $w = 2$, $x = 3$, $b = 1$, $y = 5$.
+
+**Đi xuôi**, mỗi phép nhỏ một tên:
+
+| Nút | Phép | Giá trị |
+|---|---|---|
+| $u$ | $w \cdot x$ | 6 |
+| $v$ | $u + b$ | 7 |
+| $e$ | $v - y$ | 2 |
+| $L$ | $e^2$ | 4 |
+
+**Đi ngược**, bắt đầu từ $dL/dL = 1$:
+
+| Đạo hàm | Cách tính | Kết quả |
+|---|---|---|
+| $dL/de$ | $1 \times 2e$ | 4 |
+| $dL/dv$ | $4 \times 1$ (trừ thì chuyển nguyên) | 4 |
+| $dL/db$ | $4 \times 1$ (cộng thì chuyển nguyên) | 4 |
+| $dL/du$ | $4 \times 1$ | 4 |
+| $dL/dw$ | $4 \times x = 4 \times 3$ (nhân thì đổi chéo) | **12** |
+
+**Thử lại:** tăng $w$ thêm 0,001 thì $v = 7{,}003$, $e = 2{,}003$, $L = 4{,}012$. Tăng 0,012, đúng bằng $12 \times 0{,}001$.
+
+Vì sao đi ngược chứ không đi xuôi? Vì có rất nhiều trọng số mà chỉ có **một** loss. Đi ngược một lượt là có đạo hàm theo **mọi** trọng số. Đi xuôi thì phải làm lại từ đầu cho từng trọng số.
+
 # 4. Xuôi một lượt, ngược một lượt
 > L = (w·x + b - y)². Theo dõi số ở dưới mỗi nút.
 
@@ -124,21 +151,24 @@ Ba quy tắc nhớ nhanh: **cộng thì chia nguyên, nhân thì đổi chéo, m
 
 :::chay backprop_logistic.py
 import numpy as np
-
 r = np.random.default_rng(0)
-X, y = r.normal(size=(200, 2)), None
-y = (X[:, 0] - 2 * X[:, 1] > 0.3).astype(float)
+X = r.normal(size=(200, 2))  #: 200 điểm trên mặt phẳng.
+y = (X[:, 0] - 2 * X[:, 1] > 0.3).astype(float)  #: Nhãn 0 hoặc 1, tùy điểm nằm phía nào của một đường thẳng.
 w, b = np.zeros(2), 0.0
+be = 1e-12  #: Số rất nhỏ, thêm vào để không bao giờ lấy log của 0 hoặc chia cho 0.
 for buoc in range(301):
-    z = X @ w + b                                   # xuôi
-    p = 1 / (1 + np.exp(-z))
-    L = -(y * np.log(p + 1e-12) + (1 - y) * np.log(1 - p + 1e-12)).mean()
-    dp = -(y / (p + 1e-12) - (1 - y) / (1 - p + 1e-12)) / len(y)   # ngược
-    dz = dp * p * (1 - p)
-    dw, db = X.T @ dz, dz.sum()
-    w -= 2.0 * dw; b -= 2.0 * db
-    if buoc % 100 == 0: print(f"bước {buoc:3}: loss {L:.3f}, đúng {((p > 0.5) == y).mean():.0%}")
-print("dz rút gọn thành (p - y)/n:", np.allclose(dz, (p - y) / len(y)))
+    z = X @ w + b  #: **Xuôi 1.** Điểm số của từng mẫu.
+    p = 1 / (1 + np.exp(-z))  #: **Xuôi 2.** Sigmoid đổi điểm số thành xác suất.
+    L = -(y * np.log(p + be) + (1 - y) * np.log(1 - p + be)).mean()  #: **Xuôi 3.** Cross-entropy. Nhãn là 1 thì chỉ còn vế đầu, nhãn là 0 thì chỉ còn vế sau.
+    dp = -(y / (p + be) - (1 - y) / (1 - p + be)) / len(y)  #: **Ngược 3.** Đạo hàm của log là 1 chia. Chia `len(y)` vì loss lấy trung bình.
+    dz = dp * p * (1 - p)  #: **Ngược 2.** Nhân với đạo hàm của sigmoid.
+    dw = X.T @ dz  #: **Ngược 1.** Nhân thì đổi chéo, nên nhận `X`. Mỗi trọng số cộng dồn từ mọi mẫu.
+    db = dz.sum()  #: Cộng thì chuyển nguyên, cộng dồn từ mọi mẫu.
+    w -= 2.0 * dw
+    b -= 2.0 * db
+    if buoc % 100 == 0:
+        print(f"bước {buoc:3}: loss {L:.3f}, đúng {((p > 0.5) == y).mean():.0%}")
+print("dz rút gọn thành (p - y)/n:", np.allclose(dz, (p - y) / len(y)))  #: Hai dòng ngược 3 và ngược 2 gộp lại còn đúng một phép trừ. Code thật luôn viết dạng gọn này, vừa nhanh vừa không cần `be`.
 :::
 
 Dòng cuối là một món quà của toán: sigmoid gặp cross-entropy thì mọi thứ rút gọn còn $p - y$, sai bao nhiêu thì sửa bấy nhiêu.

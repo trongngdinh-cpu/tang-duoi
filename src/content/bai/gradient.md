@@ -70,6 +70,21 @@ Mô hình có 7 tỉ trọng số. Tính gradient bằng cách nhích từng tr�
 - [ ] 7 lần :: 7 tỉ, không phải 7.
 :::
 
+## Tính tay một lần
+
+$f(x, y) = x^2 y + 3y$ tại điểm $(2, 1)$.
+
+- Theo $x$, coi $y = 1$ là hằng số: $2xy = 4$.
+- Theo $y$, coi $x = 2$ là hằng số: $x^2 + 3 = 7$.
+
+Vậy $\nabla f = (4, 7)$. Đọc là: nhích $x$ thêm 0,01 thì $f$ tăng khoảng 0,04, nhích $y$ thêm 0,01 thì tăng khoảng 0,07.
+
+Muốn **giảm** $f$ nhanh nhất thì đi theo $(-4, -7)$: trừ vào cả hai, và trừ vào $y$ nhiều hơn vì $y$ có ảnh hưởng mạnh hơn.
+
+Dấu $\partial$ đọc là "đạo hàm riêng", chỉ để nhắc rằng còn những biến khác đang được giữ yên. Dấu $\nabla$ đọc là "nabla" hay "gradient".
+
+**Một mạng neural có 7 tỷ trọng số thì gradient là một vector 7 tỷ số.** Mỗi số nói: trọng số này nên tăng hay giảm, và quan trọng cỡ nào. Không ai vẽ được, nhưng ý nghĩa từng con số thì y hệt ví dụ hai biến ở trên.
+
 # 4. Nhích từng biến
 > Tính gradient rồi thử đi vài hướng.
 
@@ -119,20 +134,20 @@ def xem(p):
 
 :::chay gradient_hoi_quy.py
 import numpy as np
-
 r = np.random.default_rng(0)
-X = np.c_[r.normal(size=(100, 3)), np.ones(100)]     # cột cuối toàn 1 là độ lệch
-that = np.array([2.0, -1.0, 0.5, 3.0])
-y = X @ that + 0.1 * r.normal(size=100)
-L = lambda w: ((X @ w - y) ** 2).mean()
-
-w = np.zeros(4)
-cong_thuc = 2 / len(X) * X.T @ (X @ w - y)
-may_do = np.array([(L(w + 1e-5 * e) - L(w - 1e-5 * e)) / 2e-5 for e in np.eye(4)])
-print("công thức:", cong_thuc.round(4)); print("máy đo:   ", may_do.round(4))
-
+X = np.c_[r.normal(size=(100, 3)), np.ones(100)]  #: 100 mẫu, 3 đặc trưng, thêm một cột toàn số 1. Trọng số của cột này chính là độ lệch, nhờ vậy khỏi viết riêng.
+that = np.array([2.0, -1.0, 0.5, 3.0])  #: Bộ trọng số thật mà máy phải tìm ra.
+y = X @ that + 0.1 * r.normal(size=100)  #: Đáp án, có thêm chút nhiễu như dữ liệu thật.
+def L(w):  #: Loss: trung bình của bình phương sai số.
+    return ((X @ w - y) ** 2).mean()
+def dao_ham(w):  #: Công thức ở bước 3. `X @ w - y` là sai số của từng mẫu, nhân `X.T` để gom về từng trọng số.
+    return 2 / len(X) * X.T @ (X @ w - y)
+w = np.zeros(4)  #: Bắt đầu từ toàn số 0.
+may_do = np.array([(L(w + 1e-5 * e) - L(w - 1e-5 * e)) / 2e-5 for e in np.eye(4)])  #: `np.eye(4)` là ma trận đơn vị, mỗi hàng chỉ có một số 1. Nhờ vậy mỗi lượt chỉ nhích đúng một trọng số.
+print("công thức:", dao_ham(w).round(4))
+print("máy đo:   ", may_do.round(4))  #: Hai dòng phải giống nhau thì mới tin công thức.
 for buoc in range(200):
-    w -= 0.1 * 2 / len(X) * X.T @ (X @ w - y)        # đi ngược gradient
+    w -= 0.1 * dao_ham(w)  #: Đi ngược gradient, mỗi bước dài 0.1 lần độ dốc.
 print("sau 200 bước:", w.round(2), "| thật:", that, "| loss", round(L(w), 4))
 :::
 

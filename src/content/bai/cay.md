@@ -63,6 +63,34 @@ Cây nhị phân có 1 000 nút, cao nhất có thể là bao nhiêu tầng?
 - [ ] 500 tầng :: Không có gì bắt mỗi tầng phải có hai nút.
 :::
 
+## Các con số của một cái cây
+
+- **Chiều cao** (*height*): số tầng, tính từ gốc tới lá xa nhất.
+- **Độ sâu** (*depth*) của một nút: cách gốc bao nhiêu bước.
+- **Cân đối** (*balanced*): hai bên của mọi nút cao gần bằng nhau.
+
+Tầng đầu có 1 nút, tầng sau 2, rồi 4, 8, 16. Cây cao h tầng chứa được tới 2ʰ − 1 nút. Lật ngược lại: n nút cân đối thì cao khoảng log₂ n. Một triệu nút chỉ 20 tầng, một tỷ nút chỉ 30 tầng.
+
+:::chay cay_bang_tay.py
+class Nut:  #: Một nút: giá trị, và hai mũi tên. Không có con thì mũi tên là `None`.
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+cay = Nut("A", Nut("B", Nut("D")), Nut("C"))  #: Dựng từ trong ra ngoài: A có hai con B và C, B có con trái D.
+def dem(nut):  #: Đếm số nút. Viết bằng đúng khuôn đệ quy trên cây.
+    if nut is None:  #: Trường hợp dừng là cây **rỗng**, không phải là lá. Nhờ vậy không cần hỏi "có con trái không, có con phải không".
+        return 0
+    return 1 + dem(nut.left) + dem(nut.right)  #: Tôi, cộng mọi nút bên trái, cộng mọi nút bên phải.
+def ve(nut, sau=0):
+    if nut:
+        print("  " * sau + nut.val)  #: Làm việc với nút **trước** rồi mới xuống con: đó là duyệt trước.
+        ve(nut.left, sau + 1)
+        ve(nut.right, sau + 1)
+print("số nút:", dem(cay))
+ve(cay)
+:::
+
+Gần như mọi bài về cây đều là khuôn trên, chỉ thay hai chỗ: **cây rỗng thì trả về gì**, và **ghép kết quả hai bên thế nào**.
+
 # 4. Bốn cách đi hết cây
 > Khác nhau đúng một chỗ: ghi lại nút hiện tại lúc nào.
 
@@ -213,19 +241,19 @@ def tang(nut):
 > Decision tree chỉ là một cây các câu hỏi có hoặc không.
 
 :::chay cay_quyet_dinh.py
-cay = {
+cay = {  #: Mỗi nút hỏi "cột này có lớn hơn ngưỡng không". Trả lời có hoặc không thì đi về một nhánh. Lá là một chuỗi, tức là kết luận.
     "hoi": ("so_tu", 200),
     "co": {"hoi": ("co_link", 0.5), "co": "spam", "khong": "thường"},
     "khong": {"hoi": ("viet_hoa", 0.6), "co": "spam", "khong": "thường"},
 }
 
-def doan(nut, thu, sau=0):
-    if isinstance(nut, str):
+def doan(nut, thu, sau=0):  #: `thu` là một email, `sau` chỉ để in thụt vào cho đẹp.
+    if isinstance(nut, str):  #: Gặp chuỗi nghĩa là tới lá.
         return nut
-    ten, nguong = nut["hoi"]
-    re = "co" if thu[ten] > nguong else "khong"
+    ten, nguong = nut["hoi"]  #: Lấy câu hỏi của nút này.
+    re = "co" if thu[ten] > nguong else "khong"  #: So với ngưỡng để chọn nhánh.
     print("  " * sau + f"{ten} = {thu[ten]} > {nguong}? {re}")
-    return doan(nut[re], thu, sau + 1)
+    return doan(nut[re], thu, sau + 1)  #: Đi xuống **một** nhánh duy nhất. Nhánh kia không bao giờ được xem tới.
 
 print("→", doan(cay, {"so_tu": 40, "co_link": 1, "viet_hoa": 0.9}))
 :::

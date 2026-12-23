@@ -44,6 +44,17 @@ Sửa bài theo điểm thi thử nhiều lần thì bạn dần quen đề thi 
 # 3. Chia thế nào mới đúng
 > Câu hỏi quyết định: lúc dùng thật, mô hình sẽ gặp cái gì?
 
+## Vì sao điểm trên train không đáng tin
+
+Tưởng tượng một "model" chỉ làm một việc: cất hết bảng train, gặp dòng nào có sẵn thì đọc đáp án ra. Trên train nó đúng **100%**. Gặp dòng mới thì đoán bừa. Điểm train không phân biệt được **hiểu** với **thuộc lòng**, nên phải có dữ liệu mà model chưa từng thấy.
+
+**Rò rỉ dữ liệu** (*data leakage*) là khi thông tin của đáp án lọt vào lúc train bằng một đường mà lúc dùng thật sẽ không có. Hậu quả luôn giống nhau: điểm lúc thử rất đẹp, đưa ra dùng thì sập.
+
+Câu hỏi để bắt rò rỉ, hỏi cho **từng cột**: *vào đúng thời điểm phải đưa ra dự đoán, tôi đã có con số này chưa?* Đoán khách sắp hủy dịch vụ mà có cột "ngày hủy" thì hỏng ngay.
+
+Tỉ lệ hay dùng: 70/15/15 hoặc 80/10/10. Dữ liệu hàng triệu dòng thì 1% để test cũng đã đủ.
+
+
 - **Ngẫu nhiên**: khi các dòng độc lập với nhau.
 - **Giữ tỉ lệ lớp (stratified)**: khi có lớp hiếm.
 - **Theo nhóm**: khi một người, một bệnh nhân, một tài liệu có nhiều dòng. Cả nhóm phải nằm trọn một bên.
@@ -116,14 +127,15 @@ from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import make_pipeline
-
 r = np.random.default_rng(0)
-X, y = r.normal(size=(80, 5000)), r.integers(0, 2, 80)          # nhãn tung đồng xu
-
-Xchon = SelectKBest(f_classif, k=20).fit_transform(X, y)        # SAI: chọn cột khi đã thấy mọi nhãn
-sai = cross_val_score(LogisticRegression(), Xchon, y, cv=5).mean()
-dung = cross_val_score(make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression()), X, y, cv=5).mean()
-print(f"chọn đặc trưng trước khi chia: {sai:.0%}")
+X = r.normal(size=(80, 5000))  #: 80 người, 5000 cột toàn số ngẫu nhiên.
+y = r.integers(0, 2, 80)  #: Nhãn cũng tung đồng xu. Chắc chắn **không có gì để học**.
+chon = SelectKBest(f_classif, k=20)  #: Chọn ra 20 cột "liên quan" tới nhãn nhất.
+X_da_chon = chon.fit_transform(X, y)  #: **Sai ở đây**: lúc chọn cột đã nhìn thấy nhãn của mọi người, kể cả những người sắp dùng để chấm.
+sai = cross_val_score(LogisticRegression(), X_da_chon, y, cv=5).mean()  #: Chấm điểm bằng cách chia 5 phần, thay nhau làm đề.
+ong = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())  #: **Đúng**: gói việc chọn cột vào pipeline, để mỗi lượt nó chỉ được chọn dựa trên phần train của lượt đó.
+dung = cross_val_score(ong, X, y, cv=5).mean()
+print(f"chọn đặc trưng trước khi chia: {sai:.0%}")  #: Điểm rất cao trên dữ liệu rác. Nếu không biết nó là rác, bạn đã tin rồi.
 print(f"chọn đặc trưng bên trong pipeline: {dung:.0%}   (đúng ra phải quanh 50%)")
 :::
 

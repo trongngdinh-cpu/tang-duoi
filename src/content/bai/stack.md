@@ -53,6 +53,39 @@ Muốn xem cái trên cùng mà chưa lấy thì dùng `st[-1]`. Cả ba đều 
 
 Có một dạng nữa ít ai nghĩ ra: **stack giữ những phần tử còn đang chờ câu trả lời**. Ví dụ "ngày nào tiếp theo ấm hơn hôm nay". Mỗi ngày chờ trong stack cho tới khi một ngày ấm hơn xuất hiện. Gọi là *monotonic stack*, vì các số trong stack luôn giảm dần.
 
+## Làm thử bằng tay: dấu ngoặc
+
+Chuỗi `{[()]}`. Gặp dấu mở thì đặt lên, gặp dấu đóng thì lấy ra và so:
+
+| Đọc | Làm gì | Stack sau đó |
+|---|---|---|
+| `{` | đặt lên | `{` |
+| `[` | đặt lên | `{ [` |
+| `(` | đặt lên | `{ [ (` |
+| `)` | lấy ra `(`, khớp | `{ [` |
+| `]` | lấy ra `[`, khớp | `{` |
+| `}` | lấy ra `{`, khớp | rỗng |
+
+Vì sao phải là stack? Vì dấu đóng luôn ứng với dấu mở **gần nhất** chưa đóng. "Gần nhất" chính là "trên cùng".
+
+Có ba kiểu hỏng, và phải bắt được cả ba: lấy ra không khớp như `(]`, không còn gì để lấy như `)`, và đọc hết mà stack còn đồ như `(`.
+
+:::chay hoan_tac.py
+van_ban, lich_su = "", []  #: `lich_su` là stack giữ các trạng thái cũ.
+def go(chu):
+    global van_ban
+    lich_su.append(van_ban)  #: Trước khi đổi, cất trạng thái hiện tại lên trên cùng.
+    van_ban += chu
+def hoan_tac():
+    global van_ban
+    if lich_su:  #: Hết lịch sử thì không làm gì. Quên dòng này, bấm Hoàn tác quá tay là chương trình chết.
+        van_ban = lich_su.pop()  #: Lấy lại trạng thái **mới nhất** đã cất.
+go("Xin "); go("chào "); go("cha")
+print(repr(van_ban))
+hoan_tac()
+print(repr(van_ban))
+:::
+
 # 4. Xem stack đầy lên và vơi đi
 > Phần tử trên cùng có màu đậm.
 
@@ -112,20 +145,29 @@ def am_hon(nhiet):
 
 :::chay va_json.py
 import json
-
 def va(doan):
     """Đóng nốt những dấu còn mở để đọc được JSON đang viết dở."""
-    st, trong_chuoi, thoat = [], False, False
+    st = []  #: Stack các dấu **đóng** đang cần, cái cần đóng trước nằm trên cùng.
+    trong_chuoi = False  #: Đang ở giữa hai dấu nháy thì mọi dấu ngoặc chỉ là chữ bình thường.
+    thoat = False  #: Vừa gặp dấu `\` thì ký tự kế tiếp không có ý nghĩa đặc biệt.
     for c in doan:
-        if trong_chuoi:
-            if thoat: thoat = False
-            elif c == "\\": thoat = True
-            elif c == '"': trong_chuoi = False
-        elif c == '"': trong_chuoi = True
-        elif c in "{[": st.append("}" if c == "{" else "]")
-        elif c in "}]": st.pop()
-    return doan + ('"' if trong_chuoi else "") + "".join(reversed(st))
-
+        if trong_chuoi:  #: Đang trong chuỗi: chỉ quan tâm tới dấu thoát và dấu nháy đóng.
+            if thoat:
+                thoat = False
+            elif c == "\\":
+                thoat = True
+            elif c == '"':
+                trong_chuoi = False
+        elif c == '"':
+            trong_chuoi = True
+        elif c == "{":  #: Gặp dấu mở thì ghi sẵn dấu đóng tương ứng.
+            st.append("}")
+        elif c == "[":
+            st.append("]")
+        elif c in "}]":  #: Gặp dấu đóng thì bỏ cái đang chờ trên cùng.
+            st.pop()
+    dong_nhay = '"' if trong_chuoi else ""  #: Đang dở một chuỗi thì phải đóng nháy trước tiên.
+    return doan + dong_nhay + "".join(reversed(st))  #: Rồi đóng từ trong ra ngoài, tức là đọc stack từ trên xuống.
 for doan in ('{"ten": "An", "mon": ["Py', '{"ten": "An", "mon": ["Python", "Toán"'):
     print(json.loads(va(doan)))
 :::

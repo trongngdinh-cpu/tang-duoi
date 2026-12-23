@@ -56,6 +56,28 @@ Tìm đoạn dài nhất có tổng không quá 10, trong dãy có cả **số �
 - [ ] Không, vì số âm không cộng được :: Cộng được, chỉ là lập luận không còn đúng.
 :::
 
+## Làm thử bằng tay
+
+Tìm đoạn dài nhất không có chữ trùng trong `abcab`:
+
+| Thêm | Cửa sổ khi vừa thêm | Trùng? | Co lại thành | Dài nhất |
+|---|---|---|---|---|
+| a | `a` | Không | | 1 |
+| b | `ab` | Không | | 2 |
+| c | `abc` | Không | | 3 |
+| a | `abca` | Có | `bca` | 3 |
+| b | `bcab` | Có | `cab` | 3 |
+
+Để ý: không bao giờ phải dời đầu trái **lùi lại**. Đoạn bắt đầu từ `a` thứ nhất đã hỏng thì dài thêm vẫn hỏng, nên bỏ nó mãi mãi.
+
+Khuôn chung viết bằng lời, dùng được cho hầu hết bài loại này:
+
+1. Đầu phải nuốt thêm một phần tử, cập nhật trạng thái.
+2. **Trong khi** cửa sổ còn vi phạm: nhả phần tử ở đầu trái, cập nhật trạng thái, đầu trái tiến một bước.
+3. Giờ cửa sổ hợp lệ: ghi nhận kết quả.
+
+Ba câu phải trả lời trước khi viết: trạng thái là gì, thế nào là vi phạm, ghi nhận kết quả lúc nào.
+
 # 4. Xem cửa sổ nở ra và co lại
 > Ô mờ là phần nằm ngoài cửa sổ.
 
@@ -113,17 +135,17 @@ Vòng `while` nằm trong vòng `for`, nhưng đây **không** phải O(n²). Đ
 > LLM chỉ đọc được một số token nhất định, nên cũng phải nhìn qua cửa sổ.
 
 :::chay cat_doan.py
-def cat(tu, dai, chong):
+def cat(tu, dai, chong):  #: `dai` là số từ mỗi đoạn, `chong` là số từ dùng chung giữa hai đoạn liền nhau.
     """Cắt văn bản thành các đoạn `dai` từ, đoạn sau chồng lên đoạn trước `chong` từ."""
-    buoc = dai - chong
-    return [" ".join(tu[i:i + dai]) for i in range(0, max(len(tu) - chong, 1), buoc)]
+    buoc = dai - chong  #: Mỗi lần cửa sổ trượt đi bao xa. Dài 6, chồng 2 thì trượt 4.
+    return [" ".join(tu[i:i + dai]) for i in range(0, max(len(tu) - chong, 1), buoc)]  #: `range` nhảy theo `buoc`. Dừng ở `len(tu) - chong` để không sinh ra một đoạn cuối chỉ gồm phần chồng. `max(..., 1)` để văn bản rất ngắn vẫn ra một đoạn.
 
 tu = "RAG cắt tài liệu thành từng đoạn rồi tìm đoạn liên quan nhất với câu hỏi".split()
-for doan in cat(tu, 6, 2):
+for doan in cat(tu, 6, 2):  #: Nhìn hai từ cuối của đoạn trước và hai từ đầu của đoạn sau.
     print("-", doan)
 
-lich_su = ["chào", "tôi tên An", "tôi học AI", "tôi tên gì?"]
-print("\nChỉ giữ 2 tin cuối:", lich_su[-2:])
+lich_su = ["chào", "tôi tên An", "tôi học AI", "tôi tên gì?"]  #: Cửa sổ của một chatbot.
+print("\nChỉ giữ 2 tin cuối:", lich_su[-2:])  #: `[-2:]` lấy hai phần tử cuối. Câu "tôi tên An" đã rơi ra ngoài, nên model không trả lời được câu cuối.
 :::
 
 Hai đoạn liền nhau chồng lên vài từ để một ý không bị cắt đôi. Còn chatbot chỉ giữ các tin gần nhất thì quên mất tên bạn: cửa sổ đã trượt qua. Phase 9 sẽ giải quyết chuyện này bằng bộ nhớ dài hạn.

@@ -52,6 +52,16 @@ Cái giá là chỗ nằm liền nhau. Lớp bạn thuê 8 tủ liền nhau, gi�
 # 3. Thuê dư bao nhiêu là vừa
 > Mỗi lần dọn là một lần chép toàn bộ.
 
+## Địa chỉ được tính ra sao
+
+Mỗi ô nhớ có một địa chỉ, là một con số. Mảng bắt đầu ở địa chỉ `A`, mỗi phần tử rộng `w` byte, thì phần tử thứ `i` nằm ở đúng `A + i × w`. Không có bước tìm kiếm nào, chỉ là một phép nhân và một phép cộng. Đó là lý do chỉ số bắt đầu từ **0**: phần tử đầu cách điểm bắt đầu 0 bước.
+
+Ba điều suy ra ngay:
+- Các phần tử **phải rộng bằng nhau**, nếu không công thức sai. List của Python chứa được đủ loại vì mỗi ô chỉ là một mũi tên 8 byte.
+- Đọc ngoài mảng thì C++ vẫn tính ra một địa chỉ và đọc bừa. Python kiểm tra trước nên báo `IndexError`.
+- Muốn mảng dài thêm thì ô ngay sau nó phải trống. Thường thì không trống.
+
+
 Nếu mỗi lần thiếu chỉ thuê thêm đúng một tủ thì người mới nào tới cũng phải dọn cả lớp. Thêm n người tốn 1 + 2 + 3 + ... + n lần chép, tức O(n²).
 
 Nếu mỗi lần thiếu thì thuê **gấp đôi**, việc dọn thưa dần: ở 1, 2, 4, 8, 16... Tổng số lần chép là 1 + 2 + 4 + ... + n, chưa tới 2n. Chia đều cho n lần thêm, mỗi lần chưa tới 2 lần chép.
@@ -67,6 +77,34 @@ Nhân đôi thì có lúc một nửa số ô bỏ trống. Vì sao vẫn chấp
 
 # 4. Xem mảng lớn lên
 > Ô None là chỗ đã thuê nhưng chưa ai dùng.
+
+## Làm thử bằng tay một lần
+
+Bắt đầu với 1 ô, nhân đôi khi đầy. Thêm lần lượt a, b, c, d, e:
+
+| Thêm | Sức chứa trước | Phải dọn? | Số lần chép |
+|---|---|---|---|
+| a | 1 | Không | 0 |
+| b | 1 | Có, lên 2 | 1 |
+| c | 2 | Có, lên 4 | 2 |
+| d | 4 | Không | 0 |
+| e | 4 | Có, lên 8 | 4 |
+
+Năm lần thêm tốn 7 lần chép. Ba lần thêm tiếp theo không tốn lần chép nào. Đó là hình ảnh của "trung bình rẻ".
+
+:::chay suc_chua_that.py
+import sys
+ds, cu = [], None
+for i in range(20):
+    b = sys.getsizeof(ds)  #: Dung lượng thật của list, tính bằng byte, gồm cả phần thuê dư.
+    if b != cu:  #: Chỉ in khi dung lượng nhảy, tức là vừa có một lần dọn nhà.
+        print(f"{len(ds):>2} phần tử: {b} byte")
+        cu = b
+    ds.append(i)
+:::
+
+List thật của Python thuê dư khoảng một phần tám chứ không gấp đôi, để đỡ phí bộ nhớ. Tỉ lệ nào cũng được, miễn là tăng theo **phần trăm** chứ không theo số lượng cố định.
+
 
 :::thuat khoa=them-vao-mang
 ## Nhân đôi
@@ -133,18 +171,18 @@ So hai đồ thị phía dưới minh họa khi đổi giữa hai cách. Cách n
 > Nối dần từng vector là lỗi hiệu năng hay gặp nhất của người mới.
 
 :::chay noi_dan.py
-def chep_khi_noi_dan(n_vector, chieu):
+def chep_khi_noi_dan(n_vector, chieu):  #: Giả lập: mỗi lần nối thì chép lại toàn bộ phần đang có.
     """Mỗi lần nối, tensor cũ bị chép lại toàn bộ."""
-    return sum(i * chieu for i in range(n_vector))
+    return sum(i * chieu for i in range(n_vector))  #: Lần thứ `i` phải chép `i` vector, mỗi vector `chieu` số. Cộng hết lại.
 
-def chep_khi_tao_san(n_vector, chieu):
+def chep_khi_tao_san(n_vector, chieu):  #: Tạo sẵn đủ chỗ thì mỗi số chỉ được ghi đúng một lần.
     return n_vector * chieu
 
-n, d = 10_000, 768
+n, d = 10_000, 768  #: 10 000 đoạn văn, mỗi đoạn thành vector 768 số. Cỡ rất thường gặp khi làm RAG.
 a, b = chep_khi_noi_dan(n, d), chep_khi_tao_san(n, d)
 print(f"Nối dần từng vector : {a:>15,} số bị chép thừa")
 print(f"Tạo sẵn rồi điền vào: {b:>15,} số được ghi")
-print(f"Gấp {a / b:,.0f} lần")
+print(f"Gấp {a / b:,.0f} lần")  #: Tỉ lệ khoảng n/2. Dữ liệu càng nhiều càng tệ.
 :::
 
 `np.concatenate` hay `torch.cat` trong vòng lặp chính là cách "mỗi lần thêm một ô". Tensor không có chỗ dư như list. Hãy gom vào một list Python rồi nối đúng một lần ở cuối, hoặc tạo sẵn mảng đủ lớn.

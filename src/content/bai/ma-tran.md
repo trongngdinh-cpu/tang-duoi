@@ -44,6 +44,19 @@ Nhiều người, nhiều cửa hàng thì lặp lại đúng việc đó cho m�
 # 3. Một luật về shape, bốn cách nhìn
 > Hai số ở giữa phải bằng nhau, rồi biến mất.
 
+## Tính tay một lần
+
+$$
+\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 3 & 4 \\ 5 & 1 \end{bmatrix} = \begin{bmatrix} 2{\cdot}3 + 1{\cdot}5 & 2{\cdot}4 + 1{\cdot}1 \\ 0{\cdot}3 + 3{\cdot}5 & 0{\cdot}4 + 3{\cdot}1 \end{bmatrix} = \begin{bmatrix} 11 & 9 \\ 15 & 3 \end{bmatrix}
+$$
+
+Ô ở hàng 1, cột 1: lấy **hàng 1** của ma trận trái đặt lên **cột 1** của ma trận phải, nhân từng cặp rồi cộng. Đó là một dot product. Bảng kết quả có bao nhiêu ô thì làm bấy nhiêu dot product.
+
+**Đọc shape trước khi tính.** `(2, 3) @ (3, 5)`: hai số giữa là 3 và 3, khớp. Kết quả là hai số ngoài: `(2, 5)`. Còn `(2, 3) @ (2, 3)` thì 3 với 2 không khớp, báo lỗi ngay. Khi code AI báo lỗi shape, viết shape của từng thứ ra giấy là tìm được trong một phút.
+
+**Đừng nhầm hai phép nhân:** `A * B` nhân từng ô với ô cùng vị trí, `A @ B` mới là nhân ma trận.
+
+
 $$
 \underset{(n,\,k)}{A} \; \underset{(k,\,m)}{B} = \underset{(n,\,m)}{C} \qquad C_{ij} = \sum_{t=1}^{k} A_{it} B_{tj}
 $$
@@ -111,20 +124,23 @@ Hai ma trận $n \times n$ cần $n^3$ phép nhân. Nhân ma trận là thứ GP
 > 32 ảnh, 784 điểm ảnh mỗi ảnh, 10 neuron. Một phép `@`.
 
 :::chay lop_neural.py
-import numpy as np, time
-
+import time
+import numpy as np
 r = np.random.default_rng(0)
-x = r.random((32, 784)); W = r.normal(0, 0.1, (784, 10)); b = np.zeros(10)
-z = x @ W + b                              # (32,784)@(784,10) + (10,)
+x = r.random((32, 784))  #: 32 ảnh, mỗi ảnh 28×28 = 784 điểm trải thành một hàng.
+W = r.normal(0, 0.1, (784, 10))  #: Trọng số: mỗi **cột** là trọng số của một neuron.
+b = np.zeros(10)  #: Mỗi neuron một độ lệch.
+z = x @ W + b  #: `(32, 784) @ (784, 10)` ra `(32, 10)`: mỗi ảnh có 10 điểm số. Cộng `(10,)` nhờ broadcasting.
 print("đầu ra:", z.shape)
-
-# Kiểm tra: ô (3, 7) có đúng là dot product của ảnh 3 với trọng số của neuron 7 không?
-print(np.isclose(z[3, 7], sum(x[3, i] * W[i, 7] for i in range(784))))
-
-# Thứ tự nhân đổi kết quả thì không, đổi tốc độ thì có
+bang_tay = sum(x[3, i] * W[i, 7] for i in range(784))  #: Tính tay đúng một ô: ảnh số 3 với neuron số 7.
+print(np.isclose(z[3, 7], bang_tay))  #: Khớp. So số thực thì dùng `isclose`, không dùng `==`.
 A, B, v = r.random((600, 600)), r.random((600, 600)), r.random((600, 1))
-t = time.perf_counter(); p = (A @ B) @ v; t1 = time.perf_counter() - t
-t = time.perf_counter(); q = A @ (B @ v); t2 = time.perf_counter() - t
+t = time.perf_counter()
+p = (A @ B) @ v  #: Nhân hai ma trận to trước: 600³ = 216 triệu phép.
+t1 = time.perf_counter() - t
+t = time.perf_counter()
+q = A @ (B @ v)  #: Nhân với vector trước: mỗi lần chỉ 600² = 360 nghìn phép.
+t2 = time.perf_counter() - t
 print("cùng kết quả:", np.allclose(p, q), f"| (AB)v chậm hơn A(Bv) khoảng {t1 / t2:.0f} lần")
 :::
 

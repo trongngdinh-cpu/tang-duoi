@@ -60,6 +60,26 @@ Với một triệu số, đó là chênh lệch giữa nửa ngày và vài gi�
 # 4. Chia xuống rồi trộn lên
 > Cây bên dưới là các lần gọi hàm. Viền sáng là đoạn đã xếp xong.
 
+## Trộn hai chồng đã xếp, làm bằng tay
+
+Chồng A: `2 5 8`. Chồng B: `1 5 9`. Chỉ nhìn hai lá trên cùng, lấy lá nhỏ hơn:
+
+| So | Lấy | Kết quả |
+|---|---|---|
+| 2 với 1 | 1 từ B | `1` |
+| 2 với 5 | 2 từ A | `1 2` |
+| 5 với 5 | 5 từ **A** | `1 2 5` |
+| 8 với 5 | 5 từ B | `1 2 5 5` |
+| 8 với 9 | 8 từ A | `1 2 5 5 8` |
+| A hết | phần còn lại của B | `1 2 5 5 8 9` |
+
+Vì sao đúng? Lá trên cùng là nhỏ nhất của chồng nó, nên lá nhỏ hơn trong hai lá trên cùng là nhỏ nhất của **tất cả**. Mỗi lần so thì lấy đi được một lá, nên n lá tốn nhiều nhất n − 1 lần so.
+
+Khi bằng nhau thì lấy bên **trái** trước. Nhờ vậy thứ tự cũ được giữ, tức là sắp xếp ổn định.
+
+Còn phần "chia" thì không làm gì thông minh cả, chỉ cắt đôi. Toàn bộ công sức nằm ở phần "trộn" khi đi ngược lên. Kiểu thiết kế này tên là **chia để trị** (*divide and conquer*).
+
+
 :::thuat khoa=merge-sort
 ## Merge Sort
 goi: sap(ds, 0, len(ds) - 1)
@@ -109,15 +129,15 @@ Bấm **Đã xếp**: số lần so sánh vẫn gần như cũ. Merge sort khôn
 > 200 GB văn bản để train, máy chỉ có 16 GB RAM.
 
 :::chay xep_ngoai.py
-import heapq
+import heapq  #: Có sẵn hàm trộn nhiều dãy đã xếp.
 
 # Mỗi mẻ vừa đủ RAM: xếp xong ghi ra một file. Ở đây dùng list thay cho file.
-me = [[3, 9, 27], [1, 4, 30], [2, 8, 21]]
+me = [[3, 9, 27], [1, 4, 30], [2, 8, 21]]  #: Ba mẻ, mỗi mẻ đã xếp riêng. Tưởng tượng mỗi mẻ là một file 16 GB.
 
 # heapq.merge chỉ giữ một phần tử của mỗi mẻ trong bộ nhớ
-ra = heapq.merge(*me)
-print(next(ra), next(ra), next(ra))
-print(list(ra))
+ra = heapq.merge(*me)  #: Dấu `*` rải ba mẻ ra thành ba đối số. Kết quả là một generator, **chưa làm gì cả**.
+print(next(ra), next(ra), next(ra))  #: Hỏi ba số đầu tiên. Lúc này nó mới đọc, và chỉ đọc đúng phần cần.
+print(list(ra))  #: Lấy nốt phần còn lại.
 :::
 
 Chia thành các mẻ vừa RAM, xếp từng mẻ, rồi trộn. Khi trộn chỉ cần đọc phần tử đầu của mỗi file. Lọc tài liệu trùng cho dữ liệu train LLM dùng đúng cách này. Spark và lệnh `sort` của Linux cũng vậy.

@@ -41,6 +41,31 @@ Nhắc bài Kiểm định. Mô hình A 88%, B 89% trên 200 câu. Kết luận 
 # 3. Ba thói quen
 > Chúng tách người làm nghề khỏi người chạy thử.
 
+## Mẫu một dòng nhật ký
+
+Mỗi lần chạy, ghi lại đúng những thứ này:
+
+```
+{"id": 17, "commit": "a2fa506", "data": "9dc9e33", "seed": 0,
+ "cau_hinh": {"model": "hist_gb", "lr": 0.05, "cot": 24},
+ "diem": {"f1": 0.812, "auc": 0.931}, "phut": 3.2,
+ "ghi_chu": "bỏ cột mã bưu điện"}
+```
+
+Hai tháng sau, có người hỏi "con số 0,812 ở đâu ra", bạn trả lời được trong mười giây, và chạy lại ra đúng con số đó. Không có dòng này thì chỉ còn cách đoán.
+
+**Bảng phân tích lỗi** cũng đơn giản như vậy. Đọc 50 câu sai, ghi cho mỗi câu một lý do, rồi đếm:
+
+| Lý do | Số câu | Sửa được tối đa |
+|---|---|---|
+| Câu có tiếng lóng | 21 | 42% số lỗi |
+| Nhãn bị gán sai | 14 | 28% |
+| Câu quá ngắn | 9 | 18% |
+| Khác | 6 | 12% |
+
+Bảng này nói: đi sửa nhãn và thêm dữ liệu tiếng lóng, đừng mất một tuần thử model khác.
+
+
 **1. Ghi lại mọi lần chạy.** Mỗi lần một dòng: mã commit, mã băm của dữ liệu, toàn bộ cấu hình, hạt giống, điểm, thời gian, ghi chú. Tự ghi vào file JSONL cũng được, lớn hơn thì MLflow hoặc Weights & Biases.
 
 **2. Phân tích lỗi.** Đừng nhìn mãi con số tổng. Lấy 50 tới 100 câu sai, đọc từng câu, dán nhãn lý do, đếm. Nếu 40% lỗi là do ảnh mờ thì sửa xong được tối đa 40% đó. Con số này gọi là **trần cải thiện**, và nó quyết định việc gì đáng làm trước.
@@ -100,17 +125,23 @@ def thao(cong, trung):
 > Đúng 90% cho ai?
 
 :::chay cat_lat.py
-import pandas as pd, numpy as np
-
+import numpy as np
+import pandas as pd
 r = np.random.default_rng(0)
 n = 1200
-d = pd.DataFrame({"ngon_ngu": r.choice(["vi", "en"], n, p=[0.25, 0.75]), "dai": r.choice(["ngắn", "dài"], n, p=[0.7, 0.3])})
-p = 0.95 - 0.04 * (d.ngon_ngu == "vi") - 0.05 * (d.dai == "dài") - 0.30 * ((d.ngon_ngu == "vi") & (d.dai == "dài"))
+d = pd.DataFrame({
+    "ngon_ngu": r.choice(["vi", "en"], n, p=[0.25, 0.75]),  #: Một phần tư là tiếng Việt.
+    "dai": r.choice(["ngắn", "dài"], n, p=[0.7, 0.3]),
+})
+vi, dai = d.ngon_ngu == "vi", d.dai == "dài"
+p = 0.95 - 0.04 * vi - 0.05 * dai - 0.30 * (vi & dai)  #: Xác suất đúng của model giả. Vừa tiếng Việt **vừa** dài thì tụt hẳn 30 điểm.
 d["dung"] = r.random(n) < p
-print(f"tổng: {d.dung.mean():.1%}\\n")
-lat = d.groupby(["ngon_ngu", "dai"])["dung"].agg(so="size", ti_le="mean")
-lat["se"] = np.sqrt(lat.ti_le * (1 - lat.ti_le) / lat.so)
-lat["chiem_loi"] = d[~d.dung].groupby(["ngon_ngu", "dai"]).size() / (~d.dung).sum()
+print(f"tổng: {d.dung.mean():.1%}\n")  #: Nhìn con số này thì mọi thứ có vẻ ổn.
+nhom = d.groupby(["ngon_ngu", "dai"])["dung"]
+lat = nhom.agg(so="size", ti_le="mean")  #: Mỗi lát cắt có bao nhiêu câu, đúng bao nhiêu phần.
+lat["se"] = np.sqrt(lat.ti_le * (1 - lat.ti_le) / lat.so)  #: Sai số chuẩn. Lát cắt ít câu thì con số dao động nhiều, đừng vội kết luận.
+loi = d[~d.dung]  #: Dấu `~` đảo ngược: chỉ lấy những câu sai.
+lat["chiem_loi"] = loi.groupby(["ngon_ngu", "dai"]).size() / len(loi)  #: Lát này gánh bao nhiêu phần của tổng số lỗi.
 print(lat.round(3))
 :::
 

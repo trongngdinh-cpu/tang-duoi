@@ -70,6 +70,27 @@ Chỉ dùng hai trạng thái, đã gặp và chưa gặp, thì sai ở đâu?
 # 4. Ba màu
 > Màu cam là đỉnh đang đứng, viền xanh là xám, nền trắng là đen (đã xong).
 
+## Làm thử bằng tay: vòng hay không vòng
+
+Đồ thị A → B, A → C, B → D, C → D. Bắt đầu từ A:
+
+| Bước | Đang xám (trên đường) | Đã đen |
+|---|---|---|
+| vào A | A | |
+| vào B | A, B | |
+| vào D | A, B, D | |
+| D xong | A, B | D |
+| B xong | A | D, B |
+| vào C | A, C | D, B |
+| C nhìn D: **đen**, bỏ qua | A, C | D, B |
+
+Gặp lại D nhưng nó đã đen, nên không có vòng. Giờ thêm cạnh D → A: lúc đang ở D nhìn thấy A **còn xám**, tức là từ A đi tới D rồi quay về được A. Đó là vòng.
+
+Chỉ dùng hai màu "đã gặp, chưa gặp" thì không phân biệt nổi hai trường hợp trên. Đó là lý do phải có màu thứ ba.
+
+Chi phí vẫn là O(V + E): mỗi đỉnh chuyển trắng sang xám sang đen đúng một lần, mỗi cạnh được nhìn một lần.
+
+
 :::thuat khoa=co-vong-lap
 ## Tìm vòng lặp
 goi: tim(g)
@@ -118,27 +139,27 @@ Vòng lặp ở cuối hàm `tim` rất hay bị quên. Đồ thị có thể g�
 > Agent A nhờ B, B nhờ C, C lại nhờ A. Tiền API chạy mãi không dừng.
 
 :::chay kiem_workflow.py
-luong = {
+luong = {  #: Mỗi bước chuyển tiếp cho những bước nào.
     "nghien_cuu": ["viet"],
     "viet": ["duyet"],
     "duyet": ["viet", "dang"],     # chưa đạt thì gửi viết lại
     "dang": [],
 }
 
-def tim_vong(g):
+def tim_vong(g):  #: `xam` là list chứ không phải set, vì cần giữ **thứ tự** để in ra được vòng.
     xam, den = [], set()
     def tham(u):
-        if u in xam:
+        if u in xam:  #: Gặp lại đỉnh đang trên đường: cắt từ chỗ đó tới cuối, thêm nó lần nữa cho thấy rõ là quay về.
             return xam[xam.index(u):] + [u]
-        if u in den:
+        if u in den:  #: Đã xem xong, chắc chắn an toàn.
             return None
-        xam.append(u)
+        xam.append(u)  #: Bước lên đường.
         for v in g[u]:
-            if vong := tham(v):
+            if vong := tham(v):  #: Dấu `:=` vừa gán vừa hỏi: gọi hàm, đặt tên cho kết quả, và nếu có vòng thì trả lên ngay.
                 return vong
-        den.add(xam.pop())
+        den.add(xam.pop())  #: Xem hết hàng xóm mà không có vòng: rời khỏi đường, sang đen.
         return None
-    for u in g:
+    for u in g:  #: Thử từ mọi đỉnh, vì có thể có cụm rời.
         if vong := tham(u):
             return vong
     return None

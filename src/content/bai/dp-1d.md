@@ -70,6 +70,43 @@ Bài nào **không** hợp với DP?
 # 4. Điền bảng từng ô
 > Ô cam đang được tính. Ô viền xanh là các ô nó nhìn tới.
 
+## Làm thử bằng tay
+
+Đồng 1, 3, 4. Hỏi `f(t)`: số đồng ít nhất để có đúng `t`.
+
+Lựa chọn cuối cùng: đồng cuối là 1, 3 hay 4? Nếu là 3 thì trước đó phải có `t − 3`, tốn `f(t − 3)` đồng, cộng đồng này là 1. Vậy:
+
+> f(t) = 1 + nhỏ nhất của f(t−1), f(t−3), f(t−4)
+
+| t | f(t−1) | f(t−3) | f(t−4) | f(t) |
+|---|---|---|---|---|
+| 0 | | | | 0 |
+| 1 | 0 | | | 1 |
+| 2 | 1 | | | 2 |
+| 3 | 2 | 0 | | 1 |
+| 4 | 1 | 1 | 0 | 1 |
+| 5 | 1 | 2 | 1 | 2 |
+| 6 | 2 | **1** | 2 | **2** |
+
+Dòng cuối: 6 = 3 + 3. Tham lam lấy đồng 4 trước rồi mắc kẹt với 1 + 1.
+
+Muốn điền `f(6)` phải có sẵn `f(5)`, `f(3)`, `f(2)`. Điền từ nhỏ tới lớn là tự khắc có. **Thứ tự điền** suy ra từ chỗ công thức nhìn tới.
+
+:::chay cau_thang.py
+from functools import cache
+def cham(n):  #: Số cách leo `n` bậc, mỗi bước 1 hoặc 2 bậc. Viết thẳng từ câu "bước cuối là 1 hay 2".
+    return 1 if n <= 1 else cham(n - 1) + cham(n - 2)
+nhanh = cache(lambda n: 1 if n <= 1 else nhanh(n - 1) + nhanh(n - 2))  #: Y hệt công thức trên, thêm cuốn sổ.
+def bang(n):  #: Từ dưới lên. Công thức chỉ nhìn lại hai ô, nên chỉ cần giữ **hai** con số, không cần cả bảng.
+    a, b = 1, 1
+    for _ in range(n - 1):
+        a, b = b, a + b
+    return b
+print(cham(20), nhanh(20), bang(20))
+print(bang(100))  #: Bản `cham` thì tới khi mặt trời tắt cũng chưa xong số này.
+:::
+
+
 :::thuat khoa=doi-tien
 ## Đổi tiền ít đồng nhất
 goi: doi(dong, tien)
@@ -123,24 +160,24 @@ Bài đổi tiền còn cho thấy chỗ greedy thua: với đồng 1, 3, 4 và 
 
 :::chay tach_tu.py
 from math import inf
-
 # Điểm càng gần 0 càng hay gặp (log xác suất)
-diem = {"học": -2.0, "h": -5.0, "ọc": -4.0, "máy": -2.2, "họcmáy": -9.0, "m": -5.0, "áy": -4.5}
-
+diem = {"học": -2.0, "h": -5.0, "ọc": -4.0, "máy": -2.2, "họcmáy": -9.0, "m": -5.0, "áy": -4.5}  #: Lấy log của xác suất, nên nhân xác suất thành **cộng** điểm.
 def tach(s):
-    # tot[i] = (điểm tốt nhất để tách i ký tự đầu, mảnh cuối dài bao nhiêu)
-    tot = [(0.0, 0)] + [(-inf, 0)] * len(s)
-    for i in range(1, len(s) + 1):
-        for k in range(1, i + 1):
+    tot = [(0.0, 0)] + [(-inf, 0)] * len(s)  #: `tot[i]` là (điểm tốt nhất để tách `i` ký tự đầu, mảnh cuối dài bao nhiêu). Chuỗi rỗng có điểm 0, còn lại chưa biết cách nào nên là âm vô cực.
+    for i in range(1, len(s) + 1):  #: Tính lần lượt cho phần đầu dài 1, 2, 3...
+        for k in range(1, i + 1):  #: Lựa chọn cuối cùng: mảnh cuối dài `k` ký tự.
             manh = s[i - k:i]
-            if manh in diem and tot[i - k][0] + diem[manh] > tot[i][0]:
-                tot[i] = (tot[i - k][0] + diem[manh], k)
+            if manh not in diem:
+                continue
+            moi = tot[i - k][0] + diem[manh]  #: Điểm tốt nhất của phần trước, cộng điểm của mảnh này.
+            if moi > tot[i][0]:
+                tot[i] = (moi, k)  #: Nhớ cả điểm lẫn **lựa chọn**.
     ra, i = [], len(s)
-    while i:                              # lần ngược để lấy các mảnh
+    while i:  #: Lần ngược: đứng ở cuối, xem mảnh cuối dài bao nhiêu, cắt ra, lùi lại.
         k = tot[i][1]
-        ra.append(s[i - k:i]); i -= k
-    return ra[::-1], tot[-1][0]
-
+        ra.append(s[i - k:i])
+        i -= k
+    return ra[::-1], tot[-1][0]  #: Các mảnh được lấy từ cuối về nên phải đảo.
 print(tach("họcmáy"))
 :::
 

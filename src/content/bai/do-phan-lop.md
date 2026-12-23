@@ -70,6 +70,23 @@ Sàng lọc ung thư bước đầu, ai dương tính sẽ được khám kỹ l
 - [ ] Độ chính xác :: Bệnh hiếm thì con số này vô nghĩa.
 :::
 
+## Tính tay một lần
+
+100 email, trong đó 10 thư rác. Bộ lọc báo rác 12 cái, đúng 8 cái.
+
+- TP = 8 (báo rác, đúng là rác)
+- FP = 4 (báo rác, thật ra không phải)
+- FN = 2 (rác mà bỏ sót)
+- TN = 86
+
+Precision = 8/12 ≈ **0,67**. Recall = 8/10 = **0,8**. $F_1 = 2 \times 0{,}67 \times 0{,}8 / 1{,}47 \approx$ **0,73**.
+
+**Độ chính xác** (*accuracy*) = (8 + 86)/100 = 94%. Nghe hay. Nhưng một bộ lọc **không bao giờ báo gì** cũng được 90%. Lớp càng hiếm thì accuracy càng vô nghĩa.
+
+**Mẹo nhớ:** precision có chữ P như **P**hán (trong những cái mình đã phán). Recall là **gọi lại** (gọi về được bao nhiêu trong những cái cần gọi).
+
+Chọn cái nào quan trọng hơn thì hỏi: *sai kiểu nào đau hơn?* Lọc ung thư: bỏ sót đau hơn, cần recall. Chặn tài khoản khách hàng: chặn nhầm đau hơn, cần precision.
+
 # 4. Hạ ngưỡng từng chút
 > Gặp mẫu "có" thì đi lên. Gặp mẫu "không" thì sang phải.
 
@@ -119,19 +136,17 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
 from sklearn.model_selection import train_test_split
-
 r = np.random.default_rng(0)
 n = 20_000
-y = r.random(n) < 0.02                                       # lớp hiếm 2%
-X = r.normal(size=(n, 5)) + y[:, None] * [1.5, 1.0, 0.8, 0, 0]
+y = r.random(n) < 0.02  #: Lớp hiếm: chỉ 2% là "có", như gian lận thẻ.
+X = r.normal(size=(n, 5)) + y[:, None] * [1.5, 1.0, 0.8, 0, 0]  #: Người thuộc lớp "có" bị đẩy lệch ở 3 cột đầu, hai cột sau vô dụng.
 Xa, Xb, ya, yb = train_test_split(X, y, stratify=y, random_state=0)
-p = LogisticRegression().fit(Xa, ya).predict_proba(Xb)[:, 1]
-print(f"đúng {((p > 0.5) == yb).mean():.1%} (luôn đoán không: {1 - yb.mean():.1%})")
+p = LogisticRegression().fit(Xa, ya).predict_proba(Xb)[:, 1]  #: Lấy **xác suất**, chưa vội quyết định.
+print(f"đúng {((p > 0.5) == yb).mean():.1%} (luôn đoán không: {1 - yb.mean():.1%})")  #: Accuracy gần như không hơn gì việc luôn đoán "không".
 print(f"ROC-AUC {roc_auc_score(yb, p):.3f}, nhưng PR-AUC chỉ {average_precision_score(yb, p):.3f}")
-
-P, R, T = precision_recall_curve(yb, p)
-i = np.flatnonzero(R[:-1] >= 0.9)[-1]
-print(f"ngưỡng {T[i]:.3f}: recall {R[i]:.0%}, precision {P[i]:.0%}. Cứ {1 / P[i]:.0f} lần báo thì có 1 lần đúng")
+P, R, T = precision_recall_curve(yb, p)  #: Precision và recall ở **mọi** ngưỡng có thể.
+i = np.flatnonzero(R[:-1] >= 0.9)[-1]  #: Trong các ngưỡng còn giữ recall từ 90%, lấy ngưỡng cao nhất, vì precision thường tăng theo ngưỡng.
+print(f"ngưỡng {T[i]:.3f}: recall {R[i]:.0%}, precision {P[i]:.0%}. Cứ {1 / P[i]:.0f} lần báo thì có 1 lần đúng")  #: Dịch ra ngôn ngữ của người trực ca. Câu này có ích hơn mọi con số AUC.
 :::
 
 ROC-AUC trên 0,9 nghe rất hay, nhưng muốn bắt 90% vụ thì phần lớn báo động là nhầm. Với lớp hiếm, hãy luôn dịch ra câu cuối cùng này.

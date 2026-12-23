@@ -44,6 +44,28 @@ Trong giỏ quà, mỗi hộp một kiểu, phải mở từng hộp mới biế
 # 3. Shape là tất cả
 > Chín phần mười lỗi khi viết AI là lỗi shape.
 
+## Vì sao NumPy nhanh hơn list
+
+List của Python là một dãy **mũi tên**, mỗi mũi tên chỉ tới một object nằm rải rác. Cộng hai list là: đi theo mũi tên, xem kiểu, lấy số ra, cộng, tạo object mới. Lặp lại từng phần tử.
+
+Mảng NumPy là một dãy **số thật nằm sát nhau**, cùng một kiểu. Python chỉ gọi **một** lần, rồi vòng lặp chạy trong C: không hỏi kiểu, không tạo object, và CPU cộng được 4 hoặc 8 số bằng một lệnh. Thường nhanh hơn vài chục lần.
+
+Đó là lý do có câu "đừng viết vòng lặp Python trên mảng NumPy". Viết phép tính cho **cả mảng**, gọi là **vector hóa** (*vectorization*).
+
+:::chay mang_dau_tien.py
+import numpy as np  #: Ai cũng viết tắt là `np`.
+a = np.array([1.0, 2.0, 3.0])  #: Tạo mảng từ list. Mọi phần tử bị ép về cùng một kiểu.
+print(a * 10, a + a, a ** 2)  #: Phép tính áp lên **từng phần tử**. Với list thì `ds * 10` là lặp lại list 10 lần, khác hẳn.
+print(a.dtype, a.shape, a.ndim)  #: Kiểu của phần tử, số ô theo từng chiều, và số chiều. `(3,)` là một chiều có 3 ô.
+B = np.array([[1, 2, 3], [4, 5, 6]])  #: Mảng hai chiều: 2 hàng, 3 cột.
+print(B.shape, B[1, 2], B[:, 0], B[0])  #: `B[1, 2]` là hàng 1, cột 2. Dấu `:` nghĩa là "lấy hết chiều này", nên `B[:, 0]` là cả cột 0.
+c = B[0]  #: Lát cắt của NumPy **không chép**. Nó là một cửa sổ nhìn vào mảng gốc.
+c[0] = 99
+print(B[0, 0])  #: Mảng gốc cũng đổi. Khác với slice của list. Muốn bản riêng thì viết `B[0].copy()`.
+print(np.array([1, 2, 3.5]).dtype)  #: Có một số thực thì cả mảng thành số thực.
+:::
+
+
 **Shape** là số ô theo từng chiều. `(3, 4)` là 3 hàng, 4 cột. `(32, 128, 768)` là 32 câu, mỗi câu 128 token, mỗi token 768 số.
 
 **Trục (axis)** là chiều nào. `a.sum(axis=0)` gộp trục 0 lại, tức là trục 0 **biến mất**:
@@ -106,17 +128,16 @@ Viết thẳng bằng NumPy, để ý shape in ra:
 
 :::chay shape.py
 import numpy as np
-
-a = np.arange(12).reshape(3, 4)
+a = np.arange(12).reshape(3, 4)  #: Dãy 0 tới 11, xếp lại thành 3 hàng 4 cột. Tích các chiều phải đúng bằng số phần tử.
 print(a)
-print("tổng theo cột ", a.sum(axis=0), a.sum(axis=0).shape)
-print("tổng theo hàng", a.sum(axis=1), a.sum(axis=1).shape)
-giu = a.sum(axis=1, keepdims=True)
+print("tổng theo cột ", a.sum(axis=0), a.sum(axis=0).shape)  #: `axis=0` là gộp dọc theo các hàng, chiều 3 biến mất, còn 4 số.
+print("tổng theo hàng", a.sum(axis=1), a.sum(axis=1).shape)  #: `axis=1` là gộp ngang, chiều 4 biến mất, còn 3 số.
+giu = a.sum(axis=1, keepdims=True)  #: Giữ lại chiều bị gộp với kích thước 1, nên shape là `(3, 1)` chứ không phải `(3,)`.
 print("giữ chiều     ", giu.shape)
-print((a / giu).round(2))               # mỗi hàng cộng lại bằng 1
-print("lọc           ", a[a % 2 == 0])  # mặt nạ True/False
+print((a / giu).round(2))  #: `(3, 4)` chia `(3, 1)`: hợp luật broadcasting. Mỗi hàng chia cho tổng của chính nó, nên cộng lại bằng 1.
+print("lọc           ", a[a % 2 == 0])  #: `a % 2 == 0` ra một mảng `True/False` cùng shape. Đưa vào ngoặc vuông thì chỉ giữ chỗ `True`.
 try:
-    a / a.sum(axis=1)
+    a / a.sum(axis=1)  #: `(3, 4)` chia `(3,)`: so từ bên phải là 4 với 3, không khớp. Đây là lý do cần `keepdims`.
 except ValueError as e:
     print("lỗi:", e)
 :::
@@ -131,17 +152,24 @@ except ValueError as e:
 > Một dòng NumPy, chạy cho mọi cột cùng lúc.
 
 :::chay chuan_hoa.py
-import numpy as np, time
-
-r = np.random.default_rng(0)
-X = np.c_[r.normal(170, 8, 5000), r.normal(60, 12, 5000), r.integers(18, 70, 5000)]   # cao, nặng, tuổi
-Z = (X - X.mean(axis=0)) / X.std(axis=0)       # (5000, 3) trừ (3,) rồi chia (3,)
+import time
+import numpy as np
+r = np.random.default_rng(0)  #: Bộ sinh số ngẫu nhiên có seed, nên lần nào chạy cũng giống nhau.
+cao = r.normal(170, 8, 5000)  #: 5000 số theo hình chuông, trung bình 170, độ lệch 8.
+nang = r.normal(60, 12, 5000)
+tuoi = r.integers(18, 70, 5000)  #: Số nguyên từ 18 tới 69.
+X = np.c_[cao, nang, tuoi]  #: Ghép ba cột thành bảng `(5000, 3)`.
+Z = (X - X.mean(axis=0)) / X.std(axis=0)  #: `mean(axis=0)` ra 3 số, mỗi cột một trung bình. `(5000, 3)` trừ `(3,)`: 3 khớp 3 nên được lặp cho mọi hàng. Kết quả: mỗi cột có trung bình 0, độ lệch 1.
 print("trước:", X.mean(axis=0).round(1), X.std(axis=0).round(1))
-print("sau:  ", Z.mean(axis=0).round(6) + 0, Z.std(axis=0).round(6))
-
-ds = list(range(200_000)); m = np.array(ds)
-t = time.perf_counter(); [x * 2 + 1 for x in ds]; cham = time.perf_counter() - t
-t = time.perf_counter(); m * 2 + 1; nhanh = time.perf_counter() - t
+print("sau:  ", Z.mean(axis=0).round(6) + 0, Z.std(axis=0).round(6))  #: `+ 0` chỉ để đổi `-0.` thành `0.` cho đẹp.
+ds = list(range(200_000))
+m = np.array(ds)
+t = time.perf_counter()
+[x * 2 + 1 for x in ds]  #: Cách của list: Python làm từng số một.
+cham = time.perf_counter() - t
+t = time.perf_counter()
+m * 2 + 1  #: Cách của NumPy: một lệnh cho cả mảng.
+nhanh = time.perf_counter() - t
 print(f"vòng lặp chậm hơn khoảng {cham / nhanh:.0f} lần trên máy bạn")
 :::
 

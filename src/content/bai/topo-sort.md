@@ -62,6 +62,23 @@ Mười việc không việc nào phụ thuộc việc nào, và bạn có 10 ng
 # 4. Xem số việc phải chờ giảm dần
 > Số dưới mỗi đỉnh là số việc còn phải chờ.
 
+## Làm thử bằng tay
+
+Bốn môn: Toán, Python, ML, DL. ML cần Toán và Python. DL cần ML.
+
+| Bước | Số việc còn chờ | Làm được ngay | Kết quả |
+|---|---|---|---|
+| Đầu | Toán 0, Python 0, ML 2, DL 1 | Toán, Python | |
+| Học Toán | ML còn 1 | Python | Toán |
+| Học Python | ML còn 0 | ML | Toán, Python |
+| Học ML | DL còn 0 | DL | Toán, Python, ML |
+| Học DL | | | Toán, Python, ML, DL |
+
+Học Python trước Toán cũng được. Một DAG thường có **nhiều** thứ tự đúng, và bài toán chỉ đòi một cái.
+
+Con số "còn phải chờ mấy việc" có tên chính thức là **bậc vào** (*in-degree*): số mũi tên đi vào đỉnh đó.
+
+
 :::thuat khoa=thu-tu-hoc
 ## Kahn
 goi: xep(g)
@@ -107,24 +124,30 @@ def xep(g):
 :::chay backward.py
 # y = (a * b) + a. Mỗi đỉnh nhớ giá trị và cách truyền gradient về các đỉnh vào.
 gt = {"a": 3.0, "b": 2.0}
-gt["tich"] = gt["a"] * gt["b"]
-gt["y"] = gt["tich"] + gt["a"]
-vao = {"y": [("tich", 1.0), ("a", 1.0)], "tich": [("a", gt["b"]), ("b", gt["a"])], "a": [], "b": []}
-
+gt["tich"] = gt["a"] * gt["b"]  #: Tính xuôi: 3 × 2 = 6.
+gt["y"] = gt["tich"] + gt["a"]  #: 6 + 3 = 9.
+vao = {  #: Với mỗi đỉnh: nó được tính từ những đỉnh nào, và **đạo hàm** theo từng đỉnh đó là bao nhiêu.
+    "y": [("tich", 1.0), ("a", 1.0)],  #: Phép cộng: mỗi bên tăng 1 thì tổng tăng 1.
+    "tich": [("a", gt["b"]), ("b", gt["a"])],  #: Phép nhân: `a` tăng 1 thì tích tăng `b`, và ngược lại.
+    "a": [],
+    "b": [],
+}
 def thu_tu(goc):
     ra, gap = [], set()
     def tham(u):
-        if u in gap: return
+        if u in gap:
+            return
         gap.add(u)
-        for v, _ in vao[u]: tham(v)
-        ra.append(u)                     # ghi sau khi xong mọi đỉnh vào
+        for v, _ in vao[u]:
+            tham(v)
+        ra.append(u)  #: Ghi **sau khi** mọi đỉnh vào đã ghi xong. DFS ghi muộn như vậy cho ra thứ tự topological.
     tham(goc)
-    return ra[::-1]                      # kết quả đứng trước, đầu vào đứng sau
-
-g = dict.fromkeys(gt, 0.0); g["y"] = 1.0
+    return ra[::-1]  #: Đảo lại: kết quả đứng trước, đầu vào đứng sau.
+g = dict.fromkeys(gt, 0.0)  #: Gradient của mọi đỉnh bắt đầu từ 0.
+g["y"] = 1.0  #: `y` thay đổi theo chính nó với tỉ lệ 1.
 for u in thu_tu("y"):
     for v, dao_ham in vao[u]:
-        g[v] += g[u] * dao_ham
+        g[v] += g[u] * dao_ham  #: Dùng `+=` vì `a` nhận từ hai nơi. Viết `=` là mất một nửa. Tới lượt `u` thì `g[u]` đã được cộng đủ, nhờ thứ tự topological.
 print("Thứ tự:", thu_tu("y"))
 print("dy/da =", g["a"], " dy/db =", g["b"])
 :::

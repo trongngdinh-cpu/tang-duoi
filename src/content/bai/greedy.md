@@ -56,6 +56,33 @@ Cũng bài đó, nếu chọn cuộc họp **ngắn nhất** trước thì sao?
 - [ ] Đúng nếu các cuộc họp dài bằng nhau :: Khi đó "ngắn nhất" không chọn được gì.
 :::
 
+## Cách nghĩ khi gặp một bài lạ
+
+1. Nghĩ ra một quy tắc chọn đơn giản: lớn nhất trước, kết thúc sớm nhất trước, rẻ nhất trước.
+2. **Cố tìm ví dụ làm nó sai**, với dữ liệu thật nhỏ. Dành năm phút cho việc này.
+3. Tìm được thì quy tắc đó hỏng. Thử quy tắc khác, hoặc chuyển sang quy hoạch động.
+4. Không tìm được thì thử chứng minh bằng cách đổi chỗ.
+
+Bước 2 làm bằng máy còn nhanh hơn: viết một bản chậm nhưng chắc chắn đúng, rồi cho hai bản đấu nhau trên dữ liệu ngẫu nhiên.
+
+:::chay tim_phan_vi_du.py
+from functools import cache
+def tham_lam(dong, tien):  #: Quy tắc: luôn lấy đồng to nhất còn vừa.
+    so = 0
+    for d in sorted(dong, reverse=True):
+        so += tien // d
+        tien %= d
+    return so
+def dung(dong, tien):  #: Bản chậm: thử mọi khả năng cho đồng cuối cùng, nên chắc chắn đúng.
+    @cache
+    def f(t):
+        return 0 if t == 0 else 1 + min(f(t - d) for d in dong if d <= t)
+    return f(tien)
+for dong in ((1, 2, 5, 10), (1, 3, 4), (1, 5, 6, 9)):
+    sai = [t for t in range(1, 60) if tham_lam(dong, t) != dung(dong, t)]  #: Tìm mọi số tiền mà hai bản cãi nhau.
+    print(dong, "tham lam sai ở:", sai[:5] or "không chỗ nào")
+:::
+
 # 4. Đúng ở đây, sai ở kia
 > Cùng một đoạn code, chỉ đổi bộ tiền.
 
@@ -111,24 +138,24 @@ Bài nhảy ô không cần biết đi đường nào. Chỉ cần một con s�
 
 :::chay giai_ma.py
 # Xác suất của token tiếp theo, tùy token trước đó
-p = {
+p = {  #: Một "model ngôn ngữ" tí hon: biết từ trước thì biết xác suất của từ sau.
     "<đầu>": {"Tôi": 0.6, "Trời": 0.4},
     "Tôi": {"đi": 0.4, "ăn": 0.35, "ngủ": 0.25},
     "Trời": {"mưa": 0.9, "nắng": 0.1},
 }
 
-def tham_lam():
+def tham_lam():  #: Luôn chọn từ có xác suất cao nhất ngay lúc này.
     cau, xs = "<đầu>", 1.0
     ra = []
-    while cau in p:
-        cau, q = max(p[cau].items(), key=lambda kv: kv[1])
-        xs *= q
+    while cau in p:  #: Còn biết từ tiếp theo thì còn đi.
+        cau, q = max(p[cau].items(), key=lambda kv: kv[1])  #: `items()` là các cặp (từ, xác suất). `key` bảo `max` so bằng phần tử thứ hai.
+        xs *= q  #: Xác suất cả câu là tích các bước.
         ra.append(cau)
     return ra, xs
 
-tot = max((([a, b], p["<đầu>"][a] * p[a][b]) for a in p["<đầu>"] for b in p[a]), key=lambda x: x[1])
-print("Tham lam :", *tham_lam())
-print("Tốt nhất :", *tot)
+tot = max((([a, b], p["<đầu>"][a] * p[a][b]) for a in p["<đầu>"] for b in p[a]), key=lambda x: x[1])  #: Thử **mọi** câu hai từ, tính tích, lấy câu cao nhất. Chỉ làm được vì ví dụ này bé xíu.
+print("Tham lam :", *tham_lam())  #: 0.6 × 0.4 = 0.24.
+print("Tốt nhất :", *tot)  #: 0.4 × 0.9 = 0.36. Bước đầu thiệt mà cả câu lại hơn.
 :::
 
 Chọn "Tôi" trước mắt có lợi hơn, nhưng cả câu "Trời mưa" lại có xác suất cao hơn. Greedy decoding không đảm bảo câu tốt nhất. Người ta vẫn dùng vì nó nhanh, và với LLM thì câu có xác suất cao nhất cũng chưa chắc là câu hay nhất.

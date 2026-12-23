@@ -76,6 +76,33 @@ Tìm các số có tổng bằng 10 từ dãy số dương. Đang có tổng 12 
 # 4. Cây các lựa chọn
 > Mỗi nút là một trạng thái. Đi xuống là chọn, đi lên là bỏ chọn.
 
+## Vì sao phải "bỏ chọn"
+
+Chỉ có **một** danh sách `dang` dùng chung cho cả cây. Nếu thử xong nhánh này mà không trả nó về như cũ, nhánh sau sẽ thừa hưởng rác của nhánh trước.
+
+Còn cách khác là mỗi nhánh giữ bản sao riêng: `thu(dang + [x])`. Không cần bỏ chọn, dễ viết đúng hơn, nhưng chép lại ở mỗi bước nên chậm hơn.
+
+:::chay hoan_vi.py
+def hoan_vi(ds):
+    ra, dang, dung = [], [], set()  #: Kết quả, dãy đang dựng, và những vị trí đã dùng.
+    def thu():
+        if len(dang) == len(ds):  #: Đủ dài: một đáp án hoàn chỉnh.
+            ra.append(dang[:])  #: Phải cất **bản sao**. Cất `dang` thì mọi đáp án đều là cùng một list, và cuối cùng nó rỗng.
+            return
+        for i, x in enumerate(ds):
+            if i in dung:  #: Mỗi phần tử chỉ dùng một lần.
+                continue
+            dang.append(x); dung.add(i)  #: Chọn.
+            thu()  #: Đi tiếp xuống dưới.
+            dang.pop(); dung.remove(i)  #: Bỏ chọn, trả mọi thứ về **đúng** như trước khi chọn.
+    thu()
+    return ra
+print(hoan_vi("abc"))
+:::
+
+**Đếm trước khi viết.** Có bao nhiêu lá thì ít nhất tốn bấy nhiêu công: tập con có 2ⁿ, hoán vị có n!. Với n = 20, 2ⁿ là một triệu, chạy được. Còn 20! là hai tỷ tỷ, không cách nào chạy hết nếu không cắt nhánh.
+
+
 :::thuat khoa=tap-con
 ## Mọi tập con
 goi: tap_con(ds)
@@ -147,21 +174,21 @@ def tim(ds, k):
 > Thử mọi tổ hợp hyperparameter chính là backtracking.
 
 :::chay grid.py
-luoi = {"lr": [0.1, 0.01], "batch": [16, 32, 64], "dropout": [0.0, 0.5]}
+luoi = {"lr": [0.1, 0.01], "batch": [16, 32, 64], "dropout": [0.0, 0.5]}  #: Các giá trị muốn thử của từng hyperparameter.
 
-def sinh(khoa, dang, bo_nho_toi_da):
-    if not khoa:
-        yield dict(dang)
+def sinh(khoa, dang, bo_nho_toi_da):  #: `khoa` là những tên còn phải chọn, `dang` là phần đã chọn.
+    if not khoa:  #: Chọn đủ rồi.
+        yield dict(dang)  #: Đưa ra **bản sao**, vì `dang` sắp bị sửa tiếp.
         return
-    ten, *con = khoa
+    ten, *con = khoa  #: Tách phần tử đầu ra, phần còn lại gom vào `con`.
     for v in luoi[ten]:
-        if ten == "batch" and v > bo_nho_toi_da:
+        if ten == "batch" and v > bo_nho_toi_da:  #: Biết chắc không vừa bộ nhớ thì bỏ cả nhánh, khỏi thử các giá trị dropout bên dưới.
             continue                       # cắt nhánh: khỏi thử dropout cho batch này
-        dang[ten] = v
-        yield from sinh(con, dang, bo_nho_toi_da)
-        del dang[ten]
+        dang[ten] = v  #: Chọn.
+        yield from sinh(con, dang, bo_nho_toi_da)  #: Chuyển tiếp mọi thứ mà lời gọi con đưa ra.
+        del dang[ten]  #: Bỏ chọn.
 
-ds = list(sinh(list(luoi), {}, 32))
+ds = list(sinh(list(luoi), {}, 32))  #: `list(luoi)` là danh sách tên. Giới hạn bộ nhớ là 32.
 print(len(ds), "tổ hợp thay vì", 2 * 3 * 2)
 print(ds[0])
 :::

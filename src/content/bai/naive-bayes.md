@@ -67,6 +67,32 @@ Từ "miễn" và "phí" luôn đi cùng nhau. Naive Bayes sẽ thế nào?
 - [ ] Báo lỗi :: Không có lỗi nào.
 :::
 
+## Tính tay một lần
+
+Dữ liệu train: câu khen "phim hay" và "rất hay", câu chê "phim tệ". Chấm câu mới: "phim hay".
+
+Từ điển có 4 từ: phim, hay, rất, tệ. Lấy $\alpha = 1$.
+
+**Khen** có 4 từ, trong đó "phim" 1 lần, "hay" 2 lần:
+
+$$
+P(\text{khen}) = \tfrac{2}{3} \quad P(\text{phim} \mid \text{khen}) = \tfrac{1 + 1}{4 + 4} = 0{,}25 \quad P(\text{hay} \mid \text{khen}) = \tfrac{2 + 1}{8} = 0{,}375
+$$
+
+Tích: $0{,}667 \times 0{,}25 \times 0{,}375 = 0{,}0625$.
+
+**Chê** có 2 từ, "phim" 1 lần, "hay" 0 lần:
+
+$$
+P(\text{chê}) = \tfrac{1}{3} \quad P(\text{phim} \mid \text{chê}) = \tfrac{1 + 1}{2 + 4} = 0{,}333 \quad P(\text{hay} \mid \text{chê}) = \tfrac{0 + 1}{6} = 0{,}167
+$$
+
+Tích: $0{,}333 \times 0{,}333 \times 0{,}167 = 0{,}0185$.
+
+Khen thắng, với xác suất $0{,}0625 / (0{,}0625 + 0{,}0185) \approx 77\%$. Nếu không cộng 1 thì "hay" chưa từng có trong câu chê sẽ cho xác suất 0, và cả tích thành 0.
+
+Dấu $\prod$ là "nhân hết lại", giống $\sum$ là "cộng hết lại". Dấu $\propto$ đọc là "tỉ lệ với".
+
 # 4. Từng từ đẩy cán cân
 > Cột cao hơn là lớp đang dẫn điểm.
 
@@ -115,17 +141,22 @@ Mẫu "Bị lừa bởi chữ không": câu chê được chấm là khen. Naive
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
-
 r = np.random.default_rng(0)
-V = 2000
-nen = r.dirichlet(np.ones(V) * 0.05)
-A = nen * np.exp(r.normal(0, 0.8, V)); B = nen * np.exp(r.normal(0, 0.8, V)); A /= A.sum(); B /= B.sum()
+V = 2000  #: Số từ trong từ điển.
+nen = r.dirichlet(np.ones(V) * 0.05)  #: Tần suất từ của ngôn ngữ giả: vài từ rất hay gặp, đa số rất hiếm. `dirichlet` sinh ra các số dương cộng lại bằng 1.
+A = nen * np.exp(r.normal(0, 0.8, V))  #: Lớp A hay dùng một số từ hơn, lớp B hay dùng từ khác.
+B = nen * np.exp(r.normal(0, 0.8, V))
+A /= A.sum()
+B /= B.sum()
 def sinh(n):
-    y = r.integers(0, 2, n); return np.array([r.multinomial(12, B if c else A) for c in y]), y
+    y = r.integers(0, 2, n)
+    X = np.array([r.multinomial(12, B if c else A) for c in y])  #: Mỗi câu là 12 từ bốc **độc lập** theo tần suất của lớp. Đúng y giả định của Naive Bayes.
+    return X, y
 Xt, yt = sinh(3000)
 for n in (20, 100, 1000, 5000):
     X, y = sinh(n)
-    a, b = MultinomialNB().fit(X, y).score(Xt, yt), LogisticRegression(max_iter=500).fit(X, y).score(Xt, yt)
+    a = MultinomialNB().fit(X, y).score(Xt, yt)
+    b = LogisticRegression(max_iter=500).fit(X, y).score(Xt, yt)
     print(f"{n:5} câu: Naive Bayes {a:.1%}, logistic regression {b:.1%}")
 :::
 

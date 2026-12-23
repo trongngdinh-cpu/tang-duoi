@@ -42,6 +42,25 @@ Tổng các quả cân cho biết nghiêng bên nào và nghiêng bao nhiêu. B�
 # 3. Sigmoid và log-odds
 > Đường thẳng vẫn còn đó, chỉ là đoán một thứ khác.
 
+## Tính tay một lần
+
+Đoán đậu hay rớt từ số giờ học: $z = 1 \cdot \text{giờ} - 4$.
+
+| Giờ học | $z$ | $p = \sigma(z)$ | Đọc là |
+|---|---|---|---|
+| 1 | −3 | 0,05 | gần như chắc rớt |
+| 3 | −1 | 0,27 | nghiêng về rớt |
+| 4 | 0 | 0,50 | năm ăn năm thua |
+| 5 | 1 | 0,73 | nghiêng về đậu |
+| 8 | 4 | 0,98 | gần như chắc đậu |
+
+Từ 4 lên 5 giờ thì xác suất tăng 0,23. Từ 7 lên 8 giờ chỉ tăng khoảng 0,03. Cùng một giờ học mà tác dụng khác nhau, vì sigmoid dốc ở giữa và phẳng ở hai đầu.
+
+**Vì sao không dùng thẳng linear regression?** Vì nó có thể đoán ra −0,3 hoặc 1,7, không đọc thành xác suất được. Và một người học 100 giờ sẽ kéo cả đường thẳng lệch đi, dù ai cũng biết người đó đậu.
+
+**Loss của một mẫu** là $-\log(\text{xác suất gán cho đáp án đúng})$. Đoán 0,98 cho người đậu thật: phạt 0,02. Đoán 0,05 cho người đậu thật: phạt 3,0.
+
+
 $$
 z = w \cdot x + b \qquad p = \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
@@ -114,17 +133,18 @@ Mẫu cuối gọi là bài toán XOR. Không đường thẳng nào chia đư�
 :::chay doc_he_so.py
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-
 r = np.random.default_rng(0)
 n = 2000
-gio, vang, cu = r.uniform(0, 10, n), r.integers(0, 8, n), r.integers(0, 2, n)     # giờ học, số buổi vắng, từng học
-p = 1 / (1 + np.exp(-(0.6 * gio - 0.5 * vang + 0.8 * cu - 1.5)))
-y = r.random(n) < p
+gio = r.uniform(0, 10, n)  #: Số giờ học.
+vang = r.integers(0, 8, n)  #: Số buổi vắng.
+cu = r.integers(0, 2, n)  #: Đã từng học môn này chưa, 0 hoặc 1.
+z = 0.6 * gio - 0.5 * vang + 0.8 * cu - 1.5  #: Luật thật mà ta giả vờ không biết.
+y = r.random(n) < 1 / (1 + np.exp(-z))  #: Tung đồng xu lệch theo xác suất đó, nên người học nhiều vẫn có thể rớt.
 m = LogisticRegression().fit(np.c_[gio, vang, cu], y)
 for ten, w in zip(["thêm 1 giờ học", "thêm 1 buổi vắng", "từng học rồi"], m.coef_[0]):
-    print(f"{ten:18} hệ số {w:+.2f}, odds đậu nhân với {np.exp(w):.2f}")
-x = np.array([[4, 2, 0], [5, 2, 0]])
-print("xác suất đậu, 4 giờ và 5 giờ:", m.predict_proba(x)[:, 1].round(2))
+    print(f"{ten:18} hệ số {w:+.2f}, odds đậu nhân với {np.exp(w):.2f}")  #: Hệ số âm thì `exp` ra số nhỏ hơn 1: mỗi buổi vắng làm odds đậu chỉ còn khoảng 0,6 lần.
+x = np.array([[4, 2, 0], [5, 2, 0]])  #: Hai người chỉ khác nhau một giờ học.
+print("xác suất đậu, 4 giờ và 5 giờ:", m.predict_proba(x)[:, 1].round(2))  #: `predict_proba` trả về hai cột: xác suất lớp 0 và lớp 1. Lấy cột thứ hai.
 :::
 
 # 7. Lỗi hay gặp

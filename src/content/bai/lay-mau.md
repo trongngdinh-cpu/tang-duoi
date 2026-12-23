@@ -71,6 +71,29 @@ Muốn khoảng ±7,5% co lại còn ±2,5% thì cần khoảng bao nhiêu câu?
 - [ ] 1 000 000 :: Nhiều quá mức cần thiết.
 :::
 
+## Bootstrap: khi không có công thức
+
+Công thức $\sigma/\sqrt{n}$ chỉ dùng cho trung bình. Muốn biết sai số của **trung vị**, của F1, của BLEU thì sao?
+
+Ý tưởng: mẫu của bạn là bức ảnh thu nhỏ tốt nhất về thế giới mà bạn có. Vậy hãy **coi nó là cả thế giới**, rồi lấy mẫu từ nó:
+
+1. Có n số. Bốc ngẫu nhiên n lần, **bốc xong thả lại**. Có số được bốc hai lần, có số không lần nào.
+2. Tính thước đo trên bộ vừa bốc.
+3. Lặp lại vài nghìn lần, được vài nghìn con số.
+4. Bỏ 2,5% ở mỗi đầu. Phần còn lại là khoảng tin cậy 95%.
+
+:::chay bootstrap_trung_vi.py
+import numpy as np
+r = np.random.default_rng(0)
+luong = np.array([8, 9, 10, 10, 11, 12, 13, 15, 18, 60])  #: Lương của 10 người, triệu đồng. Có một người rất cao.
+print("trung bình", luong.mean(), "| trung vị", np.median(luong))  #: Trung bình bị một người kéo lệch hẳn, trung vị thì không.
+kq = []
+for _ in range(5000):
+    mau = r.choice(luong, size=10, replace=True)  #: Bốc 10 người, thả lại. Không thả lại thì lần nào cũng ra đúng bộ cũ.
+    kq.append(np.median(mau))  #: Tính đúng thước đo mình quan tâm.
+print("khoảng 95% của trung vị:", np.percentile(kq, [2.5, 97.5]))  #: `percentile` tìm hai mốc cắt ở hai đầu.
+:::
+
 # 4. Trung bình của nhiều mẫu
 > Dữ liệu gốc: đa số là 1, thỉnh thoảng có 10. Méo hẳn.
 
@@ -120,19 +143,23 @@ def lay(goc, n, lan):
 
 :::chay so_prompt.py
 import numpy as np
-
 r = np.random.default_rng(1)
-kho = r.random(200)                                  # độ khó từng câu, chung cho cả hai prompt
-cu = (r.random(200) < 0.95 - 0.4 * kho).astype(int)
-moi = np.where(r.random(200) < 0.85, cu, (r.random(200) < 0.97 - 0.25 * kho)).astype(int)
+n = 200
+kho = r.random(n)  #: Độ khó của từng câu hỏi, chung cho cả hai prompt.
+cu = (r.random(n) < 0.95 - 0.4 * kho).astype(int)  #: Prompt cũ: câu càng khó càng dễ sai. 1 là đúng, 0 là sai.
+giu_nguyen = r.random(n) < 0.8
+moi = np.where(giu_nguyen, cu, r.random(n) < 1 - 0.1 * kho).astype(int)  #: Prompt mới: 80% câu trả lời y như cũ, phần còn lại khá hơn. Đời thật cũng vậy, hai prompt giống nhau ở đa số câu.
 print(f"cũ {cu.mean():.1%}, mới {moi.mean():.1%}")
-
-def khoang(f, lan=4000):
-    v = np.array([f(r.integers(0, 200, 200)) for _ in range(lan)])
-    return "[{:+.1%}, {:+.1%}]".format(*np.percentile(v, [2.5, 97.5]))
-rieng = np.array([moi[r.integers(0, 200, 200)].mean() - cu[r.integers(0, 200, 200)].mean() for _ in range(4000)])
-print("bốc riêng hai bên:", "[{:+.1%}, {:+.1%}]".format(*np.percentile(rieng, [2.5, 97.5])))
-print("bốc theo cặp:     ", khoang(lambda i: (moi[i] - cu[i]).mean()))
+def in_khoang(ten, v):
+    duoi, tren = np.percentile(v, [2.5, 97.5])
+    print(f"{ten}: [{duoi:+.1%}, {tren:+.1%}]")
+rieng, cap = [], []
+for _ in range(4000):
+    i, j = r.integers(0, n, n), r.integers(0, n, n)  #: Hai bộ vị trí bốc ngẫu nhiên có thả lại.
+    rieng.append(moi[i].mean() - cu[j].mean())  #: Bốc **riêng**: hai bên gặp những câu khác nhau, nên một bên có thể may mắn gặp câu dễ.
+    cap.append((moi[i] - cu[i]).mean())  #: Bốc **theo cặp**: cùng một câu cho cả hai, phần may rủi của độ khó bị trừ mất.
+in_khoang("bốc riêng hai bên", rieng)
+in_khoang("bốc theo cặp     ", cap)  #: Hẹp hơn nhiều. Khoảng nằm trọn bên phải số 0 thì mới có cơ sở nói prompt mới tốt hơn.
 :::
 
 Bốc theo cặp cho khoảng hẹp hơn nhiều, vì độ khó của câu hỏi bị triệt tiêu. Khoảng không chứa 0 thì mới có cơ sở nói "prompt mới tốt hơn".

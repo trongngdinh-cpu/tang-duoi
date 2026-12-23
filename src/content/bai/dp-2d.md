@@ -65,6 +65,24 @@ Mỗi ô chỉ nhìn ô trên, ô trái và ô chéo. Vậy có cần giữ cả
 # 4. Bảng khoảng cách sửa
 > Đoán số trong ô trước khi bấm Tiến.
 
+## Làm thử bằng tay
+
+Biến `mèo` thành `mẹo` rồi nhìn bảng. Ô ở hàng i, cột j là số bước để biến i chữ đầu của `mèo` thành j chữ đầu của `mẹo`.
+
+| | rỗng | m | ẹ | o |
+|---|---|---|---|---|
+| **rỗng** | 0 | 1 | 2 | 3 |
+| **m** | 1 | **0** | 1 | 2 |
+| **è** | 2 | 1 | **1** | 2 |
+| **o** | 3 | 2 | 2 | **1** |
+
+Cách tính một ô, lấy ô (è, ẹ): hai chữ khác nhau, nên lấy số nhỏ nhất trong ba ô: chéo 0, trên 1, trái 1. Nhỏ nhất là 0, cộng 1 được **1**. Ô cuối (o, o): hai chữ giống nhau, chép thẳng ô chéo, vẫn là 1.
+
+Đáp án là ô góc dưới bên phải: 1 bước, đổi `è` thành `ẹ`.
+
+Mỗi ô chỉ nhìn **hàng ngay trên** và **ô bên trái**. Vì vậy chỉ cần giữ hai hàng trong bộ nhớ, từ O(n × m) xuống O(m). Muốn biết **đã sửa những gì** thì phải giữ cả bảng để lần ngược.
+
+
 :::thuat khoa=khoang-cach-sua
 ## Khoảng cách sửa
 goi: sua(a, b)
@@ -130,19 +148,19 @@ Bài ba lô hỏi về món cuối cùng: **lấy hay không lấy**. Để ý n
 > WER, tỷ lệ từ sai, chính là khoảng cách sửa tính theo từ.
 
 :::chay wer.py
-def khoang_cach(a, b):
-    truoc = list(range(len(b) + 1))                 # chỉ giữ hai hàng
-    for i, x in enumerate(a, 1):
-        nay = [i]
+def khoang_cach(a, b):  #: Đúng thuật toán của bài, chỉ khác là `a` và `b` giờ là list các **từ**, không phải chuỗi ký tự.
+    truoc = list(range(len(b) + 1))  #: Hàng đầu: biến chuỗi rỗng thành `j` từ thì thêm `j` lần.
+    for i, x in enumerate(a, 1):  #: `enumerate(a, 1)` đếm từ 1.
+        nay = [i]  #: Cột đầu: biến `i` từ thành rỗng thì xóa `i` lần.
         for j, y in enumerate(b, 1):
-            nay.append(truoc[j - 1] if x == y else 1 + min(truoc[j - 1], truoc[j], nay[-1]))
-        truoc = nay
+            nay.append(truoc[j - 1] if x == y else 1 + min(truoc[j - 1], truoc[j], nay[-1]))  #: Giống nhau thì chép ô chéo. Khác nhau thì 1 cộng số nhỏ nhất trong ba ô: chéo, trên, trái.
+        truoc = nay  #: Hàng này thành hàng trên của lượt sau.
     return truoc[-1]
 
-dung = "hôm nay trời mưa rất to".split()
+dung = "hôm nay trời mưa rất to".split()  #: Câu người nói thật.
 may_nghe = "hôm nay trời mua to lắm".split()
 k = khoang_cach(dung, may_nghe)
-print(f"Sai {k} trên {len(dung)} từ, WER = {k / len(dung):.0%}")
+print(f"Sai {k} trên {len(dung)} từ, WER = {k / len(dung):.0%}")  #: `:.0%` nhân 100 và thêm dấu phần trăm. WER có thể vượt 100% nếu máy bịa thêm nhiều từ.
 :::
 
 Whisper và mọi model nhận dạng giọng nói đều được so bằng con số này. Ý "nhìn mọi cặp vị trí của hai chuỗi" cũng là bảng attention bạn sẽ gặp ở Phase 7.

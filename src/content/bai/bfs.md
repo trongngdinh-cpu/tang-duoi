@@ -67,6 +67,23 @@ Mỗi cạnh có độ dài khác nhau, ví dụ bản đồ đường bộ tín
 # 4. Xem vết loang
 > Số dưới mỗi đỉnh là số bước từ điểm xuất phát.
 
+## Làm thử bằng tay
+
+Đồ thị: An nối Bình, Chi. Bình nối Dũng. Chi nối Dũng. Dũng nối Em. Bắt đầu từ An.
+
+| Lấy ra | Hàng xóm chưa gặp | Queue sau đó | Khoảng cách |
+|---|---|---|---|
+| An | Bình, Chi | `Bình Chi` | An 0 |
+| Bình | Dũng | `Chi Dũng` | Bình 1 |
+| Chi | không có, Dũng đã gặp | `Dũng` | Chi 1 |
+| Dũng | Em | `Em` | Dũng 2 |
+| Em | | rỗng | Em 3 |
+
+**Đánh dấu lúc nào?** Ngay khi **cho vào** queue, không phải khi lấy ra. Nếu đợi tới lúc lấy ra thì Dũng bị cả Bình lẫn Chi cho vào, thành hai lần. Đồ thị lớn thì queue phình ra khủng khiếp.
+
+**Muốn biết đường đi** chứ không chỉ khoảng cách? Mỗi đỉnh nhớ **ai đã dẫn tôi tới đây**. Tới đích rồi thì lần ngược về, sau đó đảo lại.
+
+
 :::thuat khoa=duong-ngan-nhat
 ## BFS
 goi: loang(g, dau, dich)
@@ -115,7 +132,7 @@ Các cạnh đậm tạo thành một cái cây: từ điểm đầu tới mọi
 :::chay crawler.py
 from collections import deque
 
-web = {                       # giả lập: trang → các link trong trang
+web = {  #: Một mạng web giả: trang nào có link tới trang nào.
     "trang-chu": ["gioi-thieu", "blog"],
     "gioi-thieu": ["trang-chu"],
     "blog": ["bai-1", "bai-2"],
@@ -124,16 +141,16 @@ web = {                       # giả lập: trang → các link trong trang
     "rat-xa": [],
 }
 
-def gom(bat_dau, sau_toi_da):
-    da_gap, q, ra = {bat_dau}, deque([(bat_dau, 0)]), []
+def gom(bat_dau, sau_toi_da):  #: `sau_toi_da` là đi xa nhất mấy bước.
+    da_gap, q, ra = {bat_dau}, deque([(bat_dau, 0)]), []  #: Tập đã gặp, có sẵn trang đầu. Queue chứa cặp (trang, độ sâu).
     while q:
-        trang, sau = q.popleft()
+        trang, sau = q.popleft()  #: Lấy trang cũ nhất.
         ra.append(trang)
-        if sau == sau_toi_da:
-            continue
+        if sau == sau_toi_da:  #: Đủ sâu rồi thì vẫn lấy trang này nhưng không đi tiếp từ nó.
+            continue  #: Bỏ qua phần còn lại của lượt.
         for link in web[trang]:
-            if link not in da_gap:
-                da_gap.add(link)
+            if link not in da_gap:  #: Trang chủ và trang giới thiệu trỏ vào nhau. Không có dòng này thì chạy mãi.
+                da_gap.add(link)  #: Đánh dấu ngay lúc cho vào queue.
                 q.append((link, sau + 1))
     return ra
 

@@ -52,6 +52,28 @@ Một vector 768 số thì không vẽ được, nhưng mọi quy tắc trên m�
 # 3. Đo bằng nhiều loại thước
 > Từ nhà tới trường: đường chim bay, hay đi theo ô phố?
 
+## Tính tay một lần
+
+Cho $a = (3, 4)$ và $b = (0, 8)$.
+
+- **Cộng**: từng vị trí với nhau, $a + b = (3, 12)$.
+- **Nhân với số**: $2a = (6, 8)$, cùng hướng, dài gấp đôi.
+- **Độ dài**: $\|a\| = \sqrt{3^2 + 4^2} = \sqrt{25} = 5$.
+- **Khoảng cách**: $a - b = (3, -4)$, nên $\|a - b\| = 5$.
+- **Chuẩn hóa**: $a / 5 = (0{,}6;\ 0{,}8)$. Kiểm tra: $0{,}36 + 0{,}64 = 1$, đúng là dài 1.
+
+Ký hiệu $\sum_{i=1}^{n}$ đọc là "cộng lại, với i chạy từ 1 tới n". Đó chỉ là một vòng `for` viết bằng toán. $|x|$ là bỏ dấu âm.
+
+:::chay tinh_vector.py
+import numpy as np
+a, b = np.array([3.0, 4.0]), np.array([0.0, 8.0])
+print(a + b, 2 * a)  #: Y như trên giấy.
+print(np.sqrt((a ** 2).sum()), np.linalg.norm(a))  #: Viết thẳng từ công thức, rồi so với hàm có sẵn. `linalg` là viết tắt của *linear algebra*.
+print(np.linalg.norm(a - b), np.abs(a - b).sum(), np.abs(a - b).max())  #: Cùng một cặp điểm, ba loại thước cho ba con số: chim bay, theo ô phố, và chiều lệch nhiều nhất.
+print(a / np.linalg.norm(a))  #: Chỉ còn hướng.
+:::
+
+
 **Norm** là độ dài của vector. Có vài cách đo:
 
 $$
@@ -116,7 +138,6 @@ Thử mẫu "Hai bước cùng hướng": đi kiểu gì cũng chỉ ở trên m
 
 :::chay tu_vector.py
 import numpy as np
-
 cau = """vua ngồi trên ngai vàng
 hoàng hậu ngồi trên ngai vàng
 vua đội vương miện
@@ -125,18 +146,20 @@ người đàn ông đi làm đồng
 người phụ nữ đi làm đồng
 mèo bắt chuột trong bếp
 chó bắt chuột ngoài sân""".split("\n")
-tu = sorted({t for c in cau for t in c.split()})
-i = {t: k for k, t in enumerate(tu)}
-V = np.zeros((len(tu), len(tu)))
-for c in cau:                                  # đếm xem hai từ hay đứng chung câu không
+tu = sorted({t for c in cau for t in c.split()})  #: Mọi từ khác nhau, xếp theo thứ tự cố định.
+i = {t: k for k, t in enumerate(tu)}  #: Tra từ ra số thứ tự.
+V = np.zeros((len(tu), len(tu)))  #: Bảng vuông toàn số 0. Hàng của một từ sẽ là **vector** của từ đó.
+for c in cau:
     ts = c.split()
     for a in ts:
         for b in ts:
-            if a != b: V[i[a], i[b]] += 1
+            if a != b:
+                V[i[a], i[b]] += 1  #: Từ `a` và từ `b` cùng có mặt trong một câu thì cộng 1.
 def gan(t, k=3):
-    a = V / np.linalg.norm(V, axis=1, keepdims=True)
-    d = np.linalg.norm(a - a[i[t]], axis=1)
-    return [(tu[j], round(float(d[j]), 2)) for j in np.argsort(d)[1:k + 1]]
+    a = V / np.linalg.norm(V, axis=1, keepdims=True)  #: Chuẩn hóa mọi hàng về độ dài 1, để từ xuất hiện nhiều không có lợi thế.
+    d = np.linalg.norm(a - a[i[t]], axis=1)  #: Khoảng cách từ vector của `t` tới **mọi** vector khác, trong một dòng.
+    thu_tu = np.argsort(d)[1:k + 1]  #: `argsort` trả về vị trí theo thứ tự tăng dần. Bỏ vị trí đầu vì đó là chính nó, cách 0.
+    return [(tu[j], round(float(d[j]), 2)) for j in thu_tu]
 print("gần 'vua':", gan("vua"))
 print("gần 'mèo':", gan("mèo"))
 :::

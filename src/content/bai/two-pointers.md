@@ -56,6 +56,29 @@ Có hai dạng:
 - **Ngược chiều:** hai đầu đi vào giữa. Dùng cho dãy đã xếp, chuỗi đối xứng.
 - **Cùng chiều:** một con trỏ đọc, một con trỏ ghi hoặc một con đi nhanh gấp đôi. Bạn đã dùng ở bài Dồn số 0.
 
+## Chứng minh bằng một ví dụ
+
+Dãy đã xếp `[1, 3, 4, 6, 9]`, tìm hai số có tổng 10.
+
+| trái | phải | Tổng | Kết luận |
+|---|---|---|---|
+| 1 | 9 | 10 | Đúng ngay |
+
+Đổi thành tìm tổng 7:
+
+| trái | phải | Tổng | Kết luận |
+|---|---|---|---|
+| 1 | 9 | 10 | Quá lớn. 9 đi với số **nhỏ nhất** còn quá, đi với số nào khác cũng quá. Bỏ 9 |
+| 1 | 6 | 7 | Đúng |
+
+Mỗi lần so sánh, ta bỏ vĩnh viễn một số. Có n số thì nhiều nhất n − 1 lần so. Nếu dãy **chưa xếp** thì câu "đi với số nào khác cũng quá" không còn đúng, và cả lập luận sụp đổ.
+
+Khuôn chung của dạng ngược chiều, viết bằng lời:
+
+1. Đặt trái ở đầu, phải ở cuối.
+2. Khi trái còn nhỏ hơn phải: nhìn hai đầu, quyết định **bỏ bên nào** và nêu được lý do.
+3. Hai con trỏ gặp nhau thì dừng.
+
 # 4. Xem hai con trỏ đi vào nhau
 > Dự đoán con trỏ nào sẽ đi trước khi bấm Tiến.
 
@@ -117,23 +140,24 @@ def nuoc(cot):
 > Hai con trỏ, mỗi con đứng ở đầu một danh sách đã xếp theo điểm.
 
 :::chay tron_ket_qua.py
-vector = [("doc7", 0.92), ("doc2", 0.81), ("doc5", 0.40)]
-tu_khoa = [("doc2", 0.88), ("doc9", 0.75), ("doc7", 0.10)]
-
+vector = [("doc7", 0.92), ("doc2", 0.81), ("doc5", 0.40)]  #: Kết quả tìm theo nghĩa, đã xếp điểm giảm dần.
+tu_khoa = [("doc2", 0.88), ("doc9", 0.75), ("doc7", 0.10)]  #: Kết quả tìm theo từ khóa, cũng đã xếp.
 def tron(a, b, k):
     """Trộn hai danh sách đã xếp giảm dần, bỏ trùng, lấy k tài liệu."""
-    i = j = 0
-    ra, da_co = [], set()
-    while len(ra) < k and (i < len(a) or j < len(b)):
-        if j == len(b) or (i < len(a) and a[i][1] >= b[j][1]):
-            ten, diem = a[i]; i += 1
+    i = j = 0  #: Hai con trỏ, mỗi cái đứng ở đầu một danh sách.
+    ra, da_co = [], set()  #: `da_co` nhớ tài liệu đã lấy, để không lấy hai lần.
+    while len(ra) < k and (i < len(a) or j < len(b)):  #: Còn thiếu, và ít nhất một bên còn hàng.
+        het_b = j == len(b)
+        if het_b or (i < len(a) and a[i][1] >= b[j][1]):  #: Lấy bên `a` khi `b` đã hết, hoặc khi đầu bên `a` cao điểm hơn. Hỏi `het_b` trước để `b[j]` không bị tràn.
+            ten, diem = a[i]
+            i += 1  #: Lấy xong thì con trỏ bên đó tiến lên.
         else:
-            ten, diem = b[j]; j += 1
-        if ten not in da_co:
+            ten, diem = b[j]
+            j += 1
+        if ten not in da_co:  #: `doc7` và `doc2` có ở cả hai bên, chỉ giữ lần đầu.
             da_co.add(ten)
             ra.append((ten, diem))
     return ra
-
 for ten, diem in tron(vector, tu_khoa, 3):
     print(ten, diem)
 :::

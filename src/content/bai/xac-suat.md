@@ -72,6 +72,24 @@ Một LLM viết từng chữ. "P(chữ tiếp theo | các chữ trước)" là 
 - [ ] Prior :: Prior là khi chưa đọc gì cả.
 :::
 
+## Tính tay một lần
+
+Bệnh hiếm: 1% dân số mắc. Xét nghiệm phát hiện đúng 90% người bệnh, và báo nhầm 9% người khỏe. Bạn dương tính. Khả năng bị bệnh là bao nhiêu?
+
+Đừng dùng công thức vội. Tưởng tượng **1 000 người**:
+
+- 10 người bệnh. 90% trong đó dương tính: **9 người**.
+- 990 người khỏe. 9% trong đó dương tính nhầm: **89 người**.
+- Tổng cộng 98 người dương tính, chỉ 9 người thật sự bệnh: 9/98 ≈ **9%**.
+
+Giờ thay vào công thức để thấy nó nói cùng một điều:
+
+$$
+P(\text{bệnh} \mid +) = \frac{0{,}9 \times 0{,}01}{0{,}9 \times 0{,}01 + 0{,}09 \times 0{,}99} = \frac{0{,}009}{0{,}0981} \approx 0{,}092
+$$
+
+Mẫu số $P(+)$ là tổng mọi cách để dương tính: bệnh và dương tính, cộng khỏe và dương tính. Trực giác sai vì ta quên mất người khỏe **đông hơn hẳn**.
+
 # 4. Đếm trong 10 000 người
 > Kéo tỉ lệ bệnh lên, xem câu trả lời đổi nhanh thế nào.
 
@@ -116,22 +134,25 @@ Mẫu "Xét nghiệm lần hai" lấy 9% của lần một làm tỉ lệ mới.
 :::chay loc_thu.py
 import math
 from collections import Counter
-
 rac = ["trúng thưởng iphone miễn phí", "nhận tiền miễn phí ngay", "trúng tiền tỉ bấm ngay"]
 that = ["họp nhóm lúc ba giờ", "gửi báo cáo cho nhóm", "nhận lịch họp mới", "ăn trưa lúc mười hai giờ"]
-dem = {"rác": Counter(" ".join(rac).split()), "thật": Counter(" ".join(that).split())}
-tu_vung = len(set(dem["rác"]) | set(dem["thật"]))
-prior = {"rác": len(rac) / 7, "thật": len(that) / 7}
-
+dem = {  #: Với mỗi loại thư, đếm mỗi từ xuất hiện mấy lần. Đây là toàn bộ phần "học".
+    "rác": Counter(" ".join(rac).split()),
+    "thật": Counter(" ".join(that).split()),
+}
+tu_vung = len(set(dem["rác"]) | set(dem["thật"]))  #: Số từ khác nhau trong cả hai loại.
+prior = {"rác": len(rac) / 7, "thật": len(that) / 7}  #: Chưa đọc chữ nào thì tin 3/7 là rác.
 def doan(thu):
     log = {}
     for lop, c in dem.items():
         tong = sum(c.values())
-        # cộng log thay vì nhân xác suất, và cộng 1 để từ lạ không thành 0
-        log[lop] = math.log(prior[lop]) + sum(math.log((c[t] + 1) / (tong + tu_vung)) for t in thu.split())
-    m = max(log.values()); e = {k: math.exp(v - m) for k, v in log.items()}
-    return {k: round(v / sum(e.values()), 3) for k, v in e.items()}
-
+        diem = math.log(prior[lop])  #: Bắt đầu từ mức tin ban đầu.
+        for t in thu.split():
+            diem += math.log((c[t] + 1) / (tong + tu_vung))  #: Mỗi từ là một bằng chứng. Cộng log thay vì nhân xác suất, vì nhân nhiều số nhỏ thì máy làm tròn thành 0. Cộng 1 để từ chưa từng gặp không làm cả tích thành 0.
+        log[lop] = diem
+    m = max(log.values())  #: Trừ số lớn nhất trước khi `exp` để không bị tràn hay về 0.
+    e = {k: math.exp(v - m) for k, v in log.items()}
+    return {k: round(v / sum(e.values()), 3) for k, v in e.items()}  #: Chia cho tổng để hai xác suất cộng lại bằng 1.
 for t in ("nhận iphone miễn phí", "họp lúc mười giờ", "nhận tiền họp nhóm"):
     print(t, "→", doan(t))
 :::

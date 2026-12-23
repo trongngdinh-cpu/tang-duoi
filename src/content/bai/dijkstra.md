@@ -58,6 +58,23 @@ Lập luận này dựa vào một điều: **không có cạnh âm**. Có cạn
 # 4. Khoảng cách được sửa dần
 > Số dưới đỉnh là khoảng cách tốt nhất tới giờ. Nền trắng là đã chốt.
 
+## Làm thử bằng tay
+
+Đường: A–B dài 4, A–C dài 1, C–B dài 2, B–D dài 5. Bắt đầu từ A.
+
+| Lấy ra khỏi heap | Chốt | Sửa được gì | Tốt nhất tới giờ |
+|---|---|---|---|
+| (0, A) | A = 0 | B: 4, C: 1 | B 4, C 1 |
+| (1, C) | C = 1 | B: 1 + 2 = 3, tốt hơn 4 | B 3 |
+| (3, B) | B = 3 | D: 3 + 5 = 8 | D 8 |
+| (4, B) | bỏ qua, B đã chốt | | |
+| (8, D) | D = 8 | | |
+
+Đi thẳng A–B tốn 4, đi vòng qua C chỉ tốn 3. BFS sẽ chọn sai vì nó đếm **số cạnh** chứ không đếm độ dài.
+
+Bước "tìm được đường ngắn hơn thì sửa con số" có tên là **nới lỏng** (*relaxation*). Mọi thuật toán đường ngắn nhất đều xoay quanh phép này, chỉ khác nhau ở thứ tự làm.
+
+
 :::thuat khoa=dijkstra
 ## Dijkstra
 goi: di(g, dau)
@@ -102,7 +119,7 @@ Một đỉnh có thể nằm trong heap nhiều lần với các số khác nha
 :::chay chuoi_cong_cu.py
 import heapq
 
-buoc = {                                        # bước → {bước sau: giá, tính bằng đồng}
+buoc = {  #: Đồ thị có trọng số: từ mỗi bước đi được sang đâu, tốn bao nhiêu đồng.
     "câu hỏi": {"tìm web": 50, "tìm tài liệu": 5, "model lớn": 900},
     "tìm web": {"model nhỏ": 40},
     "tìm tài liệu": {"xếp lại": 10, "model nhỏ": 60},
@@ -111,18 +128,18 @@ buoc = {                                        # bước → {bước sau: giá
     "model lớn": {"trả lời": 0},
     "trả lời": {},
 }
-h, xong = [(0, ["câu hỏi"])], set()
+h, xong = [(0, ["câu hỏi"])], set()  #: Heap chứa cặp (tổng tiền, cả đoạn đường). Để tiền đứng trước vì heap so phần tử đầu.
 while h:
-    gia, duong = heapq.heappop(h)
-    u = duong[-1]
-    if u == "trả lời":
+    gia, duong = heapq.heappop(h)  #: Lấy ra đoạn đường **rẻ nhất** tới giờ.
+    u = duong[-1]  #: Đang đứng ở bước cuối của đoạn đường đó.
+    if u == "trả lời":  #: Lấy ra khỏi heap mới được kết luận. Vừa nhìn thấy đích lúc cho vào heap thì chưa chắc rẻ nhất.
         print(gia, "đồng:", " → ".join(duong))
         break
-    if u in xong:
+    if u in xong:  #: Đã có đường rẻ hơn tới đây rồi.
         continue
     xong.add(u)
-    for v, w in buoc[u].items():
-        heapq.heappush(h, (gia + w, duong + [v]))
+    for v, w in buoc[u].items():  #: Thử mọi bước kế tiếp.
+        heapq.heappush(h, (gia + w, duong + [v]))  #: `duong + [v]` tạo list mới, không sửa đoạn đường cũ.
 :::
 
 Rẻ nhất chưa chắc đã tốt nhất. Phần chất lượng phải đo bằng bộ đánh giá, Phase 11 dạy việc đó. Thêm phần ước lượng quãng đường còn lại vào Dijkstra thì được A*, thuật toán tìm đường kinh điển của AI.

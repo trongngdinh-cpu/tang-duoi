@@ -66,6 +66,28 @@ Loss của bạn là `nan` sau 20 bước. Thử điều gì **đầu tiên**?
 - [ ] Train thêm :: `nan` rồi thì mọi bước sau đều là `nan`.
 :::
 
+## Tính tay một lần
+
+$L = w^2$, đạo hàm là $2w$. Bắt đầu ở $w = 4$.
+
+| Bước | $\eta = 0{,}1$ | $\eta = 0{,}9$ | $\eta = 1{,}1$ |
+|---|---|---|---|
+| 0 | 4 | 4 | 4 |
+| 1 | 4 − 0,1 × 8 = 3,2 | 4 − 7,2 = −3,2 | 4 − 8,8 = −4,8 |
+| 2 | 2,56 | 2,56 | 5,76 |
+| 3 | 2,05 | −2,05 | −6,91 |
+| | tiến êm | nhảy hai bên, vẫn vào | xa dần, **nổ** |
+
+Cùng một bài toán, cùng một công thức, chỉ khác một con số.
+
+**Bốn dấu hiệu khi nhìn đường loss:**
+- Giảm đều rồi phẳng: tốt.
+- Giảm rất chậm, gần như thẳng ngang: learning rate quá nhỏ.
+- Răng cưa mạnh: hơi lớn.
+- Tăng vọt hoặc ra `nan`: quá lớn. Chia 10 rồi thử lại.
+
+**Cực tiểu địa phương** là cái hố không phải sâu nhất. Nghe đáng sợ, nhưng trong không gian hàng triệu chiều, chỗ bị chặn ở **mọi** hướng rất hiếm. Hay gặp hơn là **điểm yên ngựa**: phẳng, đi hướng này thì lên, hướng khác thì xuống. Ở đó chỉ bị chậm lại chứ không kẹt.
+
 # 4. Từng bước một
 > Loss là x² + 4y², dốc theo y gấp bốn lần theo x.
 
@@ -111,20 +133,21 @@ Ngưỡng nổ theo công thức: $a = 4$ thì $\eta$ phải dưới 0,25. Mẫu
 
 :::chay chon_lr.py
 import numpy as np
-
 r = np.random.default_rng(0)
-X = np.c_[r.normal(size=(300, 5)), np.ones(300)]; y = X @ r.normal(size=6) + 0.2 * r.normal(size=300)
+X = np.c_[r.normal(size=(300, 5)), np.ones(300)]
+y = X @ r.normal(size=6) + 0.2 * r.normal(size=300)  #: Trọng số thật được sinh ngẫu nhiên, máy phải tìm lại.
 def train(lr, buoc=100):
     w = np.zeros(6)
     for _ in range(buoc):
-        w -= lr * 2 / len(X) * X.T @ (X @ w - y)
-        if not np.isfinite(w).all() or abs(w).max() > 1e6: return float("inf")
+        w -= lr * 2 / len(X) * X.T @ (X @ w - y)  #: Đúng một dòng công thức.
+        if not np.isfinite(w).all() or abs(w).max() > 1e6:  #: Trọng số thành vô cực hoặc to bất thường: đã nổ, dừng luôn.
+            return float("inf")
     return ((X @ w - y) ** 2).mean()
-for lr in (1e-4, 1e-3, 1e-2, 1e-1, 0.3, 1.0, 3.0):
+for lr in (1e-4, 1e-3, 1e-2, 1e-1, 0.3, 1.0, 3.0):  #: Mỗi lần gấp khoảng 10. Khoảng cần dò rất rộng nên nhảy từng bước nhỏ là phí công.
     L = train(lr)
     print(f"lr {lr:<7} loss sau 100 bước: {'nổ' if L == float('inf') else f'{L:.4f}'}")
-cong = 2 / len(X) * np.linalg.eigvalsh(X.T @ X)
-print("cong nhất:", cong[-1].round(2), "→ ngưỡng nổ khoảng", (2 / cong[-1]).round(2))
+cong = 2 / len(X) * np.linalg.eigvalsh(X.T @ X)  #: Trị riêng cho biết mặt loss cong tới đâu theo từng hướng chính.
+print("cong nhất:", cong[-1].round(2), "→ ngưỡng nổ khoảng", (2 / cong[-1]).round(2))  #: Khớp với bảng trên: 0.3 chạy tốt, còn vượt ngưỡng thì nổ.
 :::
 
 Trị riêng lớn nhất cho biết hướng cong gắt nhất, nên nó quyết định ngưỡng nổ. Bài Trị riêng vừa có thêm một công dụng.

@@ -68,6 +68,28 @@ Vì sao cây không cần chuẩn hóa dữ liệu?
 - [ ] Vì cây chỉ dùng số nguyên :: Dùng được cả số thực.
 :::
 
+## Tính tay một lần
+
+10 người, 6 mua, 4 không mua. Độ lẫn lộn ban đầu:
+
+$$
+G = 1 - (0{,}6^2 + 0{,}4^2) = 0{,}48
+$$
+
+**Câu A: "tuổi ≤ 30?"** Trái: 5 người, 4 mua 1 không. Phải: 5 người, 2 mua 3 không.
+
+$$
+G_L = 1 - (0{,}8^2 + 0{,}2^2) = 0{,}32 \qquad G_R = 1 - (0{,}4^2 + 0{,}6^2) = 0{,}48
+$$
+
+Trung bình có trọng số: $0{,}5 \times 0{,}32 + 0{,}5 \times 0{,}48 = 0{,}40$. Mức giảm: 0,08.
+
+**Câu B: "có con?"** Trái: 4 người, cả 4 mua. Phải: 6 người, 2 mua 4 không.
+
+$G_L = 0$ và $G_R = 1 - (0{,}333^2 + 0{,}667^2) = 0{,}444$. Trung bình: $0{,}4 \times 0 + 0{,}6 \times 0{,}444 = 0{,}267$. Mức giảm: **0,213**.
+
+Câu B tốt hơn hẳn, vì nó tách ra được một nhóm sạch hoàn toàn. Máy làm đúng phép tính này cho **mọi cột và mọi chỗ cắt**, rồi chọn câu có mức giảm lớn nhất.
+
 # 4. Thử từng chỗ cắt
 > Vùng sáng là nhánh trái.
 
@@ -149,12 +171,14 @@ Mẫu "Xen kẽ": cây cần một lá cho mỗi mẫu. 100% đúng trên train 
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score
 from sklearn.tree import DecisionTreeClassifier, export_text
-
 d = load_breast_cancer()
-for sau in (1, 2, 3, 5, None):
+for sau in (1, 2, 3, 5, None):  #: `None` là không giới hạn độ sâu, cho chia tới cùng.
     m = DecisionTreeClassifier(max_depth=sau, random_state=0)
-    print(f"sâu {str(sau):4}: train {m.fit(d.data, d.target).score(d.data, d.target):.1%}, cross-validation {cross_val_score(m, d.data, d.target, cv=5).mean():.1%}, {m.get_n_leaves()} lá")
-print(export_text(DecisionTreeClassifier(max_depth=2, random_state=0).fit(d.data, d.target), feature_names=list(d.feature_names)))
+    train = m.fit(d.data, d.target).score(d.data, d.target)  #: Chấm trên chính dữ liệu đã học.
+    cv = cross_val_score(m, d.data, d.target, cv=5).mean()  #: Chấm trên dữ liệu chưa thấy.
+    print(f"sâu {str(sau):4}: train {train:.1%}, cross-validation {cv:.1%}, {m.get_n_leaves()} lá")  #: Cây càng sâu, cột train càng gần 100%, nhưng cột bên cạnh thì không tăng theo.
+cay = DecisionTreeClassifier(max_depth=2, random_state=0).fit(d.data, d.target)
+print(export_text(cay, feature_names=list(d.feature_names)))  #: In cây thành các câu nếu, thì. Người không biết lập trình cũng đọc được.
 :::
 
 # 7. Lỗi hay gặp

@@ -56,6 +56,25 @@ Heap thắng khi thêm và lấy **xen kẽ** nhau: lập lịch việc, tìm đ
 # 4. Cây nằm trong mảng
 > Không cần mũi tên. Con của ô i là ô 2i + 1 và 2i + 2, cha của ô i là (i − 1) // 2.
 
+## Làm thử bằng tay
+
+Heap `[1, 3, 2, 7, 4]` vẽ thành cây:
+
+```
+      1          ô 0
+    /   \
+   3     2       ô 1, 2
+  / \
+ 7   4           ô 3, 4
+```
+
+**Thêm 0.** Đặt vào cuối, ô 5. Cha của ô 5 là ô (5−1)//2 = 2, giá trị 2. Vì 0 < 2 nên đổi chỗ, giờ ở ô 2. Cha là ô 0, giá trị 1. Vì 0 < 1 nên đổi tiếp. Lên tới gốc thì dừng. Hai lần đổi, đúng bằng số tầng.
+
+**Lấy số nhỏ nhất.** Lấy gốc ra. Đưa phần tử **cuối mảng** lên gốc, vì bỏ phần tử cuối thì mảng không bị thủng. Rồi cho nó chìm xuống, mỗi lần đổi với con nhỏ hơn.
+
+Vì sao cất được cây vào mảng mà không cần mũi tên? Vì heap luôn điền **đầy từng tầng, từ trái sang phải**, không có lỗ hổng. Nhờ vậy vị trí suy ra được bằng phép tính. Cũng nhờ vậy cây luôn thấp: n phần tử thì cao đúng log₂ n tầng, không bao giờ lệch như BST.
+
+
 :::thuat khoa=heap-tu-viet
 ## Thêm rồi lấy ra
 goi: chay(ds)
@@ -118,17 +137,17 @@ Lấy ra lần lượt cho tới hết thì được dãy đã xếp. Đó là h
 :::chay top_k.py
 import heapq
 
-def top_k(luong, k):
+def top_k(luong, k):  #: `luong` là một luồng dài, đi qua một lần rồi mất.
     """Giữ một min-heap k phần tử. Gốc là phần tử yếu nhất trong nhóm tốt nhất."""
-    h = []
+    h = []  #: Heap của Python chỉ là một list thường, dùng qua các hàm của `heapq`.
     for ten, diem in luong:
-        if len(h) < k:
-            heapq.heappush(h, (diem, ten))
-        elif diem > h[0][0]:
-            heapq.heapreplace(h, (diem, ten))
-    return sorted(h, reverse=True)
+        if len(h) < k:  #: Chưa đủ k thì cứ nhận.
+            heapq.heappush(h, (diem, ten))  #: Đặt điểm đứng trước trong tuple, vì heap so phần tử đầu.
+        elif diem > h[0][0]:  #: `h[0]` là người yếu nhất trong nhóm. Không hơn được người này thì bỏ qua ngay, tốn đúng một phép so.
+            heapq.heapreplace(h, (diem, ten))  #: Lấy người yếu nhất ra và cho người mới vào, trong một lần làm.
+    return sorted(h, reverse=True)  #: Heap không xếp sẵn, nên xếp lại lần cuối. Chỉ k phần tử nên rất rẻ.
 
-luong = ((f"doc{i}", (i * 7919 % 1000) / 1000) for i in range(100_000))
+luong = ((f"doc{i}", (i * 7919 % 1000) / 1000) for i in range(100_000))  #: Một generator 100 000 tài liệu, không nằm hết trong bộ nhớ.
 for diem, ten in top_k(luong, 3):
     print(ten, diem)
 :::

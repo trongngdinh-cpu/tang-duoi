@@ -42,6 +42,25 @@ Mô hình đơn giản như người mới vào bếp: đưa củ nguyên thì l
 # 3. Túi dụng cụ
 > Mỗi loại cột có vài cách xử lý quen thuộc.
 
+## Vì sao phải sửa đặc trưng
+
+Linear regression chỉ biết nhân rồi cộng. Đưa vào "giờ trong ngày" từ 0 tới 23, nó chỉ học được một trong hai câu: "càng khuya càng đông" hoặc "càng khuya càng vắng". Nó không cách nào học được "đông lúc 7 giờ tối". Hơn nữa nó tưởng 23 giờ và 0 giờ cách xa nhau nhất, trong khi thật ra liền kề.
+
+Sửa đặc trưng là **nói cho model biết hình dạng thật của thông tin**. Giờ là một vòng tròn, nên đặt nó lên mặt đồng hồ: mỗi giờ thành một cặp (sin, cos). Lúc đó 23 giờ và 0 giờ nằm sát nhau.
+
+:::chay ba_kieu_ma_hoa.py
+import numpy as np
+import pandas as pd
+for g in (0, 6, 12, 23):
+    goc = 2 * np.pi * g / 24  #: Đổi giờ thành góc: 24 giờ là một vòng tròn đầy.
+    print(g, round(np.sin(goc), 2), round(np.cos(goc), 2))  #: Dòng 0 giờ và dòng 23 giờ ra hai điểm gần nhau.
+df = pd.DataFrame({"mau": ["đỏ", "xanh", "đỏ"], "size": ["S", "L", "M"]})
+print(pd.get_dummies(df["mau"], dtype=int))  #: **One-hot**: mỗi màu một cột 0/1. Không gán đỏ=1, xanh=2, vì như vậy là nói xanh gấp đôi đỏ.
+print(df["size"].map({"S": 0, "M": 1, "L": 2}).tolist())  #: Loại **có thứ tự** thì đổi thành số được, vì S < M < L là thật.
+print(np.log1p([0, 10, 1000, 1_000_000]).round(1))  #: Log kéo số khổng lồ về gần. `log1p` là log(1 + x), nên 0 vẫn ra 0.
+:::
+
+
 **Số lệch hẳn** (tiền, lượt xem): lấy $\log(1 + x)$. **Số có vòng** (giờ, tháng, góc): sin và cos. **Số nhưng thật ra là loại** (mã bưu điện): coi là loại.
 
 **Loại ít giá trị**: one-hot, mỗi giá trị một cột 0/1. **Loại có thứ tự** (kém, khá, giỏi): 0, 1, 2. **Loại hàng nghìn giá trị** (quận, sản phẩm): target encoding, thay mỗi loại bằng trung bình nhãn của nó, có kéo về trung bình chung:
@@ -105,18 +124,19 @@ def ma_hoa(loai, y, m):
 import numpy as np
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import cross_val_score
-
 r = np.random.default_rng(0)
 n = 3000
-gio, thu, mua = r.integers(0, 24, n), r.integers(0, 7, n), r.exponential(2, n)
-don = 50 + 30 * np.cos(2 * np.pi * (gio - 19) / 24) + 20 * (thu >= 5) + 8 * np.log1p(mua) + r.normal(0, 5, n)
-
-def cham(X): return cross_val_score(Ridge(), X, don, cv=5, scoring="neg_root_mean_squared_error").mean() * -1
+gio = r.integers(0, 24, n)
+thu = r.integers(0, 7, n)
+mua = r.exponential(2, n)  #: Lượng mưa: phần lớn nhỏ, thỉnh thoảng rất lớn.
+don = 50 + 30 * np.cos(2 * np.pi * (gio - 19) / 24) + 20 * (thu >= 5) + 8 * np.log1p(mua) + r.normal(0, 5, n)  #: Luật thật: đông nhất lúc 19 giờ, cuối tuần thêm 20 đơn, mưa thì tăng nhưng chậm dần.
+def cham(X):  #: RMSE qua 5 lượt. scikit-learn trả về số âm, vì nó quy ước điểm càng cao càng tốt.
+    return -cross_val_score(Ridge(), X, don, cv=5, scoring="neg_root_mean_squared_error").mean()
 print(f"đoán trung bình:                 {don.std():.1f}")
 print(f"để nguyên giờ, thứ, mưa:         {cham(np.c_[gio, thu, mua]):.1f}")
-vong = np.c_[np.sin(2 * np.pi * gio / 24), np.cos(2 * np.pi * gio / 24)]
+vong = np.c_[np.sin(2 * np.pi * gio / 24), np.cos(2 * np.pi * gio / 24)]  #: Hai cột thay cho một cột giờ.
 print(f"giờ thành vòng tròn:             {cham(np.c_[vong, thu, mua]):.1f}")
-print(f"thêm cuối tuần, log của mưa:     {cham(np.c_[vong, thu >= 5, np.log1p(mua)]):.1f}   (nhiễu thật là 5.0)")
+print(f"thêm cuối tuần, log của mưa:     {cham(np.c_[vong, thu >= 5, np.log1p(mua)]):.1f}   (nhiễu thật là 5.0)")  #: Cùng một model `Ridge`, chỉ đổi cách trình bày thông tin.
 :::
 
 Đi từ gần như vô dụng tới sát mức nhiễu mà không đụng vào mô hình.

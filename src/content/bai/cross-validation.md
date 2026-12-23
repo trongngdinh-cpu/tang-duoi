@@ -42,6 +42,27 @@ Sau năm buổi, ai cũng từng là người ra đề. Điểm trung bình năm
 # 3. K phần
 > Mỗi mẫu được dùng để val đúng một lần, để train K - 1 lần.
 
+## Vì sao một lần chia là chưa đủ
+
+Có 200 dòng, chia 160/40. Chấm trên 40 dòng thì mỗi câu đáng 2,5 điểm phần trăm. Tình cờ rơi vào phần dễ là được 90%, rơi vào phần khó thì 78%. Bạn sẽ tưởng cấu hình này hơn cấu hình kia trong khi chỉ là hên xui.
+
+:::chay hen_xui.py
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+X, y = load_breast_cancer(return_X_y=True)
+X, y = X[:200], y[:200]  #: Giả vờ chỉ có 200 dòng.
+mot_lan = []
+for hat in range(12):  #: Cùng model, cùng dữ liệu, chỉ đổi **cách xáo**.
+    Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.2, random_state=hat)
+    mot_lan.append(DecisionTreeClassifier(random_state=0).fit(Xa, ya).score(Xb, yb))
+print("chia một lần, 12 kiểu xáo:", f"từ {min(mot_lan):.0%} tới {max(mot_lan):.0%}")  #: Chênh lệch này chỉ là may rủi.
+cv = cross_val_score(DecisionTreeClassifier(random_state=0), X, y, cv=5)  #: Chia 5 phần, mỗi phần làm đề một lần.
+print("5 phần:", cv.round(2), f"trung bình {cv.mean():.0%} ± {cv.std():.0%}")  #: Có cả con số dao động, để biết tin được tới đâu.
+:::
+
+
 Chia dữ liệu thành $K$ phần. Lượt $k$: train trên mọi phần trừ phần $k$, đo trên phần $k$. Báo cáo trung bình **và độ lệch chuẩn** của $K$ con số.
 
 - $K = 5$ hoặc $10$ là thói quen tốt. $K = n$ (bỏ ra từng mẫu) thì tốn kém và dao động lạ.
@@ -103,17 +124,19 @@ def cv(y, K):
 import numpy as np
 from sklearn.datasets import load_breast_cancer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GridSearchCV, cross_val_score, train_test_split
+from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
 X, y = load_breast_cancer(return_X_y=True)
-Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
-ong = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
-tim = GridSearchCV(ong, {"logisticregression__C": [0.001, 0.01, 0.1, 1, 10, 100]}, cv=5).fit(Xa, ya)
-for C, m, s in zip(tim.cv_results_["param_logisticregression__C"], tim.cv_results_["mean_test_score"], tim.cv_results_["std_test_score"]):
-    print(f"C={C:<7} {m:.3f} ± {s:.3f}{'   ←' if C == tim.best_params_['logisticregression__C'] else ''}")
-print(f"điểm CV của cấu hình thắng: {tim.best_score_:.3f} | điểm test, mở một lần: {tim.score(Xb, yb):.3f}")
+Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)  #: Cất tập test đi, chỉ mở ở dòng cuối cùng.
+ong = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))  #: Chuẩn hóa nằm trong ống, nên mỗi lượt chỉ học trung bình từ phần train của lượt đó.
+luoi = {"logisticregression__C": [0.001, 0.01, 0.1, 1, 10, 100]}  #: `C` nhỏ là phạt mạnh. Tên bước, hai dấu gạch dưới, rồi tên tham số.
+tim = GridSearchCV(ong, luoi, cv=5).fit(Xa, ya)  #: Thử 6 giá trị, mỗi giá trị 5 lượt, tổng cộng 30 lần train.
+kq = tim.cv_results_
+for C, m, s in zip(kq["param_logisticregression__C"], kq["mean_test_score"], kq["std_test_score"]):
+    dau = "   ←" if C == tim.best_params_["logisticregression__C"] else ""
+    print(f"C={C:<7} {m:.3f} ± {s:.3f}{dau}")
+print(f"điểm CV của cấu hình thắng: {tim.best_score_:.3f} | điểm test, mở một lần: {tim.score(Xb, yb):.3f}")  #: Sau khi chọn xong, `GridSearchCV` tự train lại cấu hình tốt nhất trên toàn bộ phần train.
 :::
 
 Các cấu hình đứng đầu chênh nhau ít hơn độ lệch chuẩn. Khi đó hãy chọn cái **đơn giản hơn**, tức là phạt mạnh hơn.

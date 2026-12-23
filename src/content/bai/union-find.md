@@ -62,6 +62,22 @@ Nén đường có làm thay đổi ai cùng nhóm với ai không?
 # 4. Xem các nhóm gộp lại
 > Mũi tên đi từ mỗi người lên sếp của họ.
 
+## Làm thử bằng tay
+
+Năm người, 0 tới 4. Lúc đầu `cha = [0, 1, 2, 3, 4]`, ai cũng tự làm trưởng.
+
+| Việc | Trưởng hai bên | Kết quả `cha` | Số nhóm |
+|---|---|---|---|
+| gộp(0, 1) | 0 và 1 | `[0, 0, 2, 3, 4]` | 4 |
+| gộp(2, 3) | 2 và 3 | `[0, 0, 2, 2, 4]` | 3 |
+| gộp(1, 3) | **0** và **2** | `[0, 0, 0, 2, 4]` | 2 |
+| cùng nhóm(3, 1)? | 0 và 0 | nén: `cha[3] = 0` | 2 |
+
+Dòng ba là chỗ hay sai: gộp 1 với 3 nghĩa là nối hai **trưởng nhóm** với nhau, không phải viết `cha[3] = 1`. Viết như vậy thì số 2 bị bỏ lại một mình.
+
+**Khi nào dùng, khi nào dùng BFS?** Đồ thị có sẵn hết rồi, hỏi một lần: BFS hoặc DFS là đủ. Các cạnh **tới dần dần**, và cứ phải hỏi "giờ hai người này đã nối nhau chưa": Union-Find.
+
+
 :::thuat khoa=union-find
 ## Gộp và tìm
 goi: chay(n, cap)
@@ -114,27 +130,27 @@ def chay(n, cap):
 > A giống B, B giống C. Vậy cả ba là một cụm, chỉ giữ lại một bản để train.
 
 :::chay bo_trung.py
-van_ban = ["mèo ngồi trên ghế", "mèo ngồi trên cái ghế", "con mèo ngồi trên cái ghế", "giá vàng hôm nay tăng", "hôm nay giá vàng tăng"]
+van_ban = ["mèo ngồi trên ghế", "mèo ngồi trên cái ghế", "con mèo ngồi trên cái ghế", "giá vàng hôm nay tăng", "hôm nay giá vàng tăng"]  #: Năm câu, thật ra chỉ là hai ý.
 
-def giong(a, b):
+def giong(a, b):  #: **Độ giống Jaccard**: số từ chung chia cho tổng số từ khác nhau. Giống hệt ra 1, không chung từ nào ra 0.
     a, b = set(a.split()), set(b.split())
     return len(a & b) / len(a | b)
 
-cha = list(range(len(van_ban)))
-def tim(x):
+cha = list(range(len(van_ban)))  #: Ban đầu mỗi văn bản là một nhóm riêng.
+def tim(x):  #: Tìm trưởng nhóm.
     while cha[x] != x:
-        cha[x] = cha[cha[x]]
+        cha[x] = cha[cha[x]]  #: Nén đường ngay trong lúc đi: nối thẳng lên ông nội.
         x = cha[x]
     return x
 
 for i in range(len(van_ban)):
-    for j in range(i):
+    for j in range(i):  #: So mọi cặp. Dữ liệu thật thì không làm nổi, phải dùng MinHash để tìm cặp ứng viên trước.
         if giong(van_ban[i], van_ban[j]) >= 0.8:
-            cha[tim(i)] = tim(j)
+            cha[tim(i)] = tim(j)  #: Nối hai trưởng nhóm.
 
-cum = {}
+cum = {}  #: Gom theo trưởng nhóm.
 for i in range(len(van_ban)):
-    cum.setdefault(tim(i), []).append(van_ban[i])
+    cum.setdefault(tim(i), []).append(van_ban[i])  #: Chưa có nhóm này thì tạo list rỗng, rồi thêm vào.
 for ds in cum.values():
     print(len(ds), "bản:", ds[0])
 :::

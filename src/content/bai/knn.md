@@ -63,6 +63,22 @@ Vì sao RAG được gọi là "KNN cho văn bản"?
 # 4. Hỏi hàng xóm
 > Điểm trắng ở giữa là điểm mới.
 
+## Tính tay một lần
+
+Điểm mới ở (2, 2). Bốn điểm cũ:
+
+| Điểm | Lớp | Khoảng cách tới (2, 2) | Hạng |
+|---|---|---|---|
+| (1, 2) | đỏ | 1 | 1 |
+| (3, 3) | xanh | $\sqrt{2} \approx 1{,}41$ | 2 |
+| (2, 4) | xanh | 2 | 3 |
+| (6, 2) | đỏ | 4 | 4 |
+
+Với $k = 1$: đỏ. Với $k = 3$: hai xanh, một đỏ, nên **xanh**. Đổi $k$ là đổi kết quả.
+
+**Bẫy đơn vị.** Một cột là tuổi (20 tới 60), một cột là lương (5 000 000 tới 50 000 000). Khoảng cách gần như chỉ do cột lương quyết định, cột tuổi coi như không tồn tại. Vì vậy với KNN, **chuẩn hóa là bắt buộc**. Quên nó thì code vẫn chạy, chỉ là kết quả tệ mà không rõ vì sao.
+
+
 :::thuat khoa=knn
 ## Tìm k hàng xóm
 goi: doan(diem, moi, k)
@@ -105,21 +121,29 @@ def doan(diem, moi, k):
 :::chay phan_loai_y_dinh.py
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
-
-mau = [("tôi muốn trả hàng", "đổi trả"), ("làm sao để hoàn tiền", "đổi trả"), ("áo bị rách muốn đổi cái khác", "đổi trả"),
-       ("bao giờ hàng tới", "giao hàng"), ("đơn của tôi đang ở đâu", "giao hàng"), ("ship mất mấy ngày", "giao hàng"),
-       ("quên mật khẩu", "tài khoản"), ("không đăng nhập được", "tài khoản"), ("đổi số điện thoại đăng nhập", "tài khoản")]
-v = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)).fit([c for c, _ in mau])
-V = v.transform([c for c, _ in mau]).toarray()
-
-def y_dinh(cau, k=3, nguong=0.15):
-    d = V @ v.transform([cau]).toarray()[0]
-    tot = np.argsort(-d)[:k]
+mau = [  #: Chín câu mẫu, ba ý định. Đây là toàn bộ dữ liệu "train".
+    ("tôi muốn trả hàng", "đổi trả"),
+    ("làm sao để hoàn tiền", "đổi trả"),
+    ("áo bị rách muốn đổi cái khác", "đổi trả"),
+    ("bao giờ hàng tới", "giao hàng"),
+    ("đơn của tôi đang ở đâu", "giao hàng"),
+    ("ship mất mấy ngày", "giao hàng"),
+    ("quên mật khẩu", "tài khoản"),
+    ("không đăng nhập được", "tài khoản"),
+    ("đổi số điện thoại đăng nhập", "tài khoản"),
+]
+cau_mau = [c for c, _ in mau]
+v = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)).fit(cau_mau)  #: Biến câu thành vector, dựa trên các mẩu 2 tới 4 ký tự. Mẩu hiếm được tính nặng hơn mẩu ở đâu cũng có.
+V = v.transform(cau_mau).toarray()  #: Mỗi câu mẫu một hàng, đã chuẩn hóa về độ dài 1.
+def y_dinh(cau, k=3, nguong=0.3):
+    d = V @ v.transform([cau]).toarray()[0]  #: Độ giống của câu mới với cả 9 câu mẫu, bằng dot product.
+    tot = np.argsort(-d)[:k]  #: Ba câu giống nhất.
     phieu = {}
-    for i in tot: phieu[mau[i][1]] = phieu.get(mau[i][1], 0) + d[i]        # phiếu nặng theo độ giống
+    for i in tot:
+        nhan = mau[i][1]
+        phieu[nhan] = phieu.get(nhan, 0) + d[i]  #: Phiếu nặng nhẹ theo độ giống, câu càng giống càng có tiếng nói.
     ten = max(phieu, key=phieu.get)
-    return ten if d[tot[0]] >= nguong else "không rõ, chuyển cho người"
-
+    return ten if d[tot[0]] >= nguong else "không rõ, chuyển cho người"  #: Câu giống nhất mà còn dưới 0.3 thì đừng cố đoán. Câu cuối bên dưới chỉ được 0.24, nhờ vài mẩu chữ trùng tình cờ.
 for c in ("hoàn lại tiền cho tôi", "đơn hàng đang ở đâu rồi", "mật khẩu sai hoài", "hôm nay trời đẹp"):
     print(f"{c:28} → {y_dinh(c)}")
 :::

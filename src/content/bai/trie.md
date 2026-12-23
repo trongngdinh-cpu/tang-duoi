@@ -59,6 +59,31 @@ Mỗi nút cần một dấu **hết từ**. Từ điển có "hoạt động" m
 
 Cái giá: tốn bộ nhớ, vì mỗi nút là một dict riêng. Nếu chỉ cần hỏi "có hay không" thì set gọn và nhanh hơn.
 
+## Trie là dict lồng dict
+
+Cách dễ hình dung nhất: mỗi nút là một dict, key là chữ cái, value là nút tiếp theo.
+
+:::chay trie_la_dict.py
+import json
+cay = {}
+for tu in ("ho", "hoa", "ha"):
+    nut = cay  #: Mỗi từ đều bắt đầu lại từ gốc.
+    for c in tu:
+        nut = nut.setdefault(c, {})  #: Có sẵn đường này thì đi theo, chưa có thì mở đường mới. `setdefault` làm cả hai: trả về giá trị đang có, hoặc đặt vào rồi trả về.
+    nut["*"] = True  #: Đánh dấu "có một từ kết thúc ở đây".
+print(json.dumps(cay))  #: Chữ `h` chỉ xuất hiện một lần dù ba từ đều bắt đầu bằng nó.
+:::
+
+Đi theo một chuỗi thì có ba kết quả, và phải phân biệt được:
+
+| Tìm | Đi được không | Có dấu hết từ | Kết luận |
+|---|---|---|---|
+| `hoa` | Có | Có | Là một từ |
+| `h` | Có | Không | Chỉ là phần đầu của từ khác |
+| `hi` | Tắc ở `i` | | Không có gì |
+
+Chi phí mỗi thao tác là **độ dài của từ**, không liên quan gì tới việc từ điển có 10 từ hay 10 triệu từ.
+
 # 4. Xem cây lớn lên
 > Dấu chấm tròn là nút hết từ.
 
@@ -120,27 +145,27 @@ def chay(tu, dau):
 > Luôn lấy mảnh dài nhất có trong từ điển.
 
 :::chay cat_token.py
-HET = "*"
-def dung(tu_dien):
+HET = "*"  #: Key đặc biệt báo hết từ.
+def dung(tu_dien):  #: Dựng trie từ danh sách mảnh.
     goc = {}
     for t in tu_dien:
         nut = goc
         for c in t:
-            nut = nut.setdefault(c, {})
-        nut[HET] = t
+            nut = nut.setdefault(c, {})  #: Đi theo hoặc mở đường.
+        nut[HET] = t  #: Cất luôn cả mảnh vào nút, lúc tìm khỏi phải ghép lại.
     return goc
 
-def cat(goc, s):
-    i, ra = 0, []
+def cat(goc, s):  #: Cắt chuỗi `s` thành các mảnh.
+    i, ra = 0, []  #: `i` là chỗ đang đứng trong chuỗi.
     while i < len(s):
-        nut, tot = goc, s[i]           # không khớp gì thì lấy một chữ
+        nut, tot = goc, s[i]  #: Về lại gốc. Tạm coi mảnh tốt nhất là một chữ cái, phòng khi không khớp gì.
         for c in s[i:]:
-            if c not in nut:
+            if c not in nut:  #: Hết đường, không mảnh nào dài hơn nữa.
                 break
-            nut = nut[c]
-            tot = nut.get(HET, tot)    # nhớ mảnh dài nhất gặp được
+            nut = nut[c]  #: Đi tiếp một bước.
+            tot = nut.get(HET, tot)  #: Nút này có đánh dấu hết từ thì nhớ mảnh đó. Đi càng xa mảnh càng dài, nên lần nhớ cuối cùng là mảnh dài nhất.
         ra.append(tot)
-        i += len(tot)
+        i += len(tot)  #: Nhảy qua mảnh vừa lấy.
     return ra
 
 goc = dung(["un", "believ", "able", "believe", "a", "b"])

@@ -57,6 +57,24 @@ Vì sao xếp theo điểm đầu thì chỉ cần nhìn khoảng đang gộp, k
 # 4. Quét từ trái sang phải
 > Thanh cam là khoảng đang xét.
 
+## Khi nào hai khoảng chạm nhau
+
+Hai khoảng [a, b] và [c, d]. Nghĩ ngược cho dễ: chúng **không** chạm khi một cái kết thúc trước lúc cái kia bắt đầu, tức `b < c` hoặc `d < a`. Vậy chúng chạm khi `a <= d` và `c <= b`.
+
+Xếp theo điểm đầu rồi thì khoảng sau luôn có `c >= a`, nên chỉ còn **một** điều phải hỏi: `c <= b`?
+
+Đi bộ với `[1,3] [2,6] [8,9] [4,5]`. Xếp lại: `[1,3] [2,6] [4,5] [8,9]`.
+
+| Xét | So với khoảng đang mở | Làm gì | Đang có |
+|---|---|---|---|
+| [1,3] | chưa có | mở mới | `[1,3]` |
+| [2,6] | 2 ≤ 3, chạm | nới tới max(3, 6) | `[1,6]` |
+| [4,5] | 4 ≤ 6, chạm | nới tới max(6, **5**) = 6 | `[1,6]` |
+| [8,9] | 8 > 6 | mở mới | `[1,6] [8,9]` |
+
+Dòng ba là lý do phải dùng `max`: khoảng sau có thể nằm **trọn bên trong**. Gán thẳng điểm cuối mới thì khoảng bị co lại.
+
+
 :::thuat khoa=gop-khoang
 ## Gộp khoảng
 goi: gop(sorted(ds))
@@ -107,20 +125,20 @@ Khi hai sự kiện cùng giờ, tuple `(3, -1)` đứng trước `(3, 1)`, nên
 > RAG tìm được 4 đoạn, 3 đoạn trong đó chồng lên nhau.
 
 :::chay ghep_doan.py
-van_ban = "Attention cho mỗi token nhìn mọi token khác. Chi phí tăng theo bình phương độ dài. KV cache giúp khỏi tính lại phần cũ."
-tim_duoc = [(46, 83), (0, 47), (80, 120), (0, 10)]        # vị trí ký tự của từng đoạn
+van_ban = "Attention cho mỗi token nhìn mọi token khác. Chi phí tăng theo bình phương độ dài. KV cache giúp khỏi tính lại phần cũ."  #: Tài liệu gốc.
+tim_duoc = [(46, 83), (0, 47), (80, 120), (0, 10)]  #: Bốn đoạn tìm được, ghi bằng vị trí ký tự đầu và cuối. Có đoạn chồng nhau, có đoạn nằm trọn trong đoạn khác.
 
 ra = []
-for a, b in sorted(tim_duoc):
-    if ra and a <= ra[-1][1]:
-        ra[-1][1] = max(ra[-1][1], b)
+for a, b in sorted(tim_duoc):  #: `sorted` trên tuple so phần tử đầu trước, nên tự xếp theo điểm đầu.
+    if ra and a <= ra[-1][1]:  #: Hỏi `ra` trước để không đọc `ra[-1]` của list rỗng.
+        ra[-1][1] = max(ra[-1][1], b)  #: Nới điểm cuối. Vì phải sửa nên mỗi khoảng là list, không phải tuple.
     else:
         ra.append([a, b])
 
-truoc = sum(b - a for a, b in tim_duoc)
+truoc = sum(b - a for a, b in tim_duoc)  #: Tổng ký tự nếu đưa hết cho LLM.
 sau = sum(b - a for a, b in ra)
 print(f"{len(tim_duoc)} đoạn, {truoc} ký tự → {len(ra)} đoạn, {sau} ký tự")
-print(van_ban[ra[0][0]:ra[0][1]][:60] + "...")
+print(van_ban[ra[0][0]:ra[0][1]][:60] + "...")  #: Lấy lại đoạn văn từ vị trí. Nhờ giữ vị trí chứ không giữ chữ mà ghép được dễ như vậy.
 :::
 
 Không gộp thì LLM đọc lại cùng một câu nhiều lần, tốn token và dễ trích dẫn sai.

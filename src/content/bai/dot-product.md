@@ -68,6 +68,20 @@ Hai vector đã chuẩn hóa. Muốn tính cosine similarity thì cần gì?
 - [ ] Phải tính góc bằng arccos trước :: Ngược lại, cosine có trước rồi mới ra góc.
 :::
 
+## Tính tay một lần
+
+$a = (3, 4)$, $b = (4, 3)$.
+
+$$
+a \cdot b = 3 \times 4 + 4 \times 3 = 24 \qquad \|a\| = \|b\| = 5 \qquad \cos\theta = \frac{24}{25} = 0{,}96
+$$
+
+Gần 1, tức là gần như cùng hướng. Thử với $c = (-4, 3)$: $a \cdot c = -12 + 12 = 0$. Vuông góc.
+
+**Vì sao cosine tốt hơn dot khi so nghĩa?** Một bài viết dài gấp đôi, lặp từ gấp đôi, có vector dài gấp đôi. Dot product của nó với mọi thứ đều gấp đôi, dù nội dung y hệt. Chia cho độ dài thì chuyện dài ngắn biến mất, chỉ còn hướng, tức là chủ đề.
+
+Nếu **mọi** vector đã chuẩn hóa sẵn thì mẫu số bằng 1, và cosine chính là dot product. Vì vậy các hệ tìm kiếm chuẩn hóa một lần lúc cất, rồi từ đó về sau chỉ phải nhân và cộng.
+
 # 4. Quay một vòng
 > Vector b đứng yên. Vector a quay. Nhìn dấu của dot product.
 
@@ -108,20 +122,21 @@ Kéo dài a ra (mẫu "a rất dài"): dot product lớn hơn, nhưng cosine gi�
 
 :::chay neuron_va_tim_kiem.py
 import numpy as np
-
 # Neuron: "email này có phải thư rác không?"
-ten = ["số dấu !", "có chữ 'trúng thưởng'", "người gửi quen"]
-w, b = np.array([0.4, 2.5, -3.0]), -1.0            # trọng số và độ lệch
+w = np.array([0.4, 2.5, -3.0])  #: Ba trọng số, ứng với: số dấu chấm than, có chữ "trúng thưởng", người gửi quen. Số âm nghĩa là dấu hiệu này kéo về phía "không phải rác".
+b = -1.0  #: Độ lệch: khi chưa có dấu hiệu gì thì hơi nghiêng về phía không phải rác.
 for x in ([5, 1, 0], [0, 0, 1], [3, 1, 1]):
-    z = np.dot(w, x) + b
-    print(x, "→ điểm", round(float(z), 2), "→ xác suất", round(float(1 / (1 + np.exp(-z))), 3))
-
+    z = np.dot(w, x) + b  #: Nhân từng cặp rồi cộng: một điểm số.
+    p = 1 / (1 + np.exp(-z))  #: Hàm **sigmoid** ép điểm số bất kỳ về khoảng 0 tới 1 để đọc như xác suất.
+    print(x, "→ điểm", round(float(z), 2), "→ xác suất", round(float(p), 3))
 # Tìm tài liệu: một phép nhân cho mọi tài liệu cùng lúc
 r = np.random.default_rng(0)
-D = r.normal(size=(10_000, 256)); D /= np.linalg.norm(D, axis=1, keepdims=True)
-q = D[1234] + 0.05 * r.normal(size=256); q /= np.linalg.norm(q)
-diem = D @ q                                        # (10000, 256) nhân (256,)
-tot = np.argsort(-diem)[:3]
+D = r.normal(size=(10_000, 256))  #: 10 000 tài liệu, mỗi cái một vector 256 số.
+D /= np.linalg.norm(D, axis=1, keepdims=True)  #: Chuẩn hóa từng hàng.
+q = D[1234] + 0.05 * r.normal(size=256)  #: Câu hỏi giả: gần giống tài liệu 1234, thêm chút nhiễu.
+q /= np.linalg.norm(q)
+diem = D @ q  #: `@` là nhân ma trận. `(10000, 256)` nhân `(256,)` ra 10 000 dot product trong một lần.
+tot = np.argsort(-diem)[:3]  #: Đổi dấu để xếp giảm dần, lấy 3 vị trí đầu.
 print("gần nhất:", tot, diem[tot].round(3))
 :::
 

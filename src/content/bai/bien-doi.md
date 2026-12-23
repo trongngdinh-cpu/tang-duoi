@@ -47,6 +47,27 @@ Tự xoay thử. Chọn từng mẫu, rồi kéo thanh trượt để xem khối
 # 3. Đọc một ma trận trong hai giây
 > Nhìn theo cột.
 
+## Vì sao chỉ cần nhìn hai mũi tên
+
+Mọi điểm $(x, y)$ đều viết được thành "đi x bước theo trục ngang, rồi y bước theo trục dọc":
+
+$$
+(x, y) = x \cdot (1, 0) + y \cdot (0, 1)
+$$
+
+Biến đổi tuyến tính không bẻ cong gì cả, nên biết **(1, 0) đi về đâu** và **(0, 1) đi về đâu** là biết mọi điểm đi về đâu. Hai câu trả lời đó chính là hai **cột** của ma trận.
+
+Thử với quay 90 độ ngược chiều kim đồng hồ: $(1, 0)$ thành $(0, 1)$, còn $(0, 1)$ thành $(-1, 0)$. Xếp thành hai cột:
+
+$$
+R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \qquad R \begin{bmatrix} 3 \\ 2 \end{bmatrix} = \begin{bmatrix} 0{\cdot}3 - 1{\cdot}2 \\ 1{\cdot}3 + 0{\cdot}2 \end{bmatrix} = \begin{bmatrix} -2 \\ 3 \end{bmatrix}
+$$
+
+Vẽ (3, 2) và (-2, 3) ra giấy: đúng là quay một góc vuông.
+
+**Nhân hai ma trận là làm hai biến đổi liên tiếp**, đọc từ phải sang trái. $AB$ nghĩa là làm B trước. Đó là lý do $AB \ne BA$: quay rồi kéo khác với kéo rồi quay.
+
+
 $$
 \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}
 \quad\Rightarrow\quad
@@ -121,14 +142,14 @@ def bien_doi(M, hinh):
 import numpy as np
 
 r = np.random.default_rng(0)
-x = r.normal(size=(5, 3))
-W1, W2, W3 = r.normal(size=(3, 8)), r.normal(size=(8, 8)), r.normal(size=(8, 2))
-sau = x @ W1 @ W2 @ W3
-gop = W1 @ W2 @ W3                       # chỉ còn (3, 2)
-print("ba lớp tuyến tính bằng đúng một lớp:", np.allclose(sau, x @ gop), gop.shape)
+x = r.normal(size=(5, 3))  #: 5 mẫu, mỗi mẫu 3 số.
+W1, W2, W3 = r.normal(size=(3, 8)), r.normal(size=(8, 8)), r.normal(size=(8, 2))  #: Ba lớp: từ 3 lên 8, giữ 8, rồi xuống 2.
+sau = x @ W1 @ W2 @ W3  #: Đi lần lượt qua ba lớp.
+gop = W1 @ W2 @ W3  #: Nhân sẵn ba ma trận với nhau: ra **một** ma trận `(3, 2)`.
+print("ba lớp tuyến tính bằng đúng một lớp:", np.allclose(sau, x @ gop), gop.shape)  #: Kết quả bằng nhau. Ba lớp với 104 tham số không làm được gì hơn một lớp 6 tham số.
 
-relu = lambda z: np.maximum(z, 0)
-print("thêm ReLU ở giữa thì khác:         ", np.allclose(relu(relu(x @ W1) @ W2) @ W3, x @ gop))
+relu = lambda z: np.maximum(z, 0)  #: Hàm phi tuyến: âm thì thành 0.
+print("thêm ReLU ở giữa thì khác:         ", np.allclose(relu(relu(x @ W1) @ W2) @ W3, x @ gop))  #: Chen ReLU vào giữa thì không gộp lại được nữa, và đó chính là điều ta muốn.
 :::
 
 Ma trận chỉ biết kéo thẳng tấm cao su. Muốn bẻ cong không gian để tách hai nhóm điểm quấn vào nhau thì phải chen hàm phi tuyến vào giữa các lớp. Phase 6 sẽ làm điều này.

@@ -44,6 +44,22 @@ Ta không chứng minh $H_0$ sai. Ta chỉ hỏi: **nếu $H_0$ đúng, dữ li�
 # 3. p-value
 > Một câu định nghĩa, và ba câu hay hiểu sai.
 
+## Tính tay một lần: bà uống trà
+
+Một bà nói mình phân biệt được trà đổ sữa trước hay sau. Cho bà 8 tách, 4 tách mỗi loại, bà đoán đúng cả 8.
+
+Giả thuyết không: bà đoán bừa. Có bao nhiêu cách chọn 4 tách trong 8? Là 70 cách. Chỉ **một** cách đúng hết. Vậy nếu đoán bừa, xác suất đúng hết là 1/70 ≈ **1,4%**.
+
+Con số 1,4% đó chính là **p-value**. Nó nhỏ, nên hoặc bà có tài thật, hoặc vừa xảy ra một chuyện khá hiếm. Đa số người chọn tin cách giải thích thứ nhất.
+
+Ba bước này là khuôn chung của mọi kiểm định:
+1. Giả sử không có gì đặc biệt.
+2. Tính xem dưới giả sử đó, kết quả như đã thấy **hoặc lệch hơn** dễ xảy ra tới đâu.
+3. Quá hiếm thì bỏ giả sử.
+
+**Thử nhiều lần thì phải cẩn thận.** Thử 20 prompt chẳng khác gì nhau với mức 5%, trung bình sẽ có **một** cái "có ý nghĩa thống kê" chỉ nhờ may rủi. Cách sửa đơn giản nhất (*Bonferroni*): thử m lần thì đòi p nhỏ hơn 0,05/m.
+
+
 > **p-value** là xác suất thấy kết quả lệch **ít nhất bằng** thế này, nếu giả thuyết không là đúng.
 
 $$
@@ -113,14 +129,14 @@ Vì sao cộng 1 ở cả tử và mẫu? Vì cách chia thật cũng là một 
 > Chỉ những câu hai mô hình trả lời khác nhau mới cho biết điều gì.
 
 :::chay mcnemar.py
-from math import comb
+from math import comb  #: `comb(n, i)` là số cách chọn i thứ trong n thứ.
 
-def mcnemar(chi_a, chi_b):
+def mcnemar(chi_a, chi_b):  #: Chỉ nhận những câu mà hai mô hình trả lời **khác nhau**.
     """chi_a: số câu chỉ A đúng. chi_b: số câu chỉ B đúng. Như nhau thì mỗi câu là một lần tung đồng xu."""
-    n, k = chi_a + chi_b, min(chi_a, chi_b)
-    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+    n, k = chi_a + chi_b, min(chi_a, chi_b)  #: Tổng số câu khác nhau, và bên thắng ít hơn.
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)  #: Nếu hai mô hình ngang nhau thì mỗi câu khác nhau giống một lần tung đồng xu. Cộng xác suất mọi trường hợp lệch bằng hoặc hơn thế, nhân 2 vì lệch bên nào cũng tính. `min(1.0, ...)` vì nhân đôi có thể vượt 1.
 
-for a, b in ((12, 15), (5, 22), (50, 77), (1, 2)):
+for a, b in ((12, 15), (5, 22), (50, 77), (1, 2)):  #: 12 với 15 thì chưa nói lên gì. 5 với 22 thì rất khó là may rủi. 1 với 2 thì quá ít dữ liệu.
     print(f"chỉ A đúng {a:3}, chỉ B đúng {b:3}: p = {mcnemar(a, b):.4f}")
 :::
 

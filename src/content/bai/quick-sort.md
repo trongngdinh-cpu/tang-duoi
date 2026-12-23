@@ -63,6 +63,24 @@ Merge sort luôn O(n log n), quick sort có thể O(n²). Vì sao quick sort v�
 # 4. Mốc chia dãy làm hai
 > Bấm **Đã xếp** rồi so bộ đếm với **Mặc định**.
 
+## Phân hoạch, làm bằng tay
+
+Dãy `[7, 2, 9, 4]`, mốc là số cuối: 4. Có hai con trỏ cùng đi từ trái: `doc` đọc từng số, `ghi` là ô để đặt số nhỏ tiếp theo.
+
+| doc nhìn | Nhỏ hơn 4? | Làm gì | Dãy | ghi |
+|---|---|---|---|---|
+| 7 | Không | bỏ qua | `7 2 9 4` | 0 |
+| 2 | Có | đổi chỗ với ô `ghi` | `2 7 9 4` | 1 |
+| 9 | Không | bỏ qua | `2 7 9 4` | 1 |
+| hết | | đổi mốc vào ô `ghi` | `2 4 9 7` | |
+
+Số 4 đã đứng **đúng chỗ cuối cùng** của nó. Bên trái toàn số nhỏ hơn, bên phải toàn số không nhỏ hơn. Hai bên chưa xếp, nhưng từ giờ chúng độc lập với nhau.
+
+**Bất biến:** mọi ô trước `ghi` đều nhỏ hơn mốc. Mọi ô từ `ghi` tới trước `doc` đều không nhỏ hơn mốc.
+
+So với merge sort: merge chia thì dễ, gộp thì khó. Quick chia thì khó, gộp thì không phải làm gì.
+
+
 :::thuat khoa=phan-hoach
 ## Quick Sort
 goi: sap(ds, 0, len(ds) - 1)
@@ -112,27 +130,26 @@ def sap(ds, lo, hi):
 
 :::chay top_k.py
 import random
-
 def top_k(diem, k):
     """Quickselect: chỉ đi tiếp vào nửa có chứa ranh giới, bỏ hẳn nửa kia."""
-    so_sanh, a = 0, list(diem)
-    ra = []
+    so_sanh = 0  #: Đếm công việc, để so với cách xếp hết.
+    a = list(diem)  #: Những số còn đang xét.
+    ra = []  #: Những số chắc chắn thuộc top k.
     while a and len(ra) < k:
-        moc = random.choice(a)
-        lon = [x for x in a if x > moc]
+        moc = random.choice(a)  #: Mốc ngẫu nhiên, nên không dãy nào luôn là xấu nhất.
+        lon = [x for x in a if x > moc]  #: Chia ba nhóm: lớn hơn, bằng, và nhỏ hơn mốc.
         bang = [x for x in a if x == moc]
         so_sanh += len(a)
-        if len(ra) + len(lon) >= k:
+        if len(ra) + len(lon) >= k:  #: Nhóm lớn hơn đã đủ hoặc thừa: ranh giới nằm **trong** nhóm này, bỏ hết phần còn lại.
             a = lon
-        else:
+        else:  #: Chưa đủ: nhóm lớn và nhóm bằng chắc chắn được nhận, tìm tiếp phần thiếu ở nhóm nhỏ.
             ra += lon + bang
             a = [x for x in a if x < moc]
     return ra[:k], so_sanh
-
 random.seed(0)
 diem = [random.random() for _ in range(100_000)]
 ket_qua, n = top_k(diem, 50)
-print("Đúng:", sorted(ket_qua) == sorted(diem)[-50:])
+print("Đúng:", sorted(ket_qua) == sorted(diem)[-50:])  #: Luôn so với cách chậm nhưng chắc chắn đúng.
 print("Số phép so:", n < 600_000, "ít hơn 600 000, trong khi xếp hết cần khoảng 1,7 triệu")
 :::
 

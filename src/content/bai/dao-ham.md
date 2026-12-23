@@ -47,6 +47,24 @@ Con số đó là đạo hàm tại chỗ bạn đứng. Dương là đang lên,
 # 3. Định nghĩa
 > Nhích vào một khoảng h, xem đầu ra nhích bao nhiêu.
 
+## Tính tay một lần
+
+$f(x) = x^2$ tại $x = 3$. Thu nhỏ $h$ dần:
+
+| h | f(3 + h) | Độ dốc = (f(3+h) − 9) / h |
+|---|---|---|
+| 1 | 16 | 7 |
+| 0,1 | 9,61 | 6,1 |
+| 0,01 | 9,0601 | 6,01 |
+| 0,001 | 9,006001 | 6,001 |
+
+Con số tiến dần về **6**, đúng bằng $2 \times 3$ theo công thức $2x$. Chữ $\lim_{h \to 0}$ chỉ nói đúng điều cái bảng này đang làm: cho $h$ nhỏ mãi, xem độ dốc tiến về đâu.
+
+**Đọc ý nghĩa của số 6:** đang ở $x = 3$, tăng $x$ thêm 0,01 thì $f$ tăng khoảng 0,06. Đạo hàm là **tỉ lệ đổi**, dùng để dự đoán chuyện xảy ra khi nhích một chút.
+
+Trong machine learning, $x$ là một trọng số và $f$ là loss. Đạo hàm bằng 6 nghĩa là: tăng trọng số này thì loss tăng, vậy hãy **giảm** nó.
+
+
 $$
 f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
 $$
@@ -106,20 +124,19 @@ def doc(x):
 
 :::chay kiem_gradient.py
 import math
-
-f = lambda x: 1 / (1 + math.exp(-x))              # sigmoid
-dung = lambda x: f(x) * (1 - f(x))                # công thức đạo hàm đúng
-sai = lambda x: f(x) * (1 + f(x))                 # gõ nhầm một dấu
-
-def do(f, x, h=1e-5):
-    return (f(x + h) - f(x - h)) / (2 * h)        # nhích đều hai bên, chính xác hơn
-
+def f(x):  #: Hàm sigmoid, gặp rất nhiều trong mạng neural.
+    return 1 / (1 + math.exp(-x))
+def dung(x):  #: Công thức đạo hàm đúng của nó.
+    return f(x) * (1 - f(x))
+def sai(x):  #: Gõ nhầm một dấu. Lỗi kiểu này không báo gì, chỉ làm model học kém.
+    return f(x) * (1 + f(x))
+def do(f, x, h=1e-5):  #: "Máy đo": nhích sang **hai bên** rồi lấy hiệu. Sai số nhỏ hơn hẳn so với chỉ nhích một bên, vì phần lệch của hai bên triệt tiêu nhau.
+    return (f(x + h) - f(x - h)) / (2 * h)
 for x in (-2, 0, 1.5):
-    print(f"x={x:4}: máy đo {do(f, x):.6f} | công thức đúng {dung(x):.6f} | công thức sai {sai(x):.6f}")
-
-print("\\nh nhỏ quá thì hỏng:")
+    print(f"x={x:4}: máy đo {do(f, x):.6f} | công thức đúng {dung(x):.6f} | công thức sai {sai(x):.6f}")  #: Hai cột đầu khớp nhau tới 6 chữ số, cột cuối lệch rõ. Bắt được lỗi ngay.
+print("\nh nhỏ quá thì hỏng:")
 for h in (1e-1, 1e-5, 1e-10, 1e-15, 1e-17):
-    print(f"h={h:.0e}: sai lệch {abs(do(f, 1.5, h) - dung(1.5)):.1e}")
+    print(f"h={h:.0e}: sai lệch {abs(do(f, 1.5, h) - dung(1.5)):.1e}")  #: `h` lớn thì đo không đúng tại chỗ. `h` quá nhỏ thì hai số trừ nhau gần bằng nhau, chỉ còn lại sai số làm tròn. Khoảng 1e-5 là vừa.
 :::
 
 Người ta gọi việc này là **gradient check**. Mỗi khi tự viết backprop, hãy so với máy đo trước khi tin.

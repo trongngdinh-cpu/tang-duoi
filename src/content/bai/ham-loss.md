@@ -48,6 +48,21 @@ Tự tin mà sai thì đau nhất. Cách tốt nhất để ít bị phạt là 
 # 3. Từ xác suất tới loss
 > Một công thức, hai loss quen thuộc.
 
+## Vì sao là log
+
+Tung đồng xu lệch 10 lần được 7 ngửa. Xác suất ngửa $p$ là bao nhiêu thì **dễ ra kết quả này nhất**?
+
+Khả năng xảy ra đúng dãy đó là $p^7 (1-p)^3$, gọi là **likelihood**. Thử vài giá trị: $p = 0{,}5$ cho 0,00098. $p = 0{,}7$ cho 0,00222. $p = 0{,}9$ cho 0,00048. Lớn nhất ở **0,7**. Chọn tham số làm dữ liệu dễ xảy ra nhất gọi là **ước lượng hợp lý cực đại** (*maximum likelihood*).
+
+Với một triệu mẫu, tích của một triệu số nhỏ hơn 1 là một số nhỏ tới mức máy làm tròn thành 0. Lấy **log** thì tích thành tổng, không còn tràn số, mà chỗ lớn nhất vẫn giữ nguyên vị trí:
+
+$$
+\log (a \cdot b \cdot c) = \log a + \log b + \log c
+$$
+
+Log của số nhỏ hơn 1 là số âm. Đổi dấu cho thành dương, rồi thay "tìm lớn nhất" bằng "tìm nhỏ nhất". Vậy là có một hàm **loss**. Mọi hàm loss quen thuộc đều ra đời như vậy, không phải ai đó tự nghĩ ra.
+
+
 Likelihood của cả bộ dữ liệu là tích xác suất của từng mẫu. Lấy log rồi đổi dấu, ta được thứ cần **giảm**:
 
 $$
@@ -123,17 +138,17 @@ Con số $\ln k$ rất có ích: mô hình mới tạo, chưa học gì, phải 
 
 :::chay doc_loss.py
 import math
-
-print("GPT-2 có 50257 token. Lúc mới tạo, loss phải gần", round(math.log(50257), 2))
+print("GPT-2 có 50257 token. Lúc mới tạo, loss phải gần", round(math.log(50257), 2))  #: Chưa biết gì thì coi mọi token như nhau: mỗi token xác suất 1/50257, loss là log của 50257.
 for L in (10.82, 6.0, 3.3, 2.0, 1.2):
-    print(f"loss {L:5}: perplexity {math.exp(L):8.1f}, như đang chọn giữa chừng đó token ngang nhau")
-
+    print(f"loss {L:5}: perplexity {math.exp(L):8.1f}, như đang chọn giữa chừng đó token ngang nhau")  #: `exp` làm ngược lại `log`. Loss 2.0 nghĩa là model phân vân như giữa khoảng 7 token.
 # Temperature: chia điểm số trước khi softmax
-z = [2.0, 1.0, 0.1]
+z = [2.0, 1.0, 0.1]  #: Điểm số thô của ba token, gọi là *logits*.
 def softmax(z, T=1.0):
-    e = [math.exp((v - max(z)) / T) for v in z]; return [v / sum(e) for v in e]
+    e = [math.exp((v - max(z)) / T) for v in z]  #: Trừ số lớn nhất để `exp` không tràn, kết quả cuối không đổi. Chia cho `T`: nhỏ thì khoảng cách bị phóng to, lớn thì bị san phẳng.
+    return [v / sum(e) for v in e]  #: Chia cho tổng để cộng lại bằng 1.
 for T in (0.2, 1.0, 5.0):
-    p = softmax(z, T); H = -sum(v * math.log(v) for v in p if v > 0)
+    p = softmax(z, T)
+    H = -sum(v * math.log(v) for v in p if v > 0)  #: **Entropy**: mức phân vân trung bình. Dồn hết vào một token thì gần 0.
     print(f"T={T}: {[round(v, 3) for v in p]}, entropy {H:.2f}")
 :::
 

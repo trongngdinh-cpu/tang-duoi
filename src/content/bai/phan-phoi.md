@@ -44,6 +44,24 @@ Nhắc bài Bayes. Tung một xúc xắc, biết ra số chẵn. Xác suất ra 
 # 3. Hai con số
 > Bình phương để dấu cộng và dấu trừ không triệt tiêu nhau.
 
+## Tính tay một lần
+
+Năm điểm: 4, 6, 6, 8, 11.
+
+- **Trung bình**: tổng 35, chia 5, ra $\mu = 7$.
+- **Độ lệch** của từng số: −3, −1, −1, 1, 4. Cộng lại **luôn bằng 0**, nên không dùng trực tiếp được.
+- **Bình phương** từng độ lệch: 9, 1, 1, 1, 16. Tổng 28.
+- **Phương sai**: 28/5 = 5,6. **Độ lệch chuẩn**: $\sqrt{5{,}6} \approx 2{,}37$.
+
+Đọc là: các điểm thường cách 7 khoảng 2,4 điểm.
+
+**Biến ngẫu nhiên** là một con số chưa biết, phụ thuộc may rủi: mặt xúc xắc sắp ra, chiều cao của người sắp bước vào. **Phân phối** là bảng cho biết mỗi giá trị dễ xảy ra tới đâu. $E[X]$ đọc là "kỳ vọng của X": trung bình nếu lặp lại vô số lần.
+
+Với xúc xắc: $E[X] = 1 \cdot \frac{1}{6} + 2 \cdot \frac{1}{6} + \dots + 6 \cdot \frac{1}{6} = 3{,}5$. Không mặt nào có 3,5 cả. Kỳ vọng là điểm cân bằng, không phải giá trị hay gặp nhất.
+
+**Chia cho n hay n − 1?** Có đủ toàn bộ dữ liệu thì chia n. Chỉ có một mẫu và muốn ước lượng cho cả tổng thể thì chia n − 1, vì trung bình của mẫu luôn nằm gần mẫu hơn trung bình thật. NumPy mặc định chia n, pandas mặc định chia n − 1.
+
+
 $$
 \mu = E[X] = \sum_x x \, P(x) \qquad \sigma^2 = \text{Var}(X) = E\big[(X - \mu)^2\big] = E[X^2] - \mu^2
 $$
@@ -113,15 +131,15 @@ Con số 20 ở cuối làm độ lệch chuẩn tăng vọt. Trung bình và ph
 
 :::chay khoi_tao.py
 import numpy as np
-
 r = np.random.default_rng(0)
-x = r.normal(size=(200, 256))
-for ten, do_lech in (("0.01", 0.01), ("1", 1.0), ("1/√256", 1 / 256 ** 0.5)):
+x = r.normal(size=(200, 256))  #: 200 mẫu, mỗi mẫu 256 số, độ lệch chuẩn khoảng 1.
+for ten, do_lech in (("0.01", 0.01), ("1", 1.0), ("1/√256", 1 / 256 ** 0.5)):  #: Ba cách chọn độ lớn của trọng số ban đầu.
     h, dong = x, []
     for lop in range(8):
-        h = h @ r.normal(0, do_lech, (256, 256))     # mỗi đầu ra cộng 256 số, phương sai gấp 256 * do_lech²
+        W = r.normal(0, do_lech, (256, 256))
+        h = h @ W  #: Mỗi số ở đầu ra là tổng của 256 tích. Phương sai của tổng là 256 lần phương sai của một tích, nên bị nhân với `256 × do_lech²` sau mỗi lớp.
         dong.append(f"{h.std():.0e}")
-    print(f"độ lệch {ten:7}:", " ".join(dong))
+    print(f"độ lệch {ten:7}:", " ".join(dong))  #: Hệ số đó là 0,0256 thì teo dần. Là 256 thì nổ. Là đúng 1 thì đứng yên.
 :::
 
 Hàng một teo về 0, hàng hai nổ, hàng ba đứng yên. Chọn $\sigma^2 = 1/n$ để phương sai giữ nguyên qua từng lớp, đó là khởi tạo Xavier ở Phase 6.

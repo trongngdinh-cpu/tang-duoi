@@ -43,6 +43,21 @@ Không ai đánh một cú vào lỗ. Mỗi cú chỉ cần **đúng hướng v�
 # 3. Gradient descent, nhưng mỗi bước là một cái cây
 > Trước giờ ta chỉnh trọng số. Bây giờ ta chỉnh thẳng dự đoán.
 
+## Tính tay một lần
+
+Bốn điểm: $x = 1, 2, 3, 4$ và $y = 10, 12, 20, 22$. Learning rate 0,5.
+
+**Bắt đầu:** đoán trung bình là 16 cho mọi điểm. Phần dư: −6, −4, 4, 6.
+
+**Cây 1** hỏi "$x \le 2$?". Trái: trung bình phần dư là −5. Phải: 5. Cộng vào một **nửa**: dự đoán thành 13,5 / 13,5 / 18,5 / 18,5. Phần dư mới: −3,5 / −1,5 / 1,5 / 3,5.
+
+**Cây 2** cũng hỏi "$x \le 2$?": trái −2,5, phải 2,5. Dự đoán: 12,25 / 12,25 / 19,75 / 19,75. Phần dư: −2,25 / −0,25 / 0,25 / 2,25.
+
+Mỗi vòng phần dư nhỏ dần. Tới lúc nào đó câu "$x \le 1$?" sẽ có ích hơn, và cây tiếp theo chuyển sang sửa chi tiết nhỏ hơn.
+
+So với random forest: rừng gồm những cây **to, độc lập, chạy song song**, lấy trung bình để giảm variance. Boosting gồm những cây **nhỏ, nối tiếp nhau**, cây sau sửa lỗi cây trước để giảm bias. Vì vậy thêm cây vào rừng thì không bao giờ hại, còn thêm quá nhiều cây vào boosting thì học vẹt.
+
+
 $$
 F_0(x) = \bar y \qquad F_{m}(x) = F_{m-1}(x) + \eta \, h_m(x)
 $$
@@ -125,19 +140,21 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import train_test_split
-
 r = np.random.default_rng(0)
 n = 4000
 X = r.uniform(-1, 1, (n, 8))
-y = 3 * np.sin(4 * X[:, 0]) * (X[:, 1] > 0) + 2 * X[:, 2] * X[:, 3] + X[:, 4] ** 2 + r.normal(0, 0.3, n)
-X[r.random(X.shape) < 0.05] = np.nan                                   # 5% ô thiếu
+y = 3 * np.sin(4 * X[:, 0]) * (X[:, 1] > 0)  #: Quy luật có đường cong **và** có điều kiện: cột 0 chỉ có tác dụng khi cột 1 dương. Model tuyến tính chịu thua kiểu này.
+y += 2 * X[:, 2] * X[:, 3] + X[:, 4] ** 2 + r.normal(0, 0.3, n)
+X[r.random(X.shape) < 0.05] = np.nan  #: Đục lỗ ngẫu nhiên 5% số ô, như dữ liệu thật.
 Xa, Xb, ya, yb = train_test_split(X, y, random_state=0)
-rmse = lambda p: np.sqrt(((yb - p) ** 2).mean())
-gb = HistGradientBoostingRegressor(learning_rate=0.05, max_iter=2000, early_stopping=True, random_state=0).fit(Xa, ya)
-print("đoán trung bình:  ", rmse(ya.mean()).round(3))
-print("ridge:            ", rmse(Ridge().fit(np.nan_to_num(Xa), ya).predict(np.nan_to_num(Xb))).round(3))
-print("random forest:    ", rmse(RandomForestRegressor(100, random_state=0).fit(np.nan_to_num(Xa), ya).predict(np.nan_to_num(Xb))).round(3))
-print("gradient boosting:", rmse(gb.predict(Xb)).round(3), f"dừng sau {gb.n_iter_} cây, tự xử lý ô thiếu")
+Xa0, Xb0 = np.nan_to_num(Xa), np.nan_to_num(Xb)  #: Ridge và rừng không nhận ô thiếu theo cách này, nên phải điền 0.
+def rmse(p):
+    return np.sqrt(((yb - p) ** 2).mean()).round(3)
+print("đoán trung bình:  ", rmse(ya.mean()))
+print("ridge:            ", rmse(Ridge().fit(Xa0, ya).predict(Xb0)))
+print("random forest:    ", rmse(RandomForestRegressor(100, random_state=0).fit(Xa0, ya).predict(Xb0)))
+gb = HistGradientBoostingRegressor(learning_rate=0.05, max_iter=2000, early_stopping=True, random_state=0).fit(Xa, ya)  #: Cho phép tới 2000 cây, nhưng `early_stopping` tự giữ riêng một phần dữ liệu để biết lúc nào nên dừng.
+print("gradient boosting:", rmse(gb.predict(Xb)), f"dừng sau {gb.n_iter_} cây, tự xử lý ô thiếu")
 :::
 
 Muốn dùng XGBoost thật thì chạy trên máy hoặc Colab: `pip install xgboost`, rồi `XGBRegressor(...)`, khung `fit` và `predict` giống hệt.

@@ -56,6 +56,33 @@ Người xếp hàng thật thì ai cũng bước lên một bước. Nhưng tro
 
 Nhưng biển cứ chạy sang phải thì hết mảng, trong khi các ô bên trái đã trống. Cách sửa: tới ô cuối thì **vòng lại ô 0**. Đó là ring buffer.
 
+## Làm thử bằng tay: ring buffer 4 ô
+
+`dau` là ô của người đứng đầu, `n` là số người. Người mới đứng ở ô `(dau + n) % 4`.
+
+| Việc | Mảng | dau | n |
+|---|---|---|---|
+| Thêm a, b, c | `a b c _` | 0 | 3 |
+| Lấy ra a | `_ b c _` | 1 | 2 |
+| Thêm d, vào ô (1+2)%4 = 3 | `_ b c d` | 1 | 3 |
+| Thêm e, vào ô (1+3)%4 = **0** | `e b c d` | 1 | 4 |
+
+Người `e` đứng ở ô 0 nhưng là người **cuối** hàng. Thứ tự hàng đợi không còn trùng với thứ tự trong mảng, và điều đó không sao cả, vì `dau` cho biết bắt đầu từ đâu.
+
+Vì sao cất `n` mà không cất vị trí cuối? Vì khi đầu và cuối trùng ô, bạn không phân biệt được hàng **rỗng** với hàng **đầy**. Có `n` thì hết mập mờ.
+
+:::chay do_queue.py
+from collections import deque
+import time
+n = 40_000
+for ten, tao, lay in (("list ", list, lambda q: q.pop(0)), ("deque", deque, lambda q: q.popleft())):  #: Hai cách làm hàng đợi, cùng một việc: lấy từng người ở đầu cho tới hết.
+    q = tao(range(n))
+    t = time.perf_counter()
+    while q:
+        lay(q)  #: `list.pop(0)` dời mọi phần tử còn lại. `deque.popleft` chỉ dời con trỏ.
+    print(ten, f"{(time.perf_counter() - t) * 1000:.0f} ms")
+:::
+
 # 4. Hàng đợi chạy vòng
 > Theo dõi ô "dau" và ô "cuoi" khi chúng vòng lại.
 
@@ -112,16 +139,16 @@ Phép `% suc_chua` là toàn bộ mẹo: ô 4 của mảng 4 ô chính là ô 0.
 :::chay gom_batch.py
 from collections import deque
 
-hang = deque([(0, "A"), (1, "B"), (2, "C"), (9, "D"), (10, "E")])   # (thời điểm tới, tên)
-TOI_DA, CHO = 4, 5       # tối đa 4 yêu cầu mỗi batch, chờ nhiều nhất 5 ms
-bay_gio = 0
+hang = deque([(0, "A"), (1, "B"), (2, "C"), (9, "D"), (10, "E")])  #: Mỗi yêu cầu là một cặp: tới lúc mấy ms, tên gì.
+TOI_DA, CHO = 4, 5  #: Hai giới hạn: batch to nhất, và chờ lâu nhất.
+bay_gio = 0  #: Đồng hồ giả lập.
 
 while hang:
-    batch = [hang.popleft()]
-    han = max(bay_gio, batch[0][0]) + CHO
-    while hang and len(batch) < TOI_DA and hang[0][0] <= han:
-        batch.append(hang.popleft())
-    bay_gio = han
+    batch = [hang.popleft()]  #: Luôn có ít nhất một yêu cầu: người đứng đầu hàng.
+    han = max(bay_gio, batch[0][0]) + CHO  #: Hạn chót để gom: tính từ lúc máy rảnh hoặc lúc người đầu tiên tới, lấy cái muộn hơn, rồi chờ thêm 5 ms.
+    while hang and len(batch) < TOI_DA and hang[0][0] <= han:  #: Ba điều kiện: còn người, batch chưa đầy, và người kế tiếp tới kịp trước hạn.
+        batch.append(hang.popleft())  #: Cho người đó vào batch.
+    bay_gio = han  #: Hết hạn thì chạy, dù batch chưa đầy.
     print(f"Lúc {bay_gio:>2} ms chạy batch:", [ten for _, ten in batch])
 :::
 

@@ -54,6 +54,31 @@ Có hai chuyện phải lo:
 # 3. Vì sao đáng để làm phức tạp vậy
 > Đếm từ trong một tỷ từ, mỗi từ phải tra một lần.
 
+## Một hàm hash cần gì
+
+1. **Cùng key thì cùng kết quả**, lần nào cũng vậy. Nếu không thì cất xong không tìm lại được.
+2. **Nhanh**, vì tính ở mỗi lần đọc và ghi.
+3. **Rải đều.** Hai key gần giống nhau như `user1` và `user2` nên ra hai số khác hẳn.
+
+Hash chỉ đi **một chiều**: từ key ra số thì dễ, từ số ngược về key thì không được. Và hai key khác nhau **có thể** ra cùng một số, vì key thì vô hạn mà số ngăn thì có hạn. Vì vậy không bao giờ được kết luận "cùng hash nên cùng key", luôn phải so key thật.
+
+:::chay thu_hash.py
+def cong_ma(s):  #: Hàm hash dở: cộng mã các chữ cái.
+    return sum(ord(c) for c in s)
+def tot_hon(s):  #: Hàm tốt hơn: mỗi bước nhân lên rồi mới cộng, nên **vị trí** của chữ cũng có ảnh hưởng.
+    h = 0
+    for c in s:
+        h = (h * 31 + ord(c)) % 1_000_003
+    return h
+for s in ("abc", "cba", "bca"):
+    print(s, cong_ma(s), tot_hon(s))  #: Cột giữa giống hệt nhau vì cùng bộ chữ. Cột cuối thì tách ra.
+try:
+    hash([1, 2])
+except TypeError as e:  #: List sửa được nên Python không cho hash. Sửa ruột xong thì hash đổi, và món đồ thành thất lạc.
+    print(e)
+:::
+
+
 | Cách giữ | Tìm một key | Thêm một key |
 |---|---|---|
 | List chưa xếp | O(n) | O(1) |
@@ -119,20 +144,20 @@ Dict của Python không dùng danh sách trong ngăn mà dò sang ô khác theo
 > Mỗi lần bạn gửi chữ cho LLM, có một dict được tra liên tục.
 
 :::chay tu_dien.py
-van_ban = "tôi học ai và tôi viết code ai".split()
+van_ban = "tôi học ai và tôi viết code ai".split()  #: `split` cắt câu thành các từ.
 
 # Mỗi từ mới nhận một số thứ tự
-tu_dien = {}
+tu_dien = {}  #: Hash table, từ là key.
 for tu in van_ban:
-    if tu not in tu_dien:
-        tu_dien[tu] = len(tu_dien)
+    if tu not in tu_dien:  #: Một lần tra, O(1).
+        tu_dien[tu] = len(tu_dien)  #: Số thứ tự tiếp theo chính là số từ đã có.
 
-ma = [tu_dien[tu] for tu in van_ban]
-nguoc = {so: tu for tu, so in tu_dien.items()}
+ma = [tu_dien[tu] for tu in van_ban]  #: Đổi cả câu ra số. Từ lặp lại thì ra cùng một số.
+nguoc = {so: tu for tu, so in tu_dien.items()}  #: Bảng ngược, để dịch từ số về chữ.
 
 print("Từ điển:", tu_dien)
 print("Mã hóa :", ma)
-print("Giải mã:", " ".join(nguoc[i] for i in ma))
+print("Giải mã:", " ".join(nguoc[i] for i in ma))  #: Ra đúng câu gốc nghĩa là không mất thông tin.
 :::
 
 Tokenizer thật có từ 50 000 tới 200 000 mục. Nếu tra bằng list thì mỗi token phải dò hàng chục nghìn ô. Hash table còn dùng để bỏ tài liệu trùng khi gom dữ liệu train, và để cache câu trả lời của LLM theo prompt.

@@ -62,6 +62,26 @@ Bài toán nào **không** nên dùng machine learning?
 - [ ] Đoán khách hàng nào sắp bỏ đi :: Có nhiều dữ liệu cũ và không ai biết luật. Hợp với ML.
 :::
 
+## Khác lập trình thường ở chỗ nào
+
+| | Lập trình thường | Machine learning |
+|---|---|---|
+| Bạn đưa vào | Dữ liệu và **luật** | Dữ liệu và **đáp án** |
+| Máy đưa ra | Đáp án | **Luật** |
+| Sai thì sửa gì | Sửa luật | Thêm dữ liệu, đổi dạng hàm, đổi cách train |
+| Dùng khi | Luật viết ra được | Không ai viết nổi luật |
+
+Tính thuế thì viết luật. Nhận ra khuôn mặt thì không ai viết nổi luật, nhưng ai cũng đưa ra được nghìn ví dụ.
+
+## Quy trình của mọi dự án
+
+1. **Gom dữ liệu** thành một bảng: mỗi dòng một ví dụ, mỗi cột một đặc trưng. Bảng đặc trưng gọi là $X$, cột đáp án gọi là $y$.
+2. **Giấu đi một phần**, thường 20 tới 30%. Phần này không ai được đụng vào.
+3. **Train** trên phần còn lại: máy tìm $\theta$ làm loss nhỏ nhất.
+4. **Đo** trên phần đã giấu. Đây là lần đầu tiên máy gặp chúng, nên con số này mới nói lên khả năng thật.
+
+$\theta$ (đọc là "theta") chỉ là tên chung cho mọi con số mà máy phải tìm: trọng số, ngưỡng, độ lệch. Dấu mũ trong $\hat y$ nghĩa là "do máy đoán", để phân biệt với $y$ là đáp án thật.
+
 # 4. Máy tìm ngưỡng
 > Một đặc trưng, hai lớp. Máy phải tự tìm ra con số để chia.
 
@@ -109,13 +129,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
-
-X, y = load_breast_cancer(return_X_y=True)                      # 569 ca, 30 chỉ số
-Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
-for ten, m in [("luôn đoán lớp đông nhất", DummyClassifier()), ("một ngưỡng", DecisionTreeClassifier(max_depth=1)),
-               ("logistic regression", make_pipeline(StandardScaler(), LogisticRegression()))]:
-    m.fit(Xa, ya)
-    print(f"{ten:24} đúng trên dữ liệu mới: {m.score(Xb, yb):.1%}")
+X, y = load_breast_cancer(return_X_y=True)  #: Bảng có sẵn: 569 ca khối u, mỗi ca 30 chỉ số. `y` là lành hay ác.
+Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)  #: Giấu đi 30%. `stratify=y` giữ tỉ lệ lành, ác như nhau ở hai phần. `random_state` cố định cách xáo để lần sau ra kết quả giống.
+cac_model = [  #: Ba model, từ ngây thơ tới khá hơn.
+    ("luôn đoán lớp đông nhất", DummyClassifier()),
+    ("một ngưỡng", DecisionTreeClassifier(max_depth=1)),
+    ("logistic regression", make_pipeline(StandardScaler(), LogisticRegression())),  #: `make_pipeline` nối hai bước: chuẩn hóa rồi mới tới model. Hai bước đi liền nên không quên được.
+]
+for ten, m in cac_model:
+    m.fit(Xa, ya)  #: Bước **train**. Mọi model của scikit-learn đều có `fit`.
+    print(f"{ten:24} đúng trên dữ liệu mới: {m.score(Xb, yb):.1%}")  #: `score` đoán trên phần đã giấu rồi đếm tỉ lệ đúng.
 :::
 
 Chỉ **một ngưỡng** đã hơn 85%. Luôn thử thứ đơn giản nhất trước, để biết mô hình phức tạp có đáng công không.

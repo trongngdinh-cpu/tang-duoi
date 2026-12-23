@@ -41,6 +41,22 @@ Nó phồng tới khi chạm vào vài ngôi nhà ở hai bên thì dừng. Ch�
 # 3. Lề và hinge loss
 > Nhãn viết là -1 và +1.
 
+## Tính tay một lần
+
+Ranh giới $z = x - 3$ (một đặc trưng), nhãn là +1 hoặc −1. Hinge loss của một điểm là $\max(0, 1 - y \cdot z)$.
+
+| Điểm | Nhãn | $z$ | $y \cdot z$ | Loss | Nghĩa |
+|---|---|---|---|---|---|
+| $x = 6$ | +1 | 3 | 3 | 0 | Đúng, cách xa: không quan tâm |
+| $x = 3{,}5$ | +1 | 0,5 | 0,5 | 0,5 | Đúng nhưng **sát quá**, vẫn bị phạt |
+| $x = 4$ | −1 | 1 | −1 | 2 | Sai |
+| $x = 1$ | −1 | −2 | 2 | 0 | Đúng, cách xa |
+
+Dòng thứ hai là điểm khác biệt với cách đếm đúng sai: SVM đòi đúng **có khoảng cách an toàn**. So với logistic regression: log loss không bao giờ về đúng 0, nên điểm nào cũng còn kéo chút ít. Hinge loss về hẳn 0, nên các điểm ở xa hoàn toàn không có tiếng nói.
+
+Vì sao lề rộng thì tốt? Dữ liệu mới sẽ hơi khác dữ liệu cũ. Đường nằm sát một bên thì lệch chút là sang nhầm phía. Đường nằm chính giữa chịu được độ lệch lớn nhất về cả hai phía.
+
+
 Muốn mọi điểm nằm ngoài lề: $y_i (w \cdot x_i + b) \ge 1$. Bề rộng của lề là $2 / \|w\|$, nên nới lề là làm $\|w\|$ nhỏ lại. Cho phép vài điểm phạm lề, ta được:
 
 $$
@@ -107,15 +123,17 @@ def train(diem, lam):
 :::chay kernel.py
 import numpy as np
 from sklearn.svm import SVC
-
 r = np.random.default_rng(0)
-g, R = r.uniform(0, 2 * np.pi, 400), np.repeat([1.0, 2.5], 200) + r.normal(0, 0.25, 400)
-X, y = np.c_[R * np.cos(g), R * np.sin(g)], np.repeat([0, 1], 200)
-i = r.permutation(400); a, b = i[:250], i[250:]
-print("đường thẳng:       ", SVC(kernel="linear").fit(X[a], y[a]).score(X[b], y[b]))
-Z = np.c_[X, (X ** 2).sum(axis=1)]
+g = r.uniform(0, 2 * np.pi, 400)  #: Góc ngẫu nhiên quanh vòng tròn.
+R = np.repeat([1.0, 2.5], 200) + r.normal(0, 0.25, 400)  #: 200 điểm trên vòng trong, 200 điểm trên vòng ngoài.
+X = np.c_[R * np.cos(g), R * np.sin(g)]
+y = np.repeat([0, 1], 200)
+i = r.permutation(400)
+a, b = i[:250], i[250:]
+print("đường thẳng:       ", SVC(kernel="linear").fit(X[a], y[a]).score(X[b], y[b]))  #: Gần như tung đồng xu. Không đường thẳng nào tách được vòng trong khỏi vòng ngoài.
+Z = np.c_[X, (X ** 2).sum(axis=1)]  #: Thêm cột bình phương khoảng cách tới tâm. Vòng ngoài được "nâng" lên cao, và một mặt phẳng cắt ngang là tách được.
 print("tự thêm cột x²+y²: ", SVC(kernel="linear").fit(Z[a], y[a]).score(Z[b], y[b]))
-for gm in (0.01, 1, 300):
+for gm in (0.01, 1, 300):  #: Kernel RBF tự làm việc nâng chiều đó. `gamma` là tầm nhìn của mỗi điểm.
     m = SVC(kernel="rbf", gamma=gm).fit(X[a], y[a])
     print(f"RBF gamma={gm:<6}: train {m.score(X[a], y[a]):.0%}, mới {m.score(X[b], y[b]):.0%}, {m.n_support_.sum()} support vector")
 :::

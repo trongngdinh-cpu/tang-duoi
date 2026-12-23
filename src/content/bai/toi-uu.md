@@ -80,6 +80,22 @@ Trong Adam, nhân mọi gradient lên 1 000 lần thì bước đi đổi thế 
 - [ ] Ngắn đi 1 000 lần :: Hai phần triệt tiêu nhau.
 :::
 
+## Tính tay một bước Adam
+
+Trọng số $w = 1$, gradient lần lượt là $g = 0{,}5$ rồi $g = 0{,}5$. Lấy $\eta = 0{,}1$.
+
+**Bước 1:** $m = 0{,}1 \times 0{,}5 = 0{,}05$ và $v = 0{,}001 \times 0{,}25 = 0{,}00025$. Sửa lệch: $\hat m = 0{,}05 / 0{,}1 = 0{,}5$ và $\hat v = 0{,}00025/0{,}001 = 0{,}25$. Bước đi: $0{,}1 \times 0{,}5 / \sqrt{0{,}25} = 0{,}1$.
+
+Để ý: bước đi đúng bằng $\eta$, **dù gradient là bao nhiêu**. Gradient 0,0005 hay 500 cũng vậy, vì nó bị chia cho độ lớn của chính nó. Đó là lý do Adam ít kén learning rate hơn SGD: $\eta$ gần như là "mỗi bước mỗi trọng số được nhích tối đa bao nhiêu".
+
+## Mini-batch là gì, và vì sao
+
+Tính gradient trên cả triệu mẫu thì chính xác nhưng mỗi bước mất rất lâu. Tính trên 64 mẫu thì hơi nhiễu nhưng nhanh gấp vạn lần, và đi được vạn bước trong cùng thời gian. Chút nhiễu còn giúp bật ra khỏi các hố nông.
+
+- **Batch**: nhóm mẫu dùng cho một bước.
+- **Bước** (*step*): một lần sửa trọng số.
+- **Epoch**: đi hết toàn bộ dữ liệu một lượt. 1 600 mẫu, batch 64 thì một epoch là 25 bước.
+
 # 4. Ba cách đi cạnh nhau
 > Cùng chỗ xuất phát, cùng số bước, trên mặt loss 0,1x² + 2y².
 
@@ -129,22 +145,35 @@ def so(w, lr_sgd, lr_adam):
 :::chay vong_train.py
 import math
 import numpy as np
-
 r = np.random.default_rng(0)
-X = np.c_[r.normal(size=(2000, 20)), np.ones(2000)]; that = np.r_[r.normal(size=5) * 2, np.zeros(15), 1.0]
+X = np.c_[r.normal(size=(2000, 20)), np.ones(2000)]  #: 2000 mẫu, 20 đặc trưng, thêm cột 1 cho độ lệch.
+that = np.r_[r.normal(size=5) * 2, np.zeros(15), 1.0]  #: Chỉ 5 đặc trưng đầu có ích, 15 cái còn lại là nhiễu.
 y = X @ that + 0.5 * r.normal(size=2000)
-Xt, yt, Xv, yv = X[:1600], y[:1600], X[1600:], y[1600:]
-w, m, v, t, B, tong = np.zeros(21), 0, 0, 0, 64, 8 * 25
-def lich(t): return 0.05 * (t / 20 if t < 20 else 0.5 * (1 + math.cos(math.pi * (t - 20) / (tong - 20))))
-for epoch in range(8):
-    tt = r.permutation(1600)                                     # xáo lại mỗi epoch
+Xt, yt, Xv, yv = X[:1600], y[:1600], X[1600:], y[1600:]  #: Giữ riêng 400 mẫu để kiểm tra, không bao giờ dùng để train.
+B, so_epoch = 64, 8
+tong = so_epoch * (1600 // B)  #: Tổng số bước, cần cho lịch learning rate.
+def lich(t):
+    if t < 20:  #: **Warmup**: 20 bước đầu tăng dần từ 0. Lúc mới bắt đầu gradient còn hỗn loạn, đi mạnh ngay dễ hỏng.
+        return 0.05 * t / 20
+    tien_do = (t - 20) / (tong - 20)
+    return 0.05 * 0.5 * (1 + math.cos(math.pi * tien_do))  #: Rồi giảm dần theo hình cosin về 0, để cuối cùng đáp xuống nhẹ nhàng.
+w, m, v, t = np.zeros(21), 0, 0, 0
+for epoch in range(so_epoch):
+    thu_tu = r.permutation(1600)  #: Xáo lại mỗi epoch, để các batch lần nào cũng khác.
     for k in range(0, 1600, B):
-        i = tt[k:k + B]; t += 1
-        g = 2 / len(i) * Xt[i].T @ (Xt[i] @ w - yt[i])
-        m = 0.9 * m + 0.1 * g; v = 0.999 * v + 0.001 * g * g
-        w = w - lich(t) * (m / (1 - 0.9 ** t) / (np.sqrt(v / (1 - 0.999 ** t)) + 1e-8) + 0.01 * w)   # AdamW
-    if epoch % 2 == 1: print(f"epoch {epoch + 1}: train {((Xt @ w - yt) ** 2).mean():.3f}, val {((Xv @ w - yv) ** 2).mean():.3f}, lr {lich(t):.4f}")
-print("nhiễu không thể khử là 0.25, nên loss quanh đó là hết cỡ")
+        i = thu_tu[k:k + B]
+        t += 1
+        g = 2 / len(i) * Xt[i].T @ (Xt[i] @ w - yt[i])  #: Gradient chỉ tính trên một batch.
+        m = 0.9 * m + 0.1 * g  #: Trung bình động của gradient: phần **đà**.
+        v = 0.999 * v + 0.001 * g * g  #: Trung bình động của bình phương: độ **gắt** của từng hướng.
+        m_dung = m / (1 - 0.9 ** t)  #: Sửa lệch do bắt đầu từ 0.
+        v_dung = v / (1 - 0.999 ** t)
+        w = w - lich(t) * (m_dung / (np.sqrt(v_dung) + 1e-8) + 0.01 * w)  #: Bước của AdamW. Phần `0.01 * w` kéo mọi trọng số về gần 0 một chút.
+    if epoch % 2 == 1:
+        loss_t = ((Xt @ w - yt) ** 2).mean()
+        loss_v = ((Xv @ w - yv) ** 2).mean()  #: Loss trên dữ liệu chưa từng thấy. Đây mới là con số đáng tin.
+        print(f"epoch {epoch + 1}: train {loss_t:.3f}, val {loss_v:.3f}, lr {lich(t):.4f}")
+print("nhiễu không thể khử là 0.25, nên loss quanh đó là hết cỡ")  #: Nhiễu có độ lệch 0.5 nên phương sai là 0.25. Không model nào xuống thấp hơn được.
 :::
 
 # 7. Lỗi hay gặp

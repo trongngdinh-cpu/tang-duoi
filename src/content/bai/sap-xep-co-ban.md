@@ -58,6 +58,22 @@ Dãy đã xếp sẵn, chỉ có một phần tử lệch chỗ hai ô. Cách n�
 - [ ] Cả ba như nhau :: Bộ đếm ở bước 4 cho thấy khác hẳn.
 :::
 
+## Làm thử bằng tay: insertion sort trên `[5, 2, 4, 1]`
+
+Dấu `|` ngăn phần đã xếp với phần chưa xếp:
+
+| Lượt | Cầm lên | Trước | Sau |
+|---|---|---|---|
+| 1 | 2 | `5 \| 2 4 1` | `2 5 \| 4 1` |
+| 2 | 4 | `2 5 \| 4 1` | `2 4 5 \| 1` |
+| 3 | 1 | `2 4 5 \| 1` | `1 2 4 5 \|` |
+
+Mỗi lượt: cầm một số lên, đẩy những số lớn hơn nó sang phải một ô, tới khi thấy chỗ thì đặt xuống. Giống hệt cách bạn xếp bài trên tay.
+
+**Đếm công việc.** Lượt thứ i phải dời nhiều nhất i số. Tổng nhiều nhất là 1 + 2 + ... + (n−1) = n(n−1)/2, tức O(n²). Còn nếu dãy đã xếp sẵn thì lượt nào cũng chỉ so một lần rồi thôi, tổng O(n).
+
+**Ổn định** (*stable*): hai phần tử bằng nhau có giữ nguyên thứ tự cũ không? Insertion sort có, vì chỉ dời những số **lớn hơn hẳn**. Tính chất này quan trọng khi bạn xếp theo tên rồi xếp tiếp theo điểm: người cùng điểm vẫn theo thứ tự tên. `sorted` của Python cũng ổn định.
+
 # 4. Chạy cả ba trên cùng một dãy
 > Bấm **Gần xếp** ở từng cách rồi so bộ đếm.
 
@@ -139,15 +155,15 @@ def noi(ds):
 > Bạn sẽ gọi `sorted` với `key` hàng trăm lần.
 
 :::chay xep_ket_qua.py
-ket_qua = [
+ket_qua = [  #: List các dict, mỗi dict là một model đã đo.
     {"ten": "model A", "f1": 0.82, "ms": 120},
     {"ten": "model B", "f1": 0.88, "ms": 450},
     {"ten": "model C", "f1": 0.88, "ms": 90},
     {"ten": "model D", "f1": 0.75, "ms": 30},
 ]
 # F1 cao trước, bằng nhau thì nhanh hơn trước
-for r in sorted(ket_qua, key=lambda r: (-r["f1"], r["ms"])):
-    print(f"{r['ten']}: F1 {r['f1']}, {r['ms']} ms")
+for r in sorted(ket_qua, key=lambda r: (-r["f1"], r["ms"])):  #: `key` là hàm trả về thứ dùng để so. Ở đây là tuple `(-f1, ms)`: so F1 trước, dấu trừ để số lớn đứng trước. Bằng nhau mới so `ms`, số nhỏ đứng trước.
+    print(f"{r['ten']}: F1 {r['f1']}, {r['ms']} ms")  #: Model C đứng trên model B: cùng F1 nhưng nhanh hơn năm lần.
 :::
 
 `key` trả về một tuple thì Python so phần tử đầu, bằng nhau mới so phần tử sau. Dấu trừ đảo chiều cho một tiêu chí. Khi chọn top-k token để sinh chữ, hay xếp hạng tài liệu trong RAG, bạn dùng đúng mẫu này.

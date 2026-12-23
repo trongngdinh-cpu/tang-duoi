@@ -45,6 +45,16 @@ Mỗi "mũi tên" là một mô hình train trên một bộ dữ liệu khác n
 # 3. Ba phần của sai số
 > Phần thứ ba thì không ai làm gì được.
 
+## Hai từ quan trọng nhất của cả phase
+
+- **Underfitting** (*học chưa tới*): model quá đơn giản, hoặc train chưa đủ. Sai ngay trên bài đã học. Giống học sinh chỉ thuộc mỗi bảng cửu chương mà đi thi tích phân.
+- **Overfitting** (*học vẹt*): model nhớ cả nhiễu. Bài cũ đúng hết, bài mới sai bét. Giống học sinh thuộc đáp án từng câu trong đề cương.
+
+**Dung lượng** (*capacity*) là model uốn éo được tới mức nào. Đa thức bậc 1 chỉ là đường thẳng. Bậc 9 thì uốn được chín khúc. Dung lượng tăng thì bias giảm nhưng variance tăng, và ở đâu đó giữa chừng là chỗ tốt nhất.
+
+**Regularization** là mọi cách ghìm model lại mà không phải đổi sang model nhỏ hơn: phạt trọng số lớn, dừng sớm, dropout, thêm dữ liệu biến đổi.
+
+
 $$
 \underbrace{E\big[(y - \hat f(x))^2\big]}_{\text{sai số trên dữ liệu mới}} = \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\text{Var}\big(\hat f(x)\big)}_{\text{variance}} + \underbrace{\sigma^2}_{\text{nhiễu}}
 $$
@@ -114,23 +124,29 @@ def thu(nhieu, lam):
 
 :::chay learning_curve.py
 import numpy as np
-
 r = np.random.default_rng(0)
-f = lambda x: np.sin(3 * x) + 0.5 * x
-sinh = lambda n: (x := r.uniform(-2, 2, n), f(x) + r.normal(0, 0.3, n))
-xv, yv = sinh(5000)
+def f(x):  #: Quy luật thật, là một đường cong.
+    return np.sin(3 * x) + 0.5 * x
+def sinh(n):  #: Tạo `n` mẫu, có nhiễu độ lệch 0.3.
+    x = r.uniform(-2, 2, n)
+    return x, f(x) + r.normal(0, 0.3, n)
+xv, yv = sinh(5000)  #: Tập val rất lớn, để con số đo được ổn định.
 def khop(bac, n, lan=40):
     a, b = [], []
-    for _ in range(lan):
-        x, y = sinh(n); A = lambda t: (t[:, None] / 2) ** np.arange(bac + 1)
-        w = np.linalg.lstsq(A(x), y, rcond=None)[0]
-        a.append(((A(x) @ w - y) ** 2).mean()); b.append(((A(xv) @ w - yv) ** 2).mean())
-    return np.median(a), np.median(b)
-for bac in (1, 9):
+    def bang(t):  #: Các cột $1, x, x^2, ...$ tới bậc cần dùng. Chia 2 để số mũ cao không quá lớn.
+        return (t[:, None] / 2) ** np.arange(bac + 1)
+    for _ in range(lan):  #: Lặp 40 lần với 40 bộ train khác nhau, vì một lần thì may rủi quá.
+        x, y = sinh(n)
+        w = np.linalg.lstsq(bang(x), y, rcond=None)[0]
+        a.append(((bang(x) @ w - y) ** 2).mean())
+        b.append(((bang(xv) @ w - yv) ** 2).mean())
+    return np.median(a), np.median(b)  #: Lấy trung vị, để một lần nổ không làm hỏng cả bảng.
+for bac in (1, 9):  #: Một model quá đơn giản, một model linh hoạt.
     print(f"bậc {bac}:")
     for n in (15, 40, 200, 2000):
-        a, b = khop(bac, n); print(f"   {n:5} mẫu: train {a:.3f}, val {b:.3f}")
-print("nhiễu không thể khử: 0.09")
+        a, b = khop(bac, n)
+        print(f"   {n:5} mẫu: train {a:.3f}, val {b:.3f}")  #: Đọc theo hai câu hỏi: hai số có gần nhau chưa, và chúng gặp nhau ở mức cao hay thấp.
+print("nhiễu không thể khử: 0.09")  #: 0.3 bình phương.
 :::
 
 Bậc 1: hai số gặp nhau ở mức cao, thêm dữ liệu vô ích. Bậc 9: val tụt mạnh khi thêm dữ liệu, tới sát mức nhiễu.

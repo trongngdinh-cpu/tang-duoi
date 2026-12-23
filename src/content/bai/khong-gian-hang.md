@@ -43,6 +43,24 @@ Máy không cần khéo léo, nó làm cứng nhắc theo từng cột, và các
 # 3. Hạng
 > Số hàng còn lại sau khi khử hết những hàng thừa.
 
+## Tính tay một lần
+
+$$
+\begin{cases} 2x + y = 5 \\ x + 3y = 10 \end{cases}
+$$
+
+1. Lấy hàng 2 trừ **nửa** hàng 1 để mất $x$: $(x + 3y) - (x + 0{,}5y) = 10 - 2{,}5$, còn $2{,}5y = 7{,}5$.
+2. Suy ra $y = 3$.
+3. Thay ngược vào hàng 1: $2x + 3 = 5$, nên $x = 1$.
+4. **Thử lại** vào hàng 2: $1 + 9 = 10$. Đúng.
+
+Viết hệ phương trình thành $Ax = b$ thì $A$ chứa các hệ số, $x$ là các ẩn, $b$ là vế phải. Có ba khả năng, và chỉ ba:
+
+- **Đúng một nghiệm**: các hàng thật sự nói những điều khác nhau.
+- **Vô số nghiệm**: có hàng thừa, chỉ nhắc lại điều đã biết. Ví dụ $x + y = 2$ và $2x + 2y = 4$.
+- **Vô nghiệm**: hai hàng cãi nhau. Ví dụ $x + y = 2$ và $x + y = 3$. Khử xong thì lòi ra $0 = 1$.
+
+
 Ba việc được phép làm với các hàng mà không đổi nghiệm: đổi chỗ hai hàng, nhân một hàng với số khác 0, cộng vào một hàng bội của hàng khác.
 
 Khử xong, hàng nào thành toàn 0 là hàng **thừa**: nó ghép được từ các hàng khác. Số hàng còn lại là **hạng (rank)**.
@@ -116,19 +134,21 @@ def giai(M):
 
 :::chay cot_thua.py
 import numpy as np
-
 r = np.random.default_rng(0)
 n = 200
-cm = r.normal(165, 8, n); kg = r.normal(58, 9, n); tuoi = r.integers(18, 60, n)
-X = np.c_[cm, kg, tuoi, cm / 2.54, cm - kg]        # hai cột cuối tính ra được từ cột trước
-print("số cột:", X.shape[1], "| hạng:", np.linalg.matrix_rank(X))
-
+cm = r.normal(165, 8, n)
+kg = r.normal(58, 9, n)
+tuoi = r.integers(18, 60, n)
+X = np.c_[cm, kg, tuoi, cm / 2.54, cm - kg]  #: Năm cột, nhưng hai cột cuối tính ra được từ các cột trước.
+print("số cột:", X.shape[1], "| hạng:", np.linalg.matrix_rank(X))  #: Hạng 3: chỉ có ba thông tin độc lập. Hai cột kia không thêm gì mới.
 # Xấp xỉ một bảng bằng hạng thấp: giữ lại bao nhiêu thông tin?
-nguoi, phim = r.normal(size=(50, 3)), r.normal(size=(3, 40))
-diem = nguoi @ phim + 0.1 * r.normal(size=(50, 40))   # gu người × đặc điểm phim, có chút nhiễu
-U, s, Vt = np.linalg.svd(diem, full_matrices=False)
+nguoi = r.normal(size=(50, 3))  #: 50 người, mỗi người 3 "gu" (thích hành động, hài, tình cảm chẳng hạn).
+phim = r.normal(size=(3, 40))  #: 40 phim, mỗi phim có mức độ của 3 thứ đó.
+diem = nguoi @ phim + 0.1 * r.normal(size=(50, 40))  #: Bảng điểm 50×40 sinh ra từ gu và phim, cộng chút nhiễu.
+U, s, Vt = np.linalg.svd(diem, full_matrices=False)  #: **SVD** tách bảng thành ba phần. `s` là độ quan trọng của từng thành phần, xếp giảm dần.
 for k in (1, 2, 3, 10):
-    sai = np.linalg.norm(diem - U[:, :k] * s[:k] @ Vt[:k]) / np.linalg.norm(diem)
+    gan_dung = U[:, :k] * s[:k] @ Vt[:k]  #: Chỉ giữ `k` thành phần quan trọng nhất rồi ghép lại.
+    sai = np.linalg.norm(diem - gan_dung) / np.linalg.norm(diem)  #: Lệch bao nhiêu phần so với bảng gốc.
     print(f"hạng {k:2}: còn sai {sai:6.1%}, cất {k * (50 + 40)} số thay vì {50 * 40}")
 :::
 

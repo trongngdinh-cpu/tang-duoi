@@ -44,6 +44,31 @@ Chỗ đứng yên đó chính là đường thẳng bình phương nhỏ nhất
 # 3. Hai cách tìm
 > Bài toán hiếm hoi có đáp án bằng công thức.
 
+## Tính tay một lần
+
+Ba căn nhà: 1, 2, 3 (chục mét vuông), giá 2, 4, 5 (tỉ). Đoán $\hat y = wx + b$.
+
+Thử $w = 1{,}5$ và $b = 1$: đoán ra 2,5 rồi 4 rồi 5,5. Sai số: 0,5 và 0 và 0,5. Loss = (0,25 + 0 + 0,25)/3 ≈ **0,167**.
+
+Thử $w = 2$ và $b = 0$: đoán 2, 4, 6. Sai số 0, 0, 1. Loss = 1/3 ≈ **0,333**. Trúng hai căn nhưng loss cao hơn, vì một lần sai to bị bình phương lên.
+
+Công thức cho một đặc trưng: $w$ bằng tổng các tích độ lệch chia cho tổng bình phương độ lệch của $x$.
+
+$$
+w = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} \qquad b = \bar y - w \bar x
+$$
+
+Ở đây $\bar x = 2$ và $\bar y = 3{,}67$. Tử là $(-1)(-1{,}67) + 0 + (1)(1{,}33) = 3$. Mẫu là $1 + 0 + 1 = 2$. Vậy $w = 1{,}5$ và $b = 0{,}67$. Đó là đường tốt nhất, với loss khoảng 0,056.
+
+:::chay khop_ba_diem.py
+import numpy as np
+x, y = np.array([1.0, 2.0, 3.0]), np.array([2.0, 4.0, 5.0])
+w = ((x - x.mean()) * (y - y.mean())).sum() / ((x - x.mean()) ** 2).sum()  #: Đúng công thức trên giấy, viết cho cả mảng.
+b = y.mean() - w * x.mean()  #: Đường tốt nhất luôn đi qua điểm trung bình của dữ liệu.
+print(w.round(2), b.round(2), "loss", ((w * x + b - y) ** 2).mean().round(3))
+:::
+
+
 $$
 \hat y = w_1 x_1 + \dots + w_d x_d + b = Xw \qquad L(w) = \frac{1}{n} \|Xw - y\|^2
 $$
@@ -113,18 +138,22 @@ Mẫu "Có một điểm lạc loài": một điểm duy nhất kéo cả đư�
 import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
-
-r = np.random.default_rng(0); n = 400
-dt = r.uniform(30, 150, n); phong = np.clip((dt / 35 + r.normal(0, 0.6, n)).round(), 1, 6); xa = r.uniform(0, 20, n)
-gia = 0.045 * dt + 0.10 * phong - 0.12 * xa + 1.5 + r.normal(0, 0.4, n)       # luật thật, ta giả vờ không biết
+r = np.random.default_rng(0)
+n = 400
+dt = r.uniform(30, 150, n)  #: Diện tích từ 30 tới 150 m².
+phong = np.clip((dt / 35 + r.normal(0, 0.6, n)).round(), 1, 6)  #: Số phòng **phụ thuộc** diện tích, có chút ngẫu nhiên. `clip` kẹp trong khoảng 1 tới 6.
+xa = r.uniform(0, 20, n)  #: Cách trung tâm bao nhiêu km.
+gia = 0.045 * dt + 0.10 * phong - 0.12 * xa + 1.5 + r.normal(0, 0.4, n)  #: Luật thật, cộng nhiễu. Ta giả vờ không biết dòng này.
 X = np.c_[dt, phong, xa]
 Xa, Xb, ya, yb = train_test_split(X, gia, random_state=0)
 m = LinearRegression().fit(Xa, ya)
-rmse = lambda a, b: float(np.sqrt(((a - b) ** 2).mean()))
-print("luôn đoán giá trung bình:", round(rmse(yb, ya.mean()), 2), "tỉ")
-print("linear regression:       ", round(rmse(yb, m.predict(Xb)), 2), "tỉ  (nhiễu thật là 0.40)")
-print("hệ số:", dict(zip(["m2", "phòng", "km"], m.coef_.round(3).tolist())))
-print("chỉ dùng số phòng, hệ số:", LinearRegression().fit(Xa[:, [1]], ya).coef_.round(2))
+def rmse(a, b):  #: Căn của trung bình bình phương sai số, cùng đơn vị với giá.
+    return float(np.sqrt(((a - b) ** 2).mean()))
+print("luôn đoán giá trung bình:", round(rmse(yb, ya.mean()), 2), "tỉ")  #: Baseline: không nhìn gì cả.
+print("linear regression:       ", round(rmse(yb, m.predict(Xb)), 2), "tỉ  (nhiễu thật là 0.40)")  #: Sát mức nhiễu, tức là đã hết cỡ.
+print("hệ số:", dict(zip(["m2", "phòng", "km"], m.coef_.round(3).tolist())))  #: Rất gần luật thật ở trên.
+m1 = LinearRegression().fit(Xa[:, [1]], ya)  #: Giờ chỉ đưa một cột số phòng.
+print("chỉ dùng số phòng, hệ số:", m1.coef_.round(2))  #: Lớn gấp nhiều lần 0.10. Số phòng đang "nhận công" thay cho diện tích.
 :::
 
 Chỉ dùng số phòng thì hệ số lớn gấp nhiều lần. Vì nhà nhiều phòng thường rộng, số phòng "ăn theo" diện tích. Hệ số phụ thuộc vào **những cột khác có mặt trong bảng**.

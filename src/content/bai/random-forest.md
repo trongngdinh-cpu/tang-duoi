@@ -62,6 +62,20 @@ Tăng số cây từ 100 lên 10 000 có gây overfitting không?
 - [ ] Có nếu dữ liệu ít :: Ít dữ liệu thì từng cây overfitting, nhưng thêm cây không làm nặng hơn.
 :::
 
+## Vì sao số đông lại đúng
+
+Mỗi cây đúng 70%, ba cây bỏ phiếu **độc lập**. Đa số đúng khi có ít nhất 2 cây đúng:
+
+$$
+P = 3 \times 0{,}7^2 \times 0{,}3 + 0{,}7^3 = 0{,}441 + 0{,}343 = 0{,}784
+$$
+
+Từ 70% lên 78%. Với 11 cây thì khoảng 92%, với 101 cây thì gần như 100%. Không cây nào giỏi lên cả, chỉ là các lỗi **rơi vào chỗ khác nhau** nên bị số đông át đi.
+
+Điều kiện nằm ở chữ "độc lập". Ba cây giống hệt nhau thì cả ba cùng sai một chỗ, và kết quả vẫn là 70%. Vì vậy toàn bộ thiết kế của random forest xoay quanh việc làm cho các cây khác nhau.
+
+**37% từ đâu ra?** Bốc $n$ lần từ $n$ dòng, có thả lại. Xác suất một dòng **không** được bốc lần nào là $(1 - 1/n)^n$, tiến về $1/e \approx 0{,}368$ khi $n$ lớn.
+
 # 4. Rừng gồm những cây tầm thường
 > Mỗi cây chỉ đúng 60%. Để ý khi chúng giống nhau.
 
@@ -111,15 +125,15 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
-
 d = load_breast_cancer()
 Xa, Xb, ya, yb = train_test_split(d.data, d.target, test_size=0.3, stratify=d.target, random_state=1)
-print(f"một cây:   {DecisionTreeClassifier(random_state=0).fit(Xa, ya).score(Xb, yb):.1%}")
-m = RandomForestClassifier(200, oob_score=True, random_state=0).fit(Xa, ya)
-print(f"200 cây:   {m.score(Xb, yb):.1%}, OOB ước lượng trước: {m.oob_score_:.1%}")
-q = permutation_importance(m, Xb, yb, n_repeats=5, random_state=0)
+mot = DecisionTreeClassifier(random_state=0).fit(Xa, ya)
+print(f"một cây:   {mot.score(Xb, yb):.1%}")
+m = RandomForestClassifier(200, oob_score=True, random_state=0).fit(Xa, ya)  #: 200 cây, và bật phần tự chấm bằng các dòng mỗi cây chưa thấy.
+print(f"200 cây:   {m.score(Xb, yb):.1%}, OOB ước lượng trước: {m.oob_score_:.1%}")  #: Điểm OOB có được **trước khi** mở tập test, mà sát với điểm thật.
+q = permutation_importance(m, Xb, yb, n_repeats=5, random_state=0)  #: Xáo từng cột 5 lần, đo điểm tụt bao nhiêu.
 for i in np.argsort(-q.importances_mean)[:4]:
-    print(f"   xáo cột {d.feature_names[i]:22} thì tụt {q.importances_mean[i]:.1%}")
+    print(f"   xáo cột {d.feature_names[i]:22} thì tụt {q.importances_mean[i]:.1%}")  #: Tụt rất ít, vì 30 cột này nói gần như cùng một chuyện. Mất cột này thì còn cột kia.
 :::
 
 **Permutation importance**: xáo trộn một cột rồi xem điểm tụt bao nhiêu. Dễ hiểu, dùng được cho mọi mô hình. Hai cột dính nhau thì cả hai đều trông như không quan trọng.

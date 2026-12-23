@@ -65,6 +65,20 @@ Muốn một con số đoán làm MAE nhỏ nhất thì chọn gì? RMSE nhỏ n
 - [ ] Đều là trung vị :: Bình phương phạt điểm xa nên bị kéo về trung bình.
 :::
 
+## Tính tay một lần
+
+Thật: 10, 20, 30, 40. Đoán: 12, 18, 30, 50.
+
+Sai số $e$: −2, 2, 0, −10.
+
+- **MAE** = (2 + 2 + 0 + 10)/4 = **3,5**
+- **RMSE** = $\sqrt{(4 + 4 + 0 + 100)/4} = \sqrt{27} \approx$ **5,2**
+- **$R^2$**: trung bình thật là 25, tổng bình phương quanh trung bình là 225 + 25 + 25 + 225 = 500. Vậy $R^2 = 1 - 108/500 =$ **0,784**
+
+RMSE lớn hơn MAE khá nhiều, báo hiệu có một lần sai to hẳn. Đúng là lần cuối, lệch 10.
+
+**Lệch trung bình** (*bias*) là trung bình của $e$ có giữ dấu: (−2 + 2 + 0 − 10)/4 = −2,5. Khác 0 nhiều nghĩa là model **luôn** đoán cao hoặc luôn đoán thấp. MAE và RMSE không cho thấy điều này, nên hãy in thêm nó.
+
 # 4. Một lần sai lớn
 > Nhìn hai con số tách nhau ra ở điểm cuối.
 
@@ -107,19 +121,21 @@ def do(that, doan):
 
 :::chay so_voi_ngay_tho.py
 import numpy as np
-
 r = np.random.default_rng(0)
 ngay = np.arange(400)
-don = 200 + 60 * np.isin(ngay % 7, [5, 6]) + np.cumsum(r.normal(0, 2, 400)) + r.normal(0, 8, 400)
-train, test = ngay[:300], ngay[300:]
-rmse = lambda d: round(float(np.sqrt(((don[test] - d) ** 2).mean())), 1)
-
-A = lambda t: np.c_[t, np.ones(len(t))]
+cuoi_tuan = np.isin(ngay % 7, [5, 6])  #: Ngày thứ 5 và 6 của mỗi chu kỳ 7 ngày.
+troi = np.cumsum(r.normal(0, 2, 400))  #: Cộng dồn các bước ngẫu nhiên: mức nền trôi lên trôi xuống chậm chậm.
+don = 200 + 60 * cuoi_tuan + troi + r.normal(0, 8, 400)  #: Số đơn mỗi ngày: nền, cộng cuối tuần đông hơn, cộng nhiễu.
+train, test = ngay[:300], ngay[300:]  #: Chia theo **thời gian**: học quá khứ, đoán tương lai. Không xáo.
+def rmse(d):
+    return round(float(np.sqrt(((don[test] - d) ** 2).mean())), 1)
+def A(t):  #: Bảng hai cột: ngày thứ mấy, và cột số 1.
+    return np.c_[t, np.ones(len(t))]
 w = np.linalg.lstsq(A(train), don[train], rcond=None)[0]
-print("linear regression theo ngày:", rmse(A(test) @ w))
+print("linear regression theo ngày:", rmse(A(test) @ w))  #: Kéo dài một đường thẳng ra tương lai. Không biết gì về cuối tuần.
 print("luôn đoán trung bình:       ", rmse(don[train].mean()))
-print("giống hôm qua:              ", rmse(don[test - 1]))
-print("giống cùng thứ tuần trước:  ", rmse(don[test - 7]))
+print("giống hôm qua:              ", rmse(don[test - 1]))  #: Sai nặng ở thứ bảy và thứ hai.
+print("giống cùng thứ tuần trước:  ", rmse(don[test - 7]))  #: Một dòng code, không train gì, thắng tất cả.
 :::
 
 "Giống tuần trước" không cần train gì mà thắng xa. Mô hình nào không thắng nổi dòng cuối thì chưa đáng đưa lên production.

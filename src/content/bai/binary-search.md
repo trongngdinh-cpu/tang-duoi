@@ -120,6 +120,20 @@ Khi con số này nhỏ hơn 1 thì hết ô để tìm. Muốn vậy, 2<sup>k</
 
 Bộ nhớ thì chỉ cần ba biến `lo`, `hi`, `mid`, dãy dài bao nhiêu cũng vậy. Đó là O(1).
 
+## Ba chi tiết quyết định đúng sai
+
+Binary Search có tiếng là dễ hiểu mà khó viết đúng. Trước khi sang bước 5, hãy chắc bạn trả lời được ba câu này:
+
+**1. Vùng tìm gồm những ô nào?** Chọn một quy ước và giữ nguyên suốt bài. Ở đây `lo` và `hi` **đều thuộc** vùng tìm. Vậy ban đầu `hi` phải là ô cuối cùng, không phải độ dài.
+
+**2. Khi nào thì hết?** Vùng gồm cả hai đầu, nên `lo = hi` nghĩa là vẫn còn **một** ô chưa xem. Chỉ hết khi `lo` vượt qua `hi`.
+
+**3. Thu hẹp thế nào cho chắc chắn nhỏ đi?** Ô `mid` vừa xem xong và không phải đáp án, nên phải bị loại. Nếu giữ nó lại thì có lúc vùng tìm không nhỏ đi nữa, và vòng lặp chạy mãi.
+
+Kiểm tra bằng tay với dãy **hai** phần tử trước tiên. Hầu hết bug của Binary Search lộ ra ngay ở đó.
+
+**Bất biến** (*invariant*) của vòng lặp: *nếu số cần tìm có trong dãy thì nó nằm giữa `lo` và `hi`*. Câu này đúng lúc đầu, đúng sau mỗi lượt. Tới khi vùng rỗng thì suy ra ngay: không có trong dãy. Đó là cách chứng minh thuật toán đúng, và cũng là cách viết ra nó mà không cần học thuộc.
+
 # 5. Giờ tự viết lại, không nhìn minh họa
 > Bài chấm có dãy rỗng, một phần tử, số trùng nhau và một triệu số.
 
@@ -146,27 +160,27 @@ Bộ nhớ thì chỉ cần ba biến `lo`, `hi`, `mid`, dãy dài bao nhiêu c�
 Một cách làm: cộng dồn các xác suất, lấy một số ngẫu nhiên từ 0 đến 1, rồi xem nó rơi vào khoảng của token nào. Xác suất không âm nên dãy cộng dồn không bao giờ giảm. Có thứ tự rồi thì tìm khoảng bằng Binary Search.
 
 :::chay chon_token.py
-import random
-from bisect import bisect_right      # binary search có sẵn của Python
+import random  #: Để bốc ngẫu nhiên.
+from bisect import bisect_right  #: Trả về vị trí để chèn một số vào dãy đã xếp mà vẫn giữ thứ tự.
 
-tokens = ["học", "chơi", "ngủ", "code"]
+tokens = ["học", "chơi", "ngủ", "code"]  #: Bốn token ứng với bốn xác suất. Tổng phải bằng 1.
 xac_suat = [0.5, 0.2, 0.2, 0.1]
 
-cong_don = []
+cong_don = []  #: Sẽ thành `[0.5, 0.7, 0.9, 1.0]`.
 tong = 0
-for p in xac_suat:
+for p in xac_suat:  #: Mỗi mốc là tổng của mọi xác suất tới đó.
     tong = tong + p
     cong_don.append(tong)
 print("Cộng dồn:", [round(c, 2) for c in cong_don])
 
-random.seed(1)
-dem = {t: 0 for t in tokens}
+random.seed(1)  #: Cố định để lần nào chạy cũng ra cùng kết quả.
+dem = {t: 0 for t in tokens}  #: Bảng đếm, token nào cũng bắt đầu từ 0.
 for _ in range(10_000):
-    r = random.random()              # số ngẫu nhiên từ 0 đến 1
-    i = bisect_right(cong_don, r)    # r rơi vào khoảng nào
-    i = min(i, len(tokens) - 1)      # phòng khi tổng bị làm tròn thành 0.999...
+    r = random.random()  #: Số từ 0 tới gần 1, mọi chỗ đều dễ rơi vào như nhau.
+    i = bisect_right(cong_don, r)  #: `r = 0.6` nằm giữa 0.5 và 0.7 nên ra vị trí 1, tức "chơi". Khoảng rộng hơn thì dễ rơi vào hơn, đúng bằng xác suất.
+    i = min(i, len(tokens) - 1)  #: Cộng số thực bị lệch nên mốc cuối có thể là 0.9999. Dòng này đề phòng `r` rơi ra ngoài.
     dem[tokens[i]] += 1
-print("Bốc 10 000 lần:", dem)
+print("Bốc 10 000 lần:", dem)  #: Tỉ lệ gần đúng 50, 20, 20, 10 phần trăm.
 :::
 
 Đổi `xac_suat` rồi chạy lại, xem số lần bốc có bám theo không. Từ điển của một LLM có hàng chục nghìn token trở lên, nên tìm bằng 17 lần so sánh hay bằng cả trăm nghìn lần là khác nhau nhiều.

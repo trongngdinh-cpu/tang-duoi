@@ -45,6 +45,19 @@ Kéo một lần thì chưa rõ. Kéo đi kéo lại mười lần thì mọi th
 # 3. Hướng chỉ co giãn
 > Một phương trình ngắn.
 
+## Tính tay một lần
+
+$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Thử vài vector:
+
+- $A \cdot (1, 0) = (2, 1)$. Hướng đã đổi, nên $(1, 0)$ không phải vector riêng.
+- $A \cdot (1, 1) = (3, 3) = 3 \cdot (1, 1)$. Cùng hướng, dài gấp 3. Đây là vector riêng, trị riêng **3**.
+- $A \cdot (1, -1) = (1, -1)$. Giữ nguyên hoàn toàn. Vector riêng, trị riêng **1**.
+
+Giờ lấy vector bất kỳ, ví dụ $(1, 0)$. Nó tách được thành $\frac{1}{2}(1, 1) + \frac{1}{2}(1, -1)$. Nhân với A mười lần thì phần thứ nhất to lên $3^{10} = 59049$ lần, phần thứ hai đứng yên. Kết quả gần như chỉ còn hướng $(1, 1)$.
+
+Đó là toàn bộ lý do cách "nhân đi nhân lại" hoạt động: **trị riêng lớn nhất thắng theo cấp số nhân**.
+
+
 $$
 A v = \lambda v
 $$
@@ -106,17 +119,15 @@ def tim_huong(A, v):
 :::chay pca_chu_so.py
 import numpy as np
 from sklearn.datasets import load_digits
-
-X, y = load_digits(return_X_y=True)                 # 1797 ảnh 8x8
-Z = X - X.mean(axis=0)
-C = Z.T @ Z / (len(Z) - 1)                          # hiệp phương sai (64, 64)
-tri, vec = np.linalg.eigh(C)                        # eigh: dành cho ma trận đối xứng, xếp tăng dần
-tri, vec = tri[::-1], vec[:, ::-1]
-print("2 hướng đầu giữ", f"{tri[:2].sum() / tri.sum():.0%}", "| 20 hướng đầu giữ", f"{tri[:20].sum() / tri.sum():.0%}")
-
-P = Z @ vec[:, :2]                                  # mỗi ảnh còn 2 số
+X, y = load_digits(return_X_y=True)  #: 1797 ảnh chữ số 8×8, mỗi ảnh là 64 số. `y` là đáp án, ta sẽ **không** đưa cho PCA.
+Z = X - X.mean(axis=0)  #: Trừ trung bình, để "trải rộng" được đo quanh tâm chứ không quanh gốc tọa độ.
+C = Z.T @ Z / (len(Z) - 1)  #: Ma trận **hiệp phương sai** 64×64: ô (i, j) cho biết điểm ảnh i và j có hay cùng sáng không.
+tri, vec = np.linalg.eigh(C)  #: Tìm trị riêng và vector riêng. `eigh` dành cho ma trận đối xứng, trả về theo thứ tự tăng dần.
+tri, vec = tri[::-1], vec[:, ::-1]  #: Lật lại cho lớn nhất đứng trước. Mỗi **cột** của `vec` là một hướng.
+print("2 hướng đầu giữ", f"{tri[:2].sum() / tri.sum():.0%}", "| 20 hướng đầu giữ", f"{tri[:20].sum() / tri.sum():.0%}")  #: Trị riêng chính là phương sai theo hướng đó, nên chia cho tổng ra phần thông tin giữ được.
+P = Z @ vec[:, :2]  #: Chiếu mỗi ảnh lên hai hướng đầu: 64 số còn 2 số.
 for so in (0, 1, 4, 6):
-    x, yy = P[y == so].mean(axis=0)
+    x, yy = P[y == so].mean(axis=0)  #: Giờ mới dùng đáp án, để xem các ảnh cùng một số có nằm gần nhau không.
     print(f"tâm của số {so}: ({x:6.1f}, {yy:6.1f})")
 :::
 

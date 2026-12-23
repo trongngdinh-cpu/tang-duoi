@@ -57,6 +57,23 @@ Câu hỏi nào **không** dùng được cách này?
 - [ ] Batch size lớn nhất vừa bộ nhớ GPU :: Bạn đã làm ở bài Binary Search.
 :::
 
+## Từ "tìm trong dãy" sang "tìm trong câu trả lời"
+
+Binary Search không thật sự cần một dãy số. Nó chỉ cần một câu hỏi **đúng hay sai** có tính chất: đã đổi từ Sai sang Đúng thì không đổi lại. Người ta gọi là **đơn điệu** (*monotonic*).
+
+Viết đề bài thành câu hỏi đó trước, rồi mới viết code:
+
+| Đề bài | Câu hỏi có hay không |
+|---|---|
+| Tốc độ nhỏ nhất để kịp giờ | "Tốc độ v có kịp không?" |
+| Xe tải nhỏ nhất chở hết trong 5 ngày | "Xe chở được c tấn có đủ không?" |
+| Batch lớn nhất vừa GPU | "Batch b có bị tràn không?" |
+| Phiên bản đầu tiên bị lỗi | "Phiên bản v có lỗi không?" |
+
+Kiểm tính đơn điệu bằng một câu: *nếu v được thì v lớn hơn có chắc chắn được không?* Tốc độ cao hơn thì kịp hơn, đúng. Nhưng "learning rate v có tốt không" thì không: cao quá lại hỏng. Bài đó không dùng cách này được.
+
+**Khoảng ban đầu** phải chắc chắn chứa đáp án. Đầu thấp là giá trị nhỏ nhất có nghĩa, đầu cao là giá trị chắc chắn thỏa.
+
 # 4. Chia đôi khoảng đáp án
 > Dãy phía trên là các đáp án có thể, không phải dữ liệu vào.
 
@@ -99,21 +116,21 @@ def toc_do(nai, gio):
 
 :::chay chon_nguong.py
 # Điểm của từng đoạn tài liệu, và người chấm có thấy nó liên quan không
-diem = [(0.91, True), (0.84, True), (0.77, False), (0.71, True), (0.55, False), (0.42, False), (0.30, True), (0.12, False)]
+diem = [(0.91, True), (0.84, True), (0.77, False), (0.71, True), (0.55, False), (0.42, False), (0.30, True), (0.12, False)]  #: Mỗi cặp là điểm của máy và đánh giá của người.
 
-def tim_thay(nguong):
+def tim_thay(nguong):  #: Đặt ngưỡng cao thì giữ được ít hơn. Tỉ lệ này chỉ giảm khi ngưỡng tăng, nên đơn điệu.
     """Tỷ lệ tài liệu liên quan còn giữ được khi chỉ lấy điểm >= ngưỡng."""
-    giu = sum(dung for d, dung in diem if d >= nguong)
-    return giu / sum(dung for _, dung in diem)
+    giu = sum(dung for d, dung in diem if d >= nguong)  #: `dung` là `True` hoặc `False`, cộng lại thành số lượng.
+    return giu / sum(dung for _, dung in diem)  #: Chia cho tổng số tài liệu liên quan. Phase 5 gọi con số này là *recall*.
 
-lo, hi, lan = 0, 100, 0          # ngưỡng tính theo phần trăm
+lo, hi, lan = 0, 100, 0  #: Tính theo phần trăm nguyên để khỏi dính sai số của số thực.
 while lo < hi:
-    giua = (lo + hi + 1) // 2
+    giua = (lo + hi + 1) // 2  #: Cộng 1 trước khi chia để làm tròn **lên**. Khi `lo` và `hi` sát nhau mà làm tròn xuống thì `giua` bằng `lo`, và `lo = giua` không đổi gì cả: lặp mãi.
     lan += 1
     if tim_thay(giua / 100) >= 0.75:
-        lo = giua                # vẫn đủ, thử khắt khe hơn
+        lo = giua  #: Mức này đạt, nên nó có thể là đáp án, phải giữ lại.
     else:
-        hi = giua - 1
+        hi = giua - 1  #: Mức này không đạt, bỏ hẳn.
 print(f"Ngưỡng cao nhất vẫn giữ 75% tài liệu liên quan: {lo / 100}, sau {lan} lần thử")
 :::
 

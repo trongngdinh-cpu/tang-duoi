@@ -58,6 +58,36 @@ Tìm và thêm đều đi từ gốc xuống, tốn đúng bằng **chiều cao*
 
 Vì vậy thực tế người ta dùng cây **tự cân bằng**, như red-black tree trong `std::map` của C++, hay B-tree trong database. Bạn không cần tự viết chúng, nhưng cần biết vì sao chúng tồn tại.
 
+## Làm thử bằng tay
+
+Thêm lần lượt 5, 2, 8, 6 vào cây rỗng:
+
+```
+5          5          5            5
+          /          / \          / \
+         2          2   8        2   8
+                                    /
+                                   6
+```
+
+Thêm 6: lớn hơn 5 nên sang phải. Gặp 8, nhỏ hơn nên sang trái. Chỗ đó trống, đặt xuống. Mỗi bước là một phép so, và mỗi phép so bỏ đi cả một nhánh.
+
+**Tìm số nhỏ nhất:** cứ đi sang trái tới khi hết đường. **Lớn nhất:** cứ sang phải.
+
+**Xóa** có ba trường hợp: lá thì bỏ luôn. Có một con thì cho con lên thay. Có **hai** con thì lấy số nhỏ nhất của nhánh phải lên thay, vì nó là số kế tiếp trong thứ tự tăng dần, đặt vào đó không phá quy tắc.
+
+**Bẫy khi kiểm tra BST.** Cây này sai, dù nút nào cũng đúng với hai con trực tiếp của nó:
+
+```
+    5
+   / \
+  2   8
+     /
+    4      ← 4 < 8 thì đúng, nhưng nó nằm bên PHẢI của 5
+```
+
+So với con là chưa đủ. Mỗi nút phải nằm trong một **khoảng** do tất cả tổ tiên của nó quy định.
+
 # 4. Thêm rồi tìm
 > Bấm **Thêm theo thứ tự** để thấy cây lệch.
 
@@ -131,15 +161,15 @@ Mọi số nhỏ hơn gốc nằm bên trái, mọi số lớn hơn nằm bên p
 import bisect
 
 # Dãy đã xếp thay cho BST, vì ở đây chỉ đọc chứ không thêm
-loss = [0.05, 0.09, 0.12, 0.13, 0.18, 0.25, 0.31, 0.40]
-a = bisect.bisect_left(loss, 0.10)
-b = bisect.bisect_right(loss, 0.20)
-print("Từ ô", a, "tới ô", b - 1, "→", loss[a:b])
+loss = [0.05, 0.09, 0.12, 0.13, 0.18, 0.25, 0.31, 0.40]  #: Các giá trị loss đã xếp tăng dần.
+a = bisect.bisect_left(loss, 0.10)  #: Vị trí đầu tiên có giá trị từ 0.10 trở lên.
+b = bisect.bisect_right(loss, 0.20)  #: Vị trí ngay **sau** giá trị cuối cùng không vượt quá 0.20.
+print("Từ ô", a, "tới ô", b - 1, "→", loss[a:b])  #: Mọi thứ nằm giữa hai mốc là đáp án, vì dãy có thứ tự.
 
 # Hash table thì phải xem hết
-d = {f"run{i}": v for i, v in enumerate(loss)}
+d = {f"run{i}": v for i, v in enumerate(loss)}  #: Cùng dữ liệu, cất trong hash table.
 xem = 0
-for v in d.values():
+for v in d.values():  #: Không có thứ tự nên buộc phải xem từng mục.
     xem += 1
 print("Hash table phải xem", xem, "mục, dãy đã xếp chỉ cần hai lần Binary Search")
 :::

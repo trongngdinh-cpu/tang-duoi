@@ -44,6 +44,17 @@ Và một quyển sách khác hẳn thể loại sẽ dựng lại rất tệ t�
 # 3. Ba việc và ba cảnh báo
 > Hiểu rõ đang dùng để làm gì.
 
+## Tính tay một lần
+
+Bốn điểm hai chiều: (1, 1), (2, 2), (3, 3), (4, 4,2). Gần như nằm trên một đường chéo.
+
+Chiếu xuống trục ngang: bóng là 1, 2, 3, 4. Chiếu xuống **đường chéo**: bóng là khoảng 1,41 / 2,83 / 4,24 / 5,80. Trải rộng hơn, tức là giữ được nhiều khác biệt hơn.
+
+Cất một con số (vị trí trên đường chéo) thay cho hai con số. Dựng lại điểm cuối ra khoảng (4,1; 4,1) thay vì (4; 4,2), lệch chừng 0,14. Bỏ đi nửa dữ liệu mà gần như không mất gì, vì hai cột vốn nói cùng một chuyện.
+
+PCA tự tìm ra đường chéo đó, và khi có 100 cột thì tìm ra vài hướng quan trọng nhất trong 100 chiều.
+
+
 **PCA** (Phase 4): xoay trục rồi giữ $k$ trục trải rộng nhất. Tuyến tính, nhanh, đảo ngược được, trục có ý nghĩa.
 
 1. **Nén**: chọn $k$ nhỏ nhất giữ được 95% phương sai.
@@ -114,14 +125,16 @@ def quay(diem):
 import numpy as np
 from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
-
 X, y = load_digits(return_X_y=True)
-mot = X[y == 1]
-p = PCA(12).fit(mot[:120])
-sai = lambda A: ((A - p.inverse_transform(p.transform(A))) ** 2).mean(axis=1)
-nguong = np.percentile(sai(mot[:120]), 99)
+mot = X[y == 1]  #: Chỉ lấy các ảnh số 1.
+p = PCA(12).fit(mot[:120])  #: Học 12 hướng chính của **riêng số 1**. Nó chưa từng thấy số nào khác.
+def sai(A):
+    Z = p.transform(A)  #: Nén 64 số còn 12.
+    dung_lai = p.inverse_transform(Z)  #: Rồi dựng lại từ 12 số đó.
+    return ((A - dung_lai) ** 2).mean(axis=1)  #: Dựng lại tệ nghĩa là ảnh này không giống số 1.
+nguong = np.percentile(sai(mot[:120]), 99)  #: Đặt ngưỡng sao cho 99% ảnh số 1 quen thuộc được coi là bình thường.
 print(f"12 chiều giữ {p.explained_variance_ratio_.sum():.0%} phương sai của ảnh số 1")
-print(f"số 1 mới bị báo lạ: {(sai(mot[120:]) > nguong).mean():.0%}")
+print(f"số 1 mới bị báo lạ: {(sai(mot[120:]) > nguong).mean():.0%}")  #: Báo nhầm: ảnh số 1 chưa thấy mà bị coi là lạ.
 for s in (0, 4, 7, 8):
     print(f"số {s} bị báo lạ:     {(sai(X[y == s]) > nguong).mean():.0%}")
 :::

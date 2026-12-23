@@ -45,6 +45,22 @@ Với dữ liệu cũng vậy: **nhìn trước**. `shape`, `dtypes`, `describe(
 # 3. Bảng có nhãn
 > DataFrame là nhiều mảng NumPy cùng chung một bộ nhãn dòng.
 
+## Pandas trong mười dòng
+
+:::chay pandas_10_dong.py
+import pandas as pd  #: Ai cũng viết tắt là `pd`.
+df = pd.DataFrame({"ten": ["An", "Bình", "Chi", "Dũng"], "lop": ["A", "B", "A", "B"], "diem": [8.0, 6.5, None, 9.0]})  #: Mỗi key là một cột. `None` thành ô thiếu.
+print(df)
+print(df["diem"].mean())  #: Lấy một cột ra, gọi là **Series**. `mean` tự bỏ qua ô thiếu.
+print(df[df["diem"] > 7])  #: Lọc dòng: `df["diem"] > 7` ra một cột `True/False`, đưa vào ngoặc vuông thì giữ dòng `True`. Ô thiếu so với gì cũng ra `False`.
+print(df.loc[0, "ten"], df.iloc[-1]["ten"])  #: `loc` tìm theo **nhãn**, `iloc` tìm theo **vị trí**. Lẫn hai cái này là lỗi phổ biến nhất.
+df["dat"] = df["diem"] >= 5  #: Thêm cột mới, tính cho cả cột một lần, không cần vòng lặp.
+print(df.groupby("lop")["diem"].agg(["count", "mean"]))  #: Chia theo lớp, mỗi lớp tính hai con số. `count` không đếm ô thiếu, nên lộ ra lớp A chỉ có một điểm.
+:::
+
+Ô thiếu là **NaN** (*not a number*). Nó không bằng bất cứ thứ gì, kể cả chính nó. Muốn hỏi "ô này có thiếu không" thì dùng `isna()`, đừng dùng `== None`.
+
+
 - Mỗi **cột** là một mảng, có kiểu riêng. Vì vậy tính theo cột thì nhanh, lặp từng dòng thì rất chậm.
 - **Index** là nhãn của dòng. Cộng hai Series thì pandas ghép theo **nhãn**, không theo vị trí.
 - Ô thiếu là `NaN`. Nó lan qua mọi phép tính, và `NaN != NaN`.
@@ -105,7 +121,6 @@ def gop_nhom(dong):
 :::chay nhin_bang.py
 import io
 import pandas as pd
-
 csv = """ma,tuoi,thanh_pho,chi_tieu,roi_bo
 1,25,Hà Nội,120.5,0
 2,999,hà nội ,80,0
@@ -114,14 +129,15 @@ csv = """ma,tuoi,thanh_pho,chi_tieu,roi_bo
 4,33,Sài Gòn,310,0
 5,29,,95,1
 6,52,Hà Nội,1500000,0"""
-df = pd.read_csv(io.StringIO(csv))
-print(df.dtypes.to_string(), "\\n")
-print("ô thiếu:", df.isna().sum()[lambda s: s > 0].to_dict(), "| dòng trùng:", df.duplicated().sum())
-print(df[["tuoi", "chi_tieu"]].describe().loc[["min", "50%", "max"]], "\\n")
-print(df["thanh_pho"].value_counts(dropna=False).to_dict())
-
-df["thanh_pho"] = df["thanh_pho"].str.strip().str.title()
-print(df.drop_duplicates().groupby("thanh_pho")["chi_tieu"].agg(["count", "median", "mean"]))
+df = pd.read_csv(io.StringIO(csv))  #: `read_csv` đọc file. `StringIO` làm cho một chuỗi trông như một file.
+print(df.dtypes.to_string(), "\n")  #: Kiểu từng cột. Một cột số mà hiện ra `object` hay `str` nghĩa là trong đó có chữ lạ.
+thieu = df.isna().sum()  #: `isna` ra bảng `True/False`, cộng theo cột ra số ô thiếu.
+print("ô thiếu:", thieu[thieu > 0].to_dict(), "| dòng trùng:", df.duplicated().sum())
+print(df[["tuoi", "chi_tieu"]].describe().loc[["min", "50%", "max"]], "\n")  #: Nhìn min và max là thấy ngay giá trị vô lý: tuổi 999. `50%` là trung vị.
+print(df["thanh_pho"].value_counts(dropna=False).to_dict())  #: Đếm từng giá trị. Lộ ra `Hà Nội` và `hà nội ` bị coi là hai nơi khác nhau. `dropna=False` để đếm cả ô thiếu.
+df["thanh_pho"] = df["thanh_pho"].str.strip().str.title()  #: `.str` áp hàm chuỗi lên cả cột: cắt dấu cách rồi viết hoa đầu từ.
+gon = df.drop_duplicates()
+print(gon.groupby("thanh_pho")["chi_tieu"].agg(["count", "median", "mean"]))  #: Trung vị và trung bình của Hà Nội cách nhau một trời một vực: có con số khổng lồ đang kéo lệch.
 :::
 
 Có người chi 1,5 triệu trong khi người khác vài trăm. Nhầm đơn vị đồng với nghìn đồng, hay khách VIP? **Phải đi hỏi**, không tự đoán.

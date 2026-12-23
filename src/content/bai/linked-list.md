@@ -68,6 +68,33 @@ Trong code Python hằng ngày bạn gần như không tự viết linked list. 
 # 4. Đảo chiều
 > Mỗi nút đang trỏ sang phải. Cần cho nó trỏ sang trái mà không lạc mất phần còn lại.
 
+## Vì sao dễ làm rơi mũi tên
+
+Danh sách `1 → 2 → 3`. Muốn cho 2 trỏ về 1. Nếu viết ngay `nut2.next = nut1` thì mũi tên từ 2 sang 3 **mất luôn**. Không ai còn biết 3 ở đâu, và cả phần đuôi trôi đi.
+
+Quy tắc vàng: **trước khi đổi một mũi tên, giữ lại thứ nó đang trỏ tới.**
+
+:::chay noi_nut.py
+class Nut:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+def in_ra(nut):
+    while nut:  #: Đi theo mũi tên tới khi gặp `None`. Đây là vòng lặp cơ bản nhất trên linked list.
+        print(nut.val, end=" → ")
+        nut = nut.next  #: Dời nhãn `nut` sang nút kế. Không nút nào bị sửa cả.
+    print("hết")
+dau = Nut(1, Nut(3))
+in_ra(dau)
+moi = Nut(2, dau.next)  #: Chèn 2 vào giữa: cho nút mới trỏ tới phần sau **trước**.
+dau.next = moi  #: Rồi mới cho nút trước trỏ tới nút mới. Đảo thứ tự hai dòng này là mất số 3.
+in_ra(dau)
+dau.next = dau.next.next  #: Xóa nút đứng sau `dau`: chỉ việc nhảy qua nó. Không ai trỏ tới số 2 nữa nên Python tự dọn.
+in_ra(dau)
+:::
+
+**Mẹo nút giả** (*dummy node*): chèn hoặc xóa ở **đầu** danh sách luôn là trường hợp riêng phiền phức. Đặt thêm một nút giả phía trước, thì mọi nút thật đều có nút đứng trước, và trường hợp riêng biến mất.
+
+
 :::thuat khoa=dao-danh-sach
 ## Đảo chiều
 goi: dao(tao(ds))
@@ -139,29 +166,27 @@ Con trỏ nhanh chậm còn phát hiện được **vòng lặp**: nếu danh s�
 
 :::chay lru.py
 from collections import OrderedDict
-
 class LRU:
     """Giữ tối đa n mục, đầy thì bỏ mục lâu không dùng nhất."""
     def __init__(self, n):
-        self.n, self.d = n, OrderedDict()
-
+        self.n = n
+        self.d = OrderedDict()  #: Dict có nhớ thứ tự, và chuyển được một mục xuống cuối trong O(1).
     def lay(self, k):
         if k not in self.d:
             return None
-        self.d.move_to_end(k)          # vừa dùng nên chuyển xuống cuối
+        self.d.move_to_end(k)  #: Vừa được dùng nên thành mục mới nhất. Quên dòng này thì cache chỉ bỏ theo thứ tự thêm vào, không còn là LRU.
         return self.d[k]
-
     def dat(self, k, v):
         self.d[k] = v
-        self.d.move_to_end(k)
+        self.d.move_to_end(k)  #: Key cũ được ghi lại cũng tính là vừa dùng.
         if len(self.d) > self.n:
-            bo, _ = self.d.popitem(last=False)
+            bo, _ = self.d.popitem(last=False)  #: `last=False` là lấy ở **đầu**, tức mục lâu nhất chưa đụng tới.
             print("bỏ", bo)
-
 c = LRU(2)
-c.dat("câu A", 1); c.dat("câu B", 2)
-c.lay("câu A")
-c.dat("câu C", 3)
+c.dat("câu A", 1)
+c.dat("câu B", 2)
+c.lay("câu A")  #: Hỏi lại câu A, nên giờ câu B mới là mục cũ nhất.
+c.dat("câu C", 3)  #: Đầy: bỏ câu B chứ không phải câu A.
 print(list(c.d))
 :::
 
