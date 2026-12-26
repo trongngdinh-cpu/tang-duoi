@@ -47,6 +47,9 @@ hash | hàm băm, mã băm | Phép tính biến một thứ bất kỳ thành m�
 stack | ngăn xếp | Chồng đồ: đặt lên trên, lấy cũng từ trên. Vào sau thì ra trước. | stack
 queue | hàng đợi | Hàng người chờ: vào trước thì ra trước. | queue
 heap |  | Cấu trúc luôn cho lấy ra phần tử nhỏ nhất (hoặc lớn nhất) rất nhanh. | heap
+heuristic | hàm ước lượng | Một lời đoán nhanh thay cho việc tính thật, ví dụ đoán còn bao xa nữa tới đích. Đoán khéo thì máy bớt được nhiều việc. | a-sao
+minimax |  | Cách chọn nước đi khi có đối thủ: giả sử họ luôn đánh lại hay nhất, rồi chọn nước có kết quả xấu nhất là tốt nhất. | minimax
+alpha-beta | cắt tỉa alpha-beta | Cách bỏ qua những nhánh chắc chắn không ảnh hưởng tới kết quả của minimax. | minimax
 quy hoạch động | dynamic programming | Chia bài toán thành các bài nhỏ hơn, ghi lại đáp án của từng bài để khỏi tính lại. | dp-1d
 NumPy |  | Thư viện tính toán trên cả mảng số một lúc, nhanh hơn vòng lặp Python nhiều lần vì ruột viết bằng C. | numpy-co-ban
 vector |  | Một dãy số có thứ tự, ví dụ [0.2, 1.5, 3]. Trong AI, mọi thứ (từ, ảnh, người dùng) đều được đổi thành vector. | vector
@@ -73,6 +76,7 @@ inference |  | Lúc dùng model đã train xong để đưa ra dự đoán. Các
 label | nhãn dữ liệu | Đáp án đúng đi kèm mỗi mẫu dữ liệu, để model so mà sửa. | ml-la-gi
 feature | đặc trưng | Một thông tin đưa vào model, ví dụ diện tích hay số phòng khi đoán giá nhà. | ml-la-gi
 dataset | bộ dữ liệu | Tập hợp các mẫu dữ liệu dùng để train hoặc để kiểm tra. | pandas-du-lieu
+histogram | biểu đồ tần suất | Hình cột cho biết dữ liệu phân bố ra sao: chia khoảng giá trị thành các thùng, đếm xem mỗi thùng có bao nhiêu số. | matplotlib
 overfitting | overfit, học vẹt | Model thuộc lòng dữ liệu train nên điểm trên đó rất cao, nhưng gặp dữ liệu mới thì kém. | chia-tap
 data leakage | rò rỉ dữ liệu | Thông tin của đáp án hoặc của tập test lọt vào lúc train, làm điểm đẹp giả. | chia-tap
 precision |  | Trong những cái model báo "có", bao nhiêu phần là đúng. | do-phan-lop

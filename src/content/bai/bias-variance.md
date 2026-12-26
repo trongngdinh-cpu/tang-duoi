@@ -1,7 +1,7 @@
 ---
 title: Overfitting, underfitting, bias và variance
 phase: 5
-order: 8
+order: 9
 summary: Học quá ít, học thuộc lòng, và cách đọc hai đường loss để biết mình đang ở bên nào.
 pattern: so sai số train với sai số val
 needs: [do-hoi-quy, toi-uu]

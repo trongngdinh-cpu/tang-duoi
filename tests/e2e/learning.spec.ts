@@ -344,10 +344,10 @@ test('bản đồ: nhớ phase khi quay lại, đổi sang danh sách và lọc 
   await page.getByRole('group', { name: 'Kiểu xem' }).getByRole('button', { name: 'Danh sách' }).click(); await expect(page.locator('.map')).toBeHidden();
   const f = page.getByRole('group', { name: 'Lọc bài theo tình trạng' }); await expect(f.getByRole('button', { name: /Đang học/ })).toBeDisabled();
   await f.getByRole('button', { name: /Đã tự code/ }).click(); await expect(page.locator('.phase-list li')).toHaveCount(2);
-  await page.getByRole('group', { name: 'Chọn phase' }).getByRole('button', { name: /DSA/ }).click(); await expect(page.locator('.phase-list li')).toHaveCount(26);
+  await page.getByRole('group', { name: 'Chọn phase' }).getByRole('button', { name: /DSA/ }).click(); await expect(page.locator('.phase-list li')).toHaveCount(28);
   await page.locator('.phase-list a').first().click(); await page.waitForURL(/bai\//); await page.goBack(); await expect(page.locator('#lessons-h')).toHaveText('Phase 3: DSA'); await expect(page.locator('.phase-list')).toBeVisible();
   await page.getByRole('group', { name: 'Kiểu xem' }).getByRole('button', { name: 'Sơ đồ' }).click();
-  await page.locator('.map a[href*="/bai/heap/"]').focus(); await expect(page.locator('.map path.on').first()).toBeAttached(); expect(await page.locator('.map li.on').count()).toBeLessThan(26);
+  await page.locator('.map a[href*="/bai/heap/"]').focus(); await expect(page.locator('.map path.on').first()).toBeAttached(); expect(await page.locator('.map li.on').count()).toBeLessThan(28);
 });
 
 test('tiến độ: mục tiêu tuần được lưu, bấm một mức thì chỉ còn bài ở mức đó', async ({ page }) => {
@@ -529,4 +529,12 @@ test('ôn tập: thẻ kể lại và thẻ viết lại code', async ({ page })
   await page.getByRole('button', { name: 'So với các ý cần có' }).click(); await expect(page.locator('.ke-y li')).toHaveCount(4); await page.getByRole('button', { name: /Nhớ/ }).last().click();
   await expect(page.locator('.review h2').first()).toHaveText('Viết lại từ ô trống: Hoán đổi'); await page.locator('.cm-content').fill(giai('hoan-doi')); await page.getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page.locator('.the-code')).toContainText('Qua ngay lần nộp đầu', { timeout: 60_000 }); await page.getByRole('button', { name: 'Thẻ tiếp theo' }).click(); await expect(page.locator('.review-end h2')).toHaveText('Hết thẻ hôm nay');
+});
+
+test('Matplotlib: bấm Chạy thì biểu đồ hiện ngay trong trang, vừa màn hình điện thoại', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 }); await seed(page); await page.goto('bai/matplotlib/3/');
+  await page.getByRole('button', { name: 'Chạy', exact: true }).first().click();
+  const hinh = page.getByRole('img', { name: /Biểu đồ/ }); await expect(hinh).toBeVisible({ timeout: 90000 });
+  const { rong, that } = await hinh.evaluate((e: HTMLImageElement) => ({ rong: e.getBoundingClientRect().width, that: e.naturalWidth }));
+  expect(rong).toBeLessThanOrEqual(360); expect(that).toBeGreaterThan(500); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

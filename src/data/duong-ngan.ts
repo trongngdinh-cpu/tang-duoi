@@ -5,7 +5,7 @@ python-chay-code ham-dau-tien bien so-va-chu dieu-kien vong-lap list-tuple dict-
 big-o mang-http sql
 mang-dong hash-table two-pointers sliding-window binary-search stack queue cay bfs dfs
 numpy-co-ban vector dot-product ma-tran dao-ham gradient chain-rule gradient-descent xac-suat phan-phoi lay-mau ham-loss toi-uu
-ml-la-gi pandas-du-lieu chia-tap linear-regression do-hoi-quy logistic-regression do-phan-lop bias-variance cross-validation decision-tree random-forest gradient-boosting
+ml-la-gi pandas-du-lieu matplotlib chia-tap linear-regression do-hoi-quy logistic-regression do-phan-lop bias-variance cross-validation decision-tree random-forest gradient-boosting
 perceptron mlp-forward backprop-mlp autograd pytorch-co-ban training-loop embedding
 xu-ly-van-ban bpe word-embedding self-attention multi-head transformer mini-gpt sampling gioi-han-llm
 goi-llm prompt dau-ra-json tool-calling quan-ly-context tim-kiem-ngu-nghia vector-db rag-dau-tien guardrails

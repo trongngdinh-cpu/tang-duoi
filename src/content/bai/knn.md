@@ -1,7 +1,7 @@
 ---
 title: K-Nearest Neighbors
 phase: 5
-order: 11
+order: 12
 summary: Không học gì cả, chỉ nhớ, rồi hỏi hàng xóm. Chính là ý tưởng đứng sau vector database và RAG.
 pattern: gần nhau thì giống nhau
 needs: [do-phan-lop, vector, heap]

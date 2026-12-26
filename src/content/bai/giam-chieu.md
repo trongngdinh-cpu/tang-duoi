@@ -1,7 +1,7 @@
 ---
 title: PCA, t-SNE và giảm chiều
 phase: 5
-order: 18
+order: 19
 summary: Ép dữ liệu hàng trăm chiều xuống vài chiều để nhìn, để nén, để bắt bất thường. Và những điều hình vẽ nói dối.
 pattern: giữ hướng quan trọng, bỏ phần thừa
 needs: [tri-rieng, k-means]

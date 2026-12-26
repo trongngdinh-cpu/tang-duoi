@@ -1,7 +1,7 @@
 ---
 title: Cross-validation và chọn hyperparameter
 phase: 5
-order: 9
+order: 10
 summary: Dữ liệu ít thì cho mọi phần thay nhau làm đề thi. Chọn cấu hình mà không tự lừa mình.
 pattern: xoay vòng phần giữ lại
 needs: [chia-tap, bias-variance]

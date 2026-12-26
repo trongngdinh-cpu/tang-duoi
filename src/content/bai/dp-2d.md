@@ -1,7 +1,7 @@
 ---
 title: Dynamic Programming hai chiều
 phase: 3
-order: 26
+order: 28
 summary: Hai thứ cùng thay đổi thì cần một bảng. So hai chuỗi, xếp ba lô, và đo hai câu khác nhau bao nhiêu.
 pattern: bảng hai chiều, lần ngược lời giải
 needs: [dp-1d]

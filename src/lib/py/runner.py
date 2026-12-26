@@ -1,6 +1,7 @@
 """Chấm code của người học. Trả về JSON để giao diện hiển thị."""
 import ast
 import asyncio
+import base64
 import builtins
 import importlib
 import io
@@ -10,6 +11,7 @@ import re
 import sys
 import time
 import traceback
+import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from importlib.machinery import PathFinder
 
@@ -70,6 +72,32 @@ def page_run(main, *, debug=None):
 
 
 asyncio.run = page_run
+
+os.environ["MPLBACKEND"] = "agg"  # Matplotlib vẽ vào bộ nhớ, trang tự hiện ảnh
+warnings.filterwarnings("ignore", message=r"The \w+ parameter as float was deprecated in Matplotlib")  # Matplotlib tự nhắc chính nó, người học không làm gì được
+TOI_DA_ANH = 8
+
+
+def don_giay_ve(code, anh):
+    """Trước mỗi lần chạy: bỏ hình cũ, trả kiểu vẽ về mặc định, và cho plt.show() gửi hình ra trang"""
+    if "matplotlib" not in code:
+        return None
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return None
+    plt.close("all")
+    plt.rcdefaults()
+
+    def show(*_, **__):
+        for so in plt.get_fignums():
+            if len(anh) < TOI_DA_ANH:
+                tep = io.BytesIO()
+                plt.figure(so).savefig(tep, format="png", dpi=150, bbox_inches="tight")  # Giống Jupyter: chữ ở mép không bị cắt
+                anh.append(base64.b64encode(tep.getvalue()).decode())
+        plt.close("all")
+    plt.show = show
+    return plt
 
 
 def describe(exc, code=""):
@@ -233,5 +261,13 @@ def grade_json(code, spec_json, notify):
 
 
 def run_json(code, stdin_json):
+    anh = []
+    plt = don_giay_ve(code, anh)
     text, err = run_script(code, json.loads(stdin_json))
-    return json.dumps({"out": text[-4000:], "error": err}, ensure_ascii=False)
+    ra = {"out": text[-4000:], "error": err}
+    if anh:
+        ra["anh"] = anh
+    if plt and plt.get_fignums() and not err:
+        ra["nhac"] = "Có hình đã vẽ nhưng chưa hiện ra. Thêm `plt.show()` ở cuối."
+        plt.close("all")
+    return json.dumps(ra, ensure_ascii=False)

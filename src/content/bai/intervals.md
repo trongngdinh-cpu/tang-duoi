@@ -1,7 +1,7 @@
 ---
 title: Intervals
 phase: 3
-order: 24
+order: 26
 summary: Các khoảng thời gian chồng lên nhau. Xếp theo điểm đầu rồi quét một lượt là giải được gần hết.
 pattern: xếp theo điểm đầu, quét đường
 needs: [greedy, heap]

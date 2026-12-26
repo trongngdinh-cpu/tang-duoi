@@ -1,7 +1,7 @@
 ---
 title: Gradient boosting và XGBoost
 phase: 5
-order: 15
+order: 16
 summary: Mỗi cây mới sửa lỗi của các cây trước. Thuật toán mạnh nhất cho dữ liệu bảng, và là gradient descent trá hình.
 pattern: khớp phần còn sai, cộng dồn
 needs: [random-forest, toi-uu]

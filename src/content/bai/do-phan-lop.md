@@ -1,7 +1,7 @@
 ---
 title: Precision, recall, F1, ROC-AUC
 phase: 5
-order: 7
+order: 8
 summary: Đúng 99% mà vẫn vô dụng. Bốn ô của confusion matrix và cách chọn ngưỡng theo hậu quả.
 pattern: nhìn riêng từng kiểu sai
 needs: [logistic-regression, xac-suat]

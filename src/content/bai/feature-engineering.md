@@ -1,7 +1,7 @@
 ---
 title: Feature engineering
 phase: 5
-order: 10
+order: 11
 summary: Đổi dữ liệu thô thành con số mà mô hình dùng được. Thường đáng giá hơn đổi mô hình.
 pattern: đưa hiểu biết của người vào con số
 needs: [cross-validation]

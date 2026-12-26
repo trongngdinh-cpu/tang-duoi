@@ -303,7 +303,7 @@ def literal(text, default):
         return text.strip()
     try:
         if isinstance(default, list) and not t.startswith("["):
-            return [ast.literal_eval(x.strip()) if re.fullmatch(r"-?[\d.]+", x.strip()) else x.strip() for x in re.split(r"[,;]" if re.search("[,;]", t) else r"\s+", t) if x.strip()]
+            return [ast.literal_eval(x.strip()) if re.fullmatch(r"-?(\d+\.?\d*|\.\d+)", x.strip()) else x.strip() for x in re.split(r"[,;]" if re.search("[,;]", t) else r"\s+", t) if x.strip()]
         v = ast.literal_eval(t)
     except (ValueError, SyntaxError):
         raise ValueError("Chưa đọc được dữ liệu này. Dãy số thì gõ các số cách nhau bằng dấu phẩy.") from None

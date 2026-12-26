@@ -28,6 +28,8 @@ export interface TaskSpec {
   trial: string;
 }
 export interface PyError { type: string; message: string; line: number | null; friendly: string }
+/** Kết quả một lần bấm Chạy. `anh` là các hình PNG do plt.show() gửi ra, dạng base64 */
+export interface RunResult { out: string; error: PyError | null; anh?: string[]; nhac?: string }
 export interface TestResult { name: string; ok: boolean; got: string; error: PyError | null; /** Test về luật của đề, không phải về kết quả */ luat?: boolean }
 /** `meo`: lời nhắc dựa vào chỗ sai. `that`: có phải một lần thử thật không */
 export interface Graded { results: TestResult[]; out: string; meo: string[]; that: boolean }

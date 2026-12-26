@@ -1,7 +1,7 @@
 ---
 title: Naive Bayes
 phase: 5
-order: 12
+order: 13
 summary: Bayes cộng một giả định ngây thơ. Train bằng một lượt đếm, và là baseline văn bản rất khó bị đánh bại.
 pattern: đếm theo lớp rồi cộng log
 needs: [xac-suat, do-phan-lop]

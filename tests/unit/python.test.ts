@@ -100,10 +100,23 @@ describe('import file vừa ghi ra', () => {
   });
 });
 
+describe('Vẽ bằng Matplotlib', () => {
+  const kich = (b: string) => { const x = Buffer.from(b, 'base64'); expect(x.subarray(1, 4).toString()).toBe('PNG'); return [x.readUInt32BE(16), x.readUInt32BE(20)]; };
+  test('plt.show() gửi ảnh PNG ra trang, mỗi hình một ảnh, lần sau không dính hình cũ', () => {
+    const r = run('import matplotlib.pyplot as plt\nfor k in (4, 8):\n    fig, ax = plt.subplots(figsize=(k, 3))\n    ax.plot([1, 2], [3, 4])\nplt.show()\nprint("xong", len(plt.get_fignums()))');
+    expect(r.error).toBeNull(); expect(r.out).toBe('xong 0\n'); expect(r.anh).toHaveLength(2); expect(kich(r.anh[1])[0]).toBeGreaterThan(kich(r.anh[0])[0] * 1.5);
+    expect(run('import matplotlib.pyplot as plt\nprint(len(plt.get_fignums()))')).toEqual({ out: '0\n', error: null });
+  });
+  test('quên plt.show() thì nhắc, code không vẽ thì không có gì thêm', () => {
+    expect(run('import matplotlib.pyplot as plt\nplt.plot([1, 2])').nhac).toContain('plt.show()'); expect(run('print(1)')).toEqual({ out: '1\n', error: null });
+  });
+  test('chữ có dấu hiện được, không có cảnh báo thiếu chữ', () => { expect(run('import matplotlib.pyplot as plt\nplt.title("Ngữ cảnh ở tầng dưới, đậm nhạt ẵ ộ ữ ỵ Đ")\nplt.show()').out).toBe(''); });
+});
+
 describe('Code mẫu trong bài', () => {
   test.each(blocks('chay'))('$name chạy được', ({ b }) => {
     const r = run(b.code);
-    expect(r.error).toBeNull(); expect(r.out.trim()).not.toBe('');
+    expect(r.error).toBeNull(); expect(r.out.trim() || r.anh?.length).toBeTruthy(); expect(r.nhac).toBeUndefined();
   });
   // Đáp án đúng phải khớp với thứ Python thật in ra. Câu có dấu `tay` là câu không hỏi về chữ in ra.
   test.each(blocks('hoi').filter(({ b }) => b.code && !b.tay))('câu hỏi $name: đáp án đúng khớp với Python thật', ({ b }) => {

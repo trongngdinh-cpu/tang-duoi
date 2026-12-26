@@ -1,7 +1,7 @@
 ---
 title: Greedy
 phase: 3
-order: 23
+order: 25
 summary: Mỗi bước chọn cái tốt nhất trước mắt, không bao giờ xét lại. Rất nhanh, nhưng phải chứng minh được là đúng.
 pattern: chọn tốt nhất tại chỗ, lập luận đổi chỗ
 needs: [sap-xep-co-ban, backtracking]

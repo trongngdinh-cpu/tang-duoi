@@ -13,7 +13,7 @@ export const CAM: Record<string, string[]> = {
   'tach-url': ['import urllib'], 'merge-sort': XEP, 'tron-k-day': XEP, 'doi-nhi-phan': ['bin', 'format', '.format'], 'tu-nhi-phan': ['int'], 'truyen-rong': NUMPY, 'khoang-cach-cap': ['for', 'while'],
   perceptron: NUMPY, 'bo-cong': ['if', 'and/or'], 'phan-vi': NUMPY, 'hang-doi-vong': ['import collections', '.insert'], 'quick-sort-ngau-nhien': XEP, 'gan-bang': ['math.isclose', 'isclose'],
   'can-nguyen': ['math.sqrt', 'math.isqrt', '**', 'pow'], 'nhan-lap': ['np.linalg.eig', 'np.linalg.eigh', 'np.linalg.eigvals', 'np.linalg.svd'], 'chuan-vector': NUMPY, 'lang-gieng': ['for', 'while'], 'to-hop': NUMPY,
-  'tong-chan': ['sum'], 'tong-chu-so': ['str'], 'bam-mat-khau': ['hashlib.pbkdf2_hmac', 'pbkdf2_hmac'],
+  'chia-thung': ['np.histogram', 'numpy.histogram', '.hist'], 'tong-chan': ['sum'], 'tong-chu-so': ['str'], 'bam-mat-khau': ['hashlib.pbkdf2_hmac', 'pbkdf2_hmac'],
 };
 const TEN: Record<string, string> = { for: 'vòng for', while: 'vòng while', class: 'class', global: 'global', if: 'if', 'and/or': 'and, or' };
 /** Câu hiện trong bảng test */

@@ -1,7 +1,7 @@
 ---
 title: Train, validation, test và data leakage
 phase: 5
-order: 3
+order: 4
 summary: Vì sao phải giấu bớt dữ liệu, và những cách thông tin lén lút rò từ đề thi vào sách học.
 pattern: chia trước, học sau
 needs: [pandas-du-lieu]

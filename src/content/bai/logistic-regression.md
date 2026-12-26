@@ -1,7 +1,7 @@
 ---
 title: Logistic regression
 phase: 5
-order: 6
+order: 7
 summary: Đường thẳng cộng một hàm bóp thành xác suất. Mô hình phân lớp đầu tiên nên thử, và là một neuron.
 pattern: cộng có trọng số rồi bóp về 0 tới 1
 needs: [linear-regression, chain-rule]

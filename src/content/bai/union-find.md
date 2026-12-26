@@ -1,7 +1,7 @@
 ---
 title: Union-Find
 phase: 3
-order: 21
+order: 22
 summary: Hai người có cùng nhóm không, khi các nhóm cứ gộp dần vào nhau. Gần như O(1) mỗi câu hỏi.
 pattern: đại diện của nhóm, nén đường
 needs: [dfs]

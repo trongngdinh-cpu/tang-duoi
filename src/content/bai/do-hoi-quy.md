@@ -1,7 +1,7 @@
 ---
 title: Đo mô hình hồi quy và baseline
 phase: 5
-order: 5
+order: 6
 summary: MAE, RMSE, R², MAPE nói những chuyện khác nhau. Không có baseline thì con số nào cũng vô nghĩa.
 pattern: chọn thước đo theo hậu quả của sai số
 needs: [linear-regression]

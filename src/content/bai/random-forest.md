@@ -1,7 +1,7 @@
 ---
 title: Random forest
 phase: 5
-order: 14
+order: 15
 summary: Một cây thì thất thường, một rừng cây khác nhau thì vững. Bagging, chọn cột ngẫu nhiên, và điểm OOB miễn phí.
 pattern: nhiều ý kiến độc lập, lấy trung bình
 needs: [decision-tree, lay-mau]

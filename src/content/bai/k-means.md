@@ -1,7 +1,7 @@
 ---
 title: K-means và phân cụm
 phase: 5
-order: 17
+order: 18
 summary: Không có nhãn, chỉ có các điểm. Gom chúng thành nhóm, và biết khi nào các nhóm đó là bịa.
 pattern: gán rồi cập nhật, lặp tới khi yên
 needs: [knn]

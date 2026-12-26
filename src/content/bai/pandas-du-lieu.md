@@ -162,7 +162,7 @@ print(b["x"].tolist())
 :::hoi loi-2 tay
 Điền ô thiếu bằng trung bình của **cả bảng**, rồi mới chia train và test. Sai ở đâu?
 - [ ] Không sai, trung bình của cả bảng chính xác hơn :: Con số trung bình đó đã nhìn thấy dữ liệu test.
-- [x] Thông tin của test lọt vào train :: Gọi là data leakage. Bài sau dành trọn cho chuyện này. Chia trước, tính trung bình trên train, rồi dùng con số đó cho cả hai.
+- [x] Thông tin của test lọt vào train :: Gọi là data leakage. Bài Chia tập dành trọn cho chuyện này. Chia trước, tính trung bình trên train, rồi dùng con số đó cho cả hai.
 - [ ] Phải điền bằng 0 :: Số 0 còn là một giá trị có nghĩa, thường tệ hơn.
 :::
 

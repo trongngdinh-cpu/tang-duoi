@@ -341,3 +341,6 @@ html:active-view-transition-type(toi)::view-transition-new(root) { animation: tu
 .thi-nop { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 0; background: var(--bg); border-top: 1px solid var(--line); z-index: 5; } .thi-nop p { margin: 0; }
 .ke-lai { width: 100%; padding: 14px 16px; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--bo-to); font: inherit; } .ke-y { list-style: none; margin: 0; padding: 0; } .ke-y li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .ke-y .co b { color: var(--good); } .ke-y .thieu b { color: var(--red); } .review:has(.codelab) { max-width: none; } .the-code { margin-top: 8px; }
 .review .codelab, .thi-code .codelab { grid-template-columns: minmax(0, 1fr); }
+/* Hình vẽ bằng Matplotlib */
+.hinh-ve { display: block; width: 100%; max-width: 720px; height: auto; margin-inline: auto; background: #fff; border-radius: 12px; }
+.trial .soft { color: var(--s-soft); margin: 0; }

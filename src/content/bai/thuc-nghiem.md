@@ -1,7 +1,7 @@
 ---
 title: Thí nghiệm lặp lại được, phân tích lỗi, ablation
 phase: 5
-order: 19
+order: 20
 summary: Ghi lại mọi lần chạy, nhìn từng câu sai, và tháo từng phần ra để biết cái gì thật sự có ích.
 pattern: đổi một thứ mỗi lần, ghi lại, so sánh
 needs: [cross-validation, kiem-dinh, file-json]

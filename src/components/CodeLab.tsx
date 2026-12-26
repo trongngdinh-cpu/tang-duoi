@@ -4,11 +4,12 @@ import { khungSuon } from '../lib/khung';
 import { chiaDe, tachY } from '../lib/de';
 import { TimeoutError, runPython } from '../lib/py/client';
 import { loadSolution } from '../lib/solutions';
-import type { Graded, PyError, TaskSpec, TestResult } from '../lib/types';
+import type { Graded, PyError, RunResult, TaskSpec, TestResult } from '../lib/types';
 import { store, useTask } from '../lib/useProgress';
 import { tachGiang } from '../lib/giang';
 import CodeEditor from './CodeEditor';
 import DocCode from './DocCode';
+import HinhVe from './HinhVe';
 import { Rich } from './rich';
 
 const Problem = ({ e }: { e: PyError }) => (
@@ -40,7 +41,7 @@ export default function CodeLab({ task, finishes, onDone }: { task: TaskSpec; fi
   const [message, setMessage] = useState('');
   /** Lời nhắc dựa vào đúng chỗ sai của lần nộp này */
   const [meo, setMeo] = useState<string[]>([]);
-  const [output, setOutput] = useState<{ out: string; error: PyError | null } | null>(null);
+  const [output, setOutput] = useState<RunResult | null>(null);
   const [solution, setSolution] = useState('');
   const [khung, setKhung] = useState('');
   /** Đang viết lại từ ô trống sau khi đã xem lời giải hôm trước */
@@ -91,7 +92,7 @@ export default function CodeLab({ task, finishes, onDone }: { task: TaskSpec; fi
     if (finishes) { store.finishStep(task.lesson, finishes); if (!rec?.opened || lai) store.themThe(task.lesson, THE_CODE); }
   });
   const run = () => attempt(async () => {
-    const job = task.mode === 'script' ? { code, stdin: trial.split('\n') } : { code: `${code}\nprint(${trial})`, stdin: [] };
+    const job = task.mode === 'script' ? { code, stdin: trial.split('\n') } : { code: `${code}\nprint(${trial})${/\bmatplotlib\b/.test(code) ? '\nimport matplotlib.pyplot as _ve\n_ve.show()' : ''}`, stdin: [] };
     setOutput(await runPython({ kind: 'run', code: job.code, stdin: JSON.stringify(job.stdin) }, status));
   });
 
@@ -137,6 +138,7 @@ export default function CodeLab({ task, finishes, onDone }: { task: TaskSpec; fi
             <label htmlFor={`${id}-trial`}>{task.mode === 'script' ? 'Chạy thử với các dòng nhập này' : 'Chạy thử lời gọi này'}</label>
             <textarea id={`${id}-trial`} className="mono" rows={task.mode === 'script' ? trial.split('\n').length : 1} spellCheck={false} value={trial} onChange={(e) => setTrial(e.target.value)} />
             {output && <pre className="out" aria-label="Kết quả chạy thử">{output.out || (output.error ? '' : 'Không in ra gì.')}</pre>}
+            {output && <HinhVe res={output} />}
             {output?.error && <Problem e={output.error} />}
           </div>
         </section>

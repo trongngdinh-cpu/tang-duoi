@@ -1,7 +1,7 @@
 ---
 title: Support Vector Machine
 phase: 5
-order: 16
+order: 17
 summary: Trong mọi đường thẳng chia được hai lớp, chọn đường cách xa hai bên nhất. Và mẹo kernel để chia đường cong.
 pattern: để lề rộng nhất, chỉ các điểm sát lề quyết định
 needs: [logistic-regression, dot-product]

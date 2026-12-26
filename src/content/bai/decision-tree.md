@@ -1,7 +1,7 @@
 ---
 title: Decision tree
 phase: 5
-order: 13
+order: 14
 summary: Hỏi từng câu có hay không để chia dữ liệu cho tới khi mỗi nhóm thuần một loại. Đọc được, vẽ được.
 pattern: tham lam chọn câu hỏi tốt nhất, rồi đệ quy
 needs: [ham-loss, bias-variance, cay]

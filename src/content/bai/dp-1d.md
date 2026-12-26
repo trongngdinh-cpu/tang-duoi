@@ -1,7 +1,7 @@
 ---
 title: Dynamic Programming một chiều
 phase: 3
-order: 25
+order: 27
 summary: Đừng tính lại thứ đã tính. Từ đệ quy chậm khủng khiếp tới một vòng lặp gọn, qua ba bước.
 pattern: ghi nhớ, bảng một chiều
 needs: [backtracking, de-quy]

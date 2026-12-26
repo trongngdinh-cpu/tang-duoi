@@ -142,7 +142,7 @@ while h:
         heapq.heappush(h, (gia + w, duong + [v]))  #: `duong + [v]` tạo list mới, không sửa đoạn đường cũ.
 :::
 
-Rẻ nhất chưa chắc đã tốt nhất. Phần chất lượng phải đo bằng bộ đánh giá, Phase 11 dạy việc đó. Thêm phần ước lượng quãng đường còn lại vào Dijkstra thì được A*, thuật toán tìm đường kinh điển của AI.
+Rẻ nhất chưa chắc đã tốt nhất. Phần chất lượng phải đo bằng bộ đánh giá, Phase 11 dạy việc đó. Thêm phần ước lượng quãng đường còn lại vào Dijkstra thì được A*, bài ngay sau bài này.
 
 # 7. Lỗi hay gặp
 > Cả hai đều cho kết quả sai mà không báo gì.

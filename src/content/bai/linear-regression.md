@@ -1,7 +1,7 @@
 ---
 title: Linear regression
 phase: 5
-order: 4
+order: 5
 summary: Đường thẳng ít sai nhất. Giải bằng công thức, giải bằng gradient descent, và đọc hệ số cho đúng.
 pattern: cộng có trọng số các đặc trưng
 needs: [chia-tap, khong-gian-hang, ham-loss]

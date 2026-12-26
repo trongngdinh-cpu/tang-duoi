@@ -1,7 +1,7 @@
 ---
 title: Backtracking
 phase: 3
-order: 22
+order: 23
 summary: Thử mọi khả năng một cách có trật tự. Chọn, đi tiếp, rồi bỏ chọn để thử cái khác.
 pattern: chọn, đi sâu, bỏ chọn, cắt nhánh
 needs: [dfs, de-quy]
