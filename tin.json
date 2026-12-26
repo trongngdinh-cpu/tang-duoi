@@ -1,0 +1,135 @@
+{
+ "updated": "2026-12-26",
+ "days": [
+  {
+   "date": "2026-12-26",
+   "items": [
+    {
+     "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+     "url": "https://arxiv.org/abs/2612.41450",
+     "time": 1798052400000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "Nghiên cứu RSIBench đánh giá khả năng của các agent AI tự cải thiện \"harness\" (khung) của ngôn ngữ mô hình, bằng cách điều chỉnh Pi harness open-source.",
+     "vi": true
+    },
+    {
+     "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+     "url": "https://arxiv.org/abs/2612.41291",
+     "time": 1798052400000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "Nghiên cứu giới thiệu 3DGameAgentBench, một bộ chuẩn đánh giá các agent lập trình trong các trò chơi 3D có yêu cầu thay đổi theo thời gian.",
+     "vi": true
+    }
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "items": [
+    {
+     "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+     "url": "https://arxiv.org/abs/2612.39766",
+     "time": 1797966000000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "Can AI agents rebuild a website simply by interacting with it? We introduce WebsiteBench, a benchmark of 70 full-stack websites built and reviewed by…",
+     "vi": false
+    },
+    {
+     "title": "Agent-Venus: Advancing the Capability-Safety Frontier in Efficient Agentic Intelligence",
+     "url": "https://arxiv.org/abs/2612.39625",
+     "time": 1797966000000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "As LLM-based agents take on long-horizon tasks in real-world environments, advancing the capability-safety frontier at compact model scales remains challenging. Stronger competence does not…",
+     "vi": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "items": [
+    {
+     "title": "A Sonnet for Another Machine",
+     "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+     "time": 1797984000000,
+     "source": "OpenAI",
+     "kind": "lab",
+     "phase": 9,
+     "what": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+     "vi": false
+    },
+    {
+     "title": "WorkX: A Privacy-first and Cost-efficient AI Assistant",
+     "url": "https://arxiv.org/abs/2612.36899",
+     "time": 1797879600000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "As desktop agents become increasingly integrated into everyday workflows, their reliance on cloud inference raises concerns about data privacy and inference costs. Recent advances…",
+     "vi": false
+    },
+    {
+     "title": "Looping Can Improve LLM Self-Assessment",
+     "url": "https://arxiv.org/abs/2612.36998",
+     "time": 1797879600000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 7,
+     "what": "Accurate self-assessment is essential for trustworthy large language models (LLMs), yet the models tend to be overconfident. While the extra computation involved in explicit…",
+     "vi": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "items": [
+    {
+     "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+     "url": "https://openai.com/index/chatgpt-financial-services-updates",
+     "time": 1797966000000,
+     "source": "OpenAI",
+     "kind": "lab",
+     "phase": 7,
+     "what": "ChatGPT cho lĩnh vực Tài chính mới sử dụng GPT-6.3 Astra, cung cấp khả năng suy luận tài chính, tìm kiếm, sàng lọc công ty và truy cập dữ liệu mở rộng hơn.",
+     "vi": true
+    },
+    {
+     "title": "Bringing real-time security oversight to AI agents",
+     "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+     "time": 1797948166000,
+     "source": "Google DeepMind",
+     "kind": "lab",
+     "phase": 9,
+     "what": "Google DeepMind đang phát triển một agent giám sát bảo mật hoạt động theo thời gian thực, đánh giá sơ bộ về khả năng của nó.",
+     "vi": true
+    },
+    {
+     "title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+     "url": "https://arxiv.org/abs/2612.34628",
+     "time": 1797793200000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 9,
+     "what": "Các đội trưởng mô hình ngôn ngữ đang phát triển \"Collective Intelligence\" bằng cách tự tổ chức công việc, khác với hệ thống đa tác nhân truyền thống.",
+     "vi": true
+    },
+    {
+     "title": "SyncStream: Implicit Two-View Video Streaming",
+     "url": "https://arxiv.org/abs/2612.35477",
+     "time": 1797793200000,
+     "source": "arXiv",
+     "kind": "paper",
+     "phase": 12,
+     "what": "SyncStream là một mô hình mới tạo video hai view đồng bộ, sử dụng các bước suy luận ngầm, kết hợp tạo hình ảnh và điều chỉnh góc nhìn.",
+     "vi": true
+    }
+   ]
+  }
+ ]
+}
