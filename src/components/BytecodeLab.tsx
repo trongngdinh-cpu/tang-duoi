@@ -55,6 +55,7 @@ export default function BytecodeLab() {
 
       <ol className="phases">{PHASES.map(([k, name]) => <li key={k} className={f.phase === k ? 'now' : ''} aria-current={f.phase === k ? 'step' : undefined}>{name}</li>)}</ol>
 
+      <h2 className="sr">Từng lệnh trong máy ảo</h2>
       <div className="vm">
         <div>
           <h3>Source code</h3>

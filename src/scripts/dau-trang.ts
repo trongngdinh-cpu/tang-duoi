@@ -75,7 +75,7 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') { e.preventDefault(); select(at + 1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); select(at - 1); }
   else if (e.key === 'Escape') { e.preventDefault(); box.close(); } // không thì trình duyệt chỉ xóa chữ trong ô
-  else if (e.key === 'Enter') { e.preventDefault(); rows()[at]?.click(); }
+  else if (e.key === 'Enter') { e.preventDefault(); root.dataset.phim = ''; rows()[at]?.click(); }
 });
 list.addEventListener('pointermove', (e) => { const k = rows().indexOf((e.target as HTMLElement).closest('[role=option]') as HTMLElement); if (k >= 0 && k !== at) select(k); });
 list.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) box.close(); });

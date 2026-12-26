@@ -204,7 +204,7 @@ test('trả lời câu hỏi trong bài thì thành thẻ ôn, trang Tiến đ�
   await expect(todo).toContainText('Ôn 2 thẻ'); await expect(todo).toContainText('nộp 5 lần chưa qua'); await expect(todo).toContainText('đã xem lời giải'); await expect(todo).toContainText('hay quên khi ôn');
   await expect(page.locator('.heat [data-n]:not([data-n="0"])')).toHaveCount(2);
   await expect(page.locator('.levels tr', { hasText: 'Biến là nhãn dán' })).toContainText('Practicing');
-  await page.goto(''); await expect(page.getByRole('link', { name: 'Ôn 2 thẻ tới hạn' })).toBeVisible();
+  await page.goto(''); await expect(page.getByRole('link', { name: 'Ôn 2 thẻ tới hạn', exact: true })).toBeVisible();
 });
 
 test('đồng bộ: hai máy cùng một tài khoản, tự gửi và tự nhận', async ({ browser, baseURL }) => {
@@ -261,7 +261,7 @@ test('project: đánh dấu việc đã xong, tải lại vẫn còn, hiện ở
   await page.getByLabel('Commit đầu tiên').check(); await expect(page.locator('.project-tally')).toContainText('1/');
   await page.reload(); await expect(page.getByLabel('Commit đầu tiên')).toBeChecked();
   await page.locator('.file-box summary').first().click(); await expect(page.locator('.file-box pre').first()).toContainText('requires-python');
-  await page.goto('tien-do/'); await expect(page.getByText(/Bản tin công nghệ mỗi ngày, 1\//)).toBeVisible();
+  await page.goto('tien-do/'); await expect(page.locator('.viec li', { hasText: 'Làm tiếp project Bản tin công nghệ mỗi ngày' })).toContainText('đã xong 1/'); await expect(page.locator('.cuoi-phase').first()).toContainText('xong 1/');
   await page.goto(''); await expect(page.getByRole('link', { name: 'Vào bài đầu tiên' })).toHaveAttribute('href', /python-chay-code\/1\/$/);
 });
 
@@ -398,13 +398,27 @@ test('phòng thí nghiệm và kho sách lọc theo phase đang học, địa ch
   await page.setViewportSize({ width: 360, height: 740 }); for (const x of await page.locator('.shelf.gon summary').all()) expect((await x.boundingBox())!.width).toBeGreaterThan(200);
 });
 
-test('chuyển bước trượt đúng hướng, người dùng tắt chuyển động thì không trượt', async ({ page, browser, baseURL }) => {
-  const watch = (p: Page) => p.addInitScript(() => addEventListener('pagereveal', (e) => { const t = (e as unknown as { viewTransition?: { types: Set<string> } }).viewTransition; setTimeout(() => { document.documentElement.dataset.huong = t ? [...t.types].join() || 'mo' : 'khong'; }); }));
-  await watch(page); await page.goto('bai/bien/2/'); await page.locator('.step-nav .btn-main').click(); await page.waitForURL(/bien\/3\/$/); await expect(page.locator('html')).toHaveAttribute('data-huong', 'toi');
-  // Bấm khi trang còn đang trượt thì trình duyệt bỏ qua chuyển động sau, nên đợi trượt xong
-  await ready(page); await page.waitForTimeout(400); await page.getByRole('link', { name: /Về bước 2/ }).click(); await page.waitForURL(/bien\/2\/$/); await expect(page.locator('html')).toHaveAttribute('data-huong', 'lui');
+test('đổi bước: bấm chuột thì mờ nhanh, bấm phím mũi tên thì đổi ngay, máy tắt chuyển động thì không có gì', async ({ page, browser, baseURL }) => {
+  const watch = (p: Page) => p.addInitScript(() => addEventListener('pagereveal', (e) => { const t = (e as unknown as { viewTransition?: object }).viewTransition; setTimeout(() => { document.documentElement.dataset.mo = t ? 'co' : 'khong'; }); }));
+  await watch(page); await page.goto('bai/bien/2/'); await page.locator('.step-nav .btn-main').click(); await page.waitForURL(/bien\/3\/$/); await expect(page.locator('html')).toHaveAttribute('data-mo', 'co');
+  await ready(page); await page.waitForTimeout(300); await page.keyboard.press('ArrowLeft'); await page.waitForURL(/bien\/2\/$/); await expect(page.locator('html')).toHaveAttribute('data-mo', 'khong');
+  // Sau một lần bấm phím, bấm chuột vẫn mờ như thường
+  await ready(page); await page.locator('.step-nav .btn-main').click(); await page.waitForURL(/bien\/3\/$/); await expect(page.locator('html')).toHaveAttribute('data-mo', 'co');
   const calm = await (await browser.newContext({ baseURL, reducedMotion: 'reduce' })).newPage(); await watch(calm);
-  await calm.goto('bai/bien/2/'); await ready(calm); await calm.locator('.step-nav .btn-main').click(); await calm.waitForURL(/bien\/3\/$/); await expect(calm.locator('html')).toHaveAttribute('data-huong', 'khong');
+  await calm.goto('bai/bien/2/'); await ready(calm); await calm.locator('.step-nav .btn-main').click(); await calm.waitForURL(/bien\/3\/$/); await expect(calm.locator('html')).toHaveAttribute('data-mo', 'khong');
+});
+
+test('đổi trang thì tiêu đề đứng nguyên một chỗ', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 }); const x = new Set<number>();
+  for (const p of ['thi-nghiem/', 'on-tap/', 'tien-do/', 'sach/', 'tu-dien/', 'tin-moi/', 'du-an/ban-tin/']) { await page.goto(p); x.add(Math.round((await page.locator('h1').boundingBox())!.x)); }
+  expect([...x]).toHaveLength(1);
+});
+
+test('mới bấm xem thử một bài ở xa: vẫn được mời học từ bài đầu, chưa học ngày nào thì không hiện lịch trống', async ({ page }) => {
+  await page.goto('bai/debug-test/4/'); await ready(page); await expect.poll(() => page.evaluate(() => localStorage.getItem('tang-duoi:progress') ?? '')).toContain('debug-test');
+  await page.goto('tien-do/'); await ready(page); await expect(page.locator('.viec li')).toHaveCount(2); await expect(page.locator('.viec li').nth(1).getByRole('link', { name: /Học từ bài đầu/ })).toHaveAttribute('href', /python-chay-code\/1\/$/);
+  await expect(page.locator('.heat')).toHaveCount(0); await expect(page.getByText('Bạn chưa học ngày nào')).toBeVisible();
+  await page.goto(''); await expect(page.getByRole('link', { name: 'Học từ bài đầu' })).toBeVisible();
 });
 
 /** Cuộn tới chỗ khối 12 tấm đã tách ra */
@@ -512,7 +526,7 @@ test('kiểm tra phase: có luật rõ ràng, nộp khi chưa làm hết vẫn r
   await page.goto('kiem-tra/phase-3/'); await expect(page.locator('.thi-luat')).toContainText('80%'); await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
   await expect(page.locator('.thi-lam fieldset')).toHaveCount(10); await expect(page.locator('.thi-code')).toHaveCount(2); await expect(page.locator('.thi-nop')).toContainText('Còn 10 câu chưa chọn, 2 bài code chưa qua');
   await page.getByRole('button', { name: 'Nộp luôn' }).click(); await expect(page.locator('.thi-kq h2')).toHaveText('Chưa đạt: đúng 0/10 câu, qua 0/2 bài code'); expect(await page.locator('.thi-kq li a').count()).toBeGreaterThan(9);
-  await page.goto('tien-do/'); await expect(page.locator('.thi-ds li').nth(2)).toContainText('chưa đạt, đúng 0/10 câu');
+  await page.goto('tien-do/'); await expect(page.locator('.cuoi-phase').nth(2)).toContainText('chưa đạt, đúng 0/10 câu');
 });
 
 test('đường ngắn: ẩn bớt bài, bài tiếp theo nhảy đúng, đổi lại được', async ({ page }) => {

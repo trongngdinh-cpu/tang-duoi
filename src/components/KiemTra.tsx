@@ -77,7 +77,7 @@ export default function KiemTra({ phase, src, home }: { phase?: number; src: str
     <div className="thi-lam">
       <h2 ref={dau} tabIndex={-1}>Phần 1: {cau.length} câu hỏi</h2>
       {cau.map((c, i) => (
-        <fieldset key={c.id} className="choice"><legend><span className="mono">{i + 1}.</span> <Rich text={c.q} /></legend>
+        <fieldset key={c.id} className="choice"><legend><span className="so-thu">{i + 1}.</span> <Rich text={c.q} /></legend>
           {c.code && <pre className="code-static">{c.code}</pre>}
           <div className="choice-options">{c.options.map((o) => <label key={o.t}><input type="radio" name={c.id} checked={nhap.chon[c.id] === o.t} onChange={() => ghi({ ...nhap, chon: { ...nhap.chon, [c.id]: o.t } })} /><span><Rich text={o.t} /></span></label>)}</div>
         </fieldset>

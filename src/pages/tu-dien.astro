@@ -8,14 +8,17 @@ const ds = TU_DIEN.map((t) => { const b = bai.get(t.bai); if (!b) throw new Erro
 if (new Set(ds.map((t) => t.ma)).size !== ds.length) throw new Error('Từ điển có hai từ trùng nhau');
 ---
 <Base title="Từ điển thuật ngữ" description="Hơn một trăm thuật ngữ lập trình và AI, mỗi từ giải thích trong một hai câu." section="dict">
-  <main id="noi-dung" class="plain">
+  <main id="noi-dung" class="plain wide td-trang">
+    <div class="td-chinh">
     <h1>Từ điển thuật ngữ</h1>
     <p class="lead">Mỗi từ một hai câu, đủ để đọc tiếp mà không bị kẹt. Muốn hiểu kỹ thì mở bài dạy nó.</p>
     <p class="soft">Trong bài học, từ nào chưa được dạy thì có gạch chân chấm. Bấm vào là hiện đúng phần giải thích ở đây.</p>
     <p class="td-loc"><label for="td-o">Lọc theo từ hoặc nghĩa</label><input id="td-o" type="search" autocomplete="off" spellcheck="false" /></p>
     <p id="td-noi" class="soft" role="status"></p>
-    {PHASES.map((p, i) => { const x = ds.filter((t) => t.phase === i + 1); return x.length > 0 && <section class="td"><h2>Phase {i + 1}: {p}</h2><dl>{x.map((t) => <div id={t.ma} data-tim={maTu([t.ten, ...t.khac, t.nghia].join(' '))}><dt>{t.ten}{t.khac.length > 0 && <small>{t.khac.join(', ')}</small>}</dt><dd>{t.nghia} <a href={stepUrl(t.bai, 1)}>Bài {t.title}</a></dd></div>)}</dl></section>; })}
+    {PHASES.map((p, i) => { const x = ds.filter((t) => t.phase === i + 1); return x.length > 0 && <section class="td" id={`phase-${i + 1}`}><h2>Phase {i + 1}: {p}</h2><dl>{x.map((t) => <div id={t.ma} data-tim={maTu([t.ten, ...t.khac, t.nghia].join(' '))}><dt>{t.ten}{t.khac.length > 0 && <small>{t.khac.join(', ')}</small>}</dt><dd>{t.nghia} <a href={stepUrl(t.bai, 1)}>Bài {t.title}</a></dd></div>)}</dl></section>; })}
     <section class="td"><h2>Tên hay gặp trong code của web này</h2><p class="soft">Tên biến viết không dấu nên có chữ dễ đọc nhầm. Mỗi tên dưới đây luôn mang đúng một nghĩa.</p><dl>{TEN_BIEN.map(([ten, nghia]) => <div data-tim={maTu(`${ten} ${nghia}`)}><dt><code>{ten}</code></dt><dd>{nghia}</dd></div>)}</dl></section>
+    </div>
+    <nav class="td-muc" aria-label="Tới phase">{PHASES.map((p, i) => { const n = ds.filter((t) => t.phase === i + 1).length; return n > 0 && <a href={`#phase-${i + 1}`}>{p}<span>{n} từ</span></a>; })}</nav>
   </main>
 </Base>
 <script>

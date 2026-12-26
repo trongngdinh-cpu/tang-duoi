@@ -17,7 +17,7 @@ export default function Shelf({ books, phases }: { books: Book[]; phases: Record
       {mine.length === 0 && <p className="soft" role="status">Phase này chưa có cuốn nào miễn phí. <button type="button" className="btn-chu" onClick={() => setFree(false)}>Bỏ lọc</button></p>}
       <div className={phase ? 'shelf' : 'shelf gon'}>{mine.map((b) => (
         <article key={b.id} className={b.main.includes(phase) ? 'main-book' : ''}>
-          <header>{b.main.includes(phase) && <p className="tag">Sách chính của phase này</p>}<h3><a href={b.url}>{b.title}</a></h3><p className="soft">{b.author}. {b.edition}</p><p className="verdict" data-v={b.verdict}>{b.verdict}</p>{b.free && <p><a href={b.free.url}>Đọc miễn phí</a>{phase > 0 && <><br /><span className="soft">{b.free.text}</span></>}</p>}</header>
+          <header><h3><a href={b.url}>{b.title}</a></h3><p className="soft">{b.author}. {b.edition}</p>{b.main.includes(phase) && <p className="tag">Sách chính của phase này</p>}<p className="verdict" data-v={b.verdict}>{b.verdict}</p>{b.free && <p><a href={b.free.url}>Đọc miễn phí</a>{phase > 0 && <><br /><span className="soft">{b.free.text}</span></>}</p>}</header>
           {phase ? <div>
             <p className="read"><b>Đọc gì ở phase này:</b> {b.read.filter((r) => r.phase === phase).map((r) => r.part).join(' ')}</p>
             <Review b={b} />

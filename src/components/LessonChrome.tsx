@@ -12,14 +12,14 @@ export function Rail({ lesson, step, title, phase, tang, home, phut }: { lesson:
   useEffect(() => { const f = () => setQua((n) => n + 1); addEventListener('tang-duoi:qua', f); return () => removeEventListener('tang-duoi:qua', f); }, []);
   return (
     <nav className="rail" aria-label="Các bước của bài">
-      <p className="soft"><a href={home}>{phase}</a>, khoảng {gioPhut(ca)}</p>
       <p className="rail-title">{title}</p>
+      <p className="soft"><a href={home}>{phase}</a>, khoảng {gioPhut(ca)}</p>
       <div className={`rail-hv ${qua ? 'quet' : ''}`} key={qua}><HoaVan n={tang} xong={STEPS.filter((s) => done[s.n]).length / 10} /></div>
       <div className="rail-legs">{LEGS.map((leg) => (
         <div key={leg.name} className="leg">
           <p><strong>{leg.name}</strong><span>{phutKhoang(phut, leg.from, leg.to)} phút</span></p>
           <ol>{STEPS.filter((s) => s.n >= leg.from && s.n <= leg.to).map((s) => (
-            <li key={s.n}><a href={stepUrl(lesson, s.n)} aria-current={s.n === step ? 'step' : undefined} className={done[s.n] ? 'done' : ''}><span className="mono">{s.n}</span><span className="rail-name">{s.name}</span>{done[s.n] && <span className="rail-mark">xong</span>}</a></li>
+            <li key={s.n}><a href={stepUrl(lesson, s.n)} aria-current={s.n === step ? 'step' : undefined} className={done[s.n] ? 'done' : ''}><span className="so-thu">{s.n}</span><span className="rail-name">{s.name}</span>{done[s.n] && <span className="rail-mark">xong</span>}</a></li>
           ))}</ol>
         </div>
       ))}</div>
@@ -37,7 +37,7 @@ export function CanTruoc({ lesson, needs }: { lesson: string; needs: { id: strin
   const cat = () => { setAn(true); try { localStorage.setItem(key, '1'); } catch { /* trình duyệt chặn lưu */ } };
   return (
     <aside className="can-truoc"><p><b>Bài này xây trên {thieu.length === 1 ? 'một bài bạn chưa học' : `${thieu.length} bài bạn chưa học`}:</b> {thieu.map((n, i) => <span key={n.id}>{i > 0 && ', '}<a href={stepUrl(n.id, 1)}>{n.title}</a> (Phase {n.phase})</span>)}. Học trước thì đỡ vướng.</p>
-      <p className="row"><a className="btn-main" href={stepUrl(thieu[0].id, 1)}>Học {thieu[0].title} trước</a><button type="button" className="btn-chu" onClick={cat}>Tôi biết phần đó rồi</button></p></aside>
+      <p className="row"><a className="btn-quiet" href={stepUrl(thieu[0].id, 1)}>Học {thieu[0].title} trước</a><button type="button" className="btn-chu" onClick={cat}>Tôi biết phần đó rồi</button></p></aside>
   );
 }
 
@@ -76,7 +76,7 @@ export function StepNav({ lesson, step, home, next: du, nextNgan, reading }: { l
   const left = step === 10 ? STEPS.filter((s) => s.n < 10 && !done[s.n]) : [];
   // Phím mũi tên qua lại giữa các bước, chỉ khi không đang ở ô nhập, nút hay thanh kéo nào
   useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target !== document.body) return; if (e.key === 'ArrowRight') on.current?.click(); if (e.key === 'ArrowLeft') back.current?.click(); };
+    const f = (e: KeyboardEvent) => { if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target !== document.body) return; const a = e.key === 'ArrowRight' ? on.current : e.key === 'ArrowLeft' ? back.current : null; if (a) { document.documentElement.dataset.phim = ''; a.click(); } };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, []);
   const prev = STEPS[step - 2], following = STEPS[step];

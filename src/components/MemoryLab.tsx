@@ -73,6 +73,7 @@ function View({ sample, custom }: { sample: Sample; custom: boolean }) {
   const objects = Object.entries(f.heap).filter(([, o]) => o);
   return (
     <div onKeyDown={p.onKeyDown} className="lab-inner">
+      <h2 className="sr">Từng bước trong bộ nhớ</h2>
       <div className="mem">
         <div className="mem-code"><h3>{custom ? 'Code của bạn' : 'Code'}</h3>
           <ol className="lines code num" ref={code} tabIndex={0} aria-label="Code đang chạy">{trace.source.map((s, k) => <li key={k} className={f.line === k + 1 ? 'now' : f.ran === k + 1 ? 'ran' : ''}>{s || ' '}</li>)}</ol>

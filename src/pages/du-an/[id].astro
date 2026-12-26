@@ -14,9 +14,9 @@ const file = (p: string) => files[`/projects/${x.id}/${p}`] ?? (() => { throw ne
 <Base title={x.data.title} description={x.data.summary} section="map">
   <HoaVanKho tang={[x.data.phase]} />
   <main id="noi-dung" class="plain project">
-    <div class="bia ve" style={`--k:${x.data.phase}`}><HoaVan n={x.data.phase} xong={1} /><p class="bia-chu"><span>Project cuối Phase {x.data.phase}</span><b>{PHASES[x.data.phase - 1]}</b></p></div>
-    <p class="soft"><a href={url(`#phase-${x.data.phase}`)}>Về bản đồ</a>, {x.data.hours}</p>
+    <div class="bia" style={`--k:${x.data.phase}`}><HoaVan n={x.data.phase} xong={1} /><p class="bia-chu"><b>Project cuối Phase {x.data.phase}: {PHASES[x.data.phase - 1]}</b></p></div>
     <h1>{x.data.title}</h1><p class="lead">{x.data.summary}</p>
+    <p class="soft">Làm trong {x.data.hours}. <a href={url(`#phase-${x.data.phase}`)}>Về bản đồ</a></p>
     {x.needs.length > 0 && <p>Cần học xong: {x.needs.map((n, i) => <>{i > 0 && ', '}<a href={stepUrl(n.id, 1)}>{n.title}</a></>)}.</p>}
     <Tally client:load project={x.id} all={x.checks} />
     <div class="prose">{x.blocks.map((b) => b.type === 'md' ? <Fragment set:html={html(b.text)} /> : b.type === 'checks' ? <Checks client:load project={x.id} items={b.items} /> : <FileBox client:visible path={b.path} text={file(b.path)} />)}</div>

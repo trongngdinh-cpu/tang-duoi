@@ -7,6 +7,8 @@ const dat = () => {
   if (!nut) return; const r = nut.getBoundingClientRect(), w = Math.min(360, innerWidth - 24); hop.style.width = `${w}px`;
   hop.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, r.left - 12)) + scrollX}px`;
   const duoi = r.bottom + 8 + hop.offsetHeight < innerHeight || r.top < hop.offsetHeight + 8; hop.style.top = `${(duoi ? r.bottom + 8 : r.top - hop.offsetHeight - 8) + scrollY}px`;
+  // Hộp nở ra từ chính chữ vừa bấm
+  hop.style.transformOrigin = `${Math.max(0, r.left + r.width / 2 - parseFloat(hop.style.left) + scrollX)}px ${duoi ? '0' : '100%'}`;
 };
 addEventListener('click', (e) => {
   const b = (e.target as Element).closest?.<HTMLElement>('.tn');

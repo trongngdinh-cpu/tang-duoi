@@ -26,11 +26,9 @@ const byte = [...title.split(',')[0]].map((c) => ({ c, b: [...new TextEncoder().
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <script is:inline>
       try { const t = localStorage.getItem('tang-duoi:theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-      // Sang bước sau thì trang trượt từ phải vào, về bước trước thì từ trái vào. Hướng tính từ địa chỉ trang trước và trang này
-      addEventListener('pagereveal', (e) => {
-        const from = window.navigation?.activation?.from?.url, m = (u) => (u || '').match(/\/bai\/([^/]+)\/(\d+)\//), a = m(from), b = m(location.href);
-        if (e.viewTransition && a && b && a[1] === b[1] && a[2] !== b[2]) e.viewTransition.types.add(+b[2] > +a[2] ? 'toi' : 'lui');
-      });
+      // Đổi trang bằng phím (mũi tên, Enter trong ô tìm) thì đổi ngay, không mờ dần: việc này lặp cả trăm lần một ngày
+      addEventListener('pageswap', (e) => { if ('phim' in document.documentElement.dataset) e.viewTransition?.skipTransition(); });
+      addEventListener('pageshow', () => { delete document.documentElement.dataset.phim; });
     </script>
   </head>
   <body>

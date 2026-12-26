@@ -17,7 +17,7 @@ export default function GuessGame() {
   return (
     <section className="game" aria-label="Trò đoán số">
       <p>Tôi giữ một số từ 1 đến {N}. Bạn đoán, tôi chỉ nói cao hay thấp.</p>
-      <div className="game-bar" aria-hidden="true"><span style={{ left: `${lo - 1}%`, width: `${Math.max(1, hi - lo + 1)}%` }} /></div>
+      <div className="game-bar" aria-hidden="true"><span style={{ clipPath: `inset(0 ${(100 * (N - hi)) / N}% 0 ${(100 * (lo - 1)) / N}%)` }} /></div>
       <p className="soft">{won ? `Trúng số ${secret}.` : `Số đó nằm trong khoảng ${lo} đến ${hi}, còn ${hi - lo + 1} khả năng.`}</p>
       <form onSubmit={(e) => { e.preventDefault(); guess(); }}>
         <label htmlFor="guess">Số bạn đoán</label>

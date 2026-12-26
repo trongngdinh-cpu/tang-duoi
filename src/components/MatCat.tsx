@@ -68,7 +68,7 @@ export default function MatCat({ tang, here, onPick }: { tang: Tang[]; here: num
             <li key={n} className={[here === n && 'here', open === n && 'mo', at === n && 'tin', chay && n > at && 'qua'].filter(Boolean).join(' ')} style={{ '--k': n, '--ha': n <= open ? 1 : 0 } as CSSProperties}>
               <span className="tam" aria-hidden="true" onClick={() => (tach ? xem(n, 0) : toiKhoi())}><i className="tam-trai" /><i className="tam-phai" /><i className="tam-mat"><HoaVan n={n} kho="mat" xong={all ? ok / all : 0} /></i></span>
               <div className="nhan" onPointerEnter={(e) => e.pointerType === 'mouse' && xem(n)}>
-                <span className="mono">{n}</span><button type="button" className="strata-name" onFocus={() => xem(n)} onClick={() => onPick(n)}>{name}</button><span className="strata-count">{ok}/{all}<i> bài</i></span>
+                <span className="so-thu">{n}</span><button type="button" className="strata-name" onFocus={() => xem(n)} onClick={() => onPick(n)}>{name}</button><span className="strata-count">{ok}/{all}<i> bài</i></span>
                 <p className="ke">{VIEC[n - 1]}</p>
               </div>
             </li>

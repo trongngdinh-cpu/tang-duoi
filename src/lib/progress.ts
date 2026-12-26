@@ -110,6 +110,7 @@ export function levelOf(p: Progress, id: string, need: LessonNeeds): Level {
 }
 export const dueCards = (p: Progress, now: number) => Object.entries(p.cards).filter(([, c]) => c.s.due <= now).sort((a, b) => a[1].s.due - b[1].s.due).map(([k]) => k);
 /** Bảy ngày của tuần này, thứ hai trước. `n` là số lượt làm bài và ôn thẻ trong ngày */
+export const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 export const thisWeek = (p: Progress, now: number) => { const d = new Date(now), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); const k = dayKey(x.getTime()); return { k, n: p.days[k] ?? 0, today: k === dayKey(now), future: x.getTime() > now }; }); };
 export const dayKey = (t: number) => { const d = new Date(t), z = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 

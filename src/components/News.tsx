@@ -24,7 +24,7 @@ export default function News({ fallback, src, phases }: { fallback: NewsFile; sr
       {days.map((d) => (
         <section key={d.date} className="news-day"><h2>{show(d.date)}</h2>
           <ol>{d.items.map((i) => (
-            <li key={i.url}><p className="soft">{KIND[i.kind]}, {i.source}</p><h3><a href={i.url}>{i.title}</a></h3><p lang={i.vi ? undefined : 'en'}>{i.what}</p>
+            <li key={i.url}><h3><a href={i.url}>{i.title}</a></h3><p className="soft">{KIND[i.kind]}, {i.source}</p><p lang={i.vi ? undefined : 'en'}>{i.what}</p>
               <p className="news-fit" data-now={i.phase <= at}>{i.phase <= at ? <b>Nên xem.</b> : <b>Chưa cần.</b>} {i.phase <= at ? `Liên quan Phase ${i.phase}: ${PHASES[i.phase - 1]}, phần bạn đã hoặc đang học.` : `Thuộc Phase ${i.phase}: ${PHASES[i.phase - 1]}. Để dành tới lúc đó.`}</p></li>
           ))}</ol></section>
       ))}
